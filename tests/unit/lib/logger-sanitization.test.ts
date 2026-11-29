@@ -5,6 +5,7 @@ import {
   serializeAxiomRecord,
 } from '@/lib/logger'
 import { VISUTRY_PRO_FIELDS } from '../../fixtures/axiom-visutry-pro-fields'
+import { compactGenerationLifecycleLogContext } from '@/lib/generation/log-context'
 
 function collectSerializedKeys(value: unknown, prefix = ''): string[] {
   if (value === undefined) return []
@@ -171,6 +172,30 @@ describe('normalizeLogData', () => {
       expect(AXIOM_SERIALIZED_KEY_ALLOWLIST.has('data.analysisSource')).toBe(false)
       expect(collectSerializedKeys(serialized).every(key => VISUTRY_PRO_FIELDS.has(key))).toBe(true)
     }
+  })
+
+  it('serializes bounded generation failure context without creating any Axiom fields', () => {
+    const data = compactGenerationLifecycleLogContext({
+      requestId: 'req-1', tryOnTaskId: 'task-1', attemptId: 'attempt-1',
+      providerTaskId: 'ext-1', attemptNumber: 2, clientSubmissionId: 'sub-1',
+      origin: 'CONSUMER', provider: 'grsai', model: 'nano-banana-fast',
+      status: 'FAILED', errorCode: 'PROVIDER_TIMEOUT', failureStage: 'PROVIDER_PROCESSING',
+    })
+    const serialized = serializeAxiomRecord({
+      id: 'generation-failure-1',
+      timestamp: '2026-11-29T00:00:00.000Z',
+      level: 'error', category: 'generation', message: 'REQUEST_FAILED',
+      data: data as never,
+    })
+    expect(serialized.level).toBe('error')
+    expect(serialized.data).toEqual({
+      correlationId: 'req-1', taskId: 'task-1', externalTaskId: 'ext-1',
+      attempt: 2, clientSubmissionId: 'sub-1', origin: 'CONSUMER',
+      provider: 'grsai', model: 'nano-banana-fast', status: 'FAILED',
+      errorType: 'PROVIDER_TIMEOUT', failureReason: 'PROVIDER_PROCESSING',
+    })
+    expect(collectSerializedKeys(serialized).every(key => AXIOM_SERIALIZED_KEY_ALLOWLIST.has(key))).toBe(true)
+    expect(collectSerializedKeys(serialized).every(key => VISUTRY_PRO_FIELDS.has(key))).toBe(true)
   })
 
   it('keeps every operational serializer key inside the checked-in production schema', () => {

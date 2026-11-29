@@ -27,3 +27,23 @@ export function compactGenerationLogContext(input: GenerationLogContext): Record
   if (input.failureStage) context.failureStage = input.failureStage
   return context
 }
+
+/** Generation lifecycle events must survive the existing bounded Axiom schema.
+ * Keep the domain context for local consumers, and use only established
+ * production fields for correlation and the bounded failure taxonomy.
+ */
+export function compactGenerationLifecycleLogContext(
+  input: GenerationLogContext & { errorCode?: string | null },
+): Record<string, unknown> {
+  return {
+    ...compactGenerationLogContext(input),
+    ...(input.tryOnTaskId ? { taskId: input.tryOnTaskId } : {}),
+    ...(input.requestId ? { correlationId: input.requestId } : {}),
+    ...(input.providerTaskId ? { externalTaskId: input.providerTaskId } : {}),
+    ...(typeof input.attemptNumber === 'number' && input.attemptNumber > 0
+      ? { attempt: input.attemptNumber }
+      : {}),
+    ...(input.errorCode ? { errorType: input.errorCode } : {}),
+    ...(input.failureStage ? { failureReason: input.failureStage } : {}),
+  }
+}

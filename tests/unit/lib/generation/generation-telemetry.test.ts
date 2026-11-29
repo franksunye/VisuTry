@@ -15,6 +15,7 @@ jest.mock('@/lib/prisma', () => {
 })
 
 import { prisma } from '@/lib/prisma'
+import { logger } from '@/lib/logger'
 import {
   startGenerationRequest,
   startGenerationAttempt,
@@ -112,6 +113,75 @@ describe('generation telemetry writer', () => {
     expect(db._attempts[0].failureStage).toBe('PROVIDER_PROCESSING')
     expect(db._attempts[1].status).toBe('TIMEOUT')
     expect(db._requests[0].failureStage).toBe('PROVIDER_PROCESSING')
+  })
+
+  it('emits one warn and one terminal error for concurrent and repeated provider failures', async () => {
+    const taskId = 'task-alert-dedup'
+    await startGenerationRequest({
+      tryOnTaskId: taskId, origin: 'CONSUMER', generationType: 'GLASSES',
+      provider: 'grsai', clientSubmissionId: 'sub-alert',
+    })
+    await startGenerationAttempt({ tryOnTaskId: taskId, provider: 'grsai' })
+    await markGenerationAttemptSubmitted(taskId, 'ext-alert', 100)
+    await Promise.all([
+      recordGenerationFailure(taskId, 'upstream failed', { source: 'poll' }),
+      recordGenerationFailure(taskId, 'upstream failed', { source: 'poll' }),
+    ])
+    await recordGenerationFailure(taskId, 'upstream failed', { source: 'poll' })
+
+    const fields = expect.objectContaining({
+      taskId, correlationId: db._requests[0].id, externalTaskId: 'ext-alert',
+      attempt: 1, origin: 'CONSUMER', provider: 'grsai', model: 'nano-banana-fast',
+      clientSubmissionId: 'sub-alert', status: 'FAILED',
+      errorType: 'PROVIDER_FAILED', failureReason: 'PROVIDER_PROCESSING',
+    })
+    expect(logger.warn).toHaveBeenCalledWith('generation', 'ATTEMPT_FAILED', fields)
+    expect(logger.error).toHaveBeenCalledWith('generation', 'REQUEST_FAILED', undefined, fields)
+    expect(logger.warn).toHaveBeenCalledTimes(1)
+    expect(logger.error).toHaveBeenCalledTimes(1)
+    expect((logger.info as jest.Mock).mock.calls.some(([, message]) =>
+      message === 'ATTEMPT_FAILED' || message === 'REQUEST_FAILED',
+    )).toBe(false)
+    expect(db._requests[0].finalStatus).toBe('FAILED')
+  })
+
+  it('logs a recoverable timeout as warn and a later success as info, without a terminal error', async () => {
+    const taskId = 'task-alert-recovery'
+    await startGenerationRequest({
+      tryOnTaskId: taskId, origin: 'CAMPAIGN', generationType: 'GLASSES', provider: 'grsai',
+    })
+    await startGenerationAttempt({ tryOnTaskId: taskId, provider: 'grsai' })
+    await recordGenerationTimeoutForRetry(taskId, 'upstream timeout')
+    await recordGenerationTimeoutForRetry(taskId, 'upstream timeout')
+    expect(logger.warn).toHaveBeenCalledWith('generation', 'ATTEMPT_TIMEOUT', expect.objectContaining({
+      taskId, attempt: 1, status: 'TIMEOUT', errorType: 'PROVIDER_TIMEOUT',
+    }))
+    expect(logger.warn).toHaveBeenCalledTimes(1)
+    expect(logger.error).not.toHaveBeenCalled()
+    expect(db._requests[0].finalStatus).toBe('STARTED')
+    await startGenerationAttempt({ tryOnTaskId: taskId, provider: 'grsai' })
+    await Promise.all([recordUsableGenerationSuccess(taskId), recordUsableGenerationSuccess(taskId)])
+    expect(logger.error).not.toHaveBeenCalled()
+    for (const event of ['ATTEMPT_COMPLETED', 'REQUEST_COMPLETED']) {
+      expect((logger.info as jest.Mock).mock.calls.filter(([, message]) => message === event)).toHaveLength(1)
+    }
+    expect(db._requests[0].finalStatus).toBe('COMPLETED')
+  })
+
+  it('emits a terminal error even when the request failed before its first attempt', async () => {
+    const taskId = 'task-alert-no-attempt'
+    await startGenerationRequest({
+      tryOnTaskId: taskId, origin: 'STORE', generationType: 'GLASSES', provider: 'kie',
+    })
+    await recordGenerationFailure(taskId, 'submission failed', { source: 'submit' })
+    await recordGenerationFailure(taskId, 'submission failed', { source: 'submit' })
+    expect(logger.warn).not.toHaveBeenCalled()
+    expect(logger.error).toHaveBeenCalledTimes(1)
+    expect(logger.error).toHaveBeenCalledWith('generation', 'REQUEST_FAILED', undefined, expect.objectContaining({
+      taskId, correlationId: db._requests[0].id, provider: 'kie', origin: 'STORE',
+      status: 'FAILED', errorType: 'PROVIDER_REJECTED', failureReason: 'SUBMIT',
+    }))
+    expect(db._attempts).toHaveLength(0)
   })
 
   it('does not rewrite timestamps on duplicate poll after terminal failure', async () => {

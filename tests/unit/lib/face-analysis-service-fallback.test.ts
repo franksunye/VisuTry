@@ -112,6 +112,10 @@ describe('Face Analysis algorithm-only service fallback', () => {
     expect(mockKie).toHaveBeenCalledTimes(1)
     expect(mockUpdate).toHaveBeenCalledTimes(1)
     expect(mockUpdate.mock.calls[0][0].data.status).toBe('FAILED')
+    expect(logger.error).toHaveBeenCalledWith(
+      'face-analysis-service', 'Analysis failed', expect.any(Error),
+      expect.objectContaining({ taskId: 'task-1', provider: 'kie', status: 'FAILED' }),
+    )
   })
 
   it('keeps a successful Kie result AI-assisted', async () => {
