@@ -12,7 +12,7 @@ import {
   classifyGenerationError,
   type GenerationFailureStageName,
 } from '@/lib/generation/error-taxonomy'
-import { compactGenerationLogContext, type GenerationLogContext } from '@/lib/generation/log-context'
+import { compactGenerationLifecycleLogContext, compactGenerationLogContext, type GenerationLogContext } from '@/lib/generation/log-context'
 import {
   resolveGenerationEnvironment,
   resolveTelemetryOriginFromMetadata,
@@ -115,6 +115,13 @@ export function generationLogFields(handle?: GenerationTelemetryHandle | null, e
   })
 }
 
+function generationLifecycleLogFields(
+  handle: GenerationTelemetryHandle | null,
+  extra?: GenerationLogContext & { errorCode?: GenerationErrorCode },
+): Record<string, unknown> {
+  return compactGenerationLifecycleLogContext({ ...handle, ...extra })
+}
+
 export async function startGenerationRequest(
   input: StartGenerationRequestInput,
 ): Promise<GenerationTelemetryHandle | null> {
@@ -195,7 +202,7 @@ export async function startGenerationRequest(
         status: request.finalStatus,
       }
 
-      logger.info('generation', 'REQUEST_STARTED', generationLogFields(handle))
+      logger.info('generation', 'REQUEST_STARTED', generationLifecycleLogFields(handle))
       return handle
     } catch (error) {
       if (isUniqueConstraintError(error)) {
@@ -295,7 +302,7 @@ export async function startGenerationAttempt(
       status: attempt.status,
     }
 
-    logger.info('generation', 'ATTEMPT_STARTED', generationLogFields(handle))
+    logger.info('generation', 'ATTEMPT_STARTED', generationLifecycleLogFields(handle))
     return handle
   } catch (error) {
     if (isUniqueConstraintError(error)) {
@@ -350,7 +357,7 @@ export async function markGenerationAttemptSubmitted(
       clientSubmissionId: request.clientSubmissionId,
       status: 'SUBMITTED',
     }
-    logger.info('generation', 'ATTEMPT_SUBMITTED', generationLogFields(handle, { status: 'SUBMITTED' }))
+    logger.info('generation', 'ATTEMPT_SUBMITTED', generationLifecycleLogFields(handle, { status: 'SUBMITTED' }))
     return handle
   } catch (error) {
     logTelemetryFailure('markGenerationAttemptSubmitted', error, { tryOnTaskId, providerTaskId })
@@ -368,7 +375,7 @@ async function finishOpenAttempt(
     failureStage?: GenerationFailureStageName | null
     completedAt?: Date
   },
-): Promise<GenerationTelemetryHandle | null> {
+): Promise<{ handle: GenerationTelemetryHandle | null; transitioned: boolean }> {
   const request = await prisma.generationRequest.findUnique({
     where: { tryOnTaskId },
     select: {
@@ -377,6 +384,10 @@ async function finishOpenAttempt(
       origin: true,
       clientSubmissionId: true,
       startedAt: true,
+      requestedProvider: true,
+      requestedModel: true,
+      attemptCount: true,
+      finalStatus: true,
       attempts: {
         orderBy: { attemptNumber: 'desc' },
         take: 1,
@@ -384,7 +395,24 @@ async function finishOpenAttempt(
     },
   })
   const attempt = request?.attempts[0]
-  if (!request || !attempt) return null
+  if (!request) return { handle: null, transitioned: false }
+  if (!attempt) {
+    return {
+      handle: {
+        requestId: request.id,
+        tryOnTaskId: request.tryOnTaskId,
+        attemptId: null,
+        attemptNumber: request.attemptCount,
+        origin: request.origin,
+        provider: request.requestedProvider,
+        model: request.requestedModel,
+        providerTaskId: null,
+        clientSubmissionId: request.clientSubmissionId,
+        status: request.finalStatus,
+      },
+      transitioned: false,
+    }
+  }
 
   const completedAt = data.completedAt ?? new Date()
   const { attemptDurationMs, providerDurationMs } = computeAttemptLatencies({
@@ -394,8 +422,11 @@ async function finishOpenAttempt(
   })
   const failureStage = data.failureStage ? asFailureStage(data.failureStage) : null
 
+  // Only the winner of the existing state transition may emit the attempt
+  // terminal event. A duplicate or concurrent poll must not inflate alerts.
+  let transitioned = false
   if (OPEN_ATTEMPT_STATUSES.includes(attempt.status)) {
-    await prisma.generationAttempt.updateMany({
+    const updated = await prisma.generationAttempt.updateMany({
       where: { id: attempt.id, status: { in: OPEN_ATTEMPT_STATUSES } },
       data: {
         status: data.status,
@@ -408,27 +439,34 @@ async function finishOpenAttempt(
         failureStage,
       },
     })
+    transitioned = updated.count === 1
   }
 
   return {
-    requestId: request.id,
-    tryOnTaskId: request.tryOnTaskId,
-    attemptId: attempt.id,
-    attemptNumber: attempt.attemptNumber,
-    origin: request.origin,
-    provider: attempt.provider,
-    model: attempt.model,
-    providerTaskId: attempt.providerTaskId,
-    clientSubmissionId: request.clientSubmissionId,
-    status: data.status,
+    transitioned,
+    handle: {
+      requestId: request.id,
+      tryOnTaskId: request.tryOnTaskId,
+      attemptId: attempt.id,
+      attemptNumber: attempt.attemptNumber,
+      origin: request.origin,
+      provider: attempt.provider,
+      model: attempt.model,
+      providerTaskId: attempt.providerTaskId,
+      clientSubmissionId: request.clientSubmissionId,
+      status: data.status,
+    },
   }
 }
 
 export async function recordUsableGenerationSuccess(tryOnTaskId: string): Promise<void> {
   try {
-    const handle = await finishOpenAttempt(tryOnTaskId, {
+    const { handle, transitioned } = await finishOpenAttempt(tryOnTaskId, {
       status: 'COMPLETED',
     })
+    if (transitioned) {
+      logger.info('generation', 'ATTEMPT_COMPLETED', generationLifecycleLogFields(handle, { status: 'COMPLETED' }))
+    }
     const request = await prisma.generationRequest.findUnique({
       where: { tryOnTaskId },
       select: { id: true, startedAt: true, finalStatus: true },
@@ -450,8 +488,9 @@ export async function recordUsableGenerationSuccess(tryOnTaskId: string): Promis
       },
     })
     if (updated.count !== 1) return
-    logger.info('generation', 'ATTEMPT_COMPLETED', generationLogFields(handle, { status: 'COMPLETED' }))
-    logger.info('generation', 'REQUEST_COMPLETED', generationLogFields(handle, { status: 'COMPLETED' }))
+    logger.info('generation', 'REQUEST_COMPLETED', generationLifecycleLogFields(handle, {
+      requestId: request.id, tryOnTaskId, status: 'COMPLETED',
+    }))
   } catch (error) {
     logTelemetryFailure('recordUsableGenerationSuccess', error, { tryOnTaskId })
   }
@@ -483,7 +522,7 @@ export async function recordGenerationFailure(
     const attemptStatus: GenerationAttemptStatus = isTimeout ? 'TIMEOUT' : 'FAILED'
     const completeRequest = options?.completeRequest !== false
 
-    const handle = await finishOpenAttempt(tryOnTaskId, {
+    const { handle, transitioned } = await finishOpenAttempt(tryOnTaskId, {
       status: attemptStatus,
       errorCode: classified.errorCode,
       errorMessageNormalized: classified.errorMessageNormalized,
@@ -491,14 +530,17 @@ export async function recordGenerationFailure(
       failureStage,
     })
 
-    logger.info(
-      'generation',
-      isTimeout ? 'ATTEMPT_TIMEOUT' : 'ATTEMPT_FAILED',
-      generationLogFields(handle, {
-        status: attemptStatus,
-        failureStage,
-      }),
-    )
+    if (transitioned) {
+      logger.warn(
+        'generation',
+        isTimeout ? 'ATTEMPT_TIMEOUT' : 'ATTEMPT_FAILED',
+        generationLifecycleLogFields(handle, {
+          status: attemptStatus,
+          failureStage,
+          errorCode: classified.errorCode,
+        }),
+      )
+    }
 
     if (!completeRequest) return
 
@@ -523,7 +565,13 @@ export async function recordGenerationFailure(
       },
     })
     if (updated.count !== 1) return
-    logger.info('generation', 'REQUEST_FAILED', generationLogFields(handle, { status: 'FAILED', failureStage }))
+    logger.error('generation', 'REQUEST_FAILED', undefined, generationLifecycleLogFields(handle, {
+      requestId: request.id,
+      tryOnTaskId,
+      status: 'FAILED',
+      failureStage,
+      errorCode: classified.errorCode,
+    }))
   } catch (error) {
     logTelemetryFailure('recordGenerationFailure', error, { tryOnTaskId })
   }

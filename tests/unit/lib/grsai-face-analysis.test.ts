@@ -104,8 +104,7 @@ describe('analyzeFaceWithGrsAi', () => {
     expect(logger.warn).toHaveBeenCalledWith(
       'grsai-face',
       'Chat API network error (attempt 1)',
-      undefined,
-      expect.objectContaining({ attempt: 1, isTimeout: false })
+      expect.objectContaining({ attempt: 1, errorType: 'NETWORK_ERROR' })
     )
   })
 

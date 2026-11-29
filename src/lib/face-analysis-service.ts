@@ -216,6 +216,9 @@ export async function submitFaceAnalysis(
     logger.error('face-analysis-service', 'Analysis failed', error as Error, {
       taskId: task.id,
       userId: user.id,
+      provider,
+      model,
+      status: 'FAILED',
     })
 
     await prisma.faceAnalysisTask.update({

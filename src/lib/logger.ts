@@ -85,7 +85,9 @@ const ALLOWED_LOG_NESTED_FIELDS: Record<string, Set<string>> = {
   userImage: new Set(['name', 'size', 'type']),
 }
 
-// This is the audited subset of the current 257-field `visutry-pro` schema.
+// Audited against the live 258-field `visutry-pro` inventory on 2026-11-29.
+// domain, activationEvent, correlationId and environment exist only in the
+// application allowlist; they are absent from this saturated production schema.
 // Keep this separate from the application payload allowlist: a field can be
 // useful in memory while still being ineligible for the saturated operational
 // dataset. Consumer attribution is emitted through traffic-telemetry.ts.
@@ -97,7 +99,7 @@ const AXIOM_PRODUCTION_DATA_FIELDS = new Set([
   'customerId', 'detectedShape', 'deviceType', 'diagnostics', 'duration',
   'durationMs', 'emailId', 'error', 'errorMessage', 'errorType', 'eventCreated', 'experienceId',
   'externalTaskId', 'failureReason', 'fetchedPageCount', 'fileName', 'fileSize',
-  'finalUrl', 'framePresetId', 'geometryQuality', 'geometryStatus', 'domain', 'event', 'activationEvent', 'correlationId', 'environment',
+  'finalUrl', 'framePresetId', 'geometryQuality', 'geometryStatus', 'event',
   'hasCallbackUrl', 'hasContent', 'hasData', 'hasError', 'hasId', 'hasImageUrl',
   'hasMetadata', 'hasResultImage', 'httpStatus', 'httpStatusText', 'imageSize',
   'imageTransport', 'inlineImageKb', 'intentId', 'isNewCompletion', 'isNewUser',

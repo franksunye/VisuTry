@@ -124,9 +124,9 @@ export async function analyzeFaceWithGrsAi(
       })
     } catch (error) {
       const isTimeout = error instanceof Error && error.name === 'AbortError'
-      logger.warn('grsai-face', `Chat API network error (attempt ${attempt})`, undefined, {
+      logger.warn('grsai-face', `Chat API network error (attempt ${attempt})`, {
         attempt,
-        isTimeout,
+        errorType: isTimeout ? 'PROVIDER_TIMEOUT' : 'NETWORK_ERROR',
         imageTransport: usesDataUri ? 'data-uri' : 'url',
       })
 
