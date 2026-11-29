@@ -29,17 +29,17 @@ The following mappings supersede historical Axiom query examples using the unapp
 
 No raw provider response, media, prompt, or free-form provider failure text is added. No changes to the Logger allowlists or dataset settings. The real production field inventory must still be verified in Axiom before declaring live acceptance.
 
-## Axiom validation (read-only before release, then natural production events)
+## Axiom validation (configuration verified, then natural production events)
 Read-only live inspection of [Error monitor](https://app.axiom.co/visutry-llvw/monitors/view/G2B7V3AuSE5wIlxKFg) on 2026-11-29 confirmed: dataset `visutry-pro`, enabled Match monitor, no delay, enabled email notifier, and the sole query filter `message contains "error"` (decoded from the monitor's structured query). This is a second, independent cause of the missed alert: even an error-level event named REQUEST_FAILED does not match that text filter.
 
-Required operator change: replace the message-text criterion with severity `level == "error"`. During rollout, include the canonical terminal event independent of severity to catch the old application version:
+The monitor was corrected through its Axiom editor on 2026-11-29. Its saved query now matches severity `level == "error"` and includes the canonical terminal event independent of severity during rollout:
 
 ```apl
 ['visutry-pro']
 | where level == "error" or (category == "generation" and message == "REQUEST_FAILED")
 ```
 
-Keep the existing Match monitor and notifier; do not aggregate its match query. If retaining legacy matches is necessary during transition, temporarily OR in the old message criterion, then compare and remove it after reviewing non-error matches. The current chat connection can read the monitor but cannot edit it. Monitor configuration is **not changed** and must be verified separately before closing the incident.
+Axiom's query preview completed successfully with all query requirements met and matched an existing error event in the last three hours. The editor reported `Monitor updated!`; the monitor detail page then displayed the saved query above. The monitor remains enabled, uses dataset `visutry-pro`, retains Match type and no delay, and keeps the enabled `sunye-visutry.com` email notifier at `sunye@visutry.com`. This verifies the configuration and query execution, not delivery of a new production alert.
 
 The following is a focused diagnostic query, not a replacement for unrelated system monitoring:
 
@@ -61,3 +61,7 @@ Provider degradation is a separate signal: count attempt failures and timeouts p
 ```
 
 The actual monitor query, evaluation window, notifier, email delivery, and live field presence are separate release acceptance gates. Do not claim successful notification until evidence exists. Missing telemetry rows or ingest failures are still possible under fail-open telemetry and must be investigated separately; this patch does not turn logging into a durable outbox.
+
+## Code validation
+
+At application/test commit `ab354c9ef75586be728d3f68be65288da2ff97dc`, the GitHub Quality Gate static job passed TypeScript, lint and regressions: 423 suites passed, 3,081 tests passed and one skipped; the separate critical business journey gate passed seven suites and 47 tests. The Sponsored PostgreSQL Contract job and Vercel preview also passed. Independent review of the nine changed files found no blocking regression. Final release still requires the browser gate to pass on the current PR head; track final CI and deployment evidence in [PR #554](https://github.com/franksunye/VisuTry/pull/554).
