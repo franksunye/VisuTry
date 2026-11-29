@@ -30,7 +30,18 @@ The following mappings supersede historical Axiom query examples using the unapp
 No raw provider response, media, prompt, or free-form provider failure text is added. No changes to the Logger allowlists or dataset settings. The real production field inventory must still be verified in Axiom before declaring live acceptance.
 
 ## Axiom validation (read-only before release, then natural production events)
-Existing global error monitor should continue using its current query/notification settings. The following is a focused diagnostic query, not a replacement for unrelated system monitoring:
+Read-only live inspection of [Error monitor](https://app.axiom.co/visutry-llvw/monitors/view/G2B7V3AuSE5wIlxKFg) on 2026-11-29 confirmed: dataset `visutry-pro`, enabled Match monitor, no delay, enabled email notifier, and the sole query filter `message contains "error"` (decoded from the monitor's structured query). This is a second, independent cause of the missed alert: even an error-level event named REQUEST_FAILED does not match that text filter.
+
+Required operator change: replace the message-text criterion with severity `level == "error"`. During rollout, include the canonical terminal event independent of severity to catch the old application version:
+
+```apl
+['visutry-pro']
+| where level == "error" or (category == "generation" and message == "REQUEST_FAILED")
+```
+
+Keep the existing Match monitor and notifier; do not aggregate its match query. If retaining legacy matches is necessary during transition, temporarily OR in the old message criterion, then compare and remove it after reviewing non-error matches. The current chat connection can read the monitor but cannot edit it. Monitor configuration is **not changed** and must be verified separately before closing the incident.
+
+The following is a focused diagnostic query, not a replacement for unrelated system monitoring:
 
 ```apl
 ['visutry-pro']
