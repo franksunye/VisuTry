@@ -130,7 +130,7 @@ describe('generation telemetry writer', () => {
     await recordGenerationFailure(taskId, 'upstream failed', { source: 'poll' })
 
     const fields = expect.objectContaining({
-      taskId, correlationId: db._requests[0].id, externalTaskId: 'ext-alert',
+      taskId, requestId: db._requests[0].id, externalTaskId: 'ext-alert',
       attempt: 1, origin: 'CONSUMER', provider: 'grsai', model: 'nano-banana-fast',
       clientSubmissionId: 'sub-alert', status: 'FAILED',
       errorType: 'PROVIDER_FAILED', failureReason: 'PROVIDER_PROCESSING',
@@ -178,7 +178,7 @@ describe('generation telemetry writer', () => {
     expect(logger.warn).not.toHaveBeenCalled()
     expect(logger.error).toHaveBeenCalledTimes(1)
     expect(logger.error).toHaveBeenCalledWith('generation', 'REQUEST_FAILED', undefined, expect.objectContaining({
-      taskId, correlationId: db._requests[0].id, provider: 'kie', origin: 'STORE',
+      taskId, requestId: db._requests[0].id, provider: 'kie', origin: 'STORE',
       status: 'FAILED', errorType: 'PROVIDER_REJECTED', failureReason: 'SUBMIT',
     }))
     expect(db._attempts).toHaveLength(0)

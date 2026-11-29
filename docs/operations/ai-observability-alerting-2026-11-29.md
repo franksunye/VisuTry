@@ -19,15 +19,16 @@ The following mappings supersede historical Axiom query examples using the unapp
 
 | Axiom field | Domain meaning |
 | --- | --- |
-| data.taskId | TryOnTask.id |
-| data.correlationId | GenerationRequest.id |
+| data.taskId | TryOnTask.id; resolves one GenerationRequest through unique tryOnTaskId |
 | data.externalTaskId | Provider task ID, when known |
-| data.attempt | Attempt number (request ID + number identifies the attempt) |
+| data.attempt | Attempt number (task ID + number identifies the attempt) |
 | data.errorType | Existing normalized GenerationErrorCode |
 | data.failureReason | Existing normalized GenerationFailureStage |
 | data.clientSubmissionId / origin / provider / model / status | Existing context |
 
-No raw provider response, media, prompt, or free-form provider failure text is added. No changes to the Logger allowlists or dataset settings. The real production field inventory must still be verified in Axiom before declaring live acceptance.
+No raw provider response, media, prompt, or free-form provider failure text is added. Read-only live inspection on 2026-11-29 verified 258 dataset fields (including `_sysTime` and `_time`), with the UI showing `258/256`. The prior checked-in 262-field snapshot contained four fields absent from the live schema: `data.domain`, `data.activationEvent`, `data.correlationId`, and `data.environment`. The production transport allowlist is narrowed by those four entries; the in-memory application allowlist is unchanged. The fixture now reflects the actual inventory and serializer regression tests forbid those absent columns. No dataset schema or settings are changed.
+
+The live Axiom query rejects `data.correlationId`; generation lifecycle events therefore use the existing `data.taskId` instead. `GenerationRequest.tryOnTaskId` is unique in the existing database schema, so request and attempt correlation remain possible through task ID plus attempt number. A read-only query successfully resolved all five diagnostic mapping fields (`taskId`, `externalTaskId`, `attempt`, `errorType`, `failureReason`). Existing rows do not establish that the new code has emitted these fields; post-deploy acceptance still requires naturally occurring lifecycle events.
 
 ## Axiom validation (configuration verified, then natural production events)
 Read-only live inspection of [Error monitor](https://app.axiom.co/visutry-llvw/monitors/view/G2B7V3AuSE5wIlxKFg) on 2026-11-29 confirmed: dataset `visutry-pro`, enabled Match monitor, no delay, enabled email notifier, and the sole query filter `message contains "error"` (decoded from the monitor's structured query). This is a second, independent cause of the missed alert: even an error-level event named REQUEST_FAILED does not match that text filter.
@@ -49,7 +50,7 @@ The following is a focused diagnostic query, not a replacement for unrelated sys
 | summarize count()
 ```
 
-For current pre-release visibility, the diagnostic query intentionally does not depend on level. After deployment, inspect new rows and confirm every canonical REQUEST_FAILED row has level=error; every ATTEMPT_FAILED / ATTEMPT_TIMEOUT row has level=warn. Correlate by data.taskId or data.correlationId; use clientSubmissionId for historical rows. Confirm the same task's terminal error is not duplicated and the existing error monitor evaluates it. Do not manufacture failures, incur paid generations, or send test mail in production without approval.
+For current pre-release visibility, the diagnostic query intentionally does not depend on level. After deployment, inspect new rows and confirm every canonical REQUEST_FAILED row has level=error; every ATTEMPT_FAILED / ATTEMPT_TIMEOUT row has level=warn. Correlate by data.taskId and data.attempt; resolve GenerationRequest via its unique tryOnTaskId, and use clientSubmissionId for historical rows. Confirm the same task's terminal error is not duplicated and the existing error monitor evaluates it. Do not manufacture failures, incur paid generations, or send test mail in production without approval.
 
 Provider degradation is a separate signal: count attempt failures and timeouts per provider over a five-minute window, e.g. a preliminary threshold of three, subject to traffic and baseline review. This is a count-based early warning, not an end-user failure rate. For a rate, use the ratio of failed/timeout attempts to all terminal attempts in a consistent window, with a minimum sample size. Face Analysis algorithm-only recovery remains a distinct signal and should not be mixed into Try-On attempt denominators.
 

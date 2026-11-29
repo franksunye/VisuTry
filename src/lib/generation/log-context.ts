@@ -31,6 +31,8 @@ export function compactGenerationLogContext(input: GenerationLogContext): Record
 /** Generation lifecycle events must survive the existing bounded Axiom schema.
  * Keep the domain context for local consumers, and use only established
  * production fields for correlation and the bounded failure taxonomy.
+ * taskId resolves GenerationRequest through its unique tryOnTaskId; the live
+ * saturated dataset has no data.correlationId column.
  */
 export function compactGenerationLifecycleLogContext(
   input: GenerationLogContext & { errorCode?: string | null },
@@ -38,7 +40,6 @@ export function compactGenerationLifecycleLogContext(
   return {
     ...compactGenerationLogContext(input),
     ...(input.tryOnTaskId ? { taskId: input.tryOnTaskId } : {}),
-    ...(input.requestId ? { correlationId: input.requestId } : {}),
     ...(input.providerTaskId ? { externalTaskId: input.providerTaskId } : {}),
     ...(typeof input.attemptNumber === 'number' && input.attemptNumber > 0
       ? { attempt: input.attemptNumber }
