@@ -9,7 +9,8 @@ import { DELETE as deleteFace } from '@/app/api/face-analysis/[id]/route'
 import { requireAuth } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
 import { consumerMediaProvider, consumerMediaWriteProvider, pinnedTryOnResultStorage } from '@/lib/consumer-media-reference'
-import { writeR2Media } from '@/lib/consumer-r2-media'
+import { readR2Media, writeR2Media } from '@/lib/consumer-r2-media'
+import { normalizeFaceAnalysisUpload } from '@/lib/face-analysis-upload'
 import { calculateExpiresAt } from '@/config/retention'
 import { tryOnProviderMediaInput } from '@/lib/tryon-media-loader'
 
@@ -100,6 +101,20 @@ beforeEach(() => {
 })
 
 const request = new NextRequest('http://localhost:3001/api/try-on/synthetic/media/result')
+
+it('accepts a real PNG labeled as a generic multipart attachment and reads it back from private R2', async () => {
+  const bytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2nCAAAAAASUVORK5CYII=', 'base64')
+  const form = new FormData()
+  form.set('userImage', new File([bytes], 'synthetic.png', { type: 'application/octet-stream' }))
+  const request = new Request('https://example.com/submit', { method: 'POST', body: form })
+  const upload = await normalizeFaceAnalysisUpload((await request.formData()).get('userImage'))
+  expect(upload?.type).toBe('image/png')
+  await writeR2Media(faceRef, upload!, 'face')
+  const readback = await readR2Media(faceRef, 'face')
+  expect(readback.contentType).toBe('image/png')
+  expect(Buffer.from(readback.bytes)).toEqual(bytes)
+  expect(puts).toBe(1)
+})
 
 it('uses signed S3 commands, reconciles concurrent create-only writes, and delivers the first image after authorization', async () => {
   await Promise.all([
