@@ -15,6 +15,8 @@ export const OPTIMAL_MAX_DIMENSION = 1200 // Best performance at 1200x1200
 export const OPTIMAL_QUALITY = 0.85 // 85% quality for best balance
 export const MAX_COMPRESSED_SIZE = 500 * 1024 // 500KB max after compression
 const TRANSPARENCY_SAMPLE_SIZE = 64
+// Keep enough room for geometry and multipart overhead when sending the original.
+const MAX_ORIGINAL_PHOTO_FALLBACK_SIZE = 3 * 1024 * 1024
 
 export type ImageCompressionProfile = 'user-photo' | 'item-photo'
 
@@ -23,7 +25,7 @@ interface CompressImageOptions {
 }
 
 export function validateImageFile(file: File): { valid: boolean; error?: string } {
-  if (!file) {
+  if (!file || file.size === 0) {
     return { valid: false, error: 'Please select a file' }
   }
 
@@ -85,7 +87,7 @@ export function compressImage(
 
       canvas.toBlob(
         (blob) => {
-          if (blob) {
+          if (blob && blob.size > 0) {
             const compressedFile = new File([blob], outputName, {
               type: outputType,
               lastModified: Date.now(),
@@ -101,6 +103,10 @@ export function compressImage(
             }
 
             resolve(compressedFile)
+          } else if (profile === 'user-photo' && file.size <= MAX_ORIGINAL_PHOTO_FALLBACK_SIZE && validateImageFile(file).valid) {
+            // Canvas can return a truthy Blob with zero bytes. Do not submit it.
+            // The original has already loaded successfully in this browser.
+            resolve(file)
           } else {
             reject(new Error('Image compression failed'))
           }

@@ -13,7 +13,7 @@ const mockDeductUserQuota = jest.fn()
 const mockSubmitFaceAnalysis = jest.fn()
 const mockFindTask = jest.fn()
 
-jest.mock('@vercel/functions', () => ({ waitUntil: jest.fn() }))
+jest.mock('@vercel/functions', () => ({ waitUntil: jest.fn() }), { virtual: true })
 
 jest.mock('@/lib/api-auth', () => ({
   requireAuthWithUser: (...args: unknown[]) => mockRequireAuthWithUser(...args),
@@ -63,9 +63,9 @@ const user = {
   freeTrialsUsed: 0,
 }
 
-function makeRequest(includeImage = true, protocol: string | null = 'async-v1') {
+function makeRequest(includeImage = true, protocol: string | null = 'async-v1', filenameType = 'image/jpeg', bytes = [0xff, 0xd8, 0xff, 0xe0]) {
   const formData = new FormData()
-  if (includeImage) formData.set('userImage', new File(['portrait'], 'portrait.jpg', { type: 'image/jpeg' }))
+  if (includeImage) formData.set('userImage', new File([new Uint8Array(bytes)], 'portrait.jpg', { type: filenameType }))
   formData.set('clientSubmissionId', 'submission-critical-1')
   formData.set('geometryAnalysis', JSON.stringify({ status: 'success', qualityScore: 0.94 }))
 
@@ -104,6 +104,31 @@ describe('Face Analysis submit critical invariants', () => {
       reportUnlocked: false,
     })
     mockSubmitFaceAnalysis.mockResolvedValue(completedResult())
+  })
+
+  it.each(['application/octet-stream', 'image/png', ''])('normalizes JPEG bytes with multipart type %j before submission', async (type) => {
+    mockSubmitFaceAnalysis.mockResolvedValueOnce(completedResult())
+    const original = makeRequest(true, 'async-v1', type)
+    // Serialize and parse actual multipart data, as the production route does.
+    const request = new Request('https://example.com/api/face-analysis/submit', {
+      method: 'POST',
+      headers: original.headers,
+      body: await original.formData(),
+    })
+    const response = await POST(request as unknown as NextRequest)
+    expect(response.status).toBe(200)
+    const submitted = mockSubmitFaceAnalysis.mock.calls[0][1] as File
+    expect(submitted.type).toBe('image/jpeg')
+    expect([...new Uint8Array(await submitted.arrayBuffer())]).toEqual([0xff, 0xd8, 0xff, 0xe0])
+    expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([[[]], [[0x3c, 0x73, 0x76, 0x67]]])('rejects empty or unsupported bytes before starting a task (%j)', async (bytes) => {
+    const response = await POST(makeRequest(true, 'async-v1', 'image/jpeg', bytes))
+    expect(response.status).toBe(400)
+    await expect(response.json()).resolves.toMatchObject({ code: 'INVALID_IMAGE_UPLOAD' })
+    expect(mockSubmitFaceAnalysis).not.toHaveBeenCalled()
+    expect(waitUntil).not.toHaveBeenCalled()
   })
 
   it('returns the auth response before touching quota, AI, or billing state', async () => {

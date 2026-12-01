@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { getRequestContext, getRequestLanguageContext, logger } from '@/lib/logger'
 import { checkUserQuota, getNextQuotaSource } from '@/lib/quota'
 import { serializeFaceAnalysisTask, submitFaceAnalysis } from '@/lib/face-analysis-service'
+import { normalizeFaceAnalysisUpload } from '@/lib/face-analysis-upload'
 import { normalizeGeometryAnalysis } from '@/lib/face-landmark-metrics'
 import { isValidLocale } from '@/i18n'
 import { withFunctionObservation } from '@/lib/function-observability'
@@ -53,7 +54,7 @@ async function postHandler(request: NextRequest) {
     }
 
     const formData = await request.formData()
-    const userImageFile = formData.get('userImage') as File | null
+    const rawUserImage = formData.get('userImage')
     const clientSubmissionId = (formData.get('clientSubmissionId') as string) || undefined
     const rawSiteLocale = formData.get('siteLocale')
     const siteLocale = typeof rawSiteLocale === 'string' && isValidLocale(rawSiteLocale)
@@ -64,11 +65,20 @@ async function postHandler(request: NextRequest) {
       ? normalizeGeometryAnalysis(safeParseJson(rawGeometry))
       : null
 
-    if (!userImageFile) {
+    if (!rawUserImage) {
       return NextResponse.json(
         { success: false, error: 'User image is required' },
         { status: 400 }
       )
+    }
+
+    const userImageFile = await normalizeFaceAnalysisUpload(rawUserImage)
+    if (!userImageFile) {
+      return NextResponse.json({
+        success: false,
+        code: 'INVALID_IMAGE_UPLOAD',
+        error: 'Please upload a non-empty JPEG, PNG or WebP image.',
+      }, { status: 400, headers: { 'Cache-Control': 'private, no-store' } })
     }
 
     logger.info('face-analysis', 'Submit request received', {
