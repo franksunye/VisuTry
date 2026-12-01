@@ -119,7 +119,9 @@
       "includedCreditNote": "Utilise votre crédit d’analyse inclus"
     },
     "loading": {
-      "message": "L'IA analyse la forme et les traits de votre visage..."
+      "message": "L'IA analyse la forme et les traits de votre visage...",
+      "pendingRecovery": "Votre analyse est enregistrée. Vérifiez son état pour retrouver le même rapport sans lancer une nouvelle analyse.",
+      "checkStatus": "Vérifier l’état de l’analyse"
     },
     "empty": {
       "title": "Votre analyse apparaîtra ici",

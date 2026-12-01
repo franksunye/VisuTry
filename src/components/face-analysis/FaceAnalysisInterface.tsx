@@ -24,6 +24,35 @@ import { cn } from '@/utils/cn'
 
 type Step = 'photo' | 'analysis' | 'report' | 'analyzing'
 
+const TASK_POLL_INTERVAL_MS = 2_000
+const TASK_POLL_BUDGET_MS = 330_000
+const TASK_LOOKUP_TIMEOUT_MS = 10_000
+const MAX_CONSECUTIVE_LOOKUP_FAILURES = 3
+
+function isPendingTask(task: FaceAnalysisTaskResponse) {
+  return task.status === 'processing' || task.status === 'pending'
+}
+
+async function readTask(taskId: string, signal?: AbortSignal) {
+  const timeoutController = signal ? undefined : new AbortController()
+  const timeout = timeoutController
+    ? setTimeout(() => timeoutController.abort(), TASK_LOOKUP_TIMEOUT_MS)
+    : undefined
+  try {
+    const response = await fetch(`/api/face-analysis/${encodeURIComponent(taskId)}`, {
+      cache: 'no-store',
+      signal: signal ?? timeoutController?.signal,
+    })
+    const json = await response.json()
+    if (!json.success || json.data?.id !== taskId) {
+      throw new Error(json.error || 'Unable to retrieve this analysis')
+    }
+    return json as { success: true; data: FaceAnalysisTaskResponse }
+  } finally {
+    clearTimeout(timeout)
+  }
+}
+
 const REPORT_NAV_ITEMS = [
   { label: 'Overview', href: '#overview' },
   { label: 'Face Analysis', href: '#face-analysis-details' },
@@ -44,7 +73,19 @@ export function FaceAnalysisInterface() {
   const [isRestoringTask, setIsRestoringTask] = useState(false)
   const [isUnlocking, setIsUnlocking] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [pollingTaskId, setPollingTaskId] = useState<string | null>(null)
+  const [pollingRun, setPollingRun] = useState(0)
+  const [recoverableTaskId, setRecoverableTaskId] = useState<string | null>(null)
   const submitInFlightRef = useRef(false)
+  const mountedRef = useRef(true)
+  const completedEventsRef = useRef(new Set<string>())
+  const syncedTasksRef = useRef(new Set<string>())
+  const pollingDeadlineRef = useRef(0)
+  const analysisContextRef = useRef<{
+    taskId?: string
+    startedAt: number
+    userType: ReturnType<typeof getUserType>
+  } | null>(null)
   const handledQueryRef = useRef<string | null>(null)
   const handledPhotoHandoffRef = useRef<string | null>(null)
   // React StrictMode and session refresh can re-run the effect while an
@@ -72,25 +113,193 @@ export function FaceAnalysisInterface() {
   )
   const isCompleted = task?.status === 'completed' && !isProcessing
 
+  const rememberTask = useCallback((taskId: string) => {
+    // Save the durable task as soon as submission is accepted. Reloading this
+    // URL resumes reads of the same task instead of submitting another AI call.
+    const nextUrl = new URL(window.location.href)
+    nextUrl.searchParams.set('taskId', taskId)
+    nextUrl.searchParams.delete('unlock')
+    handledQueryRef.current = `${taskId}:`
+    window.history.replaceState(null, '', nextUrl.toString())
+  }, [])
+
+  const finishTask = useCallback(async (
+    completedTask: FaceAnalysisTaskResponse,
+    options: { syncSession: boolean; trackCompletion: boolean },
+  ) => {
+    if (!mountedRef.current) return
+    setTask({
+      ...completedTask,
+      createdAt: completedTask.createdAt || new Date().toISOString(),
+      progress: 100,
+    })
+    setPollingTaskId(null)
+    setRecoverableTaskId(null)
+    setIsProcessing(false)
+    setCurrentStep('report')
+    setError(null)
+    submitInFlightRef.current = false
+    rememberTask(completedTask.id)
+
+    const context = analysisContextRef.current
+    if (options.trackCompletion && context?.taskId === completedTask.id
+      && !completedEventsRef.current.has(completedTask.id)) {
+      completedEventsRef.current.add(completedTask.id)
+      analytics.trackFaceAnalysisComplete(
+        completedTask.basicResult?.faceShape || 'unknown',
+        completedTask.basicResult?.confidence ?? 0,
+        Math.max(0, Date.now() - context.startedAt),
+        context.userType,
+      )
+    }
+
+    if (options.syncSession && !syncedTasksRef.current.has(completedTask.id)) {
+      syncedTasksRef.current.add(completedTask.id)
+      // A session refresh failure must not discard an already-saved report or
+      // turn it into another paid submission. A later session refresh can retry.
+      try { await update() } catch { /* The completed report remains available. */ }
+    }
+  }, [rememberTask, update])
+
+  const startTaskPolling = useCallback((taskId: string, pendingTask?: FaceAnalysisTaskResponse) => {
+    if (pendingTask) setTask(pendingTask)
+    if (analysisContextRef.current?.taskId !== taskId) {
+      const createdAt = pendingTask?.createdAt ? Date.parse(pendingTask.createdAt) : NaN
+      analysisContextRef.current = {
+        taskId,
+        startedAt: Number.isFinite(createdAt) ? createdAt : Date.now(),
+        userType,
+      }
+    }
+    // This guard stays held while polling is paused too. Only explicitly
+    // selecting a new photo or reaching a terminal task enables a new POST.
+    submitInFlightRef.current = true
+    setRecoverableTaskId(taskId)
+    pollingDeadlineRef.current = Date.now() + TASK_POLL_BUDGET_MS
+    setPollingTaskId(taskId)
+    setPollingRun((run) => run + 1)
+    setIsProcessing(true)
+    setCurrentStep('analyzing')
+    setError(null)
+    rememberTask(taskId)
+  }, [rememberTask, userType])
+
   const refreshTask = useCallback(
     async (taskId: string, options?: { syncSession?: boolean }) => {
-      const response = await fetch(`/api/face-analysis/${taskId}`)
-      const json = await response.json()
-      if (json.success) {
+      const json = await readTask(taskId)
+      if (!mountedRef.current) return json
+      if (json.data.status === 'completed') {
+        await finishTask(json.data, { syncSession: options?.syncSession ?? false, trackCompletion: false })
+      } else if (isPendingTask(json.data)) {
+        startTaskPolling(taskId, json.data)
+      } else {
         setTask(json.data)
-        if (json.data.status === 'completed') {
-          setCurrentStep('report')
-          if (options?.syncSession) {
-            await update()
-          }
-        }
+        setIsProcessing(false)
+        setPollingTaskId(null)
+        setRecoverableTaskId(null)
       }
       return json
     },
-    [update]
+    [finishTask, startTaskPolling]
   )
 
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      submitInFlightRef.current = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!pollingTaskId) return
+    let stopped = false
+    let inFlight = false
+    let failures = 0
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let requestTimer: ReturnType<typeof setTimeout> | undefined
+    let controller: AbortController | undefined
+    const deadlineAt = pollingDeadlineRef.current
+
+    const pause = () => {
+      stopped = true
+      setPollingTaskId(null)
+      setIsProcessing(false)
+      setCurrentStep('analysis')
+      // Keep recoverableTaskId and the submission guard: a failed lookup says
+      // nothing about the provider outcome, so recovery must remain GET-only.
+    }
+
+    const schedule = (delay = TASK_POLL_INTERVAL_MS) => {
+      if (!stopped) timer = setTimeout(poll, delay)
+    }
+
+    const poll = async () => {
+      if (stopped || inFlight) return
+      if (Date.now() >= deadlineAt) { pause(); return }
+      if (document.visibilityState === 'hidden') { schedule(); return }
+      inFlight = true
+      controller = new AbortController()
+      requestTimer = setTimeout(() => controller?.abort(), TASK_LOOKUP_TIMEOUT_MS)
+      try {
+        const { data: currentTask } = await readTask(pollingTaskId, controller.signal)
+        if (stopped) return
+        failures = 0
+        if (currentTask.status === 'completed') {
+          stopped = true
+          await finishTask(currentTask, { syncSession: true, trackCompletion: true })
+        } else if (currentTask.status === 'failed') {
+          stopped = true
+          setTask(currentTask)
+          setPollingTaskId(null)
+          setRecoverableTaskId(null)
+          setIsProcessing(false)
+          setCurrentStep('analysis')
+          submitInFlightRef.current = false
+          const message = currentTask.errorMessage || 'Face analysis failed'
+          setError(message)
+          analytics.trackFaceAnalysisFailed(message, analysisContextRef.current?.userType ?? userType)
+        } else {
+          setTask(currentTask)
+          schedule()
+        }
+      } catch {
+        if (stopped) return
+        failures += 1
+        if (failures >= MAX_CONSECUTIVE_LOOKUP_FAILURES || Date.now() >= deadlineAt) {
+          pause()
+        } else {
+          schedule(TASK_POLL_INTERVAL_MS * failures)
+        }
+      } finally {
+        clearTimeout(requestTimer)
+        controller = undefined
+        inFlight = false
+      }
+    }
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && !stopped && !inFlight) {
+        clearTimeout(timer)
+        void poll()
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    void poll()
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+      clearTimeout(requestTimer)
+      controller?.abort()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  }, [pollingTaskId, pollingRun, finishTask, userType])
+
   const handleAnalyze = async () => {
+    if (recoverableTaskId) {
+      startTaskPolling(recoverableTaskId)
+      return
+    }
     if (!userImage || submitInFlightRef.current || !hasQuota) return
 
     if (isCompleted) {
@@ -105,10 +314,13 @@ export function FaceAnalysisInterface() {
     setCurrentStep('analyzing')
 
     const startTime = Date.now()
+    analysisContextRef.current = { startedAt: startTime, userType }
+    let acceptedPendingTask = false
     analytics.trackFaceAnalysisStart(userType, remainingTrials)
 
     try {
       const geometry = await analyzeFaceGeometryFromFile(userImage.file)
+      if (!mountedRef.current) return
       const formData = new FormData()
       formData.append('userImage', userImage.file)
       formData.append('clientSubmissionId', crypto.randomUUID())
@@ -117,51 +329,39 @@ export function FaceAnalysisInterface() {
 
       const response = await fetch('/api/face-analysis/submit', {
         method: 'POST',
+        headers: { 'x-visutry-face-analysis-protocol': 'async-v1' },
         body: formData,
       })
       const json = await response.json()
+      if (!mountedRef.current) return
 
       if (!json.success) {
         throw new Error(json.error || 'Failed to start analysis')
       }
 
       if (json.data.status === 'completed' && json.data.task) {
-        const completedTask = {
-          ...json.data.task,
-          createdAt: json.data.task.createdAt || new Date().toISOString(),
-          progress: 100,
-        }
-        setTask({
-          ...completedTask,
-        })
-        setIsProcessing(false)
-        setCurrentStep('report')
-        const nextUrl = new URL(window.location.href)
-        nextUrl.searchParams.set('taskId', completedTask.id)
-        nextUrl.searchParams.delete('unlock')
-        window.history.replaceState(null, '', nextUrl.toString())
-        await update()
+        analysisContextRef.current = { taskId: json.data.task.id, startedAt: startTime, userType }
+        await finishTask(json.data.task, { syncSession: true, trackCompletion: true })
+        return
+      }
 
-        const shape = json.data.task.basicResult?.faceShape || 'unknown'
-        const confidence = json.data.task.basicResult?.confidence ?? 0
-        analytics.trackFaceAnalysisComplete(
-          shape,
-          confidence,
-          Date.now() - startTime,
-          userType
-        )
+      if (json.data.status === 'processing' && json.data.task?.id === json.data.taskId) {
+        analysisContextRef.current = { taskId: json.data.taskId, startedAt: startTime, userType }
+        acceptedPendingTask = true
+        startTaskPolling(json.data.taskId, json.data.task)
         return
       }
 
       throw new Error('Unexpected analysis response')
     } catch (err) {
+      if (!mountedRef.current) return
       const message = err instanceof Error ? err.message : 'Failed to start analysis'
       analytics.trackFaceAnalysisFailed(message, userType)
       setError(message)
       setIsProcessing(false)
       setCurrentStep('analysis')
     } finally {
-      submitInFlightRef.current = false
+      if (!acceptedPendingTask) submitInFlightRef.current = false
     }
   }
 
@@ -292,13 +492,28 @@ export function FaceAnalysisInterface() {
             analytics.trackFaceAnalysisUnlockSuccess(taskId)
           }
         })
-        .finally(() => setIsRestoringTask(false))
+        .catch(() => {
+          if (!mountedRef.current) return
+          setRecoverableTaskId(taskId)
+          submitInFlightRef.current = true
+        })
+        .finally(() => {
+          if (mountedRef.current) setIsRestoringTask(false)
+        })
       return
     }
 
     if (!unlock) {
       setIsRestoringTask(true)
-      refreshTask(taskId, { syncSession: false }).finally(() => setIsRestoringTask(false))
+      refreshTask(taskId, { syncSession: false })
+        .catch(() => {
+          if (!mountedRef.current) return
+          setRecoverableTaskId(taskId)
+          submitInFlightRef.current = true
+        })
+        .finally(() => {
+          if (mountedRef.current) setIsRestoringTask(false)
+        })
     }
   }, [searchParams, refreshTask])
 
@@ -306,7 +521,7 @@ export function FaceAnalysisInterface() {
     currentStep === 'analyzing' ? 'analyzing' : currentStep === 'report' ? 'report' : currentStep
 
   const hasResult = !isProcessing && task?.status === 'completed' && !!task.basicResult
-  const hideEmptyResultOnMobile = !userImage && !isProcessing && !isRestoringTask && !task
+  const hideEmptyResultOnMobile = !userImage && !isProcessing && !isRestoringTask && !task && !recoverableTaskId
 
   return (
     <div className={FACE_ANALYSIS_LAYOUT.container}>
@@ -361,6 +576,16 @@ export function FaceAnalysisInterface() {
                     setCurrentStep('analysis')
                     setTask(null)
                     setError(null)
+                    setPollingTaskId(null)
+                    setRecoverableTaskId(null)
+                    setIsProcessing(false)
+                    submitInFlightRef.current = false
+                    analysisContextRef.current = null
+                    const nextUrl = new URL(window.location.href)
+                    nextUrl.searchParams.delete('taskId')
+                    nextUrl.searchParams.delete('unlock')
+                    handledQueryRef.current = null
+                    window.history.replaceState(null, '', nextUrl.toString())
                   }}
                   onImageRemove={() => {
                     if (handoffPreviewUrlRef.current) {
@@ -370,6 +595,16 @@ export function FaceAnalysisInterface() {
                     setUserImage(null)
                     setCurrentStep('photo')
                     setTask(null)
+                    setPollingTaskId(null)
+                    setRecoverableTaskId(null)
+                    setIsProcessing(false)
+                    submitInFlightRef.current = false
+                    analysisContextRef.current = null
+                    const nextUrl = new URL(window.location.href)
+                    nextUrl.searchParams.delete('taskId')
+                    nextUrl.searchParams.delete('unlock')
+                    handledQueryRef.current = null
+                    window.history.replaceState(null, '', nextUrl.toString())
                   }}
                   currentImage={userImage?.preview}
                   label={t('upload.label')}
@@ -389,11 +624,11 @@ export function FaceAnalysisInterface() {
                   {t('analyze.title')}
                 </h3>
                 <p className="mb-3 text-sm text-gray-600 sm:mb-4">{t('analyze.description')}</p>
-                {hasQuota ? (
+                {hasQuota || recoverableTaskId ? (
                   <button
                     type="button"
                     onClick={handleAnalyze}
-                    disabled={!userImage || isProcessing}
+                    disabled={(!userImage && !recoverableTaskId) || isProcessing}
                     className={cn(FACE_ANALYSIS_LAYOUT.primaryButton, 'w-full')}
                   >
                     {isProcessing ? (
@@ -404,7 +639,9 @@ export function FaceAnalysisInterface() {
                     ) : (
                       <>
                         <ScanFace className="mr-2 h-4 w-4" />
-                        {isCompleted ? t('analyze.again') : t('analyze.button')}
+                        {recoverableTaskId
+                          ? t('loading.checkStatus')
+                          : isCompleted ? t('analyze.again') : t('analyze.button')}
                       </>
                     )}
                   </button>
@@ -417,14 +654,14 @@ export function FaceAnalysisInterface() {
                     {t('footer.getCredits')}
                   </Link>
                 )}
-                <p className="mt-3 flex items-center gap-1 text-xs text-gray-500">
+                {!recoverableTaskId && <p className="mt-3 flex items-center gap-1 text-xs text-gray-500">
                   <HelpCircle className="h-3.5 w-3.5 shrink-0" />
                   {hasQuota
                     ? willUseIncludedAnalysisCredit
                       ? t('analyze.includedCreditNote')
                       : t('analyze.creditNote', { count: FACE_ANALYSIS_CREDIT_COST })
                     : t('footer.noCredits')}
-                </p>
+                </p>}
               </div>
             </>
           )}
@@ -443,6 +680,12 @@ export function FaceAnalysisInterface() {
               <LoadingState message={isRestoringTask ? 'Restoring your report...' : t('loading.message')} />
             )}
 
+            {!isProcessing && !isRestoringTask && recoverableTaskId && (
+              <div role="status" className="flex h-full flex-col items-center justify-center p-6 text-center">
+                <p className="text-sm text-gray-700">{t('loading.pendingRecovery')}</p>
+              </div>
+            )}
+
             {hasResult && task.basicResult && (
               <FaceAnalysisResult
                 task={task}
@@ -453,7 +696,7 @@ export function FaceAnalysisInterface() {
               />
             )}
 
-            {!isProcessing && !isRestoringTask && !task && (
+            {!isProcessing && !isRestoringTask && !task && !recoverableTaskId && (
               <div className="flex h-full flex-col items-center justify-center p-2 text-center sm:p-6">
                 <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 sm:mb-4 sm:h-20 sm:w-20">
                   <Sparkles className="h-5 w-5 text-gray-400 sm:h-10 sm:w-10" />

@@ -119,7 +119,9 @@
       "includedCreditNote": "Verwendet dein enthaltenes Analyse-Guthaben"
     },
     "loading": {
-      "message": "KI analysiert Ihre Gesichtsform und Merkmale..."
+      "message": "KI analysiert Ihre Gesichtsform und Merkmale...",
+      "pendingRecovery": "Ihre Analyse ist gespeichert. Prüfen Sie den Status, um denselben Bericht abzurufen, ohne eine neue Analyse zu starten.",
+      "checkStatus": "Analysestatus prüfen"
     },
     "empty": {
       "title": "Ihre Analyse erscheint hier",

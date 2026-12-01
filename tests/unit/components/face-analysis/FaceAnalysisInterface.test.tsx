@@ -142,7 +142,7 @@ describe('FaceAnalysisInterface continuation recovery', () => {
       render(<FaceAnalysisInterface />)
     })
 
-    expect(global.fetch).toHaveBeenCalledWith('/api/face-analysis/task-1')
+    expect(global.fetch).toHaveBeenCalledWith('/api/face-analysis/task-1', expect.objectContaining({ cache: 'no-store' }))
     expect(analytics.trackFaceAnalysisUnlockSuccess).not.toHaveBeenCalled()
     expect(window.location.search).toBe('?taskId=task-1')
   })

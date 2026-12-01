@@ -99,6 +99,81 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
+test('@critical @revenue-critical @task-recovery restores a processing analysis after reload without another submission', async ({ page }, testInfo) => {
+  const requests: Array<{ method: string; path: string; afterReload: boolean }> = []
+  let afterReload = false
+  let completeTask = false
+  let sessionUpdates = 0
+  const processingTask = {
+    ...taskFixture,
+    data: {
+      ...taskFixture.data,
+      status: 'processing',
+      detectedShape: null,
+      confidence: null,
+      basicResult: null,
+      lockedTeaser: null,
+      progress: 25,
+    },
+  }
+
+  // Mock every Face Analysis request, including any unintended submission:
+  // this regression must never start an AI call or write a real task.
+  await page.route('**/api/face-analysis/**', async (route) => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname
+    requests.push({ method: request.method(), path, afterReload })
+    if (request.method() !== 'GET' || path !== `/api/face-analysis/${TASK_ID}`) {
+      await route.fulfill({ status: 405, json: { success: false, error: 'Unexpected analysis request in recovery test' } })
+      return
+    }
+    await route.fulfill({ status: 200, json: completeTask ? taskFixture : processingTask })
+  })
+  await page.route('**/api/auth/csrf', async (route) => {
+    await route.fulfill({ status: 200, json: { csrfToken: 'e2e-task-recovery-csrf' } })
+  })
+  await page.route('**/api/auth/session', async (route) => {
+    if (route.request().method() === 'POST') sessionUpdates += 1
+    await route.fulfill({ status: 200, json: sessionFixture })
+  })
+
+  const taskUrl = `/en/face-analysis?taskId=${TASK_ID}`
+  const analyzingButton = page.getByRole('button', { name: 'Analyzing...', exact: true })
+  const reportHeading = page.getByRole('heading', { name: 'Your AI Face Shape Report', exact: true })
+
+  await page.goto(taskUrl, { waitUntil: 'domcontentloaded' })
+  // The first GET restores the saved task; the next one proves polling started.
+  await expect.poll(() => requests.length).toBeGreaterThanOrEqual(2)
+  await expect(analyzingButton).toBeVisible()
+  await expect(analyzingButton).toBeDisabled()
+  await expect(reportHeading).toHaveCount(0)
+  expect(sessionUpdates).toBe(0)
+  expect(new URL(page.url()).searchParams.get('taskId')).toBe(TASK_ID)
+
+  afterReload = true
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await expect.poll(() => requests.filter((request) => request.afterReload).length).toBeGreaterThanOrEqual(2)
+  await expect(analyzingButton).toBeVisible()
+  await expect(analyzingButton).toBeDisabled()
+  await expect(reportHeading).toHaveCount(0)
+  expect(new URL(page.url()).searchParams.get('taskId')).toBe(TASK_ID)
+  await page.screenshot({ path: testInfo.outputPath('processing-task-after-reload.png') })
+
+  completeTask = true
+  await expect(reportHeading).toBeVisible()
+  await expect(page.getByRole('link', { name: /Unlock This Report/ })).toBeVisible()
+  await expect(analyzingButton).toHaveCount(0)
+  await expect.poll(() => sessionUpdates).toBe(1)
+  expect(new URL(page.url()).searchParams.get('taskId')).toBe(TASK_ID)
+  expect(requests.length).toBeGreaterThanOrEqual(5)
+  expect(requests.every((request) => request.method === 'GET' && request.path === `/api/face-analysis/${TASK_ID}`)).toBe(true)
+  await page.screenshot({ path: testInfo.outputPath('recovered-task-report.png') })
+  await testInfo.attach('task-recovery-requests', {
+    body: JSON.stringify({ requests, sessionUpdates }, null, 2),
+    contentType: 'application/json',
+  })
+})
+
 test('@critical @revenue-critical real locked report CTA opens paywall and starts checkout', async ({ page }, testInfo) => {
   let createSessionBody: Record<string, unknown> | null = null
   let createSessionCount = 0

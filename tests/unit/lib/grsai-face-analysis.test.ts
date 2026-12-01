@@ -125,16 +125,16 @@ describe('analyzeFaceWithGrsAi', () => {
     expect(global.fetch).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps the 55-second chat budget inside the 60-second route limit', () => {
+  it('keeps the unchanged 55-second GrsAi budget within the background route limit', () => {
     const providerSource = readFileSync(join(process.cwd(), 'src/lib/grsai-face-analysis.ts'), 'utf8')
     const routeSource = readFileSync(join(process.cwd(), 'src/app/api/face-analysis/submit/route.ts'), 'utf8')
     const providerBudget = providerSource.match(/const CHAT_API_TOTAL_BUDGET_MS\s*=\s*([\d_]+)/)?.[1]
     const routeBudget = routeSource.match(/export const maxDuration\s*=\s*([\d_]+)/)?.[1]
 
     expect(Number(providerBudget?.split('_').join(''))).toBe(55_000)
-    expect(Number(routeBudget?.split('_').join(''))).toBe(60)
+    expect(Number(routeBudget?.split('_').join(''))).toBe(300)
     expect(Number(routeBudget?.split('_').join('')) * 1_000 - Number(providerBudget?.split('_').join('')))
-      .toBe(5_000)
+      .toBeGreaterThanOrEqual(5_000)
   })
 
   it('fails normally when the single rix_api_error retry is exhausted', async () => {

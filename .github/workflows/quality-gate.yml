@@ -99,6 +99,9 @@ jobs:
       - name: Apply canonical migration history to disposable PostgreSQL
         run: npx prisma migrate deploy
 
+      - name: Verify Face Analysis atomic completion and quota settlement
+        run: APP_ENV=local npx tsx scripts/face-analysis-completion-postgres-contract.ts
+
       - name: Run Sponsored PostgreSQL smoke
         run: npx tsx scripts/sponsored-postgres-smoke.ts
 
