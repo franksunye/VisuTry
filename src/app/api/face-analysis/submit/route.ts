@@ -1,23 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { waitUntil } from '@vercel/functions'
 import { requireAuthWithUser } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
 import { getRequestContext, getRequestLanguageContext, logger } from '@/lib/logger'
-import { checkUserQuota, deductUserQuota, getNextQuotaSource } from '@/lib/quota'
+import { checkUserQuota, getNextQuotaSource } from '@/lib/quota'
 import { serializeFaceAnalysisTask, submitFaceAnalysis } from '@/lib/face-analysis-service'
 import { normalizeGeometryAnalysis } from '@/lib/face-landmark-metrics'
 import { isValidLocale } from '@/i18n'
 import { withFunctionObservation } from '@/lib/function-observability'
+import { FACE_ANALYSIS_REQUEST_BUDGET_MS } from '@/config/face-analysis-runtime'
 
 export const dynamic = 'force-dynamic'
-export const maxDuration = 60
+export const maxDuration = 300
 
 async function postHandler(request: NextRequest) {
+  // Count auth, upload parsing, and task setup against the same AI deadline.
+  // The remaining function time is reserved for persistence and quota handling.
+  const deadlineAt = Date.now() + FACE_ANALYSIS_REQUEST_BUDGET_MS
   const ctx = getRequestContext(request)
   const languageContext = getRequestLanguageContext(request)
   try {
     const auth = await requireAuthWithUser()
     if (!auth.ok) return auth.response
     const user = auth.user
+
+    // An older cached page cannot recover a 202 task by polling. Reject it
+    // before uploads or task creation so a retry cannot dispatch paid AI work.
+    if (request.headers.get('x-visutry-face-analysis-protocol') !== 'async-v1') {
+      return NextResponse.json({
+        success: false,
+        code: 'CLIENT_UPDATE_REQUIRED',
+        error: 'Please refresh this page before starting a new analysis.',
+      }, { status: 409, headers: { 'Cache-Control': 'private, no-store' } })
+    }
 
     const quotaCheck = checkUserQuota(user)
     if (!quotaCheck.allowed) {
@@ -66,33 +81,77 @@ async function postHandler(request: NextRequest) {
       ...(siteLocale ? { site_locale: siteLocale } : {}),
     }, languageContext)
 
-    const result = await submitFaceAnalysis(user, userImageFile, {
-      clientSubmissionId,
-      reportUnlocked: quotaSource !== 'free_trial',
-      geometry,
-    })
+    let respond!: (response: Response) => void
+    const responsePromise = new Promise<Response>((resolve) => { respond = resolve })
 
-    if (result.status === 'completed') {
-      await deductUserQuota(user.id, ctx)
-      logger.info('face-analysis', 'Face analysis submit completed', {
-        userId: user.id,
-        taskId: result.taskId,
-        quotaSource,
-        reportUnlocked: result.reportUnlocked,
-        detectedShape: result.basicResult?.faceShape,
-        ...(siteLocale ? { site_locale: siteLocale } : {}),
-      }, languageContext)
-    }
+    // Acknowledge the persisted task before waiting on the AI. This keeps CDN
+    // request timeouts independent of provider latency. waitUntil holds this
+    // one operation alive after the 202 response; GET polling only reads it.
+    const workPromise = (async () => {
+      try {
+        const result = await submitFaceAnalysis(user, userImageFile, {
+          clientSubmissionId,
+          reportUnlocked: quotaSource !== 'free_trial',
+          geometry,
+          deadlineAt,
+          quotaContext: ctx,
+          onTaskCreated: (task) => {
+            respond(NextResponse.json({
+              success: true,
+              data: { taskId: task.id, status: 'processing', task },
+            }, { status: 202, headers: { 'Cache-Control': 'private, no-store' } }))
+          },
+        })
 
-    const task = await prisma.faceAnalysisTask.findUnique({ where: { id: result.taskId } })
+        // Result persistence and quota settlement already committed atomically.
+        // Never debit again here: polling may already observe this completion.
+        const quotaConsumed = result.quotaConsumed
+        if (result.status === 'completed') {
+          try {
+            logger.info('face-analysis', quotaConsumed
+              ? 'Face analysis submit completed'
+              : 'Face analysis completed without quota deduction', {
+              userId: user.id,
+              taskId: result.taskId,
+              quotaSource: result.quotaSource,
+              resultStatus: result.analysisSource,
+              usageSettled: quotaConsumed,
+              reportUnlocked: result.reportUnlocked,
+              detectedShape: result.basicResult?.faceShape,
+              ...(siteLocale ? { site_locale: siteLocale } : {}),
+            }, languageContext)
+          } catch { /* A logging failure cannot undo an already-settled report. */ }
+        }
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        ...result,
-        task: task ? serializeFaceAnalysisTask(task) : undefined,
-      },
-    })
+        const task = await prisma.faceAnalysisTask.findUnique({ where: { id: result.taskId } })
+
+        // Fast synchronous callers and test adapters can complete without the
+        // creation callback. Once 202 was sent this resolve is intentionally inert.
+        respond(NextResponse.json({
+          success: true,
+          data: {
+            ...result,
+            quotaConsumed,
+            task: task ? serializeFaceAnalysisTask(task) : undefined,
+          },
+        }))
+      } catch (error) {
+        try {
+          logger.error('face-analysis', 'Submit API error', error as Error, {
+            userId: user.id,
+            clientSubmissionId,
+          }, ctx)
+        } catch { /* Always settle the response and background work Promise. */ }
+        // Service failures after task admission are persisted as FAILED and
+        // observed by polling. Before admission preserve the normal HTTP error.
+        respond(NextResponse.json({
+          success: false,
+          error: error instanceof Error ? error.message : 'Internal server error',
+        }, { status: 500 }))
+      }
+    })()
+    waitUntil(workPromise)
+    return responsePromise
   } catch (error) {
     logger.error('face-analysis', 'Submit API error', error as Error, ctx)
     return NextResponse.json(

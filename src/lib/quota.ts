@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { QUOTA_CONFIG } from "@/config/pricing"
-import { Prisma, TaskStatus, User } from "@prisma/client"
+import { FaceAnalysisTask, Prisma, TaskStatus, User } from "@prisma/client"
 import { logger } from "@/lib/logger"
 import { revalidateTag } from "next/cache"
 
@@ -15,6 +15,26 @@ export interface TryOnQuotaSettlementResult {
   settled: boolean
   alreadySettled: boolean
   source: QuotaSource | null
+}
+
+export interface FaceAnalysisCompletionInput {
+  taskId: string
+  userId: string
+  analysisSource: "ai-assisted" | "algorithm-only"
+  detectedShape: string
+  confidence: number
+  basicResult: Prisma.InputJsonValue
+  fullResult: Prisma.InputJsonValue
+  reportUnlocked: boolean
+  metadata: Prisma.InputJsonObject
+}
+
+export interface FaceAnalysisCompletionResult {
+  task: FaceAnalysisTask
+  analysisSource: "ai-assisted" | "algorithm-only"
+  quotaConsumed: boolean
+  quotaSource: QuotaSource | null
+  alreadyCompleted: boolean
 }
 
 export function getRemainingQuotaCount(user: User): number {
@@ -179,6 +199,117 @@ export async function deductUserQuota(userId: string, ctx?: unknown): Promise<vo
   const result = await applyQuotaDeduction(prisma, userId)
   logQuotaDeduction(userId, result, ctx)
   revalidateTag(`user-${userId}`)
+}
+
+/**
+ * Publish a Face Analysis result and settle its quota in one short transaction.
+ * No AI/provider work belongs in this transaction. PROCESSING -> COMPLETED is
+ * the settlement claim, so retries or concurrent completion of the same task
+ * cannot charge twice. Failed transactions expose neither the report nor a debit.
+ */
+export async function completeFaceAnalysisTask(
+  input: FaceAnalysisCompletionInput,
+  ctx?: unknown,
+): Promise<FaceAnalysisCompletionResult> {
+  const maxAttempts = 3
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    let transactionResult: FaceAnalysisCompletionResult & { deduction: QuotaDeductionResult | null }
+    try {
+      transactionResult = await prisma.$transaction(async (tx) => {
+        const claim = await tx.faceAnalysisTask.updateMany({
+          where: { id: input.taskId, userId: input.userId, status: TaskStatus.PROCESSING },
+          data: {
+            status: TaskStatus.COMPLETED,
+            detectedShape: input.detectedShape,
+            confidence: input.confidence,
+            basicResult: input.basicResult,
+            fullResult: input.fullResult,
+            reportUnlocked: input.reportUnlocked,
+            errorMessage: null,
+          },
+        })
+
+        if (claim.count === 0) {
+          const task = await tx.faceAnalysisTask.findUnique({ where: { id: input.taskId } })
+          if (!task || task.userId !== input.userId) {
+            throw new Error("Face Analysis task not found for completion")
+          }
+          if (task.status !== TaskStatus.COMPLETED) {
+            throw new Error("Face Analysis task is not processing")
+          }
+          // An existing completed task is immutable here, including legacy
+          // results without settlement metadata. Never charge those retroactively.
+          const metadata = task.metadata && typeof task.metadata === "object" && !Array.isArray(task.metadata)
+            ? task.metadata as Record<string, unknown>
+            : {}
+          const quotaSource = ["credit", "free_trial", "subscription"].includes(String(metadata.quotaSource))
+            ? metadata.quotaSource as QuotaSource
+            : null
+          return {
+            task,
+            analysisSource: metadata.analysisSource === "algorithm-only" ? "algorithm-only" as const : "ai-assisted" as const,
+            quotaConsumed: metadata.quotaConsumed === true,
+            quotaSource,
+            alreadyCompleted: true,
+            deduction: null,
+          }
+        }
+
+        const deduction = input.analysisSource === "ai-assisted"
+          ? await applyQuotaDeduction(tx, input.userId)
+          : null
+        if (input.analysisSource === "ai-assisted" && !deduction?.source) {
+          // Another task may have consumed the last unit while AI was running.
+          // Roll back the result claim rather than publish an unsettled success.
+          throw new Error("No remaining quota for Face Analysis completion")
+        }
+        const quotaConsumed = deduction?.source != null
+        const task = await tx.faceAnalysisTask.update({
+          where: { id: input.taskId },
+          data: {
+            reportUnlocked: deduction ? deduction.source !== "free_trial" : input.reportUnlocked,
+            metadata: {
+              ...input.metadata,
+              analysisSource: input.analysisSource,
+              quotaConsumed,
+              quotaSource: deduction?.source ?? null,
+              quotaSettledAt: new Date().toISOString(),
+            },
+          },
+        })
+        return {
+          task,
+          analysisSource: input.analysisSource,
+          quotaConsumed,
+          quotaSource: deduction?.source ?? null,
+          alreadyCompleted: false,
+          deduction,
+        }
+      }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable })
+    } catch (error) {
+      const isWriteConflict = (error as { code?: string })?.code === "P2034"
+      if (!isWriteConflict || attempt === maxAttempts) throw error
+      // Only a rolled-back database transaction is retried, never the AI call.
+      continue
+    }
+
+    // These side effects occur after commit and must not turn an already-paid
+    // completed report into FAILED or cause the committed transaction to retry.
+    if (!transactionResult.alreadyCompleted && transactionResult.deduction) {
+      try { logQuotaDeduction(input.userId, transactionResult.deduction, ctx) } catch { /* best effort */ }
+      try { revalidateTag(`user-${input.userId}`) } catch { /* best effort */ }
+    }
+    return {
+      task: transactionResult.task,
+      analysisSource: transactionResult.analysisSource,
+      quotaConsumed: transactionResult.quotaConsumed,
+      quotaSource: transactionResult.quotaSource,
+      alreadyCompleted: transactionResult.alreadyCompleted,
+    }
+  }
+
+  throw new Error("Face Analysis completion retry limit exceeded")
 }
 
 /**

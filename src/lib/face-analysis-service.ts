@@ -7,6 +7,8 @@ import { logger } from '@/lib/logger'
 import { buildFaceAnalysisPrompt } from '@/lib/prompts/face-analysis-prompt'
 import { analyzeFaceWithGrsAi } from '@/lib/grsai-face-analysis'
 import { analyzeFaceWithKie, KIE_FACE_ANALYSIS_MODEL } from '@/lib/kie-face-analysis'
+import { describeFaceAnalysisFailure, FaceAnalysisError } from '@/lib/face-analysis-errors'
+import { completeFaceAnalysisTask, type QuotaSource } from '@/lib/quota'
 import { selectFaceAnalysisProvider } from '@/lib/generation/ai-provider-routing'
 import { normalizeGeometryAnalysis } from '@/lib/face-landmark-metrics'
 import {
@@ -32,6 +34,9 @@ export interface FaceAnalysisSubmitResult {
   taskId: string
   status: 'completed' | 'failed'
   serviceType: string
+  analysisSource: 'ai-assisted' | 'algorithm-only'
+  quotaConsumed: boolean
+  quotaSource: QuotaSource | null
   basicResult?: FaceAnalysisBasicResult
   fullResult?: FaceAnalysisFullResult
   reportUnlocked?: boolean
@@ -86,6 +91,9 @@ export async function submitFaceAnalysis(
     clientSubmissionId?: string
     reportUnlocked?: boolean
     geometry?: FaceGeometryAnalysis | null
+    deadlineAt?: number
+    onTaskCreated?: (task: FaceAnalysisTaskResponse) => void
+    quotaContext?: unknown
   }
 ): Promise<FaceAnalysisSubmitResult> {
   const startTime = Date.now()
@@ -131,6 +139,10 @@ export async function submitFaceAnalysis(
   })
 
   try {
+    // Only acknowledge a durable, user-owned task. The original provider call
+    // continues once in the request's background work; polling never resubmits it.
+    options?.onTaskCreated?.(serializeFaceAnalysisTask(task))
+
     // Inline data URI (same as try-on GrsAi). Blob URL forces GrsAi to fetch Vercel
     // storage and often hangs until the socket closes (~60s+).
     const imageBuffer = Buffer.from(await userImageFile.arrayBuffer())
@@ -139,11 +151,26 @@ export async function submitFaceAnalysis(
 
     let aiResult: ReturnType<typeof parseFaceAnalysisContent>
     let analysisSource: 'ai-assisted' | 'algorithm-only' = 'ai-assisted'
+    let failureDetails: ReturnType<typeof describeFaceAnalysisFailure> | undefined
+    const providerStartedAt = Date.now()
     try {
       const rawContent = provider === 'kie'
-        ? await analyzeFaceWithKie(imageDataUri, prompt)
+        ? await analyzeFaceWithKie(imageDataUri, prompt, {
+          deadlineAt: options?.deadlineAt,
+          taskId: task.id,
+          userId: user.id,
+        })
         : await analyzeFaceWithGrsAi(imageDataUri, prompt)
-      aiResult = parseFaceAnalysisContent(rawContent)
+      try {
+        aiResult = parseFaceAnalysisContent(rawContent)
+      } catch {
+        // Valid transport JSON can still contain unusable analysis content.
+        // Preserve that distinction without logging the photograph or AI text.
+        throw new FaceAnalysisError('AI response was not valid analysis JSON', {
+          failureReason: 'content_parse',
+          errorType: 'SyntaxError',
+        })
+      }
     } catch (providerError) {
       // This is the only fallback boundary: never hide Blob or database failures.
       // Do not retry an ambiguous provider submission (cost / duplicate safety).
@@ -151,13 +178,16 @@ export async function submitFaceAnalysis(
       if (!measuredResult) throw providerError
       aiResult = measuredResult
       analysisSource = 'algorithm-only'
-      logger.warn('face-analysis-service', 'AI provider failed; completed with landmark-only analysis', {
+      failureDetails = describeFaceAnalysisFailure(providerError)
+      logger.warn('face-analysis-service', 'AI result unavailable; completed with landmark-only analysis', {
         taskId: task.id,
         userId: user.id,
         provider,
         model,
         geometryQuality: geometry?.qualityScore,
         resultStatus: 'algorithm-only',
+        durationMs: Date.now() - providerStartedAt,
+        ...failureDetails,
       })
     }
     const basicResult = buildBasicResult(aiResult, geometry, analysisSource)
@@ -173,56 +203,68 @@ export async function submitFaceAnalysis(
       clientSubmissionId: options?.clientSubmissionId,
       completionTimeMs: Date.now() - startTime,
       analysisSource,
+      ...(failureDetails ? { aiFailure: failureDetails } : {}),
       geometry,
       blobAccess,
       blobPathname: blob.pathname,
-    }) as Prisma.InputJsonValue
+    }) as Prisma.InputJsonObject
 
-    await prisma.faceAnalysisTask.update({
-      where: { id: task.id },
-      data: {
-        status: TaskStatus.COMPLETED,
-        detectedShape: aiResult.faceShape,
-        confidence: aiResult.confidence,
-        basicResult: basicResultJson as unknown as Prisma.InputJsonValue,
-        fullResult: fullResultJson as unknown as Prisma.InputJsonValue,
-        reportUnlocked,
-        metadata: completionMetadata,
-      },
-    })
-
-    logger.info('face-analysis-service', 'Face analysis task completed', {
+    const completion = await completeFaceAnalysisTask({
       taskId: task.id,
       userId: user.id,
+      analysisSource,
       detectedShape: aiResult.faceShape,
       confidence: aiResult.confidence,
-      provider,
-      model,
-      resultStatus: analysisSource,
+      basicResult: basicResultJson as unknown as Prisma.InputJsonValue,
+      fullResult: fullResultJson as unknown as Prisma.InputJsonValue,
       reportUnlocked,
-      completionTimeMs: Date.now() - startTime,
-    })
+      metadata: completionMetadata,
+    }, options?.quotaContext)
+
+    try {
+      logger.info('face-analysis-service', 'Face analysis task completed', {
+        taskId: task.id,
+        userId: user.id,
+        detectedShape: completion.task.detectedShape,
+        confidence: completion.task.confidence,
+        provider,
+        model,
+        resultStatus: completion.analysisSource,
+        quotaSource: completion.quotaSource,
+        usageSettled: completion.quotaConsumed,
+        reportUnlocked: completion.task.reportUnlocked,
+        completionTimeMs: Date.now() - startTime,
+      })
+    } catch { /* Logging must not invalidate an atomically completed report. */ }
 
     return {
       taskId: task.id,
       status: 'completed',
       serviceType,
-      basicResult,
-      fullResult: reportUnlocked ? fullResult : undefined,
-      reportUnlocked,
+      analysisSource: completion.analysisSource,
+      quotaConsumed: completion.quotaConsumed,
+      quotaSource: completion.quotaSource,
+      basicResult: completion.task.basicResult as unknown as FaceAnalysisBasicResult,
+      fullResult: completion.task.reportUnlocked
+        ? completion.task.fullResult as unknown as FaceAnalysisFullResult
+        : undefined,
+      reportUnlocked: completion.task.reportUnlocked,
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Analysis failed'
-    logger.error('face-analysis-service', 'Analysis failed', error as Error, {
-      taskId: task.id,
-      userId: user.id,
-      provider,
-      model,
-      status: 'FAILED',
-    })
+    try {
+      logger.error('face-analysis-service', 'Analysis failed', error as Error, {
+        taskId: task.id,
+        userId: user.id,
+        provider,
+        model,
+        status: 'FAILED',
+        ...describeFaceAnalysisFailure(error, 'task_failure'),
+      })
+    } catch { /* Preserve the durable terminal state even if logging fails. */ }
 
-    await prisma.faceAnalysisTask.update({
-      where: { id: task.id },
+    await prisma.faceAnalysisTask.updateMany({
+      where: { id: task.id, userId: user.id, status: TaskStatus.PROCESSING },
       data: {
         status: TaskStatus.FAILED,
         errorMessage,

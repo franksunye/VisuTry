@@ -86,7 +86,9 @@
       "includedCreditNote": "Uses your included analysis credit"
     },
     "loading": {
-      "message": "AI is analyzing your face shape and features..."
+      "message": "AI is analyzing your face shape and features...",
+      "pendingRecovery": "Your analysis is saved. Check its status to retrieve the same report without starting another analysis.",
+      "checkStatus": "Check analysis status"
     },
     "empty": {
       "title": "Your analysis will appear here",
