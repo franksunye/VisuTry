@@ -4,7 +4,6 @@ import { getFrameById, getFrameIds } from '@/data/glasses'
 import {
   generateFrameTitle,
   generateFrameDescription,
-  generateProductSchema,
   generateCanonicalUrl,
   slugify,
 } from '@/lib/programmatic-seo'
@@ -225,16 +224,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
-            generateProductSchema({
-              name: frame.name,
-              description: frame.description || '',
-              image: frame.imageUrl,
-              brand: frame.brand || 'Unknown',
-              price: frame.price != null ? frame.price / 100 : undefined,
-              url: generateCanonicalUrl(`/try/${params.slug}`),
-            })
-          ),
+          // The catalog can display a reference price, but does not track a seller or live offer.
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: frame.name,
+            ...(frame.description ? { description: frame.description } : {}),
+            image: frame.imageUrl,
+            url: generateCanonicalUrl(`/try/${slug}`),
+          }).replace(/</g, '\\u003c'),
         }}
       />
     </div>

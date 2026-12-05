@@ -96,27 +96,7 @@ export function buildExperienceDiscoveryMetadata(input: {
   return metadata
 }
 
-function productFacts(discovery: PublicExperienceDiscovery, frame: PublicExperienceDiscovery['frames'][number]) {
-  const facts: Array<{ '@type': 'PropertyValue'; name: string; value: string }> = []
-  const values: Array<[string, string | null]> = [
-    ['Shape', frame.shape],
-    ['Material', frame.material],
-    ['Color', frame.color],
-    ['Width', frame.widthClass],
-    ['Price', frame.price === null ? null : `${frame.price / 100} ${(frame.currency || 'usd').toUpperCase()}`],
-  ]
-  values.forEach(([name, value]) => {
-    if (value) facts.push({ '@type': 'PropertyValue', name, value })
-  })
-  if (frame.brand) {
-    facts.push({ '@type': 'PropertyValue', name: 'Brand', value: frame.brand })
-  } else if (discovery.merchant.name) {
-    facts.push({ '@type': 'PropertyValue', name: 'Merchant', value: discovery.merchant.name })
-  }
-  return facts
-}
-
-/** Structured data intentionally omits Offer, Review, AggregateRating and availability. */
+/** Store and Campaign pages describe collections of frames; their links may lead to merchant product pages. */
 export function buildExperienceDiscoveryJsonLd(input: {
   discovery: PublicExperienceDiscovery
   locale: string
@@ -130,15 +110,6 @@ export function buildExperienceDiscoveryJsonLd(input: {
   const collectionImage = discovery.experience.heroAssetUrl
     || discovery.frames.find((frame) => frame.imageUrl)?.imageUrl
 
-  const products = discovery.frames.map((frame) => ({
-    '@type': 'Product',
-    name: frame.name,
-    ...(frame.imageUrl ? { image: [frame.imageUrl] } : {}),
-    brand: { '@type': 'Brand', name: frame.brand || discovery.merchant.name },
-    ...(frame.productUrl ? { url: frame.productUrl } : {}),
-    additionalProperty: productFacts(discovery, frame),
-  }))
-
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -151,10 +122,12 @@ export function buildExperienceDiscoveryJsonLd(input: {
         ...(collectionImage ? { image: collectionImage } : {}),
         mainEntity: {
           '@type': 'ItemList',
-          itemListElement: products.map((product, index) => ({
+          itemListElement: discovery.frames.map((frame, index) => ({
             '@type': 'ListItem',
             position: index + 1,
-            item: product,
+            name: frame.name,
+            ...(frame.imageUrl ? { image: frame.imageUrl } : {}),
+            ...(frame.productUrl ? { url: frame.productUrl } : {}),
           })),
         },
       },

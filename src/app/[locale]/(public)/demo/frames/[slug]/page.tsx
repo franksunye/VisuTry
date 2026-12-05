@@ -39,7 +39,6 @@ const getDemoFrame = cache(async (slug: string) => {
       id: true,
       sku: true,
       name: true,
-      brand: true,
       imageUrl: true,
       shape: true,
       material: true,
@@ -65,29 +64,16 @@ function frameDescription(frame: {
 }
 
 function jsonLdForFrame(frame: NonNullable<Awaited<ReturnType<typeof getDemoFrame>>>, canonical: string) {
-  const description = frameDescription(frame)
-  const properties = [
-    ['Shape', frame.shape],
-    ['Material', frame.material],
-    ['Color', frame.color],
-    ['Width', frame.widthClass],
-  ].filter((entry): entry is [string, string] => Boolean(entry[1]))
-
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Product',
+        '@type': 'WebPage',
+        '@id': `${canonical}#webpage`,
         name: frame.name,
-        description,
+        description: frameDescription(frame),
         ...(frame.imageUrl ? { image: [absoluteImageUrl(frame.imageUrl)] } : {}),
-        brand: { '@type': 'Brand', name: frame.brand || 'VisuTry' },
         url: canonical,
-        additionalProperty: properties.map(([name, value]) => ({
-          '@type': 'PropertyValue',
-          name,
-          value,
-        })),
       },
       {
         '@type': 'BreadcrumbList',
