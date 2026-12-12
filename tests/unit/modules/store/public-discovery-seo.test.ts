@@ -347,8 +347,9 @@ describe('Store/Campaign discovery SEO', () => {
   })
 
   it('emits collection, organization, item list, and breadcrumbs without commerce claims', () => {
+    const catalog = discovery()
     const jsonLd = buildExperienceDiscoveryJsonLd({
-      discovery: discovery(),
+      discovery: catalog,
       locale: 'en',
       pathname: '/en/c/visutry-optical/petite-fit',
     })
@@ -358,7 +359,12 @@ describe('Store/Campaign discovery SEO', () => {
 
     expect(collection).toBeDefined()
     expect(organization.name).toBe('VisuTry Optical')
-    expect(collection.mainEntity).toMatchObject({ '@type': 'ItemList' })
+    expect(collection.mainEntity).toEqual({
+      '@type': 'ItemList',
+      itemListElement: catalog.frames.map((frame, index) => ({
+        '@type': 'ListItem', position: index + 1, name: frame.name, image: frame.imageUrl, url: frame.productUrl,
+      })),
+    })
     expect(graph.find((item) => item['@type'] === 'BreadcrumbList')).toBeDefined()
     expect(JSON.stringify(jsonLd)).not.toMatch(/Offer|Review|AggregateRating|availability/i)
   })
