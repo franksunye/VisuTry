@@ -1,14 +1,14 @@
-# SEO Backlog
+# SEO Delivery and Research Reference
 
-**Status:** Active task ledger; the restart queue only is current  
+**Status:** Historical delivery and research reference; current execution moved to GitHub Projects  
 **Owner:** Growth / Product / Engineering  
-**Last reviewed:** 2026-11-02
+**Last reviewed:** 2026-12-14
 
-> Older checked items are preserved as historical execution evidence (2026-06 to 2026-08). Only the restart queue below is active.
+> **Current execution:** [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues, including [#532](https://github.com/franksunye/VisuTry/issues/532), [#529](https://github.com/franksunye/VisuTry/issues/529) and [#538](https://github.com/franksunye/VisuTry/issues/538). Update task priority, state, next action and review date there. All dated queues/checklists below are historical checkpoints, not renewed deadlines or claims of current completion.
 
-> This file is a task ledger, not a parallel GTM plan. Task priority and activation are governed by `docs/strategy/analytics/gtm.md`.
+> `docs/strategy/analytics/gtm.md` / **Organic acquisition aperture** remains the Consumer acquisition strategy and measurement authority. Historical conversion gates below do not override the later Google traffic-only acquisition objective. This file preserves provenance and reusable details; execution ownership follows [ADR-014](../decisions/ADR-014-github-projects-execution-source-of-truth.md).
 
-## Active restart queue — 2026-11-02
+## Historical restart queue — 2026-11-02
 
 ### Consumer New Entry Discovery · November 16, 2026 (Draft)
 
@@ -78,7 +78,7 @@ The sitemap had 118 localized article URLs at audit. Most legacy articles have E
 
 ---
 
-## Active restart queue — 2026-11-01 (historical checkpoint)
+## Historical restart queue — 2026-11-01
 
 ### Three focused acquisition experiments — November 1
 

@@ -1,12 +1,14 @@
 # ADR-003: Product Plan Is the Execution Source of Truth
 
-**Status:** Accepted  
+**Status:** Superseded by [ADR-014](ADR-014-github-projects-execution-source-of-truth.md) on 2026-12-14  
 **Date:** 2026-07-08  
 **Owner:** Product
 
 ---
 
 ## Context
+
+> The original July 8 decision is preserved below. Current goals and execution state now belong to [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3); `product-plan.md` retains the product North Star and standing capability boundaries.
 
 VisuTry now has several useful documents: commercial strategy, benchmark research, SEO/Growth plans, B2B roadmap, product specs, architecture notes, and historical plans.
 
@@ -73,3 +75,4 @@ Tradeoffs:
 | Date | Change |
 | --- | --- |
 | 2026-07-08 | Accepted product plan as the execution source of truth. |
+| 2026-12-14 | Superseded by ADR-014: GitHub Projects owns current goals and execution state; the original rationale and history are retained. |

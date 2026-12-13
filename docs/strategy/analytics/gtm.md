@@ -1,14 +1,14 @@
-# VisuTry GTM v3.4：10× Qualified Traffic Execution Plan
+# VisuTry GTM v3.4：10× Traffic Strategy & Measurement
 
-**Status:** Active source of truth for GTM execution  
+**Status:** Active source of truth for Consumer acquisition strategy and measurement policy  
 **Version:** 3.4
-**Last updated:** 2026-11-02
+**Last updated:** 2026-12-14
 **Owner:** Growth / Product / Engineering / Analytics  
 **Review cadence:** Weekly  
-**Execution horizon:** 60–90 days  
+**Historical planning horizon:** 60–90 days; current review dates are managed in Projects  
 **Scope:** Consumer acquisition, SEO, AI discovery, visual discovery, external distribution, funnel conversion, growth engineering, and measurement.
 
-> This is the only active GTM execution plan for VisuTry. Historical SEO, backlink, directory, outreach, GEO, brand-page, and growth-sprint documents remain supporting references or execution history only. They do not create parallel GTM priorities.
+> This is the only active Consumer acquisition strategy and measurement authority. **Organic acquisition aperture** remains the canonical Google traffic 10× policy. Current goals, priority, responsible role, task status and review dates are managed in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues under [ADR-014](../../decisions/ADR-014-github-projects-execution-source-of-truth.md). Historical SEO, backlink, directory, outreach, GEO, brand-page and growth-sprint records remain evidence; their old queues and gates do not override the latest acquisition policy or recreate a parallel task board.
 
 ---
 
@@ -390,6 +390,8 @@ The historical 60-domain backlink plan and the first 25 YouTube comments are exe
 ---
 
 ## 7. Engineering execution backlog
+
+> **Historical operating-plan reference:** Sections 7–13 preserve the earlier work breakdown and cadence. Current activation, priority, status and dates belong in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3); these lists are not a second current queue. Apply the latest Organic acquisition aperture policy when interpreting older conversion or volume gates.
 
 This is the authoritative engineering scope for the 10× phase. Product engineering outside this list requires explicit evidence that it improves acquisition, activation, continuation, purchase, or measurement.
 
@@ -848,25 +850,19 @@ During the current 60–90-day phase, do not create independent initiatives for:
 
 ## 16. Document governance
 
-### Level 1 — Commercial strategy
+### Commercial and acquisition strategy
 
-`docs/strategy/commercial-strategy.md`
+`docs/strategy/commercial-strategy.md` owns company direction and the roles of Consumer and Merchant. This file owns Consumer acquisition strategy and measurement policy; **Organic acquisition aperture** is the canonical Google traffic 10× section. Merchant SMB strategy is separate in `docs/strategy/merchant-plg-growth-v1.md`.
 
-Answers: What business should VisuTry become, and what roles do Consumer, Studio, Store, SDK, and B2B play?
+### Current goals and execution
 
-### Level 2 — Current GTM execution source of truth
+[VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and its linked Issues / PRs own current goals, priority, responsible role, execution status, next action, acceptance, evidence links and review dates. This follows [ADR-014](../../decisions/ADR-014-github-projects-execution-source-of-truth.md). Update the Project/Issue when work changes; do not maintain a parallel active queue in this file or `docs/project/seo-backlog.md`.
 
-`docs/strategy/analytics/gtm.md`
+### Evidence, references and archives
 
-Answers: What must Engineering, Growth, Product, and Analytics do now to scale qualified consumer traffic and create a larger commercial sample?
+SEO/GEO architecture, keyword research, backlink ledgers, YouTube/Reddit history, competitor research, old growth sprints, programmatic SEO plans and channel packets remain evidence and reusable tactics. Preserve dated research and production proof; promote a finding to a scoped Issue before scheduling work.
 
-This document is the **only active GTM execution source of truth**.
-
-### Level 3 — Evidence / references / archive
-
-SEO/GEO architecture, keyword research, backlink ledgers, YouTube/Reddit history, competitor research, old growth sprints, programmatic SEO plans, and channel packets remain evidence and reusable tactics only.
-
-If another document conflicts with this document on current GTM priority, this document wins unless explicitly replaced by a later source-of-truth version.
+Projects controls execution within the strategy. It does not redefine search metrics, free/paid boundaries, source attribution or permission scope. Historical acquisition instructions that conflict with Organic acquisition aperture remain historical.
 
 ---
 
@@ -888,3 +884,4 @@ And every weekly review ends with:
 | 3.3 | 2026-08-15 | Added the latest GA checkpoint: +32.43% weekly sessions, +118.82% AI Assistant sessions, current 28-day and seven-day run rates, the 3,000–5,000 milestone status, and the weekly-versus-monthly growth measurement rule. |
 | 3.2 | 2026-08-10 | Froze the consumer and merchant AI-facing message contract; added the AI traffic-quality baseline and claim boundaries; closed the current Checkout optimization round with a server-side lifecycle observation protocol and evidence-based reopening conditions. |
 | 3.1 | 2026-08-03 | Split the 10× qualified-traffic plan into Engineering, Growth, and Product / Analytics execution backlogs. |
+| 3.4 governance | 2026-12-14 | Separated canonical Consumer acquisition strategy/measurement from Project-managed execution under ADR-014; preserved Organic acquisition aperture without changes. |

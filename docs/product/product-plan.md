@@ -1,25 +1,21 @@
 # VisuTry Product Plan
 
-**Status:** Active source of truth for product execution
+**Status:** Active product North Star and capability reference; execution migrated to GitHub Projects
 **Created:** 2026-07-08
-**Last updated:** 2026-10-22
+**Last updated:** 2026-12-14
 **Owner:** Product
-**Review cadence:** Weekly
-**Scope:** Current product focus, Now / Next / Later priorities, execution posture, standing initiatives, decisions needed, and execution board.
+**Review cadence:** On product-direction changes; execution reviewed weekly in Projects
+**Scope:** Product North Star, standing capabilities, strategic boundaries and dated planning evidence. Current priorities and execution state live in GitHub Projects.
 
 ---
 
 ## 1. Purpose
 
-This document defines what VisuTry should build, polish, measure, or validate next.
+This document preserves VisuTry's product North Star, capability areas and approved boundaries. Current goals, priority, responsibility, next actions and delivery/measurement state are managed in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and its linked Issues.
 
-It translates the commercial strategy into product execution priorities. Strategy explains why VisuTry should move toward an eyewear decision and commerce platform. This product plan defines the current sequence of product work.
+Strategy explains why; product specifications define behavior and acceptance; Projects identifies the next approved work and its current state. The dated planning snapshots below are retained for traceability and do not recreate a parallel execution queue.
 
-Working rule:
-
-> If a feature is not in this plan or an approved product spec, it should not be treated as current product priority.
-
-Related decision: `docs/decisions/ADR-003-product-plan-execution-source-of-truth.md`.
+Related decision: [ADR-014](../decisions/ADR-014-github-projects-execution-source-of-truth.md), which supersedes ADR-003 for execution ownership.
 
 ---
 
@@ -33,13 +29,13 @@ This plan is derived from:
 | `docs/strategy/commercial-benchmarks.md` | Provides external references such as Optify, OGI / The Optical Foundry, VTO infrastructure vendors, and DTC eyewear retailers. |
 | `docs/strategy/seo/2026-06-30-product-architecture-seo-geo-sync.md` | Defines the public consumer product path and SEO/GEO page architecture. |
 | `docs/strategy/2026-05-25-b2b-commerce-commercialization-roadmap.md` | Defines B2B merchant/widget roadmap and pilot logic. |
-| `docs/project/seo-backlog.md` | Tracks current SEO/Growth tasks and external acquisition sprint. |
+| `docs/project/seo-backlog.md` | Preserves dated SEO/Growth delivery and research evidence; current tasks are in Projects. |
 | `docs/decisions/ADR-004-frame-compare-core-implemented.md` | Confirms Frame Compare core is implemented and next work is productization. |
 | `docs/decisions/ADR-007-store-consumer-stability-boundary.md` | Protects stable Consumer behavior while Store evolves. |
 | `docs/product/specs/visutry-store-landing-page.md` | Defines the first Store market validation asset before full Store engineering. |
 | `docs/product/specs/visutry-store-engineering-foundation.md` | Defines the mandatory Store architecture, tenancy, usage, privacy, idempotency, and test constraints. |
 | `docs/product/specs/visutry-store-sales-demo.md` | Defines the implemented D0 merchant demo workflow and acceptance criteria. |
-| `docs/product/plans/visutry-store-implementation-plan.md` | Defines current Store gates, completed D0 slices, merchant validation, and M1 sequencing. |
+| `docs/product/plans/visutry-store-implementation-plan.md` | Preserves the historical D0/M1 execution contract and reusable acceptance evidence. |
 | `docs/ops/store-d0-production-verification-2026-08-05.md` | Records the production D0 evidence baseline and remaining Gate A1 work. |
 | `docs/product/plans/pilot-delivery-factory-plan.md` | Defines the completed five-brand Reference delivery contract and repeatability targets. |
 | `docs/product/plans/market-facing-productization-plan.md` | Historical productization sequence; retained as supporting evidence and does not define the current execution phase. |
@@ -48,7 +44,7 @@ This plan is derived from:
 | `docs/product/specs/merchant-operating-experience.md` | Defines the current human Merchant operating IA, lifecycle semantics, workspace-mode boundary, and Human/Agent responsibility model. |
 | `docs/product/specs/visutry-demo-capability.md` | Defines the canonical Demo as a productized capability, including Local/Production parity, product-upgrade obligations, and reusable sales/marketing operation. |
 | `docs/product/plans/universal-agent-access.md` | Records production OAuth/MCP evidence and the remaining external-Pilot hardening boundary. |
-| `docs/product/sales/visutry-sales-readiness-audit-2026-08-12.md` | Defines the controlled founder-led outreach and evidence loop that may begin only after the Product Advantage Gate passes. |
+| `docs/product/sales/visutry-sales-readiness-audit-2026-08-12.md` | Dated assisted-sales evidence; current SMB growth follows the Merchant PLG strategy and outreach retains its separate approval boundary. |
 
 ---
 
@@ -80,6 +76,18 @@ The Merchant commerce path builds on the same decision capabilities:
 The hosted Storefront is one delivery surface of the Merchant product. Campaigns, Commerce Intelligence, and Agent-operable capabilities extend the same commerce system without reducing VisuTry to a generic storefront or weakening the standalone Consumer product.
 
 ---
+
+## 4. Current execution entry and strategic boundaries
+
+- **Execution:** [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues / PRs own goals, priority, responsible role, status, next action, acceptance, evidence and review dates.
+- **Consumer:** preserve the independent Discovery → Decision product. Google traffic expansion follows [Organic acquisition aperture](../strategy/analytics/gtm.md); acquisition work does not require prior paid-conversion proof. Consumer paid-quality experiments remain a separate workstream, with at most one bounded conversion experiment at a time.
+- **Merchant SMB:** follow the November 3 [PLG strategy](../strategy/merchant-plg-growth-v1.md): Merchant-intent SEO/GEO → self-service activation → gated Shopify research. Merchant acquisition and shopper traffic to Store/Campaign are separate measurements. Founder-led/assisted work remains a separately authorized exception path.
+- **Product contracts:** free device-side Detector, paid Advisor, Consumer/Merchant isolation, privacy, billing and release boundaries remain governed by their approved specifications and decisions. Moving a task on the board does not expand authorization.
+
+Sections 4–8 below preserve the October 22, 2026 planning snapshot. Their provider, phase, status and authorization wording describes that historical checkpoint; use current code, approved later decisions and Project Issues for today's state.
+
+<details>
+<summary>Historical product planning snapshot — October 22, 2026</summary>
 
 ## 4. Current Product Focus
 
@@ -191,9 +199,11 @@ Workspace Operating eligibility is a runtime compatibility decision, not a rewri
 | P1 | External Agent/OAuth hardening | Engineering | Conditional | Execute only if included in an approved pilot promise. |
 | P2 | CRM / Shopify / revenue attribution / generalized martech | Product / Engineering | Deferred | Require repeated merchant demand and trustworthy commerce evidence. |
 
+</details>
+
 ## 9. Standing product initiatives
 
-These are durable capability areas, not authorization to start a new phase. Current sequencing is governed by Sections 6–8.
+These are durable capability areas, not authorization to start a new phase. Current sequencing is governed by GitHub Projects and linked Issues, within the strategy and product contracts above.
 
 ### Consumer decision experience
 
@@ -257,3 +267,4 @@ These are durable capability areas, not authorization to start a new phase. Curr
 | 2026-09-23 | Authorized P1-M3 Merchant Live Experience through Issue #235: a bounded real-activity Pulse on Operating Home, with no simulated events or realtime-platform expansion. |
 | 2026-10-22 | Lead accepted observed Grsai instability, waived further G0 longitudinal log verification, and started G1 no-spend provider qualification [#434](https://github.com/franksunye/VisuTry/issues/434); Face Analysis uses separate lane [#433](https://github.com/franksunye/VisuTry/issues/433), with engineering safeguards and paid-test authorization still gated. |
 | 2026-10-22 | Added P0 AI Provider Resilience v1 [#430](https://github.com/franksunye/VisuTry/issues/430) and G0 read-only audit [#431](https://github.com/franksunye/VisuTry/issues/431), with budgeted vendor qualification and production rollout explicitly approval-gated. |
+| 2026-12-14 | Moved current execution to GitHub Projects under ADR-014; retained the North Star and October planning evidence, and clarified the later Merchant PLG and Consumer acquisition boundaries. |
