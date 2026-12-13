@@ -1060,3 +1060,76 @@ EN selection 39→53, visible query strings 163→199 and clicked strings 11→1
 - URL Inspection only for eight #551 EN owners and small candidate set; store lastCrawlTime, coverage verdict and Google/user canonical against actual release timestamp. No indexing submission. First acceptance: both disjoint 7d windows + complete 28d property totals, exact-page slices and current inspection for those owners, not merely credential creation. Google-authorized principal still needs setup; no permission, payment, data connection or secret changed by this run.
 
 **Release checks:** Fresh #551/#548/#520/#549 GitHub reads confirm merged Nov21; [Cloudflare run](https://github.com/franksunye/VisuTry/actions/runs/44902244923) all steps success including seven-URL purge. Current Vercel www production READY at main `e6790759c2c8ae8104ff0cd42249ef4599d4bced`, deployment `dpl_2x2Ftua1EW6EV1FP3SYZJpVmsHjV`. Public EN BYO extract shows exact-frame screenshot explanation, EN hub shows differentiated seven-shape guidance; these are sampled public crawler extracts, not Googlebot crawl dates or full live HTTP acceptance. #558 remains open, not a release. Three editorial drafts remain PREPARED_UNSENT per existing archive. #551 native styles and image outcomes remain INCONCLUSIVE; no replication or fresh causal claim. Fixed baseline and 4,700/11,750/23,500 targets unchanged. Overall 10× unvalidated; MODIFY candidate scope, not measured growth. No production code, publication, external messages or billing changes. No repeat of closed Axiom check.
+
+
+### 2026-12-13 — Live consumer paid divergence and merchant acquisition checkpoint
+
+**Scope and access.** User explicitly requested separate current answers for Consumer paid growth and Merchant traffic. This is a commercial diagnostic alongside, not a replacement for, the canonical traffic-only Organic acquisition aperture program. Windsor GA4 and GSC reads were actually attempted and remain paused by the Free-plan two-account limit. The originating connected Chrome session successfully exposed authenticated GA4, Search Console and production VisuTry admin; these live UI reads supersede the earlier “latest data unavailable” status for this checkpoint. Neon presented a sign-in screen and was not queried; Stripe and Axiom were not queried. No credentials, subscription, connection, production code or entitlements were changed. No outreach sent.
+
+**Windows and evidence boundaries.** GA4 report comparison: **2026-11-15–28 → 2026-11-29–12-12**, two completed 14-calendar-day periods in the existing property. GSC Web comparison: **2026-11-13–26 → 2026-11-27–12-10**; deliberately stops before the freshest displayed days (UI chart available through Dec11). This is a live UI report, not a new API export with a verified dataState field. Do not combine the different GSC/GA date windows into a conversion rate. Admin payment cohorts below use the literal **Payment Completed date displayed by the server-rendered admin**, with identical date labels to the GA comparison; code uses toLocaleString without explicit timeZone and production TZ was not independently established. Dates were parsed as calendar fields, not through a browser-timezone Date conversion. No cross-system conversion rate is asserted.
+
+#### Consumer — real payment decline, with the weak point after report completion
+
+| Metric | Prior period | Recent period | Interpretation |
+|---|---:|---:|---|
+| GA4 all-channel sessions | 5,754 | 6,627 | +15.17% |
+| GA4 Organic Search sessions | 4,786 | 5,214 | +8.94%; not Google-only |
+| GA4 Direct sessions | 601 | 1,021 | +69.88%; source quality/internal contribution unresolved |
+| GA4 AI Assistant sessions | 208 | 187 | −10.10% |
+| GA4 measured revenue | $41.86 | $29.90 | Tracking result, not the payment ledger |
+| Production COMPLETED live Checkout orders | 25 | 13 | −48.0% |
+| Distinct payment users within each admin cohort | 22 | 13 | Not necessarily new customers |
+| Completed Checkout amount | $74.75 | $38.87 | All USD, all $2.99 Credits Pack; not all Stripe renewal revenue |
+| Checkout deliberately attached to a report | 18 | 10 | Nonempty report-unlock context, not a proof of every retained AI report's quality |
+| Pricing / no report attached at Checkout | 7 | 3 | Does not mean these users never used Advisor |
+
+Payment verification: read the four newest COMPLETED-list pages, then each of their **40 order-detail pages** (38 within these displayed-date cohorts, plus two older boundary guards). Checked live Stripe Checkout prefix, amount/currency, checkout context and Payment Completed field. All 38 in-window rows displayed completion on the same date as creation, typically minutes later. Latest displayed completion was Dec12 03:06:50; older guards were Nov13 and Nov12. Deduplicated by order-detail identity; payer counts by the linked user identity, without publishing identifiers. Internal/live QA purchases were not independently role-filtered. Admin REFUNDED list returned no rows; this is **not** verification of all Stripe refunds or net settlement. The historic #508 discrepancy remains P2 and is not reopened here.
+
+**Acquisition composition (GA4 landing sessions, all channels):** EN Detector 1,427→1,504; JA Detector 531→785; ES Detector 200→326. These three free-tool entries together gained 457 sessions. EN Guide 702→738, with measured GA revenue $11.96→$14.95, is positive counterevidence against a blanket “all organic visitors became worse” claim. Direct EN Advisor fell 427→323 (−24.36%), with measured GA revenue $20.93→$5.98. EN Guide+Advisor combined landing sessions 1,129→1,061. These rows are entry-level observations, not keyword-to-payer identification.
+
+**The more decisive product evidence is that report reach grew while buying actions did not.** GA4 total users bearing each event, not a linked or sequential funnel:
+
+| Event / scope | Prior users | Recent users |
+|---|---:|---:|
+| face_analysis_signin_click, whole property | 688 | 764 |
+| face_analysis_started, whole property | 356 | 415 |
+| face_analysis_completed, whole property | 329 | 399 |
+| face_analysis_failed, whole property | 58 | 49 |
+| face_analysis_completed on /en/face-analysis | 234 | 269 |
+| purchase_intent_clicked on /en/face-analysis | 13 | 12 |
+| begin_checkout on /en/face-analysis | 13 | 12 |
+| begin_checkout, whole property | 21 | 20 |
+| face_analysis_unlock_success, whole property | 13 | 10 |
+
+Whole-property purchase_intent_clicked was 20→18 users, but includes Try-On/other products and is not used as a report-unlock total. Page breakdown isolates the EN report page. Exact report intent parameters in source are intent_type=face_analysis_unlock and product_path=face_analysis; begin_checkout distinguishes purchase_context=face_analysis_report from pricing. Current report completed events can include algorithm-only fallback and restored reports; they are not a fresh-task or AI-assisted-delivery ledger. Users may use existing credits/entitlements. Event users can overlap across dates and steps; do not divide these aggregates into a causal funnel or divide them by payments.
+
+**Evidence / explanation / contradiction.**
+- Growing free/multilingual entry traffic and shrinking direct EN Advisor traffic support a composition change. They do not explain the full 48% Checkout reduction: EN report completion-event users themselves rose 15%.
+- The clearest next hypothesis is weak incremental purchase intent after seeing the report. It remains a hypothesis about perceived value/intent, not a proved psychological cause, price objection or confirmed payment malfunction.
+- Continued live payments, the Guide's positive direction, and fewer observed failed-event users oppose a blanket sitewide payment/analysis outage explanation. They do not rule out a localized failure.
+- [Dec1 KIE incident and fix](../operations/face-analysis-kie-timeout-fix-2026-12-01.md) establishes a real historical fallback/deduction problem; do not relabel it as a current measured failure rate. AI-assisted vs algorithm-only mix, actual delivery costs and full refund settlement remain unverified this round. The current EN-only continuation condition means non-EN growth does not receive exactly the same #545 flow; this is a secondary testable factor, not a reason to stop relevant multilingual acquisition.
+
+**Decision: MODIFY Consumer commercial work; 10× paid scale not validated.** Prioritize one bounded candidate: [#546 real personalized report preview](https://github.com/franksunye/VisuTry/pull/546), still draft/unreleased at this read. Prepare current-main rebase and reviewable QA, then test one clear truthful preview of the report's actual personalized findings and what the existing $2.99 unlock adds. Keep free Detector, paid Top Picks, price/credits, trial and Checkout boundaries. Do not fabricate AI findings for fallback results. AI-assisted/fallback is a quality stratum/guardrail using existing metadata when available, not a new open-ended accounting prerequisite. Evaluate same eligible EN locked-report cohort for intent, Checkout and real report-attached payment; inspect first complete 14 days and decide after a bounded 28-day observation. Payment/quality improvement, not extra button clicks alone, is required to SCALE; insufficient cohort linkage/sample is INCONCLUSIVE; increased intent without real paid improvement calls for MODIFY/STOP. No candidate deployed in this research turn. Continue the separate relevant-search acquisition program.
+
+#### Google acquisition status — growing, far from the fixed 10× target
+
+GSC property Web clicks **4,615→5,098 (+10.47%)**, impressions **108,511→142,179 (+31.03%)**, displayed CTR 4.3%→3.6%, average position 8.5→9.2, over the GSC windows above. The recent 14-day total averages 2,549 clicks/week arithmetically; this is not a separately measured seven-day result. The canonical 23,500/week target and baseline remain unchanged; no 10× claim.
+
+Selected page rows (page aggregation is not property aggregation): EN Detector 1,361→1,336 clicks; JA Detector 542→807; ES Detector 195→294; EN Guide 692→751; EN Advisor 381→248. EN Advisor impressions fell 5,595→4,361. Thus the direct Advisor search contraction is independently observable, while JA/ES free-tool reach grows. Do not assign a particular query to any payment, infer one release's causal lift, or call impressions market volume.
+
+#### Merchant — early visibility, no sustained organic acquisition yet
+
+**VisuTry merchant-customer acquisition**, /business paths, GA4 all-channel landing sessions **18→10**. Prior sources: 11 Direct, 4 ChatGPT, 3 explicitly qa-release/manual. Recent: **9 Direct + 1 ChatGPT**, with no returned Google-organic landing row. Nine recent Direct sessions show 0s average engagement; the ChatGPT platform-page session shows 92s and two key events, not a verified lead. Legacy /en/store and /ru/store marketing roots add two recent Direct sessions and are separate from shopper Store URLs.
+
+GSC /business-filtered Web **0→0 clicks**, **119→283 impressions (+137.82%)**, average position **23.7→19.5**. UI warns filtered totals/rows may be incomplete. The software-selection resource accounts for 16→121 impressions; main Business 58→75; frame-photography resource 18→50. Returned query examples include small counts for virtual try on software, best virtual try on glasses software and eyewear plugin; the largest visible query is the off-target-looking visu commerce (75 impressions). These are early visibility signals, not validated keyword market volume or qualified leads.
+
+**Merchant shopper surfaces**, separated from selling VisuTry to merchants:
+- Store-slug landing rows: **4→28 sessions**, after removing /business/store and bare /store marketing roots from the /store search result.
+- Campaign /c/ landing report: **27→80 sessions**. Recent rows are Direct and nearly all show 0s; the report includes demo/reference paths and locale variants. This is not proof of new commercial merchants or shopper demand, and not proof all traffic is bot/internal.
+- /discover report: **5→14 sessions**, including directory roots and Canary frame pages; all shown sources Direct. Do not combine users across these reports into a deduplicated shopper total.
+
+Read-only production checks on Dec13 found /business/store and both Canary Store/Campaign return 200 with self-canonical/index,follow; robots does not block Google search. Dynamic sitemap still contains only **8 Canary URLs (1 Store, 1 Campaign, 6 frame details)**, not a scaled merchant catalogue. The public Canary Store and Campaign still say Try-On is unavailable because the plan period ended; this limitation was already recorded in #553, not a new regression. No entitlement was restored. Passive pageviews do not necessarily create MerchantSession; database session absence must not be treated as no visitors.
+
+**Decision: MODIFY Merchant acquisition; repeatable demand remains INCONCLUSIVE.** There is now fresh evidence of visibility expansion, but zero observed Google clicks and tiny, mostly Direct landing traffic do not support SCALE. Concentrate on the existing software-selection owner (121 recent impressions), a usable authorized demonstration and a small attributable distribution test; do not bulk-create more pages. First acquisition checkpoint is real relevant nonbrand clicks/external landing traffic beyond QA, followed separately by merchant inquiries/activation. The current expired Canary cannot be used to reject Try-On demand. No external message, publication, plan extension or product change was performed.
+
+**Reproduction / source links:** [GA4 traffic comparison](https://analytics.google.com/analytics/web/#/a310444897p508789390/reports/explorer?params=_u.comparisonOption%3DlastPeriodMdw%26_u.date00%3D20261129%26_u.date01%3D20261212&r=lifecycle-traffic-acquisition-v2); [GA4 events](https://analytics.google.com/analytics/web/#/a310444897p508789390/reports/explorer?params=_u.comparisonOption%3DlastPeriodMdw%26_u.date00%3D20261129%26_u.date01%3D20261212&r=top-events); [production completed orders](https://www.visutry.com/admin/orders?status=COMPLETED); [GSC current comparison](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.visutry.com%2F&start_date=20261127&end_date=20261210&compare_start_date=20261113&compare_end_date=20261126&breakdown=page); [GSC merchant comparison](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fwww.visutry.com%2F&start_date=20261127&end_date=20261210&compare_start_date=20261113&compare_end_date=20261126&breakdown=page&page=*%2Fbusiness); [dynamic sitemap](https://www.visutry.com/sitemaps/dynamic.xml); [Canary Store](https://www.visutry.com/en/store/visutry-demo); [Canary Campaign](https://www.visutry.com/en/c/visutry-demo/everyday-fit). Report and admin tabs preserved for the owner. This appendix contains aggregate evidence only, with no customer identity, image, order/payment secret or raw credential.
