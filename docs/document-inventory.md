@@ -118,7 +118,7 @@ Use the audit during monthly review and before merging broad documentation-gover
 
 ## 8. Historical cleanup checkpoints
 
-Current cleanup work is managed in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3), initially tracked by [#559](https://github.com/franksunye/VisuTry/issues/559). The table below preserves earlier checkpoints; an old Open row is a candidate to reconcile, not an automatically active task or proof that it remains unfixed.
+Current cleanup work is managed in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3); remaining lifecycle debt is tracked by [#572](https://github.com/franksunye/VisuTry/issues/572). The [2026-12-14 historical backlog audit](audits/2026-12-14-historical-backlog-reconciliation.md) (#563) records document-by-document dispositions following #559. The table below preserves earlier checkpoints; an old Open row is a candidate to reconcile, not an automatically active task or proof that it remains unfixed.
 
 | Priority | Action | State |
 | --- | --- | --- |

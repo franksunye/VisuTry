@@ -12,6 +12,8 @@ This is the entry point for current VisuTry documentation. It distinguishes acti
 
 **Execution entry:** [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3). Current goals, priority, responsible role, status and review dates live in Projects; linked Issues own scope, next action, acceptance and evidence. Documents own strategy, product behavior, architecture and dated proof. The migration decision is [ADR-014](decisions/ADR-014-github-projects-execution-source-of-truth.md).
 
+Historical backlog coverage and source-to-task dispositions are recorded in the [2026-12-14 reconciliation](audits/2026-12-14-historical-backlog-reconciliation.md) (#563). Remaining documentation lifecycle cleanup is tracked in [#572](https://github.com/franksunye/VisuTry/issues/572).
+
 ## 2. Current authorities
 
 | Scope | Primary authority |
