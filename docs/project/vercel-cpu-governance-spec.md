@@ -1,26 +1,31 @@
 # VisuTry Vercel CPU Governance Specification
 
-**Status:** Active operating plan  
+**Status:** Living technical reference with July 2026 execution history  
 **Owner:** Engineering  
 **Created:** 2026-07-21  
-**Last updated:** 2026-07-24
-**Review cadence:** Weekly while Vercel Hobby CPU remains constrained; monthly after stabilization  
+**Last updated:** 2026-07-24 (technical baseline)
+**Governance reviewed:** 2026-12-14 (execution ownership only; runtime facts not re-audited)
+**Review cadence:** Review technical guidance after relevant architecture/runtime changes; review execution in Projects.  
 **Scope:** Runtime CPU governance for the current Next.js application on Vercel. This specification does not authorize a platform migration, database replacement, authentication rewrite, payment rewrite, or product behavior change.  
 **Related source-of-truth documents:** `docs/project/architecture.md`, `docs/decisions/ADR-005-ssr-to-client-gate.md`, `docs/guides/development-guide.md`, `docs/product/product-plan.md`
+
+> **Execution authority:** [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues own current priority, activation, progress and review dates under [ADR-014](../decisions/ADR-014-github-projects-execution-source-of-truth.md). This file retains applicable technical methods, acceptance criteria and safety boundaries. The runtime facts (§2), rollout order (§6) and delivery backlog (§11) are July 2026 records; verify them against current code, architecture and accepted ADRs before reuse.
+>
+> **Existing work:** [#472 — CPU attribution](https://github.com/franksunye/VisuTry/issues/472) owns the RCA evidence and decision; [#298 — image-width cost observation](https://github.com/franksunye/VisuTry/issues/298) owns the outcome readout for its delivered change. Read their current decisions and Project state there. Historical `pending deploy`, `Blocked` or unfinished entries below do not reopen work. Documentation migration is tracked in [#559](https://github.com/franksunye/VisuTry/issues/559).
 
 ---
 
 ## 1. Purpose
 
-VisuTry is still in commercial validation, while the Vercel Hobby project has reached or exceeded the included Fluid Active CPU allowance. The goal of this work is therefore not broad performance refactoring. The goal is to reduce avoidable server-side CPU consumption without destabilizing authentication, payments, credits, AI generation, image handling, or user workflows.
+In July 2026, the Vercel Hobby project had reached or exceeded the included Fluid Active CPU allowance during commercial validation. That observation motivated the bounded optimization method recorded here: reduce avoidable server-side CPU consumption while preserving authentication, payments, credits, AI generation, image handling, and user workflows.
 
 This specification defines:
 
-1. the CPU-governance facts currently verified in the codebase and Vercel runtime;
+1. the July 2026 codebase and Vercel runtime observations;
 2. a route-by-route optimization method;
 3. risk and expected benefit by change category;
 4. required validation, rollout, observation, and rollback rules;
-5. the order in which engineering should proceed.
+5. the original July 2026 rollout sequence, retained as delivery history.
 
 The governing principle is:
 
@@ -28,9 +33,11 @@ The governing principle is:
 
 ---
 
-## 2. Current Verified Facts
+<a id="2-current-verified-facts"></a>
 
-This plan is based on current implementation evidence, not a generic Next.js optimization checklist.
+## 2. July 2026 Runtime Facts (Historical)
+
+These implementation observations were recorded in July 2026. They are not a verified inventory of today's runtime; recheck current source, architecture and applicable ADRs before reuse.
 
 ### 2.1 Runtime and deployment facts
 
@@ -185,7 +192,11 @@ The benefit levels below are directional. Actual CPU savings must be verified in
 
 ---
 
-## 6. Execution Plan
+<a id="6-execution-plan"></a>
+
+## 6. July 2026 Rollout Sequence (Historical)
+
+This section preserves the original rollout order and method. Current route selection, scope and execution status belong to the linked Project Issue.
 
 ### Phase 0 — Baseline and inventory
 
@@ -510,7 +521,11 @@ Because traffic varies, compare equivalent windows where possible and avoid clai
 
 ---
 
-## 11. Prioritized Backlog
+<a id="11-prioritized-backlog"></a>
+
+## 11. July 2026 Delivery Backlog (Historical)
+
+Priorities and status entries below are original receipts, not current Project state. Reusing an AP acceptance contract does not reactivate its old delivery item or establish that an old blocker still applies.
 
 | Priority | Candidate | Category | Risk | Expected benefit | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -545,11 +560,13 @@ Because traffic varies, compare equivalent windows where possible and avoid clai
 | P4 | Shared locale/layout optimization | D | Medium/high | Medium across site | Deployed (setRequestLocale + root layout fix) |
 | P4 | AI request-processing optimization | H | High | Medium/high | Deferred until instrumented |
 
-### 11.1 Authentication and polling stability plan
+<a id="111-authentication-and-polling-stability-plan"></a>
+
+### 11.1 Authentication and polling contracts (July 2026)
 
 #### Decision summary
 
-All five AP items are recommended, but they must not ship as one change. The required delivery order is:
+The July 2026 plan recommended five bounded AP changes in the following order. This historical sequence does not activate unfinished items:
 
 1. AP-1 serial polling;
 2. AP-2 authenticated, type-aware recovery;
@@ -724,3 +741,5 @@ The intended pace is deliberately incremental. A one-page improvement is valid p
 | --- | --- |
 | 2026-07-24 | Added AP-1 through AP-5 authentication/polling stability backlog, delivery sequence, acceptance criteria, measurement gates, and rollback conditions. |
 | 2026-07-24 | Implemented AP-1 through AP-4 with focused tests; AP-5 remains gated on production baselines and quota reconciliation. |
+| 2026-12-14 | Routed current execution to Projects and existing Issues; explicitly dated runtime facts, rollout sequence and delivery backlog while preserving technical methods, acceptance and safety boundaries. |
+
