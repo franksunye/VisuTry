@@ -154,9 +154,11 @@ test.describe('P1-M2.5 Local Campaign workspace', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/en/business', { waitUntil: 'domcontentloaded' })
     await page.getByRole('link', { name: 'Merchant Sign In' }).first().click()
+    // Wait for the cold merchant route and redirect before checking the login UI.
+    await expect(page).toHaveURL(/\/en\/auth\/signin/, { timeout: 45_000 })
     await expect(page.getByRole('region', { name: 'Local QA' })).toBeVisible()
     await signIn('clean@local.test', 'clean')
-    await expect(page.getByRole('heading', { name: 'Set up VisuTry for your business' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Create your merchant workspace' })).toBeVisible()
     const localMerchantName = `M2.5 Local QA ${runId}`
     await page.getByLabel(/business, brand, or store name/i).fill(localMerchantName)
     await page.getByRole('button', { name: /create merchant workspace/i }).click()
