@@ -80,51 +80,24 @@ Protected regression areas:
 - shared code must not embed Store-specific commercial policy
 - provider identity must not leak into merchant-facing entitlement contracts
 
-### L3 — Build / Preview Gate
+### Isolated acceptance
 
-Runs through the existing Vercel Git integration for every PR.
+**L3 is the default for changes to a user journey. Vercel Preview stays disabled.** Apply this policy to Consumer, Merchant and shared infrastructure. A green Vercel check from an ignored build proves only that the build was skipped. Do not force a Preview deployment or rebind an alias.
 
-Vercel remains the deployment/build authority because it has the correct project environment and preview configuration.
+1. Test the intended merge tree in a clean, disposable Linux container or isolated CI runner. Record head, base and tested tree. Keep credentials and developer env files out. Install pinned dependencies and Chromium before restricting runtime network access to local fixtures.
+2. Exercise actual application code, browser navigation, sessions, route handlers and database transactions. Use `APP_ENV=local`, synthetic identities, loopback endpoints and a fresh PostgreSQL cluster for stateful work. Apply repository migrations there and verify the LOCAL database identity before fixtures or mutation. Discard the cluster, browser state and raw logs on exit.
+3. Simulate external boundaries such as identity, payment, AI, email and object storage. Exercise failure and recovery as well as success. Never register production QA accounts, touch customer data, incur charges or publish test content. Follow the [environment contract](environment-isolation-contract.md).
+4. Record the commands, actual successes, failures, skips, simulated dependencies and residual risk. Omit tokens, callback URLs with codes, cookies, photos and personal data. Update the linked issue and Project. Suite discovery or a skipped required scenario cannot prove execution.
 
-Required outcome:
+| Change | Minimum relevant evidence |
+| --- | --- |
+| Documentation or static assets | Check changed links, policy and build boundaries. No database required. |
+| Public experience | Check the affected routes, metadata and key actions in desktop and mobile Chromium. |
+| Identity and onboarding | Use a local OIDC issuer with actual NextAuth and database persistence. Verify sign-in, return session, tenant isolation, denial and first private preview. Run `npm run test:e2e:merchant:oidc` for Merchant. |
+| Billing, credits, AI or migrations | Use native PostgreSQL. Exercise duplicate requests, lost acknowledgements, failure and recovery. Assert actual task, ledger, entitlement and cleanup effects against synthetic data. |
+| External provider configuration | Local simulation cannot certify live credentials, callback allowlists, delivery, settlement or vendor availability. If a changed external contract needs independent proof and is unverified, hold that release and specify the missing evidence. |
 
-- Preview Deployment = READY
-
-Vercel's normal `npm run build` path is:
-
-`prisma generate && bash scripts/migrate-deploy.sh && next build`
-
-Important:
-
-- GitHub Actions does NOT execute database migrations.
-- `scripts/migrate-deploy.sh` skips successfully for Preview/CI/local builds.
-- Production migration requires `VERCEL_ENV=production` and
-  `VISUTRY_PRODUCTION_MIGRATION_AUTHORIZED=1`; `build:production` is an alias
-  for the same guarded build path.
-- A Vercel preview failure blocks merge even when L1/L2 pass.
-
-Blocking: YES.
-
-### Environment and QA data ownership
-
-The three-environment operating contract is maintained in the
-[Environment Isolation Contract](environment-isolation-contract.md). Local
-tests use repository-local data; Vercel Preview uses the persistent Preview
-database and Stripe TEST configuration; Production uses separate live
-resources.
-
-Provider-dependent Preview validation must reuse the fixed `TEST` Merchant
-pool and bounded fixtures documented in [`docs/g4c-preview-qa.md`](../g4c-preview-qa.md).
-Do not create disposable QA Merchants for ordinary repeat runs, use
-Production data in Preview, or use `REAL`/`POSSIBLE_EXTERNAL` Merchants as QA
-substitutes. A test Merchant may exercise runtime entitlement state while
-remaining excluded from REAL-only commercial KPI.
-
-All browser and provider-dependent Preview checks use the fixed entry point
-`https://visutry-pre.vercel.app`. A deployment-specific Vercel URL is only an
-artifact URL; bind it to the fixed alias after the deployment is READY before
-starting authenticated QA. Auth0 therefore needs one stable Preview callback,
-not a new callback entry for every deployment.
+For unchanged provider contracts, record remaining live observations separately. Keep L4 scoped to the actual risk.
 
 ### L4 — Integration / E2E / Provider Validation
 
@@ -149,27 +122,9 @@ Blocking: risk-based.
 
 ## 3. Required PR Flow
 
-```text
-Developer / Agent
-      ↓
-Pull Request
-      ↓
-GitHub Actions: Quality Gate
-  L1 TypeScript
-  L2 Unit + Regression
-      ↓
-Vercel Preview
-  L3 Build / Preview
-  Fixed alias: https://visutry-pre.vercel.app
-      ↓
-Optional L4 Integration / E2E / Provider Smoke
-      ↓
-Merge main
-      ↓
-Production Deployment
-```
+Run L1/L2 and applicable L3 checks on the current candidate. Resolve failures and rerun affected checks after changes. Review required L4 evidence and rollback before merging to main.
 
-A PR is merge-ready only when all required GitHub checks pass and the Vercel preview is READY.
+For a runtime release, verify the deployed commit, migration result when applicable, production domain and read-only smoke checks. A merge alone does not prove rollout. If a release fails, retain the last healthy version and diagnose the failure without bypassing guards. Documentation-only changes may skip deployment.
 
 ## 4. Test Placement
 
@@ -326,13 +281,7 @@ specs; the test runner explicitly strips external provider credentials.
 
 ## 7. Merge Gate Policy
 
-Required before merge:
-
-- `Quality Gate / Static + Unit Regression` = success
-- Vercel Preview = success / READY
-- no unresolved P0/P1 review issue
-
-Do not bypass a failed quality gate by merging first and fixing on `main`, except for an explicit production incident response.
+Merge only when required GitHub checks pass on the intended revision, applicable acceptance journeys ran successfully and no blocking P0/P1 or material safety uncertainty remains. Missing evidence is INCONCLUSIVE. Reproduce failures before changing assertions. Never waive a failed check by merging first.
 
 ## 8. Stop Conditions / Scope Control
 
@@ -340,7 +289,7 @@ This QA consolidation is complete when:
 
 - PRs automatically run deterministic TypeScript + unit/regression checks
 - failed tests block through a non-zero CI status
-- Vercel remains the environment-aware build/preview gate
+- Production remains the guarded deployment target. Non-production Vercel builds are skipped
 - external provider tests remain separated from basic PR validation
 - engineering has one documented rule for where each class of test runs
 

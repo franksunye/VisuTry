@@ -1,5 +1,7 @@
 # Merchant Activation v1
 
+> 2026-12-19 · Vercel Preview is disabled. Any hosted Preview instructions below are historical. Follow the [isolated acceptance standard](engineering/quality-assurance-strategy.md#isolated-acceptance).
+
 **Status:** Active implementation contract
 **Owner:** Merchant Product / Engineering
 **Last updated:** 2026-09-23
