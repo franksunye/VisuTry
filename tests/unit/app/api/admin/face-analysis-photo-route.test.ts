@@ -12,6 +12,8 @@ jest.mock('@/lib/api-auth', () => ({ requireAdmin: jest.fn() }))
 jest.mock('@/lib/mocks', () => ({ isMockMode: false }))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
+    $transaction: jest.fn((work) => work(jest.requireMock('@/lib/prisma').prisma)),
+    faceAnalysisAdmission: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
     faceAnalysisTask: { findUnique: jest.fn(), delete: jest.fn(), updateMany: jest.fn() },
   },
 }))
@@ -143,6 +145,10 @@ describe('DELETE /api/admin/face-analysis/[id] Blob-first safety', () => {
       { token: 'private-test-token' })
     expect((del as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan(
       (prisma.faceAnalysisTask.delete as jest.Mock).mock.invocationCallOrder[0])
+    expect(prisma.faceAnalysisAdmission.updateMany).toHaveBeenCalledWith({
+      where: { userId: 'user-1', taskId: 'analysis-1' },
+      data: { inputDigest: null, taskId: null },
+    })
   })
 
   it('returns error and leaves the DB record intact on Blob failure', async () => {
@@ -151,5 +157,6 @@ describe('DELETE /api/admin/face-analysis/[id] Blob-first safety', () => {
       { params: { id: 'analysis-1' } })
     expect(response.status).toBe(500)
     expect(prisma.faceAnalysisTask.delete).not.toHaveBeenCalled()
+    expect(prisma.faceAnalysisAdmission.updateMany).not.toHaveBeenCalled()
   })
 })
