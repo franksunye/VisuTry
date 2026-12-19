@@ -4,6 +4,7 @@ import { ConversionPaywallBoundary } from '@/components/payments/ConversionPaywa
 import { QUOTA_CONFIG } from '@/config/pricing'
 
 const trackCustomEvent = jest.fn()
+const trackFaceAnalysisUnlockClick = jest.fn()
 const trackPaywallViewed = jest.fn()
 const trackCreditsPurchaseClick = jest.fn()
 const trackPaywallCheckoutStarted = jest.fn()
@@ -26,6 +27,7 @@ jest.mock('next-auth/react', () => ({
 jest.mock('@/lib/analytics', () => ({
   analytics: {
     trackCustomEvent: (...args: unknown[]) => trackCustomEvent(...args),
+    trackFaceAnalysisUnlockClick: () => trackFaceAnalysisUnlockClick(),
     trackPaywallViewed: (...args: unknown[]) => trackPaywallViewed(...args),
     trackCreditsPurchaseClick: (...args: unknown[]) => trackCreditsPurchaseClick(...args),
     trackPaywallCheckoutStarted: (...args: unknown[]) => trackPaywallCheckoutStarted(...args),
@@ -55,6 +57,7 @@ describe('ConversionPaywallBoundary', () => {
   beforeEach(() => {
     mockLocale = 'en'
     trackCustomEvent.mockClear()
+    trackFaceAnalysisUnlockClick.mockClear()
     trackPaywallViewed.mockClear()
     trackCreditsPurchaseClick.mockClear()
     trackPaywallCheckoutStarted.mockClear()
@@ -291,6 +294,8 @@ describe('ConversionPaywallBoundary', () => {
     const [, init] = fetchMock.mock.calls[0]
     const body = JSON.parse((init as RequestInit).body as string)
 
+    expect(trackFaceAnalysisUnlockClick).toHaveBeenCalledTimes(1)
+    expect(trackPaywallCheckoutStarted).not.toHaveBeenCalled()
     expect(body.unlockTaskId).toBe('task-unlock')
     expect(body.successUrl).toContain('taskId=task-unlock')
     expect(body.successUrl).toContain('conversion=face_analysis_unlock')
