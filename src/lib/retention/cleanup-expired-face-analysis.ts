@@ -1,5 +1,6 @@
 /** Blob-first retention for FaceAnalysisTask, including historical public photos. */
 import { prisma } from '@/lib/prisma'
+import { FACE_ANALYSIS_REPLAY_WINDOW_MS } from '@/config/face-analysis-runtime'
 import { logger } from '@/lib/logger'
 import { isMockMode } from '@/lib/mocks'
 import { resolveFaceAnalysisBlobAccessMode } from '@/lib/face-analysis-blob-access'
@@ -42,11 +43,16 @@ export async function deleteFaceAnalysisBlobFirst(task: FaceTask, notifyAt?: Dat
     }
   }
   const remove = async (db: Prisma.TransactionClient) => {
+    // Erase the replay fingerprint and link atomically with the task.
+    // The remaining owner/key tombstone cannot be rebound or used to replay.
+    await db.faceAnalysisAdmission.updateMany({
+      where: { userId: task.userId, taskId: task.id },
+      data: { inputDigest: null, taskId: null },
+    })
     await db.faceAnalysisTask.delete({ where: { id: task.id } })
     if (notifyAt) await queueDeletionNotice(db, task.userId, notifyAt)
   }
-  if (notifyAt) await prisma.$transaction(remove)
-  else await remove(prisma)
+  await prisma.$transaction(remove)
   return target ? 1 : 0
 }
 
@@ -136,5 +142,20 @@ export async function cleanupExpiredFaceAnalysis(input?: {
     if (await processBatch(false) === 0) break
   }
   await processBatch(true)
+
+  // Also scrub reservations whose owner crashed before a task was published.
+  // Authorization uses the same deadline even if this daily sweep runs late.
+  for (let round = 0; round < maxRounds; round++) {
+    const scrubbed = await prisma.faceAnalysisAdmission.updateMany({
+      where: {
+        inputDigest: { not: null },
+        createdAt: { lte: new Date(now.getTime() - FACE_ANALYSIS_REPLAY_WINDOW_MS) },
+      },
+      data: { inputDigest: null, taskId: null },
+      limit: 1000,
+    })
+    if (scrubbed.count < 1000) break
+    if (round === maxRounds - 1) logger.warn('api', 'Face Analysis replay cleanup reached batch limit', { maxRounds })
+  }
   return result
 }

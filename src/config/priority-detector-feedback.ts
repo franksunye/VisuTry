@@ -8,7 +8,7 @@ const localized = {
   ja: {
     photoTipTitle: '顔型を判定しやすい写真のポイント',
     unsupportedFile: 'JPG・PNG・WebP形式の画像を選んでください。',
-    oversizedFile: '10MB未満の画像を選んでください。',
+    oversizedFile: '10MB以下の画像を選んでください。',
   },
   es: {
     photoTipTitle: 'Consejos para obtener un resultado más claro',

@@ -897,9 +897,9 @@ export const analytics = {
     })
   },
 
-  trackFaceAnalysisUnlockClick(faceShape: string, source: EventSource = 'face_analysis') {
+  trackFaceAnalysisUnlockClick(faceShape?: string, source: EventSource = 'face_analysis') {
     sendEvent(AnalyticsEvent.PurchaseIntentClicked, {
-      face_shape: faceShape,
+      ...(faceShape ? { face_shape: faceShape } : {}),
       source,
       intent_type: 'face_analysis_unlock',
       product_path: 'face_analysis',
@@ -1145,6 +1145,7 @@ export const analytics = {
     source: string
     productType?: string
     checkoutSessionId?: string
+    faceAnalysisTaskId?: string
     value: number
     availableCredits?: number | null
     requiredCredits?: number | null
@@ -1155,7 +1156,10 @@ export const analytics = {
       currency: 'USD',
       value: params.value,
       source: params.source,
-      purchase_context: params.source,
+      purchase_context: params.source === 'face_analysis_unlock' ? 'face_analysis_report' : params.source,
+      ...(params.source === 'face_analysis_unlock' && params.faceAnalysisTaskId
+        ? { face_analysis_task_id: params.faceAnalysisTaskId }
+        : {}),
       ...(params.checkoutSessionId ? { checkout_session_id: params.checkoutSessionId } : {}),
       ...(params.availableCredits != null ? { available_credits: params.availableCredits } : {}),
       ...(params.requiredCredits != null ? { required_credits: params.requiredCredits } : {}),

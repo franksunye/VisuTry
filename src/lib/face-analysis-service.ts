@@ -145,7 +145,7 @@ export async function submitFaceAnalysis(
       // Publishing the task is also the irreversible dispatch fence. A crash
       // between commit and the provider call must never authorize a second POST.
       const bound = await db.faceAnalysisAdmission.updateMany({
-        where: { userId: user.id, clientSubmissionId, taskId: null },
+        where: { userId: user.id, clientSubmissionId, taskId: null, inputDigest: { not: null } },
         data: { taskId: task.id },
       })
       if (bound.count !== 1) throw new Error('Submission ownership unavailable')

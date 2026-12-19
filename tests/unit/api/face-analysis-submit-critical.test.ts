@@ -132,6 +132,9 @@ describe('Face Analysis submit critical invariants', () => {
   beforeEach(() => {
     jest.clearAllMocks()
     jest.replaceProperty(process, 'env', { ...process.env, FACE_ANALYSIS_IDEMPOTENCY_SECRET: 's'.repeat(32) })
+    delete process.env.FACE_ANALYSIS_ADMISSION_MODE
+    delete process.env.FACE_ANALYSIS_IDEMPOTENCY_PREVIOUS_SECRET
+    delete process.env.NEXTAUTH_SECRET
     mockReserve.mockResolvedValue({ count: 1 })
     mockRead.mockResolvedValue(null)
     mockTransaction.mockImplementation(work => work(jest.requireMock('@/lib/prisma').prisma))
@@ -532,14 +535,75 @@ describe('Face Analysis submit critical invariants', () => {
     expect(mockSubmitFaceAnalysis).not.toHaveBeenCalled()
   })
 
-  it('rejects invalid keys without downgrading to legacy, but permits an absent key', async () => {
+  it('rejects malformed or missing keys instead of bypassing the reservation', async () => {
     const request = makeRequest()
     const form = await request.formData()
     form.set('clientSubmissionId', '')
     expect((await POST(request)).status).toBe(400)
+    form.append('clientSubmissionId', 'another-key')
+    expect((await POST(request)).status).toBe(400)
     form.delete('clientSubmissionId')
-    expect((await POST(request)).status).toBe(200)
+    const legacy = await POST(request)
+    expect(legacy.status).toBe(409)
+    expect((await legacy.json()).code).toBe('CLIENT_UPDATE_REQUIRED')
     expect(mockReserve).not.toHaveBeenCalled()
+    expect(mockSubmitFaceAnalysis).not.toHaveBeenCalled()
+  })
+
+  it('rejects changes of account and duplicate owner values before admission', async () => {
+    const request = makeRequest()
+    const form = await request.formData()
+    form.set('expectedUserId', 'different-user')
+    const changed = await POST(request)
+    expect(changed.status).toBe(409)
+    expect((await changed.json()).code).toBe('SUBMISSION_OWNER_CHANGED')
+    form.set('expectedUserId', user.id)
+    form.append('expectedUserId', user.id)
+    expect((await POST(request)).status).toBe(409)
+    expect(mockReserve).not.toHaveBeenCalled()
+    form.set('expectedUserId', user.id)
+    expect((await POST(request)).status).toBe(200)
+    expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['paused', 'invalid'])('blocks new submissions but permits recovery in %s mode', async mode => {
+    const row = simulateAdmission()
+    await POST(makeRequest())
+    row.taskId = 'task-1'
+    process.env.FACE_ANALYSIS_ADMISSION_MODE = mode
+    expect((await POST(makeRequest())).status).toBe(202)
+    mockRead.mockResolvedValueOnce(null)
+    const fresh = await POST(makeRequest())
+    expect(fresh.status).toBe(503)
+    expect((await fresh.json()).code).toBe('SUBMISSION_PAUSED')
+    expect(mockReserve).toHaveBeenCalledTimes(1)
+    expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(1)
+  })
+
+  it('uses a domain-separated auth fallback and accepts only the configured previous key on replay', async () => {
+    const row = simulateAdmission()
+    delete process.env.FACE_ANALYSIS_IDEMPOTENCY_SECRET
+    process.env.NEXTAUTH_SECRET = 'a'.repeat(40)
+    expect((await POST(makeRequest())).status).toBe(200)
+    row.taskId = 'task-1'
+    process.env.FACE_ANALYSIS_IDEMPOTENCY_SECRET = 'b'.repeat(40)
+    expect((await POST(makeRequest())).status).toBe(409)
+    process.env.FACE_ANALYSIS_IDEMPOTENCY_PREVIOUS_SECRET = process.env.NEXTAUTH_SECRET
+    expect((await POST(makeRequest())).status).toBe(202)
+    expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses to replay or reclaim an expired admission before and after cleanup', async () => {
+    const row = simulateAdmission()
+    await POST(makeRequest())
+    row.taskId = 'task-1'
+    row.createdAt = new Date(Date.now() - 86_400_000)
+    const expired = await POST(makeRequest())
+    expect((await expired.json()).code).toBe('SUBMISSION_UNKNOWN')
+    mockRead.mockResolvedValueOnce({ inputDigest: null, taskId: null, createdAt: new Date() })
+    const scrubbed = await POST(makeRequest())
+    expect((await scrubbed.json()).code).toBe('SUBMISSION_UNKNOWN')
+    expect(mockReplay).not.toHaveBeenCalled()
     expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(1)
   })
 })

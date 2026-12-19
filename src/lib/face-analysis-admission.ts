@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { NextResponse } from 'next/server'
+import { FACE_ANALYSIS_REPLAY_WINDOW_MS } from '@/config/face-analysis-runtime'
 import { prisma } from '@/lib/prisma'
 import { serializeFaceAnalysisTask } from '@/lib/face-analysis-service'
 import type { FaceGeometryAnalysis } from '@/types/face-analysis'
@@ -23,18 +24,29 @@ interface Submission {
 // The route must still enforce quota before calling the submission service.
 export async function reserveOrReplaySubmission(input: Submission): Promise<Response | null> {
   const { userId, clientSubmissionId, file, geometry, canCreate } = input
-  const secret = process.env.FACE_ANALYSIS_IDEMPOTENCY_SECRET
-  if (!secret || secret.length < 32) return reject('SUBMISSION_UNAVAILABLE', 503)
-
+  // Independent secrets take precedence. The existing auth key is never used
+  // directly as a submission MAC key. Both paths derive a domain-specific key.
+  const configured = process.env.FACE_ANALYSIS_IDEMPOTENCY_SECRET
+  const secret = configured ?? process.env.NEXTAUTH_SECRET
+  if (!secret?.trim() || (configured !== undefined && configured.length < 32)) {
+    return reject('SUBMISSION_UNAVAILABLE', 503)
+  }
+  const mode = process.env.FACE_ANALYSIS_ADMISSION_MODE ?? 'required'
+  const paused = mode !== 'required'
+  const bytes = new Uint8Array(await file.arrayBuffer())
   // normalizeGeometryAnalysis returns fields in a fixed order. Do not include
   // changing quota, file names, clocks, or the server's current provider.
-  const inputDigest = createHmac('sha256', secret)
-    .update(JSON.stringify(['face-submit-v1', userId, clientSubmissionId, geometry]))
-    .update(new Uint8Array(await file.arrayBuffer()))
-    .digest('hex')
+  const metadata = JSON.stringify(['face-submit-v1', userId, clientSubmissionId, geometry])
+  const digest = (root: string) => {
+    const key = createHmac('sha256', root).update('visutry/face-analysis/admission/v1').digest()
+    return createHmac('sha256', key).update(metadata).update(bytes).digest('hex')
+  }
+  const inputDigest = digest(secret)
+  const previous = process.env.FACE_ANALYSIS_IDEMPOTENCY_PREVIOUS_SECRET
+  let previousDigest: string | undefined
   const key = { userId, clientSubmissionId }
 
-  if (canCreate) {
+  if (canCreate && !paused) {
     // PostgreSQL ON CONFLICT DO NOTHING. Only this winner can store media.
     const created = await prisma.faceAnalysisAdmission.createMany({
       data: [{ ...key, inputDigest }], skipDuplicates: true,
@@ -49,9 +61,17 @@ export async function reserveOrReplaySubmission(input: Submission): Promise<Resp
     const row = await prisma.faceAnalysisAdmission.findUnique({
       where: { userId_clientSubmissionId: key },
     })
-    if (!row) return canCreate ? reject('SUBMISSION_UNKNOWN') : null
-    if (row.inputDigest !== inputDigest) return reject('SUBMISSION_CONFLICT')
-    const stale = Date.now() - row.createdAt.getTime() > 300_000
+    if (!row) {
+      if (paused) return reject('SUBMISSION_PAUSED', 503)
+      return canCreate ? reject('SUBMISSION_UNKNOWN') : null
+    }
+    const age = Date.now() - row.createdAt.getTime()
+    if (!row.inputDigest || age >= FACE_ANALYSIS_REPLAY_WINDOW_MS) return reject('SUBMISSION_UNKNOWN')
+    if (row.inputDigest !== inputDigest) {
+      if (previous && !previousDigest) previousDigest = digest(previous)
+      if (row.inputDigest !== previousDigest) return reject('SUBMISSION_CONFLICT')
+    }
+    const stale = age > 300_000
     if (!row.taskId) {
       if (stale) return reject('SUBMISSION_UNKNOWN')
       continue

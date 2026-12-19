@@ -698,6 +698,10 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
       event.preventDefault()
       event.stopPropagation()
       showPaywall(context, unlockTaskId, requiredCredits)
+      // Capture prevents the report link's own click handler from running.
+      if (context === 'face_analysis_unlock' && unlockTaskId) {
+        analytics.trackFaceAnalysisUnlockClick()
+      }
     } catch {
       // Malformed links should fall through to normal browser handling.
     }
@@ -797,6 +801,9 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
         source: context,
         productType: 'CREDITS_PACK',
         checkoutSessionId: payload.data.sessionId,
+        ...(context === 'face_analysis_unlock' && activeUnlockTaskId
+          ? { faceAnalysisTaskId: activeUnlockTaskId }
+          : {}),
         value: PRICE_CONFIG.CREDITS_PACK / 100,
         availableCredits: currentAvailableCredits,
         requiredCredits: activeRequiredCredits,

@@ -158,6 +158,7 @@ describe('Face Analysis critical business journey', () => {
     const body = submitCall[1].body as FormData
     expect(body.get('userImage')).toBeInstanceOf(File)
     expect(body.get('clientSubmissionId')).toEqual(expect.any(String))
+    expect(body.getAll('expectedUserId')).toEqual(['user-1'])
     expect(body.get('geometryAnalysis')).toContain('qualityScore')
     expect(mockUpdate).toHaveBeenCalledTimes(1)
     expect(window.location.search).toBe('?taskId=task-critical-1')
@@ -287,6 +288,64 @@ describe('Face Analysis critical business journey', () => {
       await act(async () => { fireEvent.click(screen.getByRole('button', { name })) })
     }
 
+    it('bounds a stalled POST and only retries the original request on a deliberate click', async () => {
+      acceptedFetch([completedTask])
+      ;(global.fetch as jest.Mock).mockImplementationOnce((_url, { signal }: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => reject(new Error('request aborted')))
+        }),
+      )
+      await submit()
+      await advance(61_000)
+      expect(postCalls()).toHaveLength(1)
+      expect(screen.getByText(/could not confirm this request/)).toBeInTheDocument()
+      expect(analytics.trackFaceAnalysisFailed).not.toHaveBeenCalled()
+      await clickButton('failed.retry')
+      expect(postCalls()).toHaveLength(2)
+      expect(bodyAt(1).get('clientSubmissionId')).toEqual(bodyAt(0).get('clientSubmissionId'))
+      expect(bodyAt(1).get('expectedUserId')).toEqual('user-1')
+      expect(mockAnalyzeGeometry).toHaveBeenCalledTimes(1)
+      expect(analytics.trackFaceAnalysisComplete).toHaveBeenCalledTimes(1)
+    })
+
+    it('aborts the old browser request on unmount without issuing a replacement', async () => {
+      acceptedFetch([])
+      ;(global.fetch as jest.Mock).mockImplementationOnce((_url, { signal }: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => reject(new Error('request aborted')))
+        }),
+      )
+      const view = await submit()
+      view.unmount()
+      await advance(61_000)
+      expect(postCalls()[0][1].signal.aborted).toBe(true)
+      expect(postCalls()).toHaveLength(1)
+      expect(analytics.trackFaceAnalysisFailed).not.toHaveBeenCalled()
+    })
+
+    it('keeps the original key on truncated JSON and mismatched task acknowledgements', async () => {
+      acceptedFetch([completedTask])
+      ;(global.fetch as jest.Mock)
+        .mockResolvedValueOnce({ status: 202, json: async () => { throw new SyntaxError('truncated') } })
+        .mockResolvedValueOnce({ status: 202, json: async () => ({
+          success: true, data: { status: 'processing', taskId: 'unrelated', task: pendingTask },
+        }) })
+        .mockResolvedValueOnce({ status: 503, ok: false, json: async () => ({
+          success: true, data: { status: 'completed', task: completedTask },
+        }) })
+      await submit()
+      await clickButton('failed.retry')
+      await clickButton('failed.retry')
+      expect(getCalls()).toHaveLength(0)
+      expect(analytics.trackFaceAnalysisComplete).not.toHaveBeenCalled()
+      expect(window.location.search).toBe('')
+      await clickButton('failed.retry')
+      expect(postCalls()).toHaveLength(4)
+      expect(new Set(postCalls().map(([, init]) => init.body.get('clientSubmissionId'))).size).toBe(1)
+      expect(mockAnalyzeGeometry).toHaveBeenCalledTimes(1)
+      expect(analytics.trackFaceAnalysisComplete).toHaveBeenCalledTimes(1)
+    })
+
     it('reuses a lost 202 key and frozen geometry even after quota settlement, then resumes only GETs', async () => {
       acceptedFetch([pendingTask, completedTask])
       ;(global.fetch as jest.Mock).mockRejectedValueOnce(new Error('lost acknowledgement'))
@@ -298,7 +357,7 @@ describe('Face Analysis critical business journey', () => {
       view.rerender(<FaceAnalysisInterface />)
       await clickButton('failed.retry')
       expect(mockAnalyzeGeometry).toHaveBeenCalledTimes(1)
-      for (const field of ['clientSubmissionId', 'geometryAnalysis', 'siteLocale', 'userImage']) {
+      for (const field of ['clientSubmissionId', 'geometryAnalysis', 'siteLocale', 'userImage', 'expectedUserId']) {
         expect(bodyAt(1).get(field)).toEqual(bodyAt(0).get(field))
       }
       expect(bodyAt(1).get('clientSubmissionId')).toEqual(expect.any(String))
@@ -313,6 +372,8 @@ describe('Face Analysis critical business journey', () => {
     it.each([
       [425, 'SUBMISSION_PENDING'],
       [503, 'SUBMISSION_UNKNOWN'],
+      [503, 'SUBMISSION_PAUSED'],
+      [409, 'SUBMISSION_OWNER_CHANGED'],
       [409, 'SUBMISSION_UNKNOWN'],
       [409, 'SUBMISSION_CONFLICT'],
     ])('does not automatically retry or rotate the key on %s %s', async (status, code) => {

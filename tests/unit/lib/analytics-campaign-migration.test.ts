@@ -401,6 +401,29 @@ describe('campaign intelligence analytics migration', () => {
     }
   })
 
+  it('preserves the report unlock source and separates it from generic credit checkout', () => {
+    analytics.trackFaceAnalysisUnlockClick()
+    analytics.trackPaywallCheckoutStarted({
+      source: 'face_analysis_unlock',
+      checkoutSessionId: 'cs_report',
+      faceAnalysisTaskId: 'task-report',
+      value: 2.99,
+    })
+    expect(window.gtag).toHaveBeenCalledWith(
+      'event', AnalyticsEvent.PurchaseIntentClicked,
+      expect.objectContaining({ intent_type: 'face_analysis_unlock', source: 'face_analysis' }),
+    )
+    expect(window.gtag).toHaveBeenCalledWith(
+      'event', 'begin_checkout',
+      expect.objectContaining({
+        source: 'face_analysis_unlock',
+        purchase_context: 'face_analysis_report',
+        face_analysis_task_id: 'task-report',
+        checkout_session_id: 'cs_report',
+      }),
+    )
+  })
+
   it('migrates paywall commerce signals without dual checkout naming', () => {
     analytics.trackPaywallViewed({ source: 'try_on', product_type: 'CREDITS_PACK' })
     analytics.trackCreditsPurchaseClick({ source: 'try_on', value: 2.99 })
@@ -428,7 +451,7 @@ describe('campaign intelligence analytics migration', () => {
     expect(window.gtag).toHaveBeenCalledWith(
       'event',
       'begin_checkout',
-      expect.objectContaining({ checkout_session_id: 'cs_test', value: 2.99 }),
+      expect.objectContaining({ checkout_session_id: 'cs_test', value: 2.99, purchase_context: 'try_on' }),
     )
     expect(window.gtag).toHaveBeenCalledWith(
       'event',

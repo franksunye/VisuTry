@@ -27,6 +27,7 @@ type Step = 'photo' | 'analysis' | 'report' | 'analyzing'
 const TASK_POLL_INTERVAL_MS = 2_000
 const TASK_POLL_BUDGET_MS = 330_000
 const TASK_LOOKUP_TIMEOUT_MS = 10_000
+const SUBMISSION_ACK_TIMEOUT_MS = 60_000
 const MAX_CONSECUTIVE_LOOKUP_FAILURES = 3
 
 function isPendingTask(task: FaceAnalysisTaskResponse) {
@@ -87,7 +88,11 @@ export function FaceAnalysisInterface() {
   } | null>(null)
   const photoVersion = useRef(0)
   const activeOwner = useRef(session?.user?.id)
-  useEffect(() => { activeOwner.current = session?.user?.id }, [session?.user?.id])
+  useEffect(() => {
+    // A transient NextAuth refresh has no owner. The gate unmounts on sign-out.
+    if (session?.user?.id) activeOwner.current = session.user.id
+  }, [session?.user?.id])
+  const activePost = useRef<AbortController | null>(null)
   const submitInFlightRef = useRef(false)
   const mountedRef = useRef(true)
   const completedEventsRef = useRef(new Set<string>())
@@ -220,6 +225,7 @@ export function FaceAnalysisInterface() {
     mountedRef.current = true
     return () => {
       mountedRef.current = false
+      activePost.current?.abort()
       submitInFlightRef.current = false
     }
   }, [])
@@ -333,6 +339,8 @@ export function FaceAnalysisInterface() {
     analysisContextRef.current = { startedAt: startTime, userType }
     let acceptedPendingTask = false
     let awaitingAck = false
+    let timeout: ReturnType<typeof setTimeout> | undefined
+    const controller = new AbortController()
     if (!unacknowledged) analytics.trackFaceAnalysisStart(userType, remainingTrials)
 
     try {
@@ -348,39 +356,52 @@ export function FaceAnalysisInterface() {
       const formData = new FormData()
       formData.append('userImage', userImage.file)
       formData.append('clientSubmissionId', submission.submissionId)
+      // Another tab can change the session cookie before this tab refreshes.
+      // The API authenticates independently and rejects a mismatched owner.
+      formData.append('expectedUserId', submission.owner)
       formData.append('geometryAnalysis', submission.geometry)
       formData.append('siteLocale', submission.locale)
 
       setUnacknowledged(submission)
       awaitingAck = true
+      // A stalled upload/response says nothing about server execution. Release
+      // the UI for a manual same-key retry, never dispatch on timeout.
+      activePost.current = controller
+      timeout = setTimeout(() => controller.abort(), SUBMISSION_ACK_TIMEOUT_MS)
       const response = await fetch('/api/face-analysis/submit', {
         method: 'POST',
         headers: { 'x-visutry-face-analysis-protocol': 'async-v1' },
+        signal: controller.signal,
         body: formData,
       })
       const json = await response.json()
+      clearTimeout(timeout)
       if (!mountedRef.current || version !== photoVersion.current) return
 
       if (activeOwner.current !== owner) throw new Error('Please select your photo again.')
-      if (!json.success) {
+      if (json.success !== true) {
         // UNKNOWN, PENDING, conflicts and transport errors never authorize
         // another key. Only an explicit terminal failure allows a new run.
-        if (response.status === 409 && json.code === 'SUBMISSION_FAILED') {
+        if (response.status === 409 && json.success === false && json.code === 'SUBMISSION_FAILED') {
           awaitingAck = false
           setUnacknowledged(null)
         }
         throw new Error(json.error || 'Failed to start analysis')
       }
 
-      if (json.data.status === 'completed' && json.data.task?.id && json.data.task.status === 'completed'
-        && (!json.data.taskId || json.data.taskId === json.data.task.id)) {
+      const taskId = json.data?.task?.id
+      if (response.ok === false || typeof taskId !== 'string' || !taskId.trim()
+        || (json.data.taskId !== undefined && json.data.taskId !== taskId)) {
+        throw new Error('Unexpected analysis response')
+      }
+      if (json.data.status === 'completed' && json.data.task.status === 'completed') {
         setUnacknowledged(null)
         analysisContextRef.current = { taskId: json.data.task.id, startedAt: startTime, userType }
         await finishTask(json.data.task, { syncSession: true, trackCompletion: true })
         return
       }
 
-      if (json.data.status === 'processing' && json.data.taskId && json.data.task?.id === json.data.taskId) {
+      if (json.data.status === 'processing' && json.data.taskId === taskId && isPendingTask(json.data.task)) {
         setUnacknowledged(null)
         analysisContextRef.current = { taskId: json.data.taskId, startedAt: startTime, userType }
         acceptedPendingTask = true
@@ -391,12 +412,16 @@ export function FaceAnalysisInterface() {
       throw new Error('Unexpected analysis response')
     } catch (err) {
       if (!mountedRef.current || version !== photoVersion.current) return
-      const message = err instanceof Error ? err.message : 'Failed to start analysis'
+      const message = controller.signal.aborted
+        ? 'We could not confirm this request. Try again here to recover the same analysis.'
+        : err instanceof Error ? err.message : 'Failed to start analysis'
       if (!awaitingAck) analytics.trackFaceAnalysisFailed(message, userType)
       setError(message)
       setIsProcessing(false)
       setCurrentStep('analysis')
     } finally {
+      clearTimeout(timeout)
+      if (activePost.current === controller) activePost.current = null
       if (!acceptedPendingTask && version === photoVersion.current) submitInFlightRef.current = false
     }
   }
@@ -460,12 +485,13 @@ export function FaceAnalysisInterface() {
       }
     }
 
+    const version = photoVersion.current
     let cancelled = false
     pendingPhotoHandoffRef.current.promise
       .then((file) => {
         if (cancelled) return
         handledPhotoHandoffRef.current = handoffId
-        if (!file) return
+        if (!file || version !== photoVersion.current || submitInFlightRef.current) return
 
         const preview = URL.createObjectURL(file)
         handoffPreviewUrlRef.current = preview
