@@ -28,7 +28,10 @@ async function postHandler(request: NextRequest) {
 
     // An older cached page cannot recover a 202 task by polling. Reject it
     // before uploads or task creation so a retry cannot dispatch paid AI work.
-    if (request.headers.get('x-visutry-face-analysis-protocol') !== 'async-v1') {
+    // Pre-admission servers accept only async-v1. A keyed client must never
+    // dispatch through an older writer during rollout or rollback.
+    const protocol = request.headers.get('x-visutry-face-analysis-protocol')
+    if (protocol !== 'async-v1' && protocol !== 'async-v1-keyed') {
       return NextResponse.json({
         success: false,
         code: 'CLIENT_UPDATE_REQUIRED',
@@ -39,7 +42,7 @@ async function postHandler(request: NextRequest) {
     const formData = await request.formData()
     const rawUserImage = formData.get('userImage')
     const owners = formData.getAll('expectedUserId')
-    if (owners.length > 1 || (owners.length === 1 && owners[0] !== user.id)) {
+    if ((protocol === 'async-v1-keyed' && owners.length !== 1) || owners.length > 1 || (owners.length === 1 && owners[0] !== user.id)) {
       return NextResponse.json({
         success: false,
         code: 'SUBMISSION_OWNER_CHANGED',

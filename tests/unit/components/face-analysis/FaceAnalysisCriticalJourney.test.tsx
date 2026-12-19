@@ -152,7 +152,7 @@ describe('Face Analysis critical business journey', () => {
     )
     expect(submitCall).toBeTruthy()
     expect(submitCall[1]?.method).toBe('POST')
-    expect(submitCall[1]?.headers).toEqual({ 'x-visutry-face-analysis-protocol': 'async-v1' })
+    expect(submitCall[1]?.headers).toEqual({ 'x-visutry-face-analysis-protocol': 'async-v1-keyed' })
     expect(submitCall[1]?.body).toBeInstanceOf(FormData)
 
     const body = submitCall[1].body as FormData

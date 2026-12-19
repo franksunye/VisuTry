@@ -205,6 +205,17 @@ describe('Face Analysis submit critical invariants', () => {
     expect(waitUntil).not.toHaveBeenCalled()
   })
 
+  it('requires a matching authenticated owner for keyed clients during rollout', async () => {
+    const missing = makeRequest(true, 'async-v1-keyed')
+    expect((await POST(missing)).status).toBe(409)
+    expect(mockReserve).not.toHaveBeenCalled()
+    const current = makeRequest(true, 'async-v1-keyed')
+    const body = await current.formData()
+    body.set('expectedUserId', user.id)
+    expect((await POST(current)).status).toBe(200)
+    expect(mockReserve).toHaveBeenCalledTimes(1)
+  })
+
   it.each([null, '', 'sync-v0', 'async-v2'])('rejects unsupported client protocol %s before parsing or admitting work', async (protocol) => {
     const request = makeRequest(true, protocol)
 

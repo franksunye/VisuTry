@@ -370,7 +370,7 @@ export function FaceAnalysisInterface() {
       timeout = setTimeout(() => controller.abort(), SUBMISSION_ACK_TIMEOUT_MS)
       const response = await fetch('/api/face-analysis/submit', {
         method: 'POST',
-        headers: { 'x-visutry-face-analysis-protocol': 'async-v1' },
+        headers: { 'x-visutry-face-analysis-protocol': 'async-v1-keyed' },
         signal: controller.signal,
         body: formData,
       })
