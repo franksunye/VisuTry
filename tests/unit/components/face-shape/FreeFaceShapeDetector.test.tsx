@@ -100,6 +100,48 @@ describe('FreeFaceShapeDetector', () => {
     jest.restoreAllMocks()
   })
 
+  it('offers Japanese selfie capture and keeps photo selection available after cancellation or an invalid image', async () => {
+    const start = jest.spyOn(analytics, 'trackFaceShapeDetectorStart')
+    const complete = jest.spyOn(analytics, 'trackFaceShapeDetectorComplete')
+    render(<FreeFaceShapeDetector locale="ja" />)
+
+    const camera = screen.getByLabelText('カメラで撮影する')
+    expect(camera).toHaveAttribute('capture', 'user')
+    expect(camera).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp')
+    const pickers = screen.getAllByLabelText('写真を選ぶ')
+    expect(pickers).toHaveLength(2)
+    for (const picker of pickers) expect(picker).not.toHaveAttribute('capture')
+
+    fireEvent.change(camera, { target: { files: [] } })
+    const heic = new File(['portrait'], 'portrait.heic', { type: 'image/heic' })
+    fireEvent.change(camera, { target: { files: [heic] } })
+    expect(screen.getByText('JPG・PNG・WebP形式の画像を選んでください。')).toBeInTheDocument()
+    const oversized = new File([], 'large.jpg', { type: 'image/jpeg' })
+    Object.defineProperty(oversized, 'size', { value: 10 * 1024 * 1024 + 1 })
+    fireEvent.change(camera, { target: { files: [oversized] } })
+    expect(screen.getByText('10MB以下の画像を選んでください。')).toBeInTheDocument()
+    expect(start).not.toHaveBeenCalled()
+    expect(mockAnalyzeFaceLandmarkFile).not.toHaveBeenCalled()
+
+    const file = new File(['portrait'], 'portrait.jpg', { type: 'image/jpeg' })
+    fireEvent.change(pickers[0], { target: { files: [file] } })
+    await waitFor(() => expect(complete).toHaveBeenCalledTimes(1))
+    expect(start).toHaveBeenCalledTimes(1)
+    expect(mockAnalyzeFaceLandmarkFile).toHaveBeenCalledWith(file)
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it('accepts a Japanese camera photo at the size limit for local detection', async () => {
+    const complete = jest.spyOn(analytics, 'trackFaceShapeDetectorComplete')
+    render(<FreeFaceShapeDetector locale="ja" />)
+    const photo = new File([], 'selfie.jpg', { type: 'image/jpeg' })
+    Object.defineProperty(photo, 'size', { value: 10 * 1024 * 1024 })
+    fireEvent.change(screen.getByLabelText('カメラで撮影する'), { target: { files: [photo] } })
+    await waitFor(() => expect(complete).toHaveBeenCalledTimes(1))
+    expect(mockAnalyzeFaceLandmarkFile).toHaveBeenCalledWith(photo)
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
+
   it('tracks a measured result and its commercial continuation', async () => {
     const trackUpload = jest.spyOn(analytics, 'trackFaceShapeDetectorUpload')
     const trackComplete = jest.spyOn(analytics, 'trackFaceShapeDetectorComplete')
