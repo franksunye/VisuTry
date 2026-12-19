@@ -1,3 +1,4 @@
+import { reserveOrReplaySubmission } from '@/lib/face-analysis-admission'
 import { NextRequest, NextResponse } from 'next/server'
 import { waitUntil } from '@vercel/functions'
 import { requireAuthWithUser } from '@/lib/api-auth'
@@ -35,27 +36,14 @@ async function postHandler(request: NextRequest) {
       }, { status: 409, headers: { 'Cache-Control': 'private, no-store' } })
     }
 
-    const quotaCheck = checkUserQuota(user)
-    if (!quotaCheck.allowed) {
-      logger.warn('face-analysis', 'Face analysis quota denied', {
-        userId: user.id,
-        reason: quotaCheck.reason,
-      }, ctx)
-      return NextResponse.json({ success: false, error: quotaCheck.reason }, { status: 403 })
-    }
-
-    const quotaSource = getNextQuotaSource(user)
-    if (!quotaSource) {
-      logger.warn('face-analysis', 'Face analysis quota denied', {
-        userId: user.id,
-        reason: 'No remaining quota',
-      }, ctx)
-      return NextResponse.json({ success: false, error: 'No remaining quota' }, { status: 403 })
-    }
-
     const formData = await request.formData()
     const rawUserImage = formData.get('userImage')
-    const clientSubmissionId = (formData.get('clientSubmissionId') as string) || undefined
+    const keys = formData.getAll('clientSubmissionId')
+    const clientSubmissionId = keys[0]
+    if (keys.length > 1 || (clientSubmissionId !== undefined &&
+      (typeof clientSubmissionId !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(clientSubmissionId)))) {
+      return NextResponse.json({ success: false, code: 'INVALID_SUBMISSION_ID' }, { status: 400 })
+    }
     const rawSiteLocale = formData.get('siteLocale')
     const siteLocale = typeof rawSiteLocale === 'string' && isValidLocale(rawSiteLocale)
       ? rawSiteLocale
@@ -81,10 +69,27 @@ async function postHandler(request: NextRequest) {
       }, { status: 400, headers: { 'Cache-Control': 'private, no-store' } })
     }
 
+    const quotaCheck = checkUserQuota(user)
+    const quotaSource = quotaCheck.allowed ? getNextQuotaSource(user) : null
+    if (clientSubmissionId) {
+      try {
+        const replay = await reserveOrReplaySubmission({
+          userId: user.id, clientSubmissionId, file: userImageFile, geometry, canCreate: Boolean(quotaSource),
+        })
+        if (replay) return replay
+      } catch {
+        // A lost acknowledgement of the durable insert is ambiguous. Fail closed.
+        return NextResponse.json({ success: false, code: 'SUBMISSION_UNKNOWN' }, {
+          status: 503, headers: { 'Cache-Control': 'private, no-store' },
+        })
+      }
+    }
+    if (!quotaSource) {
+      return NextResponse.json({ success: false, error: quotaCheck.reason || 'No remaining quota' }, { status: 403 })
+    }
+
     logger.info('face-analysis', 'Submit request received', {
       userId: user.id,
-      clientSubmissionId,
-      fileName: userImageFile.name,
       fileSize: userImageFile.size,
       geometryStatus: geometry?.status,
       geometryQuality: geometry?.qualityScore,
@@ -147,13 +152,18 @@ async function postHandler(request: NextRequest) {
         }))
       } catch (error) {
         try {
-          logger.error('face-analysis', 'Submit API error', error as Error, {
+          logger.error('face-analysis', 'Submit API error', clientSubmissionId ? new Error('Submission unavailable') : error as Error, {
             userId: user.id,
-            clientSubmissionId,
           }, ctx)
         } catch { /* Always settle the response and background work Promise. */ }
         // Service failures after task admission are persisted as FAILED and
         // observed by polling. Before admission preserve the normal HTTP error.
+        if (clientSubmissionId) {
+          respond(NextResponse.json({ success: false, code: 'SUBMISSION_UNKNOWN' }, {
+            status: 500, headers: { 'Cache-Control': 'private, no-store' },
+          }))
+          return
+        }
         respond(NextResponse.json({
           success: false,
           error: error instanceof Error ? error.message : 'Internal server error',

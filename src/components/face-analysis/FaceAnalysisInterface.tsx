@@ -76,6 +76,18 @@ export function FaceAnalysisInterface() {
   const [pollingTaskId, setPollingTaskId] = useState<string | null>(null)
   const [pollingRun, setPollingRun] = useState(0)
   const [recoverableTaskId, setRecoverableTaskId] = useState<string | null>(null)
+  // A lost acknowledgement is not a failed task. Keep the exact request in
+  // memory only until a task is identified or the user replaces this photo.
+  const [unacknowledged, setUnacknowledged] = useState<{
+    owner: string
+    submissionId: string
+    geometry: string
+    locale: string
+    startedAt: number
+  } | null>(null)
+  const photoVersion = useRef(0)
+  const activeOwner = useRef(session?.user?.id)
+  useEffect(() => { activeOwner.current = session?.user?.id }, [session?.user?.id])
   const submitInFlightRef = useRef(false)
   const mountedRef = useRef(true)
   const completedEventsRef = useRef(new Set<string>())
@@ -96,6 +108,7 @@ export function FaceAnalysisInterface() {
 
   const remainingTrials = session?.user?.remainingTrials ?? 0
   const hasQuota = remainingTrials >= FACE_ANALYSIS_CREDIT_COST
+  const canReplay = !!unacknowledged && unacknowledged.owner === session?.user?.id
   const purchasedCreditsRemaining = Math.max(
     0,
     (session?.user?.creditsPurchased ?? 0) - (session?.user?.creditsUsed ?? 0)
@@ -300,9 +313,12 @@ export function FaceAnalysisInterface() {
       startTaskPolling(recoverableTaskId)
       return
     }
-    if (!userImage || submitInFlightRef.current || !hasQuota) return
+    const owner = session?.user?.id
+    if (!owner || !userImage || submitInFlightRef.current) return
+    if (unacknowledged ? !canReplay : !hasQuota) return
+    const version = photoVersion.current
 
-    if (isCompleted) {
+    if (isCompleted || task?.status === 'failed') {
       setTask(null)
       setCurrentStep('analysis')
       setError(null)
@@ -313,39 +329,59 @@ export function FaceAnalysisInterface() {
     setIsProcessing(true)
     setCurrentStep('analyzing')
 
-    const startTime = Date.now()
+    const startTime = unacknowledged?.startedAt ?? Date.now()
     analysisContextRef.current = { startedAt: startTime, userType }
     let acceptedPendingTask = false
-    analytics.trackFaceAnalysisStart(userType, remainingTrials)
+    let awaitingAck = false
+    if (!unacknowledged) analytics.trackFaceAnalysisStart(userType, remainingTrials)
 
     try {
-      const geometry = await analyzeFaceGeometryFromFile(userImage.file)
-      if (!mountedRef.current) return
+      const submission = unacknowledged ?? {
+        owner,
+        submissionId: crypto.randomUUID(),
+        geometry: JSON.stringify(await analyzeFaceGeometryFromFile(userImage.file)),
+        locale,
+        startedAt: startTime,
+      }
+      if (!mountedRef.current || version !== photoVersion.current) return
+      if (activeOwner.current !== owner) throw new Error('Please select your photo again.')
       const formData = new FormData()
       formData.append('userImage', userImage.file)
-      formData.append('clientSubmissionId', crypto.randomUUID())
-      formData.append('geometryAnalysis', JSON.stringify(geometry))
-      formData.append('siteLocale', locale)
+      formData.append('clientSubmissionId', submission.submissionId)
+      formData.append('geometryAnalysis', submission.geometry)
+      formData.append('siteLocale', submission.locale)
 
+      setUnacknowledged(submission)
+      awaitingAck = true
       const response = await fetch('/api/face-analysis/submit', {
         method: 'POST',
         headers: { 'x-visutry-face-analysis-protocol': 'async-v1' },
         body: formData,
       })
       const json = await response.json()
-      if (!mountedRef.current) return
+      if (!mountedRef.current || version !== photoVersion.current) return
 
+      if (activeOwner.current !== owner) throw new Error('Please select your photo again.')
       if (!json.success) {
+        // UNKNOWN, PENDING, conflicts and transport errors never authorize
+        // another key. Only an explicit terminal failure allows a new run.
+        if (response.status === 409 && json.code === 'SUBMISSION_FAILED') {
+          awaitingAck = false
+          setUnacknowledged(null)
+        }
         throw new Error(json.error || 'Failed to start analysis')
       }
 
-      if (json.data.status === 'completed' && json.data.task) {
+      if (json.data.status === 'completed' && json.data.task?.id && json.data.task.status === 'completed'
+        && (!json.data.taskId || json.data.taskId === json.data.task.id)) {
+        setUnacknowledged(null)
         analysisContextRef.current = { taskId: json.data.task.id, startedAt: startTime, userType }
         await finishTask(json.data.task, { syncSession: true, trackCompletion: true })
         return
       }
 
-      if (json.data.status === 'processing' && json.data.task?.id === json.data.taskId) {
+      if (json.data.status === 'processing' && json.data.taskId && json.data.task?.id === json.data.taskId) {
+        setUnacknowledged(null)
         analysisContextRef.current = { taskId: json.data.taskId, startedAt: startTime, userType }
         acceptedPendingTask = true
         startTaskPolling(json.data.taskId, json.data.task)
@@ -354,14 +390,14 @@ export function FaceAnalysisInterface() {
 
       throw new Error('Unexpected analysis response')
     } catch (err) {
-      if (!mountedRef.current) return
+      if (!mountedRef.current || version !== photoVersion.current) return
       const message = err instanceof Error ? err.message : 'Failed to start analysis'
-      analytics.trackFaceAnalysisFailed(message, userType)
+      if (!awaitingAck) analytics.trackFaceAnalysisFailed(message, userType)
       setError(message)
       setIsProcessing(false)
       setCurrentStep('analysis')
     } finally {
-      if (!acceptedPendingTask) submitInFlightRef.current = false
+      if (!acceptedPendingTask && version === photoVersion.current) submitInFlightRef.current = false
     }
   }
 
@@ -433,6 +469,8 @@ export function FaceAnalysisInterface() {
 
         const preview = URL.createObjectURL(file)
         handoffPreviewUrlRef.current = preview
+        photoVersion.current += 1
+        setUnacknowledged(null)
         setUserImage({ file, preview })
         setCurrentStep('analysis')
         setTask(null)
@@ -572,6 +610,8 @@ export function FaceAnalysisInterface() {
                       handoffPreviewUrlRef.current = null
                     }
                     analytics.trackFaceAnalysisUpload(file.type || 'unknown', file.size, userType)
+                    photoVersion.current += 1
+                    setUnacknowledged(null)
                     setUserImage({ file, preview })
                     setCurrentStep('analysis')
                     setTask(null)
@@ -592,6 +632,8 @@ export function FaceAnalysisInterface() {
                       URL.revokeObjectURL(handoffPreviewUrlRef.current)
                       handoffPreviewUrlRef.current = null
                     }
+                    photoVersion.current += 1
+                    setUnacknowledged(null)
                     setUserImage(null)
                     setCurrentStep('photo')
                     setTask(null)
@@ -624,11 +666,11 @@ export function FaceAnalysisInterface() {
                   {t('analyze.title')}
                 </h3>
                 <p className="mb-3 text-sm text-gray-600 sm:mb-4">{t('analyze.description')}</p>
-                {hasQuota || recoverableTaskId ? (
+                {hasQuota || recoverableTaskId || canReplay ? (
                   <button
                     type="button"
                     onClick={handleAnalyze}
-                    disabled={(!userImage && !recoverableTaskId) || isProcessing}
+                    disabled={(!userImage && !recoverableTaskId) || isProcessing || (!!unacknowledged && !canReplay)}
                     className={cn(FACE_ANALYSIS_LAYOUT.primaryButton, 'w-full')}
                   >
                     {isProcessing ? (
@@ -641,6 +683,7 @@ export function FaceAnalysisInterface() {
                         <ScanFace className="mr-2 h-4 w-4" />
                         {recoverableTaskId
                           ? t('loading.checkStatus')
+                          : canReplay ? t('failed.retry')
                           : isCompleted ? t('analyze.again') : t('analyze.button')}
                       </>
                     )}

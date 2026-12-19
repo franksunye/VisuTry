@@ -12,6 +12,31 @@ const mockGetNextQuotaSource = jest.fn()
 const mockDeductUserQuota = jest.fn()
 const mockSubmitFaceAnalysis = jest.fn()
 const mockFindTask = jest.fn()
+const mockCreateTask = jest.fn()
+const mockDispatch = jest.fn()
+const mockStore = jest.fn()
+const mockReserve = jest.fn()
+const mockRead = jest.fn()
+const mockBind = jest.fn()
+const mockReplay = jest.fn()
+const mockTransaction = jest.fn()
+
+// #564 exercises the real submit service below. Keep all external effects inert.
+jest.mock('@vercel/blob', () => ({ put: (...args: unknown[]) => mockStore(...args) }))
+jest.mock('@/lib/consumer-media-reference', () => ({
+  consumerMediaWriteProvider: () => 'vercel-blob',
+  requirePrivateConsumerBlob: () => ({ access: 'private' }),
+}))
+jest.mock('@/lib/consumer-r2-media', () => ({}))
+jest.mock('@/lib/consumer-media-staging', () => ({}))
+jest.mock('@/lib/face-analysis-source-photo', () => ({}))
+jest.mock('@/lib/face-analysis-blob-access', () => ({ getFaceAnalysisBlobOptions: () => ({ access: 'private' }) }))
+jest.mock('@/lib/generation/ai-provider-routing', () => ({ selectFaceAnalysisProvider: () => 'kie' }))
+jest.mock('@/lib/grsai-face-analysis', () => ({}))
+jest.mock('@/lib/kie-face-analysis', () => ({
+  KIE_FACE_ANALYSIS_MODEL: 'synthetic-model',
+  analyzeFaceWithKie: (...args: unknown[]) => mockDispatch(...args),
+}))
 
 jest.mock('@vercel/functions', () => ({ waitUntil: jest.fn() }), { virtual: true })
 
@@ -21,7 +46,16 @@ jest.mock('@/lib/api-auth', () => ({
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
+    faceAnalysisAdmission: {
+      createMany: (...args: unknown[]) => mockReserve(...args),
+      findUnique: (...args: unknown[]) => mockRead(...args),
+      updateMany: (...args: unknown[]) => mockBind(...args),
+    },
+    $transaction: (...args: unknown[]) => mockTransaction(...args),
     faceAnalysisTask: {
+      findFirst: (...args: unknown[]) => mockReplay(...args),
+      create: (...args: unknown[]) => mockCreateTask(...args),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       findUnique: (...args: unknown[]) => mockFindTask(...args),
     },
   },
@@ -45,7 +79,8 @@ jest.mock('@/lib/quota', () => ({
 
 jest.mock('@/lib/face-analysis-service', () => ({
   submitFaceAnalysis: (...args: unknown[]) => mockSubmitFaceAnalysis(...args),
-  serializeFaceAnalysisTask: (task: unknown) => task,
+  serializeFaceAnalysisTask: (task: unknown) =>
+    jest.requireActual('@/lib/face-analysis-service').serializeFaceAnalysisTask(task),
 }))
 
 jest.mock('@/lib/face-landmark-metrics', () => ({
@@ -92,13 +127,21 @@ async function finishBackgroundWork() {
 }
 
 describe('Face Analysis submit critical invariants', () => {
+  afterEach(() => { jest.restoreAllMocks() })
+
   beforeEach(() => {
     jest.clearAllMocks()
+    jest.replaceProperty(process, 'env', { ...process.env, FACE_ANALYSIS_IDEMPOTENCY_SECRET: 's'.repeat(32) })
+    mockReserve.mockResolvedValue({ count: 1 })
+    mockRead.mockResolvedValue(null)
+    mockTransaction.mockImplementation(work => work(jest.requireMock('@/lib/prisma').prisma))
+    mockBind.mockResolvedValue({ count: 1 })
     mockRequireAuthWithUser.mockResolvedValue({ ok: true, user })
     mockCheckUserQuota.mockReturnValue({ allowed: true })
     mockGetNextQuotaSource.mockReturnValue('free_trial')
     mockDeductUserQuota.mockResolvedValue(undefined)
     mockFindTask.mockResolvedValue({
+      createdAt: new Date(),
       id: 'task-1',
       status: 'COMPLETED',
       reportUnlocked: false,
@@ -329,18 +372,174 @@ describe('Face Analysis submit critical invariants', () => {
     expect(mockDeductUserQuota).not.toHaveBeenCalled()
   })
 
-  it('keeps concurrent replay as two service calls without charging their settled results again in the route', async () => {
-    const [first, replay] = await Promise.all([POST(makeRequest()), POST(makeRequest())])
+  function simulateAdmission() {
+    const row = { taskId: null as string | null, createdAt: new Date(), inputDigest: '' }
+    mockReserve.mockImplementation(async ({ data }) => {
+      if (row.inputDigest) return { count: 0 }
+      row.inputDigest = data[0].inputDigest
+      return { count: 1 }
+    })
+    mockBind.mockImplementation(async ({ data }) => {
+      row.taskId = data.taskId
+      return { count: 1 }
+    })
+    mockRead.mockResolvedValue(row)
+    mockReplay.mockResolvedValue({
+      id: 'task-1', status: 'PROCESSING', createdAt: new Date(), reportUnlocked: false,
+    })
+    return row
+  }
 
-    expect(first.status).toBe(200)
-    expect(replay.status).toBe(200)
-    expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(2)
-    expect(mockSubmitFaceAnalysis.mock.calls.map((call) => call[2].clientSubmissionId)).toEqual([
-      'submission-critical-1',
-      'submission-critical-1',
-    ])
-    // clientSubmissionId remains metadata only: these are two service tasks.
-    // Each service owns its atomic settlement; this route adds no second debit.
+  it.each(['concurrent', 'lost 202'])('admits one task for %s same-key POSTs', async (scenario) => {
+    simulateAdmission()
+    const service = jest.requireActual<typeof import('@/lib/face-analysis-service')>('@/lib/face-analysis-service')
+    mockSubmitFaceAnalysis.mockImplementation(service.submitFaceAnalysis)
+    mockStore.mockResolvedValue({ url: 'https://example.invalid/photo', pathname: 'synthetic' })
+    let sequence = 0
+    mockCreateTask.mockImplementation(async ({ data }) => ({
+      ...data, id: `task-${++sequence}`, createdAt: new Date(), reportUnlocked: false,
+    }))
+    // Hold mock dispatches open so the second request arrives before completion.
+    let release!: () => void
+    const gate = new Promise<void>(resolve => { release = resolve })
+    mockDispatch.mockImplementation(async () => {
+      await gate
+      throw new Error('synthetic provider timeout')
+    })
+    try {
+      const first = POST(makeRequest())
+      if (scenario === 'lost 202') {
+        expect((await first).status).toBe(202) // Caller never receives the task ID.
+      }
+      const second = POST(makeRequest())
+      const responses = await Promise.all([first, second])
+      expect(responses.map(response => response.status)).toEqual([202, 202])
+      const bodies = await Promise.all(responses.map(response => response.json()))
+      expect(bodies.map(body => body.data.taskId)).toEqual(['task-1', 'task-1'])
+    } finally {
+      release()
+      await finishBackgroundWork()
+    }
+    expect(mockStore).toHaveBeenCalledTimes(1)
+    expect(mockTransaction).toHaveBeenCalledTimes(1)
+    expect(mockBind).toHaveBeenCalledTimes(1)
+    expect(mockCreateTask).toHaveBeenCalledTimes(1)
+    for (const [{ data }] of mockCreateTask.mock.calls) {
+      expect(data.userId).toBe(user.id)
+      expect(data.metadata.clientSubmissionId).toBe('submission-critical-1')
+    }
+    expect(mockDispatch.mock.calls.map(call => call[2].taskId)).toEqual(['task-1'])
     expect(mockDeductUserQuota).not.toHaveBeenCalled()
+  })
+
+  it('recovers a locked task before quota denial after a lost 202', async () => {
+    const row = simulateAdmission()
+    await POST(makeRequest())
+    row.taskId = 'task-1'
+    mockReplay.mockResolvedValueOnce({
+      id: row.taskId, status: 'COMPLETED', createdAt: new Date(), reportUnlocked: false,
+      userImageUrl: 'private-image-url', fullResult: null,
+    })
+    mockCheckUserQuota.mockReturnValueOnce({ allowed: false, reason: 'No remaining quota' })
+    const replay = await POST(makeRequest())
+    expect(replay.status).toBe(200)
+    expect(replay.headers.get('Cache-Control')).toContain('no-store')
+    expect((await replay.json()).data.task).toMatchObject({
+      id: 'task-1', reportUnlocked: false, fullResult: null, userImageUrl: '',
+    })
+    expect(mockReplay).toHaveBeenCalledWith({ where: expect.objectContaining({ id: row.taskId, userId: user.id }) })
+    expect(mockReserve).toHaveBeenCalledTimes(1)
+    expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(1)
+  })
+
+  it('rejects the same key with a different photo or geometry', async () => {
+    simulateAdmission()
+    await POST(makeRequest())
+    const otherPhoto = makeRequest(true, 'async-v1', 'image/jpeg', [0xff, 0xd8, 0xff, 0x0])
+    const otherGeometry = makeRequest()
+    ;(await otherGeometry.formData()).set('geometryAnalysis', '{"qualityScore":0.7}')
+    for (const request of [otherPhoto, otherGeometry]) {
+      const response = await POST(request)
+      expect(response.status).toBe(409)
+      expect((await response.json()).code).toBe('SUBMISSION_CONFLICT')
+    }
+    expect(mockReplay).not.toHaveBeenCalled()
+    expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(1)
+  })
+
+  it('scopes reservations by user', async () => {
+    await POST(makeRequest())
+    mockRequireAuthWithUser.mockResolvedValueOnce({ ok: true, user: { ...user, id: 'user-2' } })
+    await POST(makeRequest())
+    const inputs = mockReserve.mock.calls.map(([args]) => args.data[0])
+    expect(inputs.map(input => input.userId)).toEqual(['user-1', 'user-2'])
+    expect(inputs[0].inputDigest).not.toBe(inputs[1].inputDigest)
+    expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(2)
+  })
+
+  it('never retries a stuck reservation or an unavailable dispatch', async () => {
+    const row = simulateAdmission()
+    await POST(makeRequest())
+    const pending = await POST(makeRequest())
+    expect(pending.status).toBe(425)
+    row.createdAt = new Date(0)
+    for (const taskId of [null, 'task-1']) {
+      row.taskId = taskId
+      const replay = await POST(makeRequest())
+      expect((await replay.json()).code).toBe('SUBMISSION_UNKNOWN')
+    }
+    expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(1)
+  })
+
+  it('never dispatches when the publication fence cannot bind a task', async () => {
+    const service = jest.requireActual<typeof import('@/lib/face-analysis-service')>('@/lib/face-analysis-service')
+    mockSubmitFaceAnalysis.mockImplementation(service.submitFaceAnalysis)
+    mockStore.mockResolvedValue({ url: 'https://example.invalid/photo', pathname: 'synthetic' })
+    mockCreateTask.mockResolvedValueOnce({ id: 'uncommitted' })
+    mockBind.mockResolvedValueOnce({ count: 0 })
+    const response = await POST(makeRequest())
+    expect(response.status).toBe(500)
+    expect(mockDispatch).not.toHaveBeenCalled()
+    expect(mockDeductUserQuota).not.toHaveBeenCalled()
+  })
+
+  it('does not return a deleted task or redispatch one marked failed', async () => {
+    const row = simulateAdmission()
+    await POST(makeRequest())
+    row.taskId = 'task-1'
+    mockReplay.mockResolvedValueOnce(null).mockResolvedValueOnce({ status: 'FAILED' })
+    for (const code of ['SUBMISSION_UNKNOWN', 'SUBMISSION_FAILED']) {
+      const response = await POST(makeRequest())
+      expect(response.status).toBe(409)
+      expect((await response.json()).code).toBe(code)
+    }
+    expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(1)
+  })
+
+  it('fails closed without a configured digest secret', async () => {
+    delete process.env.FACE_ANALYSIS_IDEMPOTENCY_SECRET
+    const response = await POST(makeRequest())
+    expect(response.status).toBe(503)
+    expect(mockReserve).not.toHaveBeenCalled()
+    expect(mockSubmitFaceAnalysis).not.toHaveBeenCalled()
+  })
+
+  it('fails closed on a lost database acknowledgement', async () => {
+    mockReserve.mockRejectedValueOnce(new Error('private-database-information'))
+    const response = await POST(makeRequest())
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({ success: false, code: 'SUBMISSION_UNKNOWN' })
+    expect(mockSubmitFaceAnalysis).not.toHaveBeenCalled()
+  })
+
+  it('rejects invalid keys without downgrading to legacy, but permits an absent key', async () => {
+    const request = makeRequest()
+    const form = await request.formData()
+    form.set('clientSubmissionId', '')
+    expect((await POST(request)).status).toBe(400)
+    form.delete('clientSubmissionId')
+    expect((await POST(request)).status).toBe(200)
+    expect(mockReserve).not.toHaveBeenCalled()
+    expect(mockSubmitFaceAnalysis).toHaveBeenCalledTimes(1)
   })
 })
