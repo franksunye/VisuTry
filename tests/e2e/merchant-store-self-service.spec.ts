@@ -47,28 +47,28 @@ test.describe('Human Merchant Store G3', () => {
       {
         id: 'frame-g3-a', sku: null, externalId: 'shopify:g3-frame-a', productUrl: 'https://catalog.example.test/products/g3-frame-a',
         name: 'G3 Shape-Pending Frame', brand: 'G3 Optical', imageUrl: '/assets/glasses-presets/large-round-classic.jpg', price: 12900, currency: 'usd',
-        shape: '', source: 'EXTERNAL', status: 'ACTIVE', enrichmentStatus: 'PENDING',
+        shape: '', source: 'CSV', status: 'ACTIVE', enrichmentStatus: 'PENDING',
         validation: { recommendationReady: false, recommendationIssues: ['MISSING_SHAPE'] },
         storeReadiness: { storeEligible: true, issues: [] },
       },
       {
         id: 'frame-g3-b', sku: 'G3-B', externalId: 'shopify:g3-frame-b', productUrl: 'https://catalog.example.test/products/g3-frame-b',
         name: 'G3 Saved Frame B', brand: 'G3 Optical', imageUrl: '/assets/glasses-presets/geometric-classic.jpg', price: 13900, currency: 'usd',
-        shape: 'round', source: 'EXTERNAL', status: 'ACTIVE', enrichmentStatus: 'APPROVED',
+        shape: 'round', source: 'CSV', status: 'ACTIVE', enrichmentStatus: 'APPROVED',
         validation: { recommendationReady: true, recommendationIssues: [] },
         storeReadiness: { storeEligible: true, issues: [] },
       },
       {
         id: 'frame-g3-c', sku: 'G3-C', externalId: 'shopify:g3-frame-c', productUrl: 'https://catalog.example.test/products/g3-frame-c',
         name: 'G3 Local Frame C', brand: 'G3 Optical', imageUrl: '/assets/glasses-presets/oval-classic.jpg', price: 14900, currency: 'usd',
-        shape: 'oval', source: 'EXTERNAL', status: 'ACTIVE', enrichmentStatus: 'APPROVED',
+        shape: 'oval', source: 'CSV', status: 'ACTIVE', enrichmentStatus: 'APPROVED',
         validation: { recommendationReady: true, recommendationIssues: [] },
         storeReadiness: { storeEligible: true, issues: [] },
       },
       {
         id: 'frame-g3-d', sku: 'G3-D', externalId: 'shopify:g3-frame-d', productUrl: 'https://catalog.example.test/products/g3-frame-d',
         name: 'G3 Local Frame D', brand: 'G3 Optical', imageUrl: '/assets/glasses-presets/square-classic.jpg', price: 15900, currency: 'usd',
-        shape: 'square', source: 'EXTERNAL', status: 'ACTIVE', enrichmentStatus: 'APPROVED',
+        shape: 'square', source: 'CSV', status: 'ACTIVE', enrichmentStatus: 'APPROVED',
         validation: { recommendationReady: true, recommendationIssues: [] },
         storeReadiness: { storeEligible: true, issues: [] },
       },
@@ -99,7 +99,7 @@ test.describe('Human Merchant Store G3', () => {
           data: {
             proposal: true, writePerformed: false, requiresApproval: true,
             catalogCapacity: { limit: null, current: 0, remaining: null, proposedNew: 4, overLimit: 0 },
-            sourceSummary: { sourceUrls: ['https://shop.example.test'], sourceHostnames: ['shop.example.test'], platforms: ['SHOPIFY'], fetchedPageCount: 1, foundCount: 4, readyToImport: 4, importReady: 4, recommendationReady: 3, needsReview: 1, invalid: 0, reasonDistribution: { MISSING_SHAPE: 1 }, sourceIssues: [] },
+            sourceSummary: { sourceUrls: [], sourceHostnames: [], platforms: [], fetchedPageCount: 0, foundCount: 4, readyToImport: 4, importReady: 4, recommendationReady: 3, needsReview: 1, invalid: 0, reasonDistribution: { MISSING_SHAPE: 1 }, sourceIssues: [] },
             candidates: frames.map((item) => ({
               ...item,
               identity: item.sku ? { type: 'MERCHANT_SKU', value: item.sku } : { type: 'EXTERNAL_ID', value: item.externalId },
@@ -123,7 +123,9 @@ test.describe('Human Merchant Store G3', () => {
         return
       }
       if (route.request().method() === 'POST') {
-        const body = route.request().postDataJSON() as { approved?: boolean; frames?: unknown[] }
+        const body = route.request().postDataJSON() as { approved?: boolean; sourceType?: string; frames?: unknown[] }
+        expect(body.sourceType).toBe('csv')
+        expect(body.frames).toHaveLength(frames.length)
         expect(body.approved).toBe(true)
         imported = true
         await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { ids: frames.map((item) => item.id), created: frames.length, updated: 0, imported: frames.length } }) })
@@ -199,16 +201,26 @@ test.describe('Human Merchant Store G3', () => {
     await expect(page.getByRole('heading', { name: 'Add your eyewear catalog', exact: true })).toBeVisible()
     await page.waitForLoadState('networkidle')
 
-    // Fresh workspaces default to the dependable manual path; select the
-    // optional URL inspection path explicitly for this controlled fixture.
-    await page.getByRole('tab', { name: 'Store URL' }).click()
-    await page.getByLabel(/store or product url/i).fill('https://shop.example.test')
-    await expect(page.getByLabel(/store or product url/i)).toHaveValue('https://shop.example.test')
+    // Exercise the supported bulk path without enabling public URL import.
+    await expect(page.getByRole('tab', { name: 'Store URL' })).toHaveCount(0)
+    await page.getByRole('tab', { name: 'Upload CSV' }).click()
+    await page.getByLabel('Product CSV').setInputFiles({
+      name: 'g3-frames.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from([
+        'sku,externalId,name,shape,imageUrl,productUrl,price,brand',
+        ...frames.map((frame) => [
+          frame.sku, frame.externalId, frame.name, frame.shape,
+          'https://catalog.example.test' + frame.imageUrl, frame.productUrl, frame.price / 100, frame.brand,
+        ].join(',')),
+      ].join('\n')),
+    })
     const [inspectResponse] = await Promise.all([
       page.waitForResponse((response) => response.url().includes('/catalog/inspect')),
       page.getByRole('button', { name: /inspect and preview/i }).click(),
     ])
     expect(inspectResponse.ok()).toBeTruthy()
+    expect(inspectResponse.request().headers()['content-type']).toContain('multipart/form-data')
     await expect(page.getByText('Review before import', { exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: '4 products are ready to add' })).toBeVisible()
     await page.getByRole('button', { name: /approve and import 4/i }).click()
