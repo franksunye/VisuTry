@@ -138,7 +138,23 @@ export async function submitFaceAnalysis(
       metadata: toJsonSafe({ ...baseMetadata, ...photoMetadata }) as Prisma.InputJsonValue,
     },
   })
-  const task = sourceRef ? await commitConsumerMedia([sourceRef], createTask) : await createTask(prisma)
+  const clientSubmissionId = options?.clientSubmissionId
+  const publishTask = async (db: Prisma.TransactionClient) => {
+    const task = await createTask(db)
+    if (clientSubmissionId) {
+      // Publishing the task is also the irreversible dispatch fence. A crash
+      // between commit and the provider call must never authorize a second POST.
+      const bound = await db.faceAnalysisAdmission.updateMany({
+        where: { userId: user.id, clientSubmissionId, taskId: null, inputDigest: { not: null } },
+        data: { taskId: task.id },
+      })
+      if (bound.count !== 1) throw new Error('Submission ownership unavailable')
+    }
+    return task
+  }
+  const task = sourceRef
+    ? await commitConsumerMedia([sourceRef], publishTask)
+    : clientSubmissionId ? await prisma.$transaction(publishTask) : await createTask(prisma)
 
   try {
     // Only acknowledge a durable, user-owned task. The original provider call

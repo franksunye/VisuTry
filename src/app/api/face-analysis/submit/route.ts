@@ -1,3 +1,4 @@
+import { reserveOrReplaySubmission } from '@/lib/face-analysis-admission'
 import { NextRequest, NextResponse } from 'next/server'
 import { waitUntil } from '@vercel/functions'
 import { requireAuthWithUser } from '@/lib/api-auth'
@@ -27,7 +28,10 @@ async function postHandler(request: NextRequest) {
 
     // An older cached page cannot recover a 202 task by polling. Reject it
     // before uploads or task creation so a retry cannot dispatch paid AI work.
-    if (request.headers.get('x-visutry-face-analysis-protocol') !== 'async-v1') {
+    // Pre-admission servers accept only async-v1. A keyed client must never
+    // dispatch through an older writer during rollout or rollback.
+    const protocol = request.headers.get('x-visutry-face-analysis-protocol')
+    if (protocol !== 'async-v1' && protocol !== 'async-v1-keyed') {
       return NextResponse.json({
         success: false,
         code: 'CLIENT_UPDATE_REQUIRED',
@@ -35,27 +39,28 @@ async function postHandler(request: NextRequest) {
       }, { status: 409, headers: { 'Cache-Control': 'private, no-store' } })
     }
 
-    const quotaCheck = checkUserQuota(user)
-    if (!quotaCheck.allowed) {
-      logger.warn('face-analysis', 'Face analysis quota denied', {
-        userId: user.id,
-        reason: quotaCheck.reason,
-      }, ctx)
-      return NextResponse.json({ success: false, error: quotaCheck.reason }, { status: 403 })
-    }
-
-    const quotaSource = getNextQuotaSource(user)
-    if (!quotaSource) {
-      logger.warn('face-analysis', 'Face analysis quota denied', {
-        userId: user.id,
-        reason: 'No remaining quota',
-      }, ctx)
-      return NextResponse.json({ success: false, error: 'No remaining quota' }, { status: 403 })
-    }
-
     const formData = await request.formData()
     const rawUserImage = formData.get('userImage')
-    const clientSubmissionId = (formData.get('clientSubmissionId') as string) || undefined
+    const owners = formData.getAll('expectedUserId')
+    if ((protocol === 'async-v1-keyed' && owners.length !== 1) || owners.length > 1 || (owners.length === 1 && owners[0] !== user.id)) {
+      return NextResponse.json({
+        success: false,
+        code: 'SUBMISSION_OWNER_CHANGED',
+        error: 'Your account changed. Switch back to the original account to continue.',
+      }, { status: 409, headers: { 'Cache-Control': 'private, no-store' } })
+    }
+    const keys = formData.getAll('clientSubmissionId')
+    const clientSubmissionId = keys[0]
+    if (!keys.length) {
+      return NextResponse.json({
+        success: false,
+        code: 'CLIENT_UPDATE_REQUIRED',
+        error: 'Please refresh this page before starting a new analysis.',
+      }, { status: 409, headers: { 'Cache-Control': 'private, no-store' } })
+    }
+    if (keys.length !== 1 || typeof clientSubmissionId !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(clientSubmissionId)) {
+      return NextResponse.json({ success: false, code: 'INVALID_SUBMISSION_ID' }, { status: 400 })
+    }
     const rawSiteLocale = formData.get('siteLocale')
     const siteLocale = typeof rawSiteLocale === 'string' && isValidLocale(rawSiteLocale)
       ? rawSiteLocale
@@ -81,10 +86,25 @@ async function postHandler(request: NextRequest) {
       }, { status: 400, headers: { 'Cache-Control': 'private, no-store' } })
     }
 
+    const quotaCheck = checkUserQuota(user)
+    const quotaSource = quotaCheck.allowed ? getNextQuotaSource(user) : null
+    try {
+      const replay = await reserveOrReplaySubmission({
+        userId: user.id, clientSubmissionId, file: userImageFile, geometry, canCreate: Boolean(quotaSource),
+      })
+      if (replay) return replay
+    } catch {
+      // A lost acknowledgement of the durable insert is ambiguous. Fail closed.
+      return NextResponse.json({ success: false, code: 'SUBMISSION_UNKNOWN' }, {
+        status: 503, headers: { 'Cache-Control': 'private, no-store' },
+      })
+    }
+    if (!quotaSource) {
+      return NextResponse.json({ success: false, error: quotaCheck.reason || 'No remaining quota' }, { status: 403 })
+    }
+
     logger.info('face-analysis', 'Submit request received', {
       userId: user.id,
-      clientSubmissionId,
-      fileName: userImageFile.name,
       fileSize: userImageFile.size,
       geometryStatus: geometry?.status,
       geometryQuality: geometry?.qualityScore,
@@ -147,17 +167,14 @@ async function postHandler(request: NextRequest) {
         }))
       } catch (error) {
         try {
-          logger.error('face-analysis', 'Submit API error', error as Error, {
+          logger.error('face-analysis', 'Submit API error', new Error('Submission unavailable'), {
             userId: user.id,
-            clientSubmissionId,
           }, ctx)
         } catch { /* Always settle the response and background work Promise. */ }
-        // Service failures after task admission are persisted as FAILED and
-        // observed by polling. Before admission preserve the normal HTTP error.
-        respond(NextResponse.json({
-          success: false,
-          error: error instanceof Error ? error.message : 'Internal server error',
-        }, { status: 500 }))
+        // Task creation may have committed even if its acknowledgement was lost.
+        respond(NextResponse.json({ success: false, code: 'SUBMISSION_UNKNOWN' }, {
+          status: 500, headers: { 'Cache-Control': 'private, no-store' },
+        }))
       }
     })()
     waitUntil(workPromise)

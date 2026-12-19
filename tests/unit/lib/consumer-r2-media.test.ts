@@ -29,6 +29,8 @@ jest.mock('@aws-sdk/client-s3', () => {
 jest.mock('@/lib/api-auth', () => ({ requireAuth: jest.fn() }))
 jest.mock('@/lib/prisma', () => ({
   prisma: {
+    $transaction: jest.fn((work) => work(jest.requireMock('@/lib/prisma').prisma)),
+    faceAnalysisAdmission: { updateMany: jest.fn().mockResolvedValue({ count: 1 }) },
     tryOnTask: { findUnique: jest.fn(), updateMany: jest.fn(), delete: jest.fn() },
     faceAnalysisTask: { findFirst: jest.fn(), updateMany: jest.fn(), delete: jest.fn() },
   },
@@ -197,9 +199,14 @@ it('deletes both user features object-first and retains the record if deletion i
   expect(prisma.tryOnTask.delete).not.toHaveBeenCalled()
   expect((await deleteFace(request, { params: { id: 'face' } })).status).toBe(500)
   expect(prisma.faceAnalysisTask.delete).not.toHaveBeenCalled()
+  expect(prisma.faceAnalysisAdmission.updateMany).not.toHaveBeenCalled()
   deny = false
   expect((await deleteTryOn(request, { params: { id: 'synthetic' } })).status).toBe(200)
   expect((await deleteFace(request, { params: { id: 'face' } })).status).toBe(200)
+  expect(prisma.faceAnalysisAdmission.updateMany).toHaveBeenCalledWith({
+    where: { userId: 'owner', taskId: 'face' },
+    data: { inputDigest: null, taskId: null },
+  })
   expect(objects.size).toBe(0)
 })
 

@@ -51,7 +51,9 @@ export function FaceAnalysisGate({ landing, loadingText, locale = 'en' }: FaceAn
   return (
     <div className={`${styles.app} container mx-auto px-4 py-5 sm:py-8`}>
       <Suspense fallback={<div className="py-12 text-center text-gray-500">{loadingText}</div>}>
-        <ConversionPaywallBoundary source="face_analysis">
+        {/* Keep a same-account refresh mounted, but discard the report, photo,
+            replay key and paywall together if the authenticated owner changes. */}
+        <ConversionPaywallBoundary key={visibleSession.user.id} source="face_analysis">
           <FaceAnalysisInterface />
         </ConversionPaywallBoundary>
       </Suspense>

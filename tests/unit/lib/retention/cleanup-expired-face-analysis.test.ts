@@ -3,9 +3,11 @@ import { prisma } from '@/lib/prisma'
 import { cleanupExpiredFaceAnalysis, deleteFaceAnalysisBlobFirst } from '@/lib/retention/cleanup-expired-face-analysis'
 
 jest.mock('@vercel/blob', () => ({ del: jest.fn() }))
-jest.mock('@/lib/prisma', () => ({ prisma: { faceAnalysisTask: {
-  findMany: jest.fn(), update: jest.fn(), delete: jest.fn(),
-} } }))
+jest.mock('@/lib/prisma', () => ({ prisma: {
+  faceAnalysisTask: { findMany: jest.fn(), update: jest.fn(), delete: jest.fn() },
+  faceAnalysisAdmission: { updateMany: jest.fn() },
+  $transaction: jest.fn(),
+} }))
 jest.mock('@/lib/logger', () => ({ logger: { warn: jest.fn(), error: jest.fn() } }))
 jest.mock('@/lib/mocks', () => ({ isMockMode: false }))
 
@@ -14,6 +16,7 @@ const tasks = prisma.faceAnalysisTask
 const mockFindMany = tasks.findMany as jest.Mock
 const mockUpdate = tasks.update as jest.Mock
 const mockDelete = tasks.delete as jest.Mock
+const mockScrub = prisma.faceAnalysisAdmission.updateMany as jest.Mock
 
 function faceTask(overrides: Record<string, unknown> = {}) {
   return {
@@ -34,6 +37,8 @@ function queue(active: unknown[] = [], blocked: unknown[] = []) {
 describe('Face Analysis expiry / Blob-first retention', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+    jest.mocked(prisma.$transaction).mockImplementation(async work => work(prisma))
+    mockScrub.mockResolvedValue({ count: 0 })
     process.env.BLOB_READ_WRITE_TOKEN = 'public-token'
     process.env.RPIVATE_BLOB_READ_WRITE_TOKEN = 'private-token'
     process.env.FACE_ANALYSIS_BLOB_ACCESS_MODE = 'private'
@@ -54,6 +59,29 @@ describe('Face Analysis expiry / Blob-first retention', () => {
     expect(mockedDel).toHaveBeenCalledWith(faceTask().userImageUrl, { token: 'public-token' })
     expect(mockDelete).toHaveBeenCalledWith({ where: { id: 'face-1' } })
     expect(mockedDel.mock.invocationCallOrder[0]).toBeLessThan(mockDelete.mock.invocationCallOrder[0])
+  })
+
+  it('scrubs digest and task link on manual deletion without releasing the submission key', async () => {
+    await deleteFaceAnalysisBlobFirst(faceTask())
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1)
+    expect(mockScrub).toHaveBeenCalledWith({
+      where: { userId: 'user-1', taskId: 'face-1' },
+      data: { inputDigest: null, taskId: null },
+    })
+    expect(mockScrub.mock.invocationCallOrder[0]).toBeLessThan(mockDelete.mock.invocationCallOrder[0])
+  })
+
+  it('scrubs stale submissions including orphan reservations in bounded daily batches', async () => {
+    queue()
+    mockScrub.mockResolvedValueOnce({ count: 1000 }).mockResolvedValueOnce({ count: 1 })
+    await cleanupExpiredFaceAnalysis({ now: new Date('2026-12-19T02:00:00Z') })
+    expect(mockScrub).toHaveBeenCalledTimes(2)
+    expect(mockScrub).toHaveBeenCalledWith({
+      where: { inputDigest: { not: null }, createdAt: { lte: new Date('2026-12-18T02:00:00Z') } },
+      data: { inputDigest: null, taskId: null },
+      limit: 1000,
+    })
+    expect(mockDelete).not.toHaveBeenCalled()
   })
 
   it('uses private token for private photo regardless of current or historical access mode', async () => {
