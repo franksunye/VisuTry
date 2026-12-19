@@ -23,6 +23,19 @@ describe('production smoke ownership contract', () => {
     expect(smoke).toContain("{ path: '/en/face-analysis', bodyMarker: /AI Glasses Advisor/i }")
   })
 
+  it('checks canonical discovery HTML at the edge but keeps Flight on Vercel', () => {
+    const edge = smoke.slice(smoke.indexOf('const cloudflareHtmlRoutes'), smoke.indexOf('const nextHtmlRoutes'))
+    const origin = smoke.slice(smoke.indexOf('const nextHtmlRoutes'), smoke.indexOf('const rscRoutes'))
+    const flight = smoke.slice(smoke.indexOf('const rscRoutes'), smoke.indexOf('const protectedApiChecks'))
+    for (const path of ['/en/glasses-guide/best-rectangle-glasses-for-round-face', '/fr/style/round-face']) {
+      expect(edge).toContain(path)
+      expect(origin).not.toContain(path)
+      expect(flight).toContain(path)
+    }
+    expect(smoke).toContain("['/sitemap.xml', '/sitemaps/core.xml', '/sitemaps/blog.xml']")
+    expect(smoke).toContain("if (discovery) assertSharedCache(response, path)")
+  })
+
   it('keeps the root locale redirect and Next client graph Vercel-owned', () => {
     expect(smoke).toContain("async function checkLocaleRedirect()")
     expect(smoke).toContain("assertVercelOwnership(response.headers, 'locale redirect /')")
