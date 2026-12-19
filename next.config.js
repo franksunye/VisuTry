@@ -100,6 +100,10 @@ const nextConfig = {
     ? {}
     : {
         env: {
+          NEXT_PUBLIC_MEDIA_INDEX: process.env.NODE_ENV === 'production' &&
+            require('fs').existsSync(path.join(__dirname, '.public-media-index.json'))
+            ? require('fs').readFileSync(path.join(__dirname, '.public-media-index.json'), 'utf8')
+            : '{}',
           NEXTAUTH_URL: process.env.NEXTAUTH_URL,
           NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
         },

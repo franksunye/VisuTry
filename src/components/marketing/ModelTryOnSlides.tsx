@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import Link from 'next/link'
 import { ArrowRight, ChevronLeft, ChevronRight, Glasses, Grid2X2, ScanFace, Sparkles } from 'lucide-react'
 import { useTranslations } from 'next-intl'

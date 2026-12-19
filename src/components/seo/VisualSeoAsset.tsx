@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import Link from '@/components/layout/PublicLink'
 import { isGovernedStaticSeoImagePath, StaticContentImage } from '@/components/seo/StaticContentImage'
 import type { VisualSeoAsset as VisualSeoAssetData } from '@/config/visual-seo-assets'

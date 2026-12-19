@@ -13,6 +13,7 @@
  * OpenNext build can never leave stale Next artifacts in the production upload.
  */
 
+import { buildPublicMedia } from './build-public-media.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -28,7 +29,8 @@ if (!fs.existsSync(source) || !fs.statSync(source).isDirectory()) {
 // `.open-next` is a generated build directory, not a source or user-data path.
 fs.rmSync(outputRoot, { recursive: true, force: true })
 fs.mkdirSync(output, { recursive: true })
-fs.cpSync(source, output, { recursive: true })
+fs.cpSync(source, output, { recursive: true, filter: file => file !== path.join(source, 'public-media') })
+await buildPublicMedia(source, output)
 
 const fileCount = countFiles(output)
 console.log(`Prepared Cloudflare traffic-layer assets at ${path.relative(root, output)} (${fileCount} files).`)

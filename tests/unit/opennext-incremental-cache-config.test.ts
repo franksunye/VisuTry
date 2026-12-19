@@ -72,17 +72,18 @@ describe('OpenNext static-assets incremental cache production config', () => {
     },
   )
 
-  it('keeps the 12 non-Next P0 routes, seven Consumer HTML routes, and two bounded Store/Campaign routes', () => {
+  it('keeps the approved P0 families and delegates only canonical discovery documents', () => {
     const all = generateB4ProductionWorkerRoutes()
     const existingP0 = routesForPriority('P0', all)
 
-    expect(existingP0).toHaveLength(21)
-    // Glasses Guide HTML is part of the Next frontend → Vercel owns it.
+    expect(existingP0).toHaveLength(43)
+    // Guide roots remain on Vercel. Cache only canonical anonymous detail pages.
     expect(classify('/en/glasses-guide')).toMatchObject({ backend: 'vercel', routeClass: 'vercel-required' })
     expect(classify('/de/glasses-guide/best-rectangle-glasses-for-round-face')).toMatchObject({
-      backend: 'vercel',
-      routeClass: 'vercel-required',
+      backend: 'cloudflare',
+      routeClass: 'public-html-offload',
     })
+    expect(classify('/de/glasses-guide/not-a-generated-page').backend).toBe('vercel')
     expect(wwwWorkerRouteMatch('/api/health', '', existingP0)?.pattern).toBe(
       `${B4_PRODUCTION_PUBLIC_HOST}/api/health`,
     )
@@ -97,17 +98,19 @@ describe('OpenNext static-assets incremental cache production config', () => {
     ]) {
       expect(existingP0.some((row) => row.pattern === `${B4_PRODUCTION_PUBLIC_HOST}${path}`)).toBe(true)
     }
-    expect(existingP0.some((row) => row.pattern === `${B4_PRODUCTION_PUBLIC_HOST}/en/glasses-guide/*`)).toBe(false)
+    expect(existingP0.some((row) => row.pattern === `${B4_PRODUCTION_PUBLIC_HOST}/en/glasses-guide/*`)).toBe(true)
   })
 
-  it('does not promote P0-F2 SEO routes into the P0 slice (face-shapes, sunglasses-for, hairstyles-for, style, blog)', () => {
+  it('keeps adjacent SEO families outside the bounded style route', () => {
     const existingP0 = routesForPriority('P0', generateB4ProductionWorkerRoutes())
 
+    expect(wwwWorkerRouteMatch('/en/style/round-face', '', existingP0)?.pattern).toBe('www.visutry.com/en/style/*')
+    expect(classify('/en/style/round-face').backend).toBe('cloudflare')
     for (const pathname of [
       '/en/face-shapes/oval',
       '/en/sunglasses-for/round',
       '/en/hairstyles-for/round',
-      '/en/style/round-face',
+      '/en/style-explorer',
       '/en/blog/how-to-choose-glasses-for-your-face',
     ]) {
       expect(wwwWorkerRouteMatch(pathname, '', existingP0)).toBeNull()

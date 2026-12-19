@@ -183,3 +183,7 @@ docs/strategy/internal/
 *-financial-model*.md
 *-target-model*.md
 .private/
+
+# Rebuilt for each production image delivery target
+/public/public-media/
+/.public-media-index.json

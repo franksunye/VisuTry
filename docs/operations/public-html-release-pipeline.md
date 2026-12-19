@@ -10,7 +10,36 @@ VisuTry keeps the hosting boundary explicit:
 - Cloudflare does not independently render, build, or produce a second Next.js frontend or client artifact graph.
 - Cloudflare may deliver final anonymous HTML produced by Vercel for the separately reviewed Consumer and bounded EN Store/Campaign contracts. This does not transfer Next.js producer ownership to Cloudflare.
 
-## Current production state — 2026-09-20
+## Discovery delivery release
+
+The verified main release purges the original seven exact URLs and then the
+`visutry-public-discovery-v1` tag. This tag covers generated canonical
+`glasses-guide` and `style` details in nine locales, the sitemap index, and
+the core and blog XML documents. Anonymous full GET/HEAD requests can use
+the one-hour cache. Requests with cookies, authorization, query parameters,
+conditional reads, ranges and Flight signals go to Vercel. The dynamic
+sitemap, original images and Next client graph keep their existing owners.
+
+Run the release workflow with the verified production deployment ID and
+current main SHA. Check the route diff and both purge results. Warm probes
+include English and French details and the three static XML documents.
+Verify images at 390 and 1440 px, including the blog and style pages. Compare
+canonical URLs, language alternates, JSON-LD and sitemap entries with the
+previous release. Check the seven-day usage trend against the pre-release
+baseline without extrapolating from the first cache fill.
+
+The production Next and Worker builds each generate `/public-media/` from
+repository images using the pinned Sharp version. Next provides fallback
+files while the Worker release is pending. The loader only selects a
+generated variant when it is smaller. Original discovery URLs remain valid.
+
+If responses diverge, restore the previous Worker and its matching route
+inventory first. Verify origin delivery for the removed routes. Restore the
+previous Vercel deployment if the Next image delivery regresses. Revert the
+corresponding changes on main before the next release. Do not purge the
+whole zone or change DNS.
+
+## Previous production state — 2026-09-20
 
 Consumer Public HTML Offload is **PRODUCTION PASS**.
 

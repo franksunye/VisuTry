@@ -1,3 +1,4 @@
+import { STATIC_MAPS } from './discovery-documents'
 import {
   PUBLIC_HTML_OFFLOAD_PURGE_URLS,
   PUBLIC_HTML_OFFLOAD_ROUTES,
@@ -21,6 +22,9 @@ export const CLOUDFLARE_ARTIFACT_CHANGE_RULES = [
   'cloudflare-router/**',
   'wrangler.production-traffic-layer.jsonc',
   'scripts/prepare-cloudflare-assets.mjs',
+  'scripts/build-public-media.mjs',
+  'src/config/search-combination-pages.ts',
+  'src/config/face-shape-content.ts',
   'public/**',
   'package.json',
   'package-lock.json',
@@ -68,6 +72,9 @@ function isCloudflareArtifactChange(file: string): boolean {
   return normalized.startsWith('cloudflare-router/')
     || normalized === 'wrangler.production-traffic-layer.jsonc'
     || normalized === 'scripts/prepare-cloudflare-assets.mjs'
+    || normalized === 'scripts/build-public-media.mjs'
+    || normalized === 'src/config/search-combination-pages.ts'
+    || normalized === 'src/config/face-shape-content.ts'
     || normalized.startsWith('public/')
     || normalized === 'package.json'
     || normalized === 'package-lock.json'
@@ -179,6 +186,23 @@ export function validatePublicHtmlDocument(path: string, response: Response, bod
   return errors
 }
 
+export function validateDiscoveryMap(path: string, response: Response, body: string): string[] {
+  const errors: string[] = []
+  if (response.status !== 200) errors.push(`HTTP ${response.status}, expected 200`)
+  if (!/^(?:application|text)\/xml(?:;|$)/i.test(response.headers.get('content-type') || '')) {
+    errors.push('expected XML content type')
+  }
+  if (path === '/sitemap.xml') {
+    if (!/<sitemapindex\b/.test(body) || !body.includes('</sitemapindex>')) errors.push('invalid sitemap index')
+    for (const map of ['/sitemaps/core.xml', '/sitemaps/blog.xml', '/sitemaps/dynamic.xml']) {
+      if (!body.includes(`<loc>https://www.visutry.com${map}</loc>`)) errors.push(`missing ${map}`)
+    }
+  } else if (!/<urlset\b/.test(body) || !body.includes('</urlset>') || !body.includes('<loc>https://www.visutry.com/')) {
+    errors.push('invalid sitemap URL set')
+  }
+  return errors
+}
+
 function sleep(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds))
 }
@@ -206,13 +230,14 @@ export async function warmAndVerifyPublicHtml(
   const observations: PublicHtmlCacheObservation[] = []
   for (const url of urls) {
     const path = new URL(url).pathname
+    const xml = STATIC_MAPS.some(map => map === path)
     let firstCacheStatus = ''
     let last: PublicHtmlCacheObservation | null = null
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       const response = await fetchImpl(url, {
         method: 'GET',
         headers: {
-          accept: 'text/html,application/xhtml+xml',
+          accept: xml ? 'application/xml' : 'text/html,application/xhtml+xml',
           'user-agent': PUBLIC_HTML_RELEASE_USER_AGENT,
         },
         redirect: 'manual',
@@ -238,7 +263,7 @@ export async function warmAndVerifyPublicHtml(
       }
 
       const body = await response.text()
-      const documentErrors = validatePublicHtmlDocument(path, response, body)
+      const documentErrors = xml ? validateDiscoveryMap(path, response, body) : validatePublicHtmlDocument(path, response, body)
       if (documentErrors.length > 0) throw new Error(`${url}: ${documentErrors.join('; ')}`)
 
       const edgeCacheStatus = response.headers.get('x-visutry-edge-cache') ?? ''

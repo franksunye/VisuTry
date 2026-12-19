@@ -40,3 +40,23 @@ test('ambiguous duplicate task IDs cannot be forwarded to sign-in', async ({ pag
     'href', '/en/auth/signin?callbackUrl=%2Fen%2Fstyle-explorer',
   )
 })
+
+for (const width of [390, 1440]) {
+  test(`production public image variants load at ${width}px with crawlable metadata`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    const errors: string[] = []
+    page.on('pageerror', error => errors.push(error.message))
+    const response = await page.goto('/en/blog', { waitUntil: 'domcontentloaded' })
+    expect(response?.status()).toBe(200)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/en\/blog$/)
+    await expect(page.locator('link[hreflang="x-default"]')).toHaveCount(1)
+    const covers = page.locator('img[srcset*="/public-media/"]')
+    await expect(covers.first()).toBeAttached()
+    await covers.first().scrollIntoViewIfNeeded()
+    await expect.poll(() => covers.evaluateAll(elements => elements.some(element => {
+      const image = element as HTMLImageElement
+      return image.currentSrc.includes('/public-media/') && image.complete && image.naturalWidth > 0 && !!image.alt
+    }))).toBe(true)
+    expect(errors.filter(message => /hydration|ChunkLoadError/i.test(message))).toEqual([])
+  })
+}
