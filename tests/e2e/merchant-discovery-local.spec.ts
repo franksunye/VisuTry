@@ -157,7 +157,10 @@ test.describe('Merchant discovery with real local reads', () => {
     expect(collection.name).toBe('Everyday Fit: Round vs. Rectangular Demo Frames')
     expect(collection.description).toContain('Demo frames are not for sale.')
     expect(collection.mainEntity.itemListElement).toHaveLength(4)
-    expect(JSON.stringify(structured)).not.toMatch(/"offers"|"review"|"aggregateRating"|\/demo\/frames\/|visutry-demo-optical/)
+    expect(collection.mainEntity.itemListElement).toContainEqual(expect.objectContaining({
+      '@type': 'ListItem', name: 'Local round demo frame', url: `${baseUrl}/en/discover/frames/${frames[0]!.id}`,
+    }))
+    expect(JSON.stringify(structured)).not.toMatch(/"@type":"Product"|"offers"|"review"|"aggregateRating"|\/demo\/frames\/|visutry-demo-optical/)
     expect(structured['@graph'].find((node: { '@type': string }) => node['@type'] === 'Organization')).not.toHaveProperty('url')
     await page.screenshot({ path: test.info().outputPath('canary-campaign-mobile.png') })
     await page.locator('section[aria-labelledby="frame-outline-comparison"]').screenshot({ path: test.info().outputPath('canary-comparison-mobile.png') })
@@ -185,10 +188,10 @@ test.describe('Merchant discovery with real local reads', () => {
     await expect.poll(() => detailImage.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
     const detailStructured = JSON.parse(await detailMain.locator('script[type="application/ld+json"]').textContent() || '{}')
     expect(detailStructured).toMatchObject({
-      '@type': 'Product', name: frameName, url: `${baseUrl}${framePath}`,
+      '@type': 'WebPage', name: frameName, url: `${baseUrl}${framePath}`,
       image: [`${baseUrl}/assets/glasses-presets/round-classic.jpg`],
     })
-    expect(JSON.stringify(detailStructured)).not.toMatch(/"offers"|"review"|"aggregateRating"|\/demo\/frames\/|visutry-demo-optical/)
+    expect(JSON.stringify(detailStructured)).not.toMatch(/"@type":"Product"|"offers"|"review"|"aggregateRating"|\/demo\/frames\/|visutry-demo-optical/)
     const storeReturn = detailMain.getByRole('link', { name: 'Explore the VisuTry Demo collection' })
     const campaignReturn = detailMain.getByRole('link', { name: 'Compare in Everyday Fit' })
     expect(new URL((await storeReturn.getAttribute('href'))!, baseUrl).pathname).toBe('/en/store/visutry-demo')
