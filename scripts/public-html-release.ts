@@ -1,4 +1,4 @@
-import { DISCOVERY_TAG } from '../cloudflare-router/discovery-documents'
+import { DISCOVERY_TAG, STATIC_MAPS } from '../cloudflare-router/discovery-documents'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -233,7 +233,12 @@ async function purge() {
 
 async function warm() {
   const allowCloudflareChallenge = process.env.PUBLIC_HTML_RELEASE_ALLOW_SECURITY_CHALLENGE === '1'
-  const observations = await warmAndVerifyPublicHtml(PUBLIC_HTML_OFFLOAD_PURGE_URLS, fetch, {
+  const observations = await warmAndVerifyPublicHtml([
+    ...PUBLIC_HTML_OFFLOAD_PURGE_URLS,
+    'https://www.visutry.com/en/glasses-guide/best-rectangle-glasses-for-round-face',
+    'https://www.visutry.com/fr/style/round-face',
+    ...STATIC_MAPS.map(path => 'https://www.visutry.com' + path),
+  ], fetch, {
     allowCloudflareChallenge,
   })
   const securityChallengeSkips = observations.filter((observation) => observation.outcome === 'SECURITY_CHALLENGE_SKIP')
