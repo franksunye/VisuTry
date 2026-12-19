@@ -1,3 +1,4 @@
+import { DISCOVERY_TAG } from '../cloudflare-router/discovery-documents'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -118,7 +119,7 @@ function printPlan() {
       'independently verify Vercel Production deployment',
       ...(plan.decision.deployRequired ? ['deploy the Cloudflare production traffic layer'] : []),
       'verify the production Worker Route contract',
-      'purge the exact seven Public HTML URLs',
+      'purge the exact seven Public HTML URLs and the static discovery cache tag',
       'warm each URL and require an eventual x-visutry-edge-cache HIT',
       'run the existing Production Smoke checks',
     ],
@@ -219,6 +220,15 @@ async function purge() {
     success,
   }))
   if (!success) fail('Cloudflare exact URL purge failed')
+  const tagged = await fetch(`https://api.cloudflare.com/client/v4/zones/${encodeURIComponent(zoneId)}/purge_cache`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tags: [DISCOVERY_TAG] }),
+  })
+  if (!tagged.ok || (await tagged.json() as { success?: boolean }).success !== true) {
+    fail(`Cloudflare discovery tag purge failed (HTTP ${tagged.status})`)
+  }
+  console.log(JSON.stringify({ event: 'public_discovery_tag_purged', tag: DISCOVERY_TAG }))
 }
 
 async function warm() {

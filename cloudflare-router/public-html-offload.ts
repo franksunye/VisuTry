@@ -81,6 +81,7 @@ export type PublicHtmlOffloadRuntime = {
 }
 
 export type PublicHtmlOffloadPolicy = {
+  isCacheable?: (response: Response) => boolean
   isEligible: (request: Request) => boolean
   cacheKey: (request: Request) => Request
   cacheTag?: (request: Request) => string | null
@@ -259,7 +260,7 @@ export async function handlePublicHtmlOffload(
   }
 
   const origin = await runtime.fetchOrigin(originRequestForCacheFill(request))
-  if (!isCacheablePublicHtmlResponse(origin)) {
+  if (!(policy.isCacheable ?? isCacheablePublicHtmlResponse)(origin)) {
     return {
       response: responseWithCacheStatus(request, origin, 'BYPASS', ttlSeconds),
       status: 'BYPASS',
@@ -272,6 +273,12 @@ export async function handlePublicHtmlOffload(
     'Cache-Control',
     `public, s-maxage=${ttlSeconds}, max-age=0, must-revalidate`,
   )
+  if (policy.isCacheable) {
+    // Keep Vercel's separate surrogate TTL from overriding this cache's release policy.
+    storedHeaders.delete('CDN-Cache-Control')
+    storedHeaders.delete('Cloudflare-CDN-Cache-Control')
+    storedHeaders.delete('Vercel-CDN-Cache-Control')
+  }
   storedHeaders.delete(PUBLIC_HTML_OFFLOAD_CACHE_HEADER)
   const cacheTag = policy.cacheTag?.(request)
   if (cacheTag) storedHeaders.set('Cache-Tag', cacheTag)

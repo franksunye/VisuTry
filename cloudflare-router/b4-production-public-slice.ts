@@ -12,6 +12,7 @@
  * - Next.js force-static HTML is OpenNext Worker output, not a Static Asset file.
  */
 
+import { canShareDocument, discoveryKind, STATIC_MAPS } from './discovery-documents'
 import {
   isPublicHtmlOffloadEligible,
   isPublicHtmlOffloadPath,
@@ -162,6 +163,7 @@ export const B4_DEPLOY_PUBLIC_ASSET_PREFIXES = [
   '/images/',
   '/home/',
   '/experience-heroes/',
+  '/public-media/',
 ] as const
 const deployPublicAssetPrefixes = B4_DEPLOY_PUBLIC_ASSET_PREFIXES
 
@@ -171,7 +173,7 @@ const deployPublicAssetExact = B4_DEPLOY_PUBLIC_ASSET_EXACT
 export const B4_CONTROL_FILES_EXACT = ['/robots.txt', '/llms.txt'] as const
 const controlFilesExact = B4_CONTROL_FILES_EXACT
 
-export const B4_STATIC_SITEMAP_EXACT = ['/sitemap.xml', '/sitemaps/core.xml', '/sitemaps/blog.xml'] as const
+export const B4_STATIC_SITEMAP_EXACT = STATIC_MAPS
 const staticSitemapExact = B4_STATIC_SITEMAP_EXACT
 
 export const B4_FIRST_SLICE_APIS = [
@@ -346,7 +348,8 @@ export const B4_PRODUCTION_PUBLIC_SLICE_MANIFEST: B4ManifestRow[] = [
   { route: '/en/brand/gentle-monster', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'public-html-offload', invocation: 'worker', auth: 'none', reason: 'exact curated force-static public HTML allowlist; Vercel remains the canonical producer and Cloudflare caches only the final anonymous 200 HTML', rollbackClass: 'public-cdn', cutoverClass: 'first' },
   { route: '/favicon.ico, /images/*, /home/*, /experience-heroes/*, /blog-covers/*, /assets/*', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'deploy-public-asset', invocation: 'static-asset', auth: 'none', reason: 'non-Next public files in .open-next/assets; finite TTL, not immutable', rollbackClass: 'public-cdn', cutoverClass: 'first' },
   { route: '/robots.txt, /llms.txt', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'control-files', invocation: 'static-asset', auth: 'none', reason: 'non-Next control files exist in .open-next/assets; conservative cache + deploy purge', rollbackClass: 'public-cdn', cutoverClass: 'first' },
-  { route: '/sitemap.xml, /sitemaps/core.xml, /sitemaps/blog.xml', methods: 'GET,HEAD', backend: 'vercel', cachePolicy: 'none', invocation: 'vercel', auth: 'none', reason: 'Next sitemap routes are Next runtime output; owned by Vercel', rollbackClass: 'keep-vercel', cutoverClass: 'vercel' },
+  { route: '/sitemap.xml, /sitemaps/core.xml, /sitemaps/blog.xml', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'static-sitemap', invocation: 'worker', auth: 'none', reason: 'Cache only static XML produced by Vercel', rollbackClass: 'public-cdn', cutoverClass: 'first' },
+  { route: '/:locale/glasses-guide/:slug, /:locale/style/:shape-face', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'public-html-offload', invocation: 'worker', auth: 'none', reason: 'Canonical generated guides only', rollbackClass: 'public-cdn', cutoverClass: 'first' },
   { route: 'GET /api/health', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'health', invocation: 'worker', auth: 'none', reason: 'proven CF public read; not cacheable', rollbackClass: 'origin-fallback', cutoverClass: 'first' },
   { route: 'GET /api/glasses/brands|categories|face-shapes', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'public-catalog-api', invocation: 'worker', auth: 'none', reason: 'anonymous catalog lists via glasses data layer', rollbackClass: 'origin-fallback', cutoverClass: 'first' },
   { route: '/en/store/:merchantSlug', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'public-html-offload', invocation: 'worker', auth: 'none', reason: 'EN public Store HTML is produced by Vercel and cached only after strict anonymous-document checks; writes purge the exact Store URL', rollbackClass: 'public-cdn', cutoverClass: 'first' },
@@ -572,6 +575,13 @@ export function classifyB4ProductionPublicSlice(request: Request): B4RouteDecisi
     return decision('vercel', 'unknown-fallback', 'vercel', 'none')
   }
 
+  const documentKind = discoveryKind(new URL(request.url).pathname, locales)
+  if (documentKind && canShareDocument(request, documentKind)) {
+    return documentKind === 'xml'
+      ? decision('cloudflare', 'cf-ready', 'first', 'static-sitemap')
+      : decision('cloudflare', 'public-html-offload', 'first', PUBLIC_HTML_OFFLOAD_CACHE_CLASS)
+  }
+
   // Only the small exact, reviewed force-static public allowlist is eligible for
   // Worker Cache API offload. Unsafe variants fail open to Vercel; RSC/Flight
   // already returned above and never enter this capability.
@@ -620,6 +630,8 @@ export function classifyB4ProductionPublicSlice(request: Request): B4RouteDecisi
 }
 
 export function shouldBypassPublicCache(request: Request, decision: B4RouteDecision): boolean {
+  const documentKind = discoveryKind(new URL(request.url).pathname, locales)
+  if (documentKind) return decision.backend !== 'cloudflare' || !canShareDocument(request, documentKind)
   if (decision.cacheClass === PUBLIC_HTML_OFFLOAD_CACHE_CLASS) {
     return !(isPublicHtmlOffloadEligible(request) || isStoreCampaignPublicHtmlEligible(request))
   }

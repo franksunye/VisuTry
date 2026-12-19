@@ -9,7 +9,7 @@ function collectImageRequests(page: Page) {
   const requests: string[] = []
   page.on('request', (request) => {
     const url = new URL(request.url())
-    if (url.pathname === '/_next/image' || url.pathname.startsWith('/images/seo/')) {
+    if (url.pathname.startsWith('/public-media/') || url.pathname === '/_next/image' || url.pathname.startsWith('/images/seo/')) {
       requests.push(request.url())
     }
   })
@@ -37,6 +37,21 @@ function isSeoOptimizerRequest(requestUrl: string) {
   return url.pathname === '/_next/image' && (url.searchParams.get('url') ?? '').startsWith('/images/seo/')
 }
 
+async function expectResponsiveSeo(page: Page, requests: string[]) {
+  const variants = page.locator('img[data-public-seo="true"][srcset*="/public-media/"]')
+  if (await variants.count()) {
+    for (const image of await variants.all()) await image.scrollIntoViewIfNeeded()
+    await expect.poll(() => variants.evaluateAll(images => images.some(node => {
+      const image = node as HTMLImageElement
+      return image.complete && image.naturalWidth > 0 && image.currentSrc.includes('/public-media/')
+    }))).toBe(true)
+    expect(requests.filter(isSeoOptimizerRequest)).toHaveLength(0)
+  } else {
+    // Development builds without generated variants still use the Next optimizer.
+    expect(requests.filter(isSeoOptimizerRequest).length).toBeGreaterThan(0)
+  }
+}
+
 function isDirectSeoRequest(requestUrl: string) {
   return new URL(requestUrl).pathname.startsWith('/images/seo/')
 }
@@ -52,7 +67,7 @@ test.describe('P0.5C image delivery governance', () => {
         expect(requests.filter(isSeoOptimizerRequest)).toHaveLength(0)
       } else {
         expect(requests.filter(isDirectSeoRequest)).toHaveLength(0)
-        expect(requests.filter(isSeoOptimizerRequest).length).toBeGreaterThan(0)
+        await expectResponsiveSeo(page, requests)
       }
       expect(await page.locator('img').count()).toBeGreaterThan(0)
     })
@@ -62,7 +77,7 @@ test.describe('P0.5C image delivery governance', () => {
       const requests = await loadPublicPage(page, '/en/face-shape-detector')
 
       expect(requests.filter(isDirectSeoRequest)).toHaveLength(0)
-      expect(requests.filter(isSeoOptimizerRequest).length).toBeGreaterThan(0)
+      await expectResponsiveSeo(page, requests)
       expect(await page.locator('img').count()).toBeGreaterThan(0)
     })
   }

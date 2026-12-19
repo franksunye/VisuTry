@@ -1,4 +1,5 @@
-import Image, { type ImageProps } from 'next/image'
+import type { ImageProps } from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 
 export type StaticContentImageProps = Omit<ImageProps, 'unoptimized' | 'src'> & {
   src: string
@@ -8,7 +9,7 @@ export type StaticContentImageProps = Omit<ImageProps, 'unoptimized' | 'src'> & 
 /**
  * Use only for immutable, repository-owned public content that already has a
  * crawlable static URL. When the source is not a good mobile-sized asset,
- * desktopOnly keeps smaller responsive slots on the normal Next Image path.
+ * desktopOnly keeps smaller responsive slots on the responsive variant path.
  */
 export function StaticContentImage({ alt, src, desktopOnly = false, ...props }: StaticContentImageProps) {
   if (!desktopOnly) return <Image {...props} alt={alt} src={src} unoptimized />

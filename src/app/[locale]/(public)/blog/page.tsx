@@ -6,7 +6,7 @@ import { SITE_CONFIG, generateI18nSEO } from '@/lib/seo'
 import Link from '@/components/layout/PublicLink'
 import { Calendar, User, ArrowRight } from 'lucide-react'
 import { blogPostPath, blogShareImage, getAllBlogPosts } from '@/lib/blog'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 
 const blogDescription = 'Practical guides for face shape, frame selection, eyewear sizing, virtual glasses try-on, frame comparison, and confident online eyewear decisions.'
 

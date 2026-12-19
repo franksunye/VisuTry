@@ -80,9 +80,12 @@ describe('Cloudflare production build boundary', () => {
       encoding: 'utf8',
     })
 
+    const images = fs.readdirSync(path.join(ROOT, '.open-next/assets/public-media'))
+    expect(images.length).toBeGreaterThan(0)
+    expect(images.every(file => /^[0-9a-f]{20}-[0-9]+\.webp$/.test(file))).toBe(true)
     const bundle = fs.readFileSync(path.join(bundleDir, 'app-host-worker.js'), 'utf8')
     expect(bundle).not.toMatch(/\.open-next\/worker\.js|@prisma\/client|\bPrismaClient\b/)
     expect(bundle).not.toMatch(/next-server|next\/dist|server\/app/)
     expect(fs.existsSync(path.join(ROOT, '.open-next', 'worker.js'))).toBe(false)
-  })
+  }, 180000)
 })
