@@ -100,6 +100,10 @@ const nextConfig = {
     ? {}
     : {
         env: {
+          NEXT_PUBLIC_MEDIA_INDEX: process.env.NODE_ENV === 'production' &&
+            require('fs').existsSync(path.join(__dirname, '.public-media-index.json'))
+            ? require('fs').readFileSync(path.join(__dirname, '.public-media-index.json'), 'utf8')
+            : '{}',
           NEXTAUTH_URL: process.env.NEXTAUTH_URL,
           NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET,
         },
@@ -169,11 +173,13 @@ const nextConfig = {
       // App-rendered legacy redirects were observed as 307 without Location in
       // Production. Resolve these at the routing layer with canonical 308 targets.
       { source: '/en/try-on', destination: '/en/try-on/glasses', permanent: true },
-      ...['ar', 'de', 'es', 'fr', 'id', 'ja', 'pt', 'ru'].map((locale) => ({
-        source: `/${locale}/business`,
-        destination: '/en/business',
-        permanent: true,
-      })),
+      ...['/business', '/business/resources/:guide'].flatMap((route) =>
+        ['ar', 'de', 'es', 'fr', 'id', 'ja', 'pt', 'ru'].map((locale) => ({
+          source: `/${locale}${route}`,
+          destination: `/en${route}`,
+          permanent: true,
+        }))
+      ),
       { source: '/try-on/:type', destination: '/en/try-on/:type', permanent: true },
       { source: '/:locale/oval-face-shape', destination: '/:locale/face-shapes/oval', permanent: true },
       { source: '/:locale/round-face-shape', destination: '/:locale/face-shapes/round', permanent: true },

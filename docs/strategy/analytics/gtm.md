@@ -1,16 +1,18 @@
-# VisuTry GTM v3.4：10× Qualified Traffic Execution Plan
+# VisuTry GTM v3.4：10× Traffic Strategy & Measurement
 
-**Status:** Active source of truth for GTM execution  
+**Status:** Active source of truth for Consumer acquisition strategy and measurement policy  
 **Version:** 3.4
-**Last updated:** 2026-11-02
+**Last updated:** 2026-12-14
 **Owner:** Growth / Product / Engineering / Analytics  
 **Review cadence:** Weekly  
-**Execution horizon:** 60–90 days  
+**Historical planning horizon:** 60–90 days; current review dates are managed in Projects  
 **Scope:** Consumer acquisition, SEO, AI discovery, visual discovery, external distribution, funnel conversion, growth engineering, and measurement.
 
-> This is the only active GTM execution plan for VisuTry. Historical SEO, backlink, directory, outreach, GEO, brand-page, and growth-sprint documents remain supporting references or execution history only. They do not create parallel GTM priorities.
+> This is the only active Consumer acquisition strategy and measurement authority. **Organic acquisition aperture** remains the canonical Google traffic 10× policy. Current goals, priority, responsible role, task status and review dates are managed in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues under [ADR-014](../../decisions/ADR-014-github-projects-execution-source-of-truth.md). Historical SEO, backlink, directory, outreach, GEO, brand-page and growth-sprint records remain evidence; their old queues and gates do not override the latest acquisition policy or recreate a parallel task board.
 
 ---
+
+> **Consumer New Entry Discovery (2026-11-16; Draft only):** Additional first-entry hypotheses beyond Detector/Advisor are `frame size interpretation`, `photo → frame-style vocabulary`, `consent-based Compare/Share`, and existing sunglasses/style exploration. Current GSC Web 2026-10-17–11-13 found only 1/21 clicks/impressions on EN width guide and 2/57 on EN compare search landing, so no new growth engine is proven. An EN existing-guide client-only size comparator may enter Draft QA; no new URL, unpaid Advisor Top Picks, public voting or automatic release. Legacy share-by-task-ID needs a separate privacy/consent/expiry/revocation gate. This continues H3/H4 of the 2026-11-02 research. [Evidence and experiment contracts](../../ops/2026-11-16-consumer-new-entry-discovery.md), [Issue #529](https://github.com/franksunye/VisuTry/issues/529). Keep the active Guide experiment #520 on hold and protect the 28-day qualified-funnel readout.
 
 ## 0. Operating restart — 2026-11-01
 
@@ -66,9 +68,30 @@ The public promise **“which glasses suit my face?”** spans two different dep
 **SEO/UX language guardrail:** say **“free face-shape detection”** or **“general frame-style guide”** for the public layer; reserve **“personalized frame recommendations / Top Picks / analysis report”** for Advisor. Avoid a standalone free photo→personalized-frame-shortlist product, duplicate recommendation pipeline, new per-use provider call, extra Detector CPU, or exposed locked report payload. Preserve the existing mobile Detector CTA 7-day experiment before considering new visible continuation copy. Evaluate success by qualified Advisor starts, unlocks, Try-On/Compare starts and verified purchase—not generic free recommendation clicks.
 
 
-### Organic acquisition aperture — GSC verified 2026-11-02
+### Organic acquisition aperture — Google traffic 10×, updated 2026-11-21
 
-**Decision:** shift the leading 10× experiment from repeatedly proving payment/maintaining ledger documents to **bringing more qualified non-brand natural-search visitors through existing Consumer discovery surfaces**, then measuring real tool completion and verified Advisor intent. Do not weaken paid Face Analysis personalization and do not reintroduce server-side function calls into the free on-device Detector.
+**Current user direction:** grow relevant **Google organic search traffic tenfold from the current baseline**. This acquisition program does **not** use purchases, conversion rates, report unlocks or product completions as topic-selection or expansion gates. Relevant informational searches about face shape, eyewear choice and photo try-on are in scope even without purchase intent. The historical commercial gates elsewhere in this document apply to their separate workstreams, not to this Google traffic program. Free on-device Detector, optional paid Advisor personalization and independent BYO-frame product boundaries remain intact.
+
+**Metric and baseline.** Connected finalized GSC Web, November 13–19: **2,350 property-level clicks / 52,896 impressions / 4.44% CTR**, versus 1,335 clicks the prior complete week. November 20 was not returned with `include_fresh_data=false`; do not substitute the screenshot's 2.6K GA4 all-channel active users. The outcome target is **23,500 GSC Web clicks per complete week**, assessed in comparable finalized windows. Google Images is measured separately (3 clicks / 1,716 impressions this week). [Reproduction evidence](../../operations/evidence/2026-11-21-google-acquisition-baseline.json).
+
+**Scale arithmetic, not a forecast.** At unchanged observed impressions, even an assumed 10% CTR would yield approximately 5,290 clicks/week, only 2.25× current clicks. A hypothetical 5× exposure and 2× CTR combination would yield 10×. Therefore this program must increase the search demand/topics/languages on which VisuTry actually appears and competes, alongside improving existing rankings. Own-site impressions are not market search volume; the external addressable click pool remains unverified.
+
+**Portfolio finding.** Page aggregation returns 2,365 clicks and must not be forced to match property aggregation. Across current languages, Detector pages contribute 1,205 clicks and the photo-selection Guide 420. In contrast, the existing glasses/face-shape/fit family contributes only 30 clicks across 146 returned URL rows. The code already has 30 combination topics × 9 languages, plus seven ordinary-glasses and seven sunglasses owners per language. Low visibility does not prove non-indexing or lack of market demand. The November 21 three-item content release is already shipped, not new backlog.
+
+**Acquisition work, eligible to proceed in parallel without waiting for conversion observations:**
+
+1. **Broaden existing face-identification and photo-selection owners.** Cover real tool and informational variants of face shape detector/finder/test, what-is-my-face-shape and what/which-glasses questions. Preserve one primary owner per matching intent; distinct explanatory pages can support the tool. Keep marketing entry copy concise, with deeper explanations where needed.
+2. **Build a second set of competitive topic owners.** Initial candidate set: EN `/what-is-my-face-shape`, `/glasses-for-face-shape`, `/style/round-face`, `/style/oval-face`, `/style/diamond-face`, `/sunglasses-for/round-face`, `/try-glasses-on-photo`, plus the specific eyebrows guide as a small editorial pilot. Verify each candidate's index/canonical/release state and competitive search task before implementation. Improve task-specific answers, meaningful existing visual comparisons, and relevant topic links. Fix the proven repeated-card explanations and array-first-four related-link logic. Do not equate adding more text/images with better answers. Hair/face-shape topics are a bounded adjacent research option, not a commitment to a hairstyle product.
+3. **Expand native-language reach through existing owners.** Japanese and Spanish have observed traffic; Portuguese is a smaller candidate. Improve natural local queries and per-frame explanations/visuals on existing pages, not another undifferentiated translation batch. Non-English face-definition/comparison/measurement/hair pages intentionally remain noindex until substantive localization is complete; do not bulk-remove noindex.
+4. **Make useful visual material discoverable and independently citable.** Reuse accurate original demonstrations and diagrams, descriptive image context and relevant internal links. Check image discovery and actual Image clicks separately. Prepare specific optical/styling-resource citation opportunities; external messages/public posts require their existing explicit authorization. No paid-link schemes, mass submissions or brand-image scraping.
+
+**Execution and decisions.** Select substantive topic/locale work by relevance, demonstrated or externally evidenced search intent, competitive format, indexability, incremental organic-click potential and effort. Lack of a current GSC query row does not disqualify a new relevant market; seek external evidence. External keyword-volume data remains unverified. On November 21, authenticated Google URL Inspection confirmed all eight English owners above are indexed, allow crawling/indexing and have their own Google-selected canonical. Those are pre-release indexed versions; they do not establish recrawl of the new content or ranking lift. [Inspection and execution evidence](../../operations/evidence/2026-11-21-search-acquisition-release.json). The eight-owner set remains bounded work, not a prediction of 10×.
+
+**November 21 execution checkpoint.** [#551](https://github.com/franksunye/VisuTry/pull/551) released the eight EN owner improvements, native JA/ES frame explanations and image discovery changes. Vercel/www and the Cloudflare asset/cache release passed; [live acceptance](../../operations/evidence/2026-11-21-search-acquisition-release.json) covers twelve target pages and seven cache URLs. Three specific editorial citation drafts remain PREPARED/UNSENT. This is a second same-day content batch, overlapping #548/#520/#549; growth impact remains unmeasured.
+
+Use **4,700 → 11,750 → 23,500 weekly Web clicks** as 2×/5×/10× planning milestones, not promised dates. Review weekly; begin interpreting page changes after their recrawl and usable finalized windows. If no meaningful new relevant-query coverage or clicks emerge over two usable post-recrawl windows, MODIFY the topic/answer/distribution approach rather than replicate it. Uncrawled pages or insufficient exposure are INCONCLUSIVE. STOP duplicated/unsupported-intent expansion or changes that displace a proven owner without net topic clicks. Progress is net search clicks and breadth of ranking queries, not number of pages, impressions alone or payment outcomes. Separate release time, crawl time and overlapping changes; no causal claims from aggregates.
+
+#### Historical November 2 baseline — retained for continuity
 
 **First-party Google Search Console via connected Windsor.ai, Web, 2026-10-03–30 inclusive, exact page:**
 
@@ -78,15 +101,6 @@ The public promise **“which glasses suit my face?”** spans two different dep
 - JA `/face-shape-detector`: **360 clicks/3,660 impressions**, with `顔の形診断 カメラ 無料` **176/1,625, pos 6.76**. ES detector: **194 clicks/2,465 impressions**. Localized pages already generate search demand; prioritize current JA/ES query owner quality before scaling language pages.
 - EN `/try-on/glasses` for `virtual glasses try on`: **0/40 impressions, avg pos 63.13**; for `virtual glasses try on with photo`: **0/54, pos 11.33**. Broad generic Try-On is a **longer-horizon competitive opportunity**, not the fastest route to incremental Google clicks; distinguish photo/screenshot long-tail and BYO-frame UX.
 - `which glasses suit my face` shows EN Guide **1,430 impressions/22 clicks**, `/glasses-for-face-shape` 33/0, `/find-glasses-for-my-face` 15/0. Avoid publishing further near-duplicate page variants. Treat Guide as the currently proven search owner for this query, with specialist destination pages for downstream tasks; **no automated redirect/canonical change without verified intent and index inspections**.
-
-**Acquisition expansion priorities (strict sequence):**
-
-1. **A: Improve existing high-impression owner ranking and search-result match.** Focus `face shape detector` and `which glasses suit my face` queries, title/meta consistency, page usefulness and authoritative internal links. Run a before/after GSC exact query×page and GA4 qualified landing review, with indexing/crawl latency stated; never claim causality from a one-week rank change.
-2. **B: Broaden genuinely distinct high-intent query clusters.** Build *one* substantial content/tool enhancement at a time around "upload photo to choose glasses", "try glasses from product screenshot", and "frame width/fit" only if existing owner lacks a critical answer and first-party GSC supports the gap. Prioritize enriching already ranking Guides over creating thin duplicate URLs. Every added landing must have a distinct user task, demonstrable utility and a valid link into the free Detector, paid Advisor or BYO-frame Try-On. No high-volume templated/AI doorway pages.
-3. **C: Replicate validated local-language access, not indiscriminate translation.** JA/ES detector have independent native-query traction. Review their existing page's local search intent, FAQ wording, canonical/hreflang, and downstream continuation before expanding additional locales.
-4. **D: Additional organic distribution surfaces** (Google Images, useful first-party photos/demos, legitimately earned references, AI search discovery) are hypotheses requiring new *qualified* referrals before scale. Do not extrapolate from GSC Gen-AI impressions or low-quality backlinks.
-
-**Next two-week execution contracts:** Within 7d, deliver an exact-query opportunity table for these owners (ranking, impressions, click opportunity, paid-quality evidence, index status and release baseline) and select **one content-level optimization** that does not overlap the 2026-11-01 live CTA observation. Within the next 7d, validate canonical www deployment, no regressions to mobile Detector privacy or CPU, and launch the next distinct content experiment only after interpreting the first one. Compare complete 28d GSC periods and qualified GA4/Neon events when observable; stop a variant if it cannibalizes the currently high-performing query owner, yields unqualified traffic, or weakens paid Advisor conversion. **Target is incremental qualified organic visitors and completed decisions, not number of pages published.**
 
 ### Decision discipline — 2026-11-02
 
@@ -376,6 +390,8 @@ The historical 60-domain backlink plan and the first 25 YouTube comments are exe
 ---
 
 ## 7. Engineering execution backlog
+
+> **Historical operating-plan reference:** Sections 7–13 preserve the earlier work breakdown and cadence. Current activation, priority, status and dates belong in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3); these lists are not a second current queue. Apply the latest Organic acquisition aperture policy when interpreting older conversion or volume gates.
 
 This is the authoritative engineering scope for the 10× phase. Product engineering outside this list requires explicit evidence that it improves acquisition, activation, continuation, purchase, or measurement.
 
@@ -834,25 +850,19 @@ During the current 60–90-day phase, do not create independent initiatives for:
 
 ## 16. Document governance
 
-### Level 1 — Commercial strategy
+### Commercial and acquisition strategy
 
-`docs/strategy/commercial-strategy.md`
+`docs/strategy/commercial-strategy.md` owns company direction and the roles of Consumer and Merchant. This file owns Consumer acquisition strategy and measurement policy; **Organic acquisition aperture** is the canonical Google traffic 10× section. Merchant SMB strategy is separate in `docs/strategy/merchant-plg-growth-v1.md`.
 
-Answers: What business should VisuTry become, and what roles do Consumer, Studio, Store, SDK, and B2B play?
+### Current goals and execution
 
-### Level 2 — Current GTM execution source of truth
+[VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and its linked Issues / PRs own current goals, priority, responsible role, execution status, next action, acceptance, evidence links and review dates. This follows [ADR-014](../../decisions/ADR-014-github-projects-execution-source-of-truth.md). Update the Project/Issue when work changes; do not maintain a parallel active queue in this file or `docs/project/seo-backlog.md`.
 
-`docs/strategy/analytics/gtm.md`
+### Evidence, references and archives
 
-Answers: What must Engineering, Growth, Product, and Analytics do now to scale qualified consumer traffic and create a larger commercial sample?
+SEO/GEO architecture, keyword research, backlink ledgers, YouTube/Reddit history, competitor research, old growth sprints, programmatic SEO plans and channel packets remain evidence and reusable tactics. Preserve dated research and production proof; promote a finding to a scoped Issue before scheduling work.
 
-This document is the **only active GTM execution source of truth**.
-
-### Level 3 — Evidence / references / archive
-
-SEO/GEO architecture, keyword research, backlink ledgers, YouTube/Reddit history, competitor research, old growth sprints, programmatic SEO plans, and channel packets remain evidence and reusable tactics only.
-
-If another document conflicts with this document on current GTM priority, this document wins unless explicitly replaced by a later source-of-truth version.
+Projects controls execution within the strategy. It does not redefine search metrics, free/paid boundaries, source attribution or permission scope. Historical acquisition instructions that conflict with Organic acquisition aperture remain historical.
 
 ---
 
@@ -874,3 +884,4 @@ And every weekly review ends with:
 | 3.3 | 2026-08-15 | Added the latest GA checkpoint: +32.43% weekly sessions, +118.82% AI Assistant sessions, current 28-day and seven-day run rates, the 3,000–5,000 milestone status, and the weekly-versus-monthly growth measurement rule. |
 | 3.2 | 2026-08-10 | Froze the consumer and merchant AI-facing message contract; added the AI traffic-quality baseline and claim boundaries; closed the current Checkout optimization round with a server-side lifecycle observation protocol and evidence-based reopening conditions. |
 | 3.1 | 2026-08-03 | Split the 10× qualified-traffic plan into Engineering, Growth, and Product / Analytics execution backlogs. |
+| 3.4 governance | 2026-12-14 | Separated canonical Consumer acquisition strategy/measurement from Project-managed execution under ADR-014; preserved Organic acquisition aperture without changes. |

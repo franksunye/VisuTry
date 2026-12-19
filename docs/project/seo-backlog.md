@@ -1,14 +1,41 @@
-# SEO Backlog
+# SEO Delivery and Research Reference
 
-**Status:** Active task ledger; the restart queue only is current  
+**Status:** Historical delivery and research reference; current execution moved to GitHub Projects  
 **Owner:** Growth / Product / Engineering  
-**Last reviewed:** 2026-11-02
+**Last reviewed:** 2026-12-14
 
-> Older checked items are preserved as historical execution evidence (2026-06 to 2026-08). Only the restart queue below is active.
+> **Current execution:** [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues, including [#532](https://github.com/franksunye/VisuTry/issues/532), [#529](https://github.com/franksunye/VisuTry/issues/529) and [#538](https://github.com/franksunye/VisuTry/issues/538). Update task priority, state, next action and review date there. All dated queues/checklists below are historical checkpoints, not renewed deadlines or claims of current completion.
 
-> This file is a task ledger, not a parallel GTM plan. Task priority and activation are governed by `docs/strategy/analytics/gtm.md`.
+> `docs/strategy/analytics/gtm.md` / **Organic acquisition aperture** remains the Consumer acquisition strategy and measurement authority. Historical conversion gates below do not override the later Google traffic-only acquisition objective. This file preserves provenance and reusable details; execution ownership follows [ADR-014](../decisions/ADR-014-github-projects-execution-source-of-truth.md).
 
-## Active restart queue — 2026-11-02
+## Historical restart queue — 2026-11-02
+
+### Consumer New Entry Discovery · November 16, 2026 (Draft)
+
+**Issue:** [#529](https://github.com/franksunye/VisuTry/issues/529). **Support research:** `docs/ops/2026-11-16-consumer-new-entry-discovery.md`. Canonical policy remains `docs/strategy/analytics/gtm.md`.
+
+- [x] GSC Web 2026-10-17–11-13 exact EN owner baseline: width guide 1/21, compare search 2/57, compare app 0/36, BYO photo 8/552, sunglasses face-shape 0/22 (clicks/impressions). Thin samples; no new 10× winner.
+- [x] Existing implementation review: EN size guide already explains the frame markings; Compare is paid/credit-controlled; legacy share link uses public task ID, requiring consent/expiry/revoke review before any vote/share growth experiment.
+- [ ] E1 **DRAFT ONLY:** client-only frame-marking comparator in current EN width guide, TypeScript/unit/mobile/desktop/CI gate; no new SEO URL or physical-fit claim. Event `frame_size_compared` must stay browser-only and must not trigger a new Vercel Function.
+- [ ] E2 Share/Compare: read real event delivery and consent/TTL/revoke design before any user-photo distribution; preserve paid comparison and private-by-default behavior.
+- [ ] E3 image style identifier and E4 sunglasses: demand/competitive validation before code, no personalized free recommendation or bulk pages.
+- [ ] Before any release obtain GA4/Axiom qualified source→action counts and independent Google keyword-demand evidence. Windsor GA4 account not configured and older GSC data unavailable under current 30d trial. Afterwards log public www/CDN proof and Google recrawl separately; 7d engaged actions, complete 28d query×page and actual paid quality.
+
+### Consumer blog governance · November 16, 2026
+
+The editorial inventory covers 14 published articles. The 2025 slugs and existing redirects remain valid. The earlier image and canonical corrections shipped in [#527](https://github.com/franksunye/VisuTry/pull/527). The next review uses these Google Web page totals from October 17–November 13, all countries and devices.
+
+| English article | Baseline clicks / impressions | Next readout |
+| --- | --- | --- |
+| Ray-Ban photo try-on | 14 / 3,863 | Separate Ray-Ban searches from VisuTry brand searches. Compare query CTR at similar positions and actual try-on starts. |
+| Browline vs. Clubmaster | 8 / 1,829 | Track the two-name comparison separately from model-only queries. |
+| Virtual try-on tools | 1 / 1,360 | Separate retailer/model queries, VisuTry brand and generic comparison queries. Check visits to the relevant tool. |
+| Choosing glasses for your face | 0 / 250 | Monitor manual frame-choice intent alongside the protected personalized guide. Retain both distinct reader tasks. |
+| Oliver Peoples Finley Vintage | 4 / 230 | Check model queries and entry into photo try-on. |
+
+All 14 articles together had 1,221 clicks. The Advisor guide contributed 1,193 across its nine languages, including 993 in English. Keep its existing December readout and the merchant returns observation window separate. In the weekly review, use URL Inspection to record the first observed post-release Google crawl per priority page. Compare full 28-day windows after that date with the pre-release baseline, disclosing sample size, position changes, and missing analytics. GA4 click events, completed try-ons, and verified payments are separate measures.
+
+The sitemap had 118 localized article URLs at audit. Most legacy articles have English body text under several locale shells. The translated Advisor guide is a separate case. Use actual query demand and indexed URL selection before deciding on further translation or URL consolidation.
 
 ### SEO Growth Wave 1: four-entry release scorecard — Nov 2, 2026
 
@@ -27,7 +54,7 @@
 1. **Technical/visibility:** production SHA correct; five bare canonical URLs render new HTML title/H1/meta, self-canonical/hreflang, indexable, 200; Cloudflare old-cache traffic noted separately. All tests/production merge already passed.
 2. **First complete 7 days of published visibility:** search impressions/clicks by page×query, country/device, top-ranking queries, and GA4 eligible landing sessions; identify obvious regressions, *not* claim 7d SEO statistically conclusive.
 3. **First complete 28d after Google recrawl** vs 2026-10-03–30 baseline, with an immediately prior equivalent calendar window and device/country/query mix as sensitivity check. Distinguish Google clicks from GA4 sessions; do not count published page total as new eligible visitors.
-4. **Business outcome**: verified Detector→Advisor/Try-On starts and completed jobs and report-attached payments where attribution actually exists; protect 3 free uses, privacy and paid Advisor; user-approved CPU manually observed, not a traffic release blocker.
+4. **Business outcome**: verified Detector→Advisor/Try-On starts and completed jobs and report-attached payments where attribution actually exists; protect the current **one included credit** (main pricing default and public /en/pricing; deployment env may override), privacy and paid Advisor; user-approved CPU manually observed, not a traffic release blocker.
 5. **SCALE** if multiple P0 pages sustain target qualified nonbrand click increases with no meaningful quality/paid degradation and P1 shows genuinely new source usage. **MODIFY** if visibility/impressions improve but qualified click intent or conversion does not. **STOP/REVERT** if existing high-value query owners or paid journey materially deteriorate. **INCONCLUSIVE** if crawl lag, seasonality or thin cohorts prevent attribution; especially for P1 screenshot.
 
 **Magnitude:** Four page initiatives share a ~**3,079 Google click /28d** baseline across P0+JA/ES, plus BYO 4 branded clicks; even +15–25% would be only ~460–770 incremental Google clicks/28d, **not yet a 10× growth engine**. Goal of Wave 1 is proof of repeatable search demand expansion, not manufacturing more pages.
@@ -51,7 +78,7 @@
 
 ---
 
-## Active restart queue — 2026-11-01 (historical checkpoint)
+## Historical restart queue — 2026-11-01
 
 ### Three focused acquisition experiments — November 1
 

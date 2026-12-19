@@ -2,9 +2,9 @@
 
 **Status:** Active product documentation guide
 **Created:** 2026-07-08
-**Last updated:** 2026-10-01
+**Last updated:** 2026-12-14
 **Owner:** Product
-**Review cadence:** Weekly for active plan, monthly for document structure.
+**Review cadence:** Weekly in Projects; monthly for document structure.
 
 ---
 
@@ -12,7 +12,7 @@
 
 This folder contains VisuTry's product planning and product specification documents.
 
-The main goal is to make it clear what should be built next, why it matters, how each initiative should be validated, and which documents are approved for engineering execution.
+This documentation explains product intent, behavior and validation contracts. Current goals, priority, responsibility and delivery state are managed in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues; see [ADR-014](../decisions/ADR-014-github-projects-execution-source-of-truth.md).
 
 ---
 
@@ -20,7 +20,8 @@ The main goal is to make it clear what should be built next, why it matters, how
 
 | Document | Purpose | Status |
 | --- | --- | --- |
-| `docs/product/product-plan.md` | Current product operating plan: Now / Next / Later, execution posture, standing initiatives, and decisions needed. | Active source of truth for product execution. |
+| [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) | Current goals, priorities, work state and review dates; linked Issues carry next action, acceptance and evidence. | Execution source of truth. |
+| `docs/product/product-plan.md` | Product North Star, standing capability boundaries and historical planning context. | Active product-direction reference; no parallel task board. |
 | `docs/product/specs/` | Detailed specs for individual product capabilities. | Created as needed. |
 | `docs/product/specs/merchant-operating-experience.md` | Current Merchant human operating experience, Activation/Operating boundary, IA, lifecycle and Human/Agent responsibility contract. | **Active source of truth for Merchant operating behavior.** |
 | `docs/product/specs/visutry-demo-capability.md` | Productized Demo ownership, Local/Production parity, product-upgrade obligations, and sales/marketing reuse. | **Active source of truth for Demo product behavior and lifecycle.** |
@@ -41,14 +42,14 @@ The main goal is to make it clear what should be built next, why it matters, how
 
 ## 3. Product Planning Rules
 
-1. `product-plan.md` defines priority and sequencing.
+1. GitHub Projects and linked Issues define current priority and sequencing within approved strategy and product boundaries.
 2. Specs define detailed behavior and acceptance criteria.
-3. Strategy documents explain why; product documents define what to build next.
-4. A feature should not move into engineering execution until it is listed in the product plan or has an approved product spec.
-5. Product plan should stay short enough to review weekly.
+3. Strategy documents explain why; product specs define behavior; Projects identifies the next approved work.
+4. Meaningful engineering work needs a linked Project Issue with scope and acceptance, plus the applicable approved specification or decision.
+5. Review priorities and progress in Projects; keep the product direction document focused on durable intent and boundaries.
 6. When an approved implementation plan exists for a scoped initiative, engineering should follow its gates and work breakdown rather than infer sequencing from older roadmap documents.
 7. Store merchant-facing wording, outreach, pilot packaging, and sales claims should follow `docs/product/sales/visutry-store-sales-pitch.md` so Sales does not outrun implemented product boundaries.
-8. Do not begin structured merchant outreach while `docs/product/plans/product-advantage-gate.md` is not fully evidenced as PASS for Gates A, B, and C.
+8. Follow the November 3 Merchant PLG direction for SMB growth. Historical Product Advantage/G4 evidence remains bounded; actual external outreach requires its existing explicit approval and is a separate assisted path.
 9. Treat the canonical Demo as a maintained product capability: Demo-relevant product changes must classify impact and keep the supported Local/Production journey materially aligned.
 
 ---
@@ -74,11 +75,11 @@ Current principle:
 
 The Human UI and Agent/MCP share canonical application/domain capabilities. Agent connection is optional and consequential actions remain approval-bounded.
 
-**No new product phase is authorized after P1-M2.** Current execution posture is stabilization/observation plus explicit selection of the next bounded gate. Older Product Advantage, D0, Factory and Agent-native plans remain supporting evidence/history unless explicitly reactivated.
+**Current growth direction:** the November 3 [Merchant PLG strategy](../strategy/merchant-plg-growth-v1.md) sequences Merchant SEO/GEO → self-service activation → gated Shopify research. Current execution and readiness are tracked in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3); P1-M2 is a shipped baseline, not a perpetual new-work gate. Older Product Advantage, D0, Factory and Agent-native plans remain supporting evidence/history unless a current Issue explicitly reactivates bounded work.
 
 Engineering should start with:
 
-1. `docs/product/product-plan.md`
+1. [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and its scoped Issue, then `docs/product/product-plan.md` for product boundaries
 2. `docs/product/specs/merchant-operating-experience.md`
 3. the relevant durable Merchant/Commerce spec
 4. `docs/project/architecture.md`
@@ -122,6 +123,6 @@ The broad product focus remains defined in:
 
 - `docs/product/product-plan.md`
 
-For 2B specifically, this README and `product-plan.md` define the current reading path. Approved architecture/spec documents define durable behavior; dated D0 and Factory plans remain useful evidence but do not override the current execution board.
+For 2B specifically, read the Merchant PLG strategy and the current Project Issue alongside approved architecture/spec documents. Dated D0 and Factory plans remain useful evidence but do not override the current execution board.
 
 Do not infer current product priority or merchant positioning only from older dated roadmap documents.

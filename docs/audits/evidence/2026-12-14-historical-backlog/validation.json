@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-14",
+  "scope": "documentation and task-governance only",
+  "checks": {
+    "node scripts/audit-docs.mjs --strict --json": "PASS, exit 0",
+    "git diff --check": "PASS, exit 0",
+    "document manifest unique coverage": "546/546",
+    "closed follow-up records disposition": "195/195",
+    "original Issue/PR records screened": "562/562",
+    "open repository items in Project": "59/59 at capture, includes audit #563",
+    "required Project fields": "64/64",
+    "active task review dates": "complete",
+    "source-artifact SHA256": "PASS",
+    "credential-pattern scan": "PASS, no matched values republished"
+  },
+  "docs_remaining_debt": {
+    "canonical_issues": 0,
+    "active_broken_links": 0,
+    "historical_broken_links": 19,
+    "metadata_candidates": 136,
+    "large_markdown_files": 19,
+    "tracked_by": "https://github.com/franksunye/VisuTry/issues/572"
+  },
+  "product_tests": "Not run: no product source, dependencies, schema or runtime configuration changed."
+}

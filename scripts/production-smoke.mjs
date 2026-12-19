@@ -4,11 +4,10 @@ if (smokeTarget !== 'public-edge' && smokeTarget !== 'vercel-origin') {
   throw new Error(`Unsupported SMOKE_TARGET: ${smokeTarget}`);
 }
 
-// These are the only exact final HTML documents currently allowed to be served
+// These are the representative final HTML documents expected to be served
 // by the Cloudflare traffic layer. Vercel remains the sole Next.js producer;
 // the Worker may only serve a cached response fetched from that Vercel origin.
-// Keep this list aligned with PUBLIC_HTML_OFFLOAD_ROUTES in
-// cloudflare-router/public-html-offload.ts.
+// Include the seven exact pages plus one canonical sample per discovery family.
 const cloudflareHtmlRoutes = [
   { path: '/en' },
   { path: '/en/face-shape-detector' },
@@ -17,6 +16,8 @@ const cloudflareHtmlRoutes = [
   { path: '/en/virtual-glasses-try-on' },
   { path: '/en/blog/ai-face-analysis-for-glasses-guide' },
   { path: '/en/brand/gentle-monster' },
+  { path: '/en/glasses-guide/best-rectangle-glasses-for-round-face', discovery: true },
+  { path: '/fr/style/round-face', discovery: true },
 ];
 
 // Application documents that are not in the exact public offload allowlist must
@@ -24,7 +25,6 @@ const cloudflareHtmlRoutes = [
 // also be 200 and Vercel-owned — never a Cloudflare Worker client graph.
 const nextHtmlRoutes = [
   { path: '/en/glasses-guide' },
-  { path: '/en/glasses-guide/best-rectangle-glasses-for-round-face' },
   { path: '/en/face-analysis', bodyMarker: /AI Glasses Advisor/i },
   { path: '/en/store' },
 ];
@@ -33,6 +33,7 @@ const nextHtmlRoutes = [
 const rscRoutes = [
   '/en',
   '/en/glasses-guide/best-rectangle-glasses-for-round-face',
+  '/fr/style/round-face',
 ];
 
 const protectedApiChecks = [
@@ -157,7 +158,7 @@ async function checkNextHtmlAndAssets({ path, expectedPath = path, bodyMarker })
   return { status: response.status, finalUrl: response.url, assetCount: assets.length };
 }
 
-async function checkCloudflareHtmlAndAssets({ path, bodyMarker }) {
+async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
   const url = `${baseUrl}${path}`;
   const response = await fetch(url, {
     redirect: 'follow',
@@ -175,6 +176,7 @@ async function checkCloudflareHtmlAndAssets({ path, bodyMarker }) {
   // canonical producer. The response must carry the exact reviewed edge marker.
   assertCloudflarePublicHtmlOwnership(response.headers, `HTML ${path}`);
 
+  if (discovery) assertSharedCache(response, path);
   const body = await response.text();
   if (!body || body.length < 100 || !/<html\b/i.test(body) || !/<head\b/i.test(body)) {
     throw new Error(`${url} returned an unexpectedly small or non-HTML response body`);
@@ -195,6 +197,43 @@ async function checkCloudflareHtmlAndAssets({ path, bodyMarker }) {
   }
 
   return { status: response.status, finalUrl: response.url, assetCount: assets.length };
+}
+
+function assertSharedCache(response, path) {
+  const status = response.headers.get('x-visutry-edge-cache');
+  if (!['HIT', 'MISS'].includes(status) || response.headers.has('set-cookie')) {
+    throw new Error(`Unexpected shared cache response for ${path}: ${status}`);
+  }
+  console.log(`Public discovery ${path} -> ${status}`);
+}
+
+async function checkMap(path) {
+  const response = await fetch(baseUrl + path, {
+    redirect: 'manual',
+    headers: { 'user-agent': userAgent, accept: 'application/xml' },
+  });
+  if (response.status !== 200 || !/^(application|text)\/xml\b/i.test(response.headers.get('content-type') || '')) {
+    throw new Error(`Expected XML for ${path}, got HTTP ${response.status}`);
+  }
+  if (smokeTarget === 'vercel-origin') {
+    assertVercelOwnership(response.headers, path);
+  } else {
+    if (response.headers.get('x-visutry-router-cache') !== 'static-sitemap') {
+      throw new Error(`Static sitemap ownership mismatch for ${path}`);
+    }
+    assertSharedCache(response, path);
+  }
+  const body = await response.text();
+  if (path === '/sitemap.xml') {
+    for (const name of ['core', 'blog', 'dynamic']) {
+      if (!body.includes(`<loc>https://www.visutry.com/sitemaps/${name}.xml</loc>`)) {
+        throw new Error(`Missing sitemap: ${name}`);
+      }
+    }
+  } else if (!body.includes('<loc>https://www.visutry.com/') || !body.includes('</urlset>')) {
+    throw new Error(`Invalid URL set for ${path}`);
+  }
+  return { status: response.status };
 }
 
 async function checkLocaleRedirect() {
@@ -309,6 +348,10 @@ async function run() {
 
   for (const path of rscRoutes) {
     await retry(`RSC ${path}`, () => checkRscOwnership(path));
+  }
+
+  for (const path of ['/sitemap.xml', '/sitemaps/core.xml', '/sitemaps/blog.xml']) {
+    await retry(`Static sitemap ${path}`, () => checkMap(path));
   }
 
   for (const check of protectedApiChecks) {

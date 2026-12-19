@@ -2,7 +2,7 @@
 
 **Status:** Active source of truth
 **Created:** 2026-07-08
-**Last updated:** 2026-11-03
+**Last updated:** 2026-12-14
 **Owner:** Product / Strategy
 **Scope:** Commercial direction, product packaging, target customer layers, and the relationship between VisuTry's consumer, prosumer, and B2B strategies.
 
@@ -11,7 +11,7 @@
 
 The Merchant **SMB growth model** is now **product-led self-service**. Two candidate scalable acquisition channels are (1) Merchant-intent SEO/GEO to VisuTry Business pages and (2) Shopify App Store / marketplace discovery. Both should converge on the same low-support activation journey: eligible Merchant signup/install → first usable Catalog item → **private Store preview (A6)** → explicit publish → real shopper decisions → paid retention. Founder-led outreach, assisted Pilot, and manual technical onboarding are **not the P0 SMB growth model**. They remain separate enterprise/exception paths.
 
-The active execution authority is [Merchant Self-Service Growth Strategy — PLG v1](merchant-plg-growth-v1.md); its [dated baseline and research](merchant-plg-baseline-2026-11-03.md) is an evidence ledger, not a market validation. No Shopify integration or public listing is claimed shipped, and no Merchant price or Consumer product contract changes are authorized by this decision.
+The active SMB strategy is [Merchant Self-Service Growth Strategy — PLG v1](merchant-plg-growth-v1.md). Current goals and execution state are managed in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues under [ADR-014](../decisions/ADR-014-github-projects-execution-source-of-truth.md); the [dated baseline and research](merchant-plg-baseline-2026-11-03.md) remains evidence, not market validation. No Shopify integration or public listing is claimed shipped, and no Merchant price or Consumer product contract changes are authorized by this decision.
 
 ---
 
@@ -623,7 +623,7 @@ This section defines the role of existing documents so the strategy system does 
 | `docs/strategy/2026-05-25-b2b-commerce-commercialization-roadmap.md` | B2B commerce roadmap and merchant/widget strategy. | Active supporting roadmap; lower-level wording should follow this Store / Campaign Engine thesis. |
 | `docs/strategy/2026-06-28-free-face-shape-growth-commercialization-plan.md` | Free detector research, consumer growth evidence, credits conversion, ads/API sequencing. | Living supporting reference; not an execution plan. |
 | `docs/strategy/seo/2026-06-30-product-architecture-seo-geo-sync.md` | Public product path, SEO/GEO page contracts, keyword ownership. | Active source of truth for SEO/GEO and public page architecture. |
-| `docs/strategy/analytics/gtm.md` | Qualified-traffic acquisition, conversion, and measurement operating strategy. | Active source of truth for GTM execution. |
+| `docs/strategy/analytics/gtm.md` | Consumer acquisition strategy and measurement policy, governed by Organic acquisition aperture. | Active strategic authority; current execution is managed in Projects. |
 | `docs/strategy/seo/2026-06-12-growth-kpi-operating-plan.md` | Earlier commercial traffic KPI baseline and operating plan. | Superseded historical reference. |
 | `docs/strategy/archive/growth/2026-06-18-external-growth-sprint.md` | Earlier short-term external traffic sprint. | Superseded time-boxed plan. |
 | `docs/strategy/reseller-technical-roadmap.md` | Reseller/co-branding technical considerations. | Supporting technical roadmap. |
@@ -633,7 +633,7 @@ This section defines the role of existing documents so the strategy system does 
 Guideline:
 
 - If a document conflicts with this commercial strategy, update the lower-level document or mark the conflict explicitly.
-- If an older growth or channel plan conflicts with the GTM operating strategy, follow `docs/strategy/analytics/gtm.md`; historical tasks become active only after they are migrated into its current queue.
+- If an older Consumer growth or channel plan conflicts with the GTM strategy, follow `docs/strategy/analytics/gtm.md` / Organic acquisition aperture; historical tasks become active only through a current scoped Project Issue.
 - If SEO/GEO page copy conflicts with the SEO/GEO sync document, follow the SEO/GEO sync document.
 - If B2B implementation details conflict with the Store MVP / implementation plan, follow the current Store product specs and gates.
 - If external benchmark notes become detailed, keep them in `docs/strategy/commercial-benchmarks.md`, not in this document.
@@ -642,7 +642,7 @@ Guideline:
 
 ## 12. Strategic sequencing reference (not current execution plan)
 
-This section preserves strategic sequencing logic. Current execution priority belongs to `docs/product/product-plan.md`. P1-M2 Merchant Operating Experience is already Production accepted/closed, and this strategy document does not authorize a new product phase.
+This section preserves strategic sequencing logic. Current execution priority belongs to [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues; `docs/product/product-plan.md` retains the product North Star and capability boundaries. P1-M2 Merchant Operating Experience is already Production accepted/closed, and this strategy document does not authorize a new product phase.
 
 ### Phase A: Keep the 2C acquisition and credits loop sharp
 
@@ -760,3 +760,4 @@ One-line strategy:
 | 2026-07-08 | Created unified commercial strategy and product-layer model. |
 | 2026-08-06 | Reframed Store from merchant storefront/workspace to AI Commerce / Campaign Engine; defined Storefront as the first delivery surface, added human + AI-agent traffic strategy, agent-ready commerce requirements, conversion/revenue positioning, and campaign-oriented expansion path. |
 | 2026-09-23 | Reconciled commercial strategy with the current Consumer + Merchant company positioning, preserved Consumer as an independent decision product, recorded the Production-accepted Merchant operating baseline without overstating external adoption, and retained intent-vs-revenue evidence discipline. |
+| 2026-12-14 | Linked current execution to GitHub Projects under ADR-014 without changing the November 3 Merchant SMB PLG strategy or Consumer independence. |

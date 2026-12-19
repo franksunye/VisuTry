@@ -59,7 +59,7 @@ describe('B4.2 first production public slice', () => {
     }
   })
 
-  it('routes ALL Next HTML, RSC, and /_next/static to Vercel (single Next frontend owner)', () => {
+  it('routes unapproved Next HTML, RSC, and /_next/static to Vercel (single Next frontend owner)', () => {
     const nextFrontend: string[] = [
       '/',
       '/id',
@@ -71,7 +71,7 @@ describe('B4.2 first production public slice', () => {
       '/en/store',
       '/en/glasses-guide/round-face-cat-eye',
       '/en/face-shapes/oval',
-      '/en/style/round-face',
+      '/en/style/not-a-shape',
       '/en/try-on/glasses',
       '/en/face-analysis',
       '/face-shape-detector',
@@ -79,8 +79,7 @@ describe('B4.2 first production public slice', () => {
       '/glasses-guide',
       '/_next/static/chunks/app.js',
       '/_next/static/css/app.css',
-      '/sitemap.xml',
-      '/sitemaps/core.xml',
+      '/sitemaps/dynamic.xml',
     ]
     for (const path of nextFrontend) {
       expect(classifyB4ProductionPublicSlice(request(path))).toMatchObject({
@@ -257,8 +256,8 @@ describe('B4.2 first production public slice', () => {
     expect(B4_CACHE_POLICIES['control-files'].purge).toMatch(/purge/i)
   })
 
-  it('routes Next force-static HTML, sitemaps, and root to Vercel (not the CF Worker)', () => {
-    for (const path of ['/id', '/en/blog', '/en/brand/warby-parker', '/sitemap.xml', '/sitemaps/core.xml', '/']) {
+  it('routes other Next HTML, dynamic sitemap, and root to Vercel (not the CF Worker)', () => {
+    for (const path of ['/id', '/en/blog', '/en/brand/warby-parker', '/sitemaps/dynamic.xml', '/']) {
       expect(classifyB4ProductionPublicSlice(request(path))).toMatchObject({
         backend: 'vercel',
         invocation: 'vercel',

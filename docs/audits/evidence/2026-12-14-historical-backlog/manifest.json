@@ -1,0 +1,1397 @@
+{
+  "baseline": "d7cfa38acf6d40f894266f2d6f21d90a1032d880",
+  "tree_sha": "3897ca8822fe54acd2ce8d9a48c208842b2afc83",
+  "audit_date": "2026-12-14",
+  "history_start": "2025-09-15",
+  "scope": {
+    "current_markdown": 385,
+    "current_under_docs": 308,
+    "current_outside_docs": 77,
+    "deleted_paths_last_predeletion_version": 161,
+    "document_versions_reviewed": 546,
+    "original_issue_pr_records": 562,
+    "original_issues": 128,
+    "original_prs": 434,
+    "closed_marker_records_reviewed": 195
+  },
+  "coverage_limits": [
+    "Last pre-deletion version of each deleted Markdown path, not every intermediate revision.",
+    "Tracked Markdown and repository Issue/PR records; unrecorded conversations, lost files, off-repository private notes and every historical comment are outside this snapshot.",
+    "A DONE disposition is scoped to cited evidence. No new production, payment, analytics, credential or browser-device validation was performed.",
+    "Audit ownership resolution is complete; newly tracked product/security/docs work is still open."
+  ],
+  "current_paths": [
+    ".agent/skills/business-partner-mgmt/SKILL.md",
+    ".agent/skills/email-ops/SKILL.md",
+    ".agent/skills/local-demo/SKILL.md",
+    ".agent/skills/merchant-product-design/SKILL.md",
+    ".agent/skills/storage-management/SKILL.md",
+    ".agent/workflows/process-partner-inquiry.md",
+    "CHANGELOG.md",
+    "README.md",
+    "automation/community-growth/README.md",
+    "automation/community-growth/task-prompt.md",
+    "docs/AGENT.md",
+    "docs/I18N_TODO.md",
+    "docs/README.md",
+    "docs/archive/project/admin-panel-design.md",
+    "docs/archive/project/admin-upgrade-summary.md",
+    "docs/archive/project/async-tryon-plan.md",
+    "docs/archive/project/blob-storage-management.md",
+    "docs/archive/project/database-migration-guide.md",
+    "docs/archive/project/navigation-redesign.md",
+    "docs/archive/project/seo-executive-summary.md",
+    "docs/archive/project/stripe-integration-checklist.md",
+    "docs/archive/project/universal-try-on-checklist.md",
+    "docs/archive/project/universal-try-on-design.md",
+    "docs/archive/project/universal-try-on-implementation-summary.md",
+    "docs/archive/project/universal-try-on-migration.md",
+    "docs/assets/local-demo/ASSET_PROVENANCE.md",
+    "docs/assets/local-demo/prepared-results/APPROVED_ASSETS.md",
+    "docs/audits/2026-08-27-architecture-platform-saas-audit.md",
+    "docs/audits/vercel-isr-read-audit-2026-08-original.md",
+    "docs/audits/vercel-isr-read-audit-2026-08.md",
+    "docs/commercial-entitlements-v1.md",
+    "docs/decisions/ADR-001-documentation-governance.md",
+    "docs/decisions/ADR-002-commercial-strategy-benchmark-split.md",
+    "docs/decisions/ADR-003-product-plan-execution-source-of-truth.md",
+    "docs/decisions/ADR-004-frame-compare-core-implemented.md",
+    "docs/decisions/ADR-005-ssr-to-client-gate.md",
+    "docs/decisions/ADR-006-store-modular-multitenant-foundation.md",
+    "docs/decisions/ADR-007-store-consumer-stability-boundary.md",
+    "docs/decisions/ADR-008-commerce-domain-over-storefront.md",
+    "docs/decisions/ADR-009-vercel-cloudflare-hosting-optionality.md",
+    "docs/decisions/ADR-010-hybrid-edge-architecture-for-store-campaign-scale.md",
+    "docs/decisions/ADR-011-vercel-sole-next-frontend-owner.md",
+    "docs/decisions/ADR-012-scalable-documentation-governance.md",
+    "docs/decisions/ADR-013-canonical-merchant-handoff.md",
+    "docs/decisions/ADR-014-github-projects-execution-source-of-truth.md",
+    "docs/decisions/README.md",
+    "docs/document-inventory.md",
+    "docs/engineering/critical-business-qa-gate.md",
+    "docs/engineering/e2e-test-plan.md",
+    "docs/engineering/environment-isolation-contract.md",
+    "docs/engineering/local-demo-runtime-contract.md",
+    "docs/engineering/local-merchant-growth-lab.md",
+    "docs/engineering/merchant-ai-period-budget-m1b-runbook.md",
+    "docs/engineering/merchant-delivery-factory-receipt.md",
+    "docs/engineering/merchant-delivery-manifest-v1.md",
+    "docs/engineering/merchant-delivery-support-handoff-v1.md",
+    "docs/engineering/merchant-factory-local-seed-safety.md",
+    "docs/engineering/merchant-g3-commercial-release-checklist.md",
+    "docs/engineering/merchant-kiosk-rc-execution.md",
+    "docs/engineering/merchant-operating-shell-p1-m2-1.md",
+    "docs/engineering/merchant-rc-execution.md",
+    "docs/engineering/merchant-readiness-contract.md",
+    "docs/engineering/merchant-release-scenario-ledger.md",
+    "docs/engineering/quality-assurance-baseline.md",
+    "docs/engineering/quality-assurance-strategy.md",
+    "docs/engineering/quality-roadmap.md",
+    "docs/engineering/self-hosted-fonts.md",
+    "docs/engineering/y2k-iteration-3-kiosk-state-boundary.md",
+    "docs/g4c-preview-qa.md",
+    "docs/growth/agent-distribution/weekly-scorecard.md",
+    "docs/growth/community/community-growth-runbook.md",
+    "docs/growth/community/interaction-policy.md",
+    "docs/growth/community/measurement-spec.md",
+    "docs/growth/community/reddit-community-map.md",
+    "docs/growth/community/youtube-community-map.md",
+    "docs/guides/development-guide.md",
+    "docs/guides/feature-guide.md",
+    "docs/guides/fix-404-errors-guide.md",
+    "docs/guides/grsai-integration.md",
+    "docs/guides/middleware-performance.md",
+    "docs/guides/quota-system.md",
+    "docs/guides/release-guide.md",
+    "docs/guides/testing-guide.md",
+    "docs/guides/try-on-logs-debug.md",
+    "docs/guides/try-on-prompt-versioning.md",
+    "docs/guides/version-management.md",
+    "docs/maintenance/2026-03-11-cpu-optimization-analysis.md",
+    "docs/maintenance/2026-03-11-storage-cleanup.md",
+    "docs/maintenance/2026-03-12-grsai-tryon-stability-assessment.md",
+    "docs/maintenance/2026-03-12-test-infra-follow-up.md",
+    "docs/merchant-activation-v1.md",
+    "docs/merchant-commercial-measurement-v1.md",
+    "docs/merchant-data-trust-g0.md",
+    "docs/operations/ARCHIVE.md",
+    "docs/operations/README.md",
+    "docs/operations/ai-observability-alerting-2026-11-29.md",
+    "docs/operations/ai-provider-resilience-g0-audit-2026-10-22.md",
+    "docs/operations/ai-provider-resilience-g1-b-face-analysis-idempotency-design-2026-10-22.md",
+    "docs/operations/ai-provider-resilience-g1-mock-and-fixture-readiness-2026-10-22.md",
+    "docs/operations/ai-provider-resilience-g1-r1-dispatch-safety-2026-10-22.md",
+    "docs/operations/ai-provider-resilience-g1-r1-integration-review-2026-10-22.md",
+    "docs/operations/ai-provider-resilience-g1-r1-kie-offline-contract-2026-10-22.md",
+    "docs/operations/ai-provider-resilience-g1-r1-unknown-reconciliation-2026-10-22.md",
+    "docs/operations/ai-provider-resilience-g1-vendor-screen-2026-10-22.md",
+    "docs/operations/ai-provider-resilience-g2-kie-runbook.md",
+    "docs/operations/business-media-r2.md",
+    "docs/operations/cloudflare-b3-2-capability-routing.md",
+    "docs/operations/cloudflare-b4-2a-staging-public-slice.md",
+    "docs/operations/cloudflare-b4-2b-scoped-production-routes.md",
+    "docs/operations/cloudflare-b4-2c-phase-a-dns-zone.md",
+    "docs/operations/cloudflare-b4-2c-phase-b1-ns-cutover.md",
+    "docs/operations/cloudflare-b4-2c-phase-b2-universal-ssl.md",
+    "docs/operations/cloudflare-b4-2c-phase-b3-www-proxy.md",
+    "docs/operations/cloudflare-b4-2d-p0-production-cutover.md",
+    "docs/operations/cloudflare-b4-production-cutover-readiness.md",
+    "docs/operations/cloudflare-d1-cache-governance.md",
+    "docs/operations/cloudflare-next-static-route-incident-2026-08-19.md",
+    "docs/operations/cloudflare-phase-a-build-parity.md",
+    "docs/operations/cloudflare-phase-a3-prisma-import-inventory.md",
+    "docs/operations/cloudflare-phase-b1-auth-prisma-dependency-matrix.md",
+    "docs/operations/cloudflare-phase-b1-auth-read-parity.md",
+    "docs/operations/cloudflare-phase-b2-write-parity.md",
+    "docs/operations/cloudflare-phase-b3-integration-audit.md",
+    "docs/operations/cloudflare-production-route-boundary.md",
+    "docs/operations/cpu-observability-governance.md",
+    "docs/operations/database-migration-baseline-governance.md",
+    "docs/operations/evidence/2026-11-21-detector-result-example.md",
+    "docs/operations/evidence/2026-11-21-editorial-citation-drafts.md",
+    "docs/operations/evidence/hybrid-performance/2026-08-19T10-59-10-330Z-summary.md",
+    "docs/operations/evidence/hybrid-performance/layer2-opennext-diagnostic/2026-08-19-root-cause.md",
+    "docs/operations/evidence/hybrid-performance/opennext-cache-fix/2026-08-19-performance-summary.md",
+    "docs/operations/evidence/hybrid-performance/opennext-cache-fix/2026-08-19-root-cause-to-fix.md",
+    "docs/operations/face-analysis-kie-timeout-fix-2026-12-01.md",
+    "docs/operations/hosting-strategy-vercel-cloudflare.md",
+    "docs/operations/hybrid-performance-benchmark.md",
+    "docs/operations/infra-daily-watch.md",
+    "docs/operations/merchant-catalog-browser-rendering.md",
+    "docs/operations/merchant-first-paid-production-validation.md",
+    "docs/operations/migration-history-provenance-20261003.md",
+    "docs/operations/neon-free-observation.md",
+    "docs/operations/production-route-migration-performance-protocol.md",
+    "docs/operations/public-html-release-pipeline.md",
+    "docs/operations/try-on-generation-production-validation.md",
+    "docs/operations/try-on-generation-reliability-baseline.md",
+    "docs/operations/vercel-cpu-static-page-pilot.md",
+    "docs/operations/vercel-quota-emergency-reduction.md",
+    "docs/ops/2026-11-02-10x-growth-discovery-deep-research.md",
+    "docs/ops/2026-11-16-consumer-new-entry-discovery.md",
+    "docs/ops/2026-11-17-geo-sitewide-content-audit.md",
+    "docs/ops/axiom-schema-p0-containment-2026-09-04.md",
+    "docs/ops/consumer-checkout-observation-2026-08-10.md",
+    "docs/ops/consumer-journey-hardening-production-verification-2026-08-29.md",
+    "docs/ops/consumer-media-r2-migration.md",
+    "docs/ops/discovery-canary-2026-09-03.md",
+    "docs/ops/merchant-discovery-restart-2026-11-21.md",
+    "docs/ops/organic-growth-restart-2026-11-01.md",
+    "docs/ops/storage-cron-operations.md",
+    "docs/ops/store-d0-operator-note.md",
+    "docs/ops/store-d0-production-verification-2026-08-05.md",
+    "docs/ops/traffic-ready-t0-2026-09-03.md",
+    "docs/ops/vercel-pro-cost-baseline-2026-09-07.md",
+    "docs/ops/vercel-storage-retention-p0-2026-09-07.md",
+    "docs/ops/visutry-demo-access-register.md",
+    "docs/ops/visutry-demo-environment-contract.md",
+    "docs/ops/visutry-demo-production-provisioning-design.md",
+    "docs/product/README.md",
+    "docs/product/audits/gate-a-shopper-benchmark-2026-08-25.md",
+    "docs/product/audits/merchant-admin-experience-benchmark-2026-08-25.md",
+    "docs/product/audits/product-advantage-gate-baseline-2026-08-24.md",
+    "docs/product/audits/store-campaign-tryon-ux-2026-08-26.md",
+    "docs/product/business-website-ia-and-copy.md",
+    "docs/product/business-website-v1.2-layout-and-visual-system.md",
+    "docs/product/business-website-v1.3-visual-hierarchy-and-proof.md",
+    "docs/product/campaign-intelligence/README.md",
+    "docs/product/campaign-intelligence/archive/README.md",
+    "docs/product/campaign-intelligence/archive/analytics-layer-v2-spec.md",
+    "docs/product/campaign-intelligence/archive/current-event-audit.md",
+    "docs/product/campaign-intelligence/archive/event-coverage-report.md",
+    "docs/product/campaign-intelligence/archive/event-migration.md",
+    "docs/product/campaign-intelligence/archive/implementation-spec-v2.md",
+    "docs/product/campaign-intelligence/archive/migration-complete-report.md",
+    "docs/product/campaign-intelligence/archive/migration-summary.md",
+    "docs/product/campaign-intelligence/archive/phase2-completion-report.md",
+    "docs/product/campaign-intelligence/archive/phase3-completion-report.md",
+    "docs/product/campaign-intelligence/archive/taxonomy-hardening.md",
+    "docs/product/campaign-intelligence/event-taxonomy.md",
+    "docs/product/campaign-intelligence/ga4-console-checklist.md",
+    "docs/product/merchant-brand-kit-g1-c.md",
+    "docs/product/plans/agent-distribution-growth-loop.md",
+    "docs/product/plans/agent-native-merchant-self-service.md",
+    "docs/product/plans/architecture-consolidation-plan.md",
+    "docs/product/plans/face-analysis-stability-and-v2-rollout.md",
+    "docs/product/plans/gate-a-shopper-experience-benchmark.md",
+    "docs/product/plans/market-facing-productization-audit.md",
+    "docs/product/plans/market-facing-productization-plan.md",
+    "docs/product/plans/merchant-pricing-entitlement-implementation-plan.md",
+    "docs/product/plans/openai-app-distribution-feasibility.md",
+    "docs/product/plans/pilot-delivery-factory-hardening-pass1.md",
+    "docs/product/plans/pilot-delivery-factory-plan.md",
+    "docs/product/plans/pre-phase-c-production-ux-ia-audit.md",
+    "docs/product/plans/product-advantage-gate.md",
+    "docs/product/plans/store-campaign-presentation-modes-audit.md",
+    "docs/product/plans/tryon-protected-media-2a.md",
+    "docs/product/plans/universal-agent-access.md",
+    "docs/product/plans/visutry-first-merchant-validation-model.md",
+    "docs/product/plans/visutry-merchant-skill-v2.md",
+    "docs/product/plans/visutry-store-demo-pilot-readiness-plan.md",
+    "docs/product/plans/visutry-store-implementation-plan.md",
+    "docs/product/product-plan.md",
+    "docs/product/product-system.md",
+    "docs/product/public-url-import-pause.md",
+    "docs/product/sales/visutry-reference-portfolio-index.md",
+    "docs/product/sales/visutry-sales-readiness-audit-2026-08-12.md",
+    "docs/product/sales/visutry-store-sales-pitch.md",
+    "docs/product/specs/campaign-conversion-policy.md",
+    "docs/product/specs/credits-pack-conversion.md",
+    "docs/product/specs/frame-compare.md",
+    "docs/product/specs/identity-entitlement-experience-boundary.md",
+    "docs/product/specs/merchant-commercial-entitlements.md",
+    "docs/product/specs/merchant-commercial-model-v2.md",
+    "docs/product/specs/merchant-experience-architecture.md",
+    "docs/product/specs/merchant-experience-entitlement-sponsored-usage.md",
+    "docs/product/specs/merchant-operating-experience.md",
+    "docs/product/specs/pilot-delivery-kit-spec.md",
+    "docs/product/specs/style-explorer-frame-catalog.md",
+    "docs/product/specs/style-explorer.md",
+    "docs/product/specs/visutry-commerce-architecture.md",
+    "docs/product/specs/visutry-demo-capability.md",
+    "docs/product/specs/visutry-store-engineering-foundation.md",
+    "docs/product/specs/visutry-store-landing-page.md",
+    "docs/product/specs/visutry-store-mvp.md",
+    "docs/product/specs/visutry-store-sales-demo.md",
+    "docs/project/404-fix-action-plan.md",
+    "docs/project/aeo-public-facts-registry.md",
+    "docs/project/architecture.md",
+    "docs/project/deployment-ready-checklist.md",
+    "docs/project/engineering-optimization-plan.md",
+    "docs/project/observability-and-analytics-contract.md",
+    "docs/project/quick-start-guide.md",
+    "docs/project/retention-and-notification-plan.md",
+    "docs/project/seo-backlog.md",
+    "docs/project/try-on-route-investigation.md",
+    "docs/project/vercel-cpu-governance-spec.md",
+    "docs/research/merchant-operating-experience-audit-2026-09.md",
+    "docs/strategy/2026-03-13-cloudflare-migration-feasibility.md",
+    "docs/strategy/2026-05-25-b2b-commerce-commercialization-roadmap.md",
+    "docs/strategy/2026-05-25-paid-customer-seo-geo-relaunch-plan.md",
+    "docs/strategy/2026-05-27-b2b-demand-validation-plan.md",
+    "docs/strategy/2026-06-04-conversion-optimization-plan.md",
+    "docs/strategy/2026-06-28-free-face-shape-growth-commercialization-plan.md",
+    "docs/strategy/analytics/gemini-api-optimization.md",
+    "docs/strategy/analytics/gtm.md",
+    "docs/strategy/analytics/visual-seo-page-integration-principles.md",
+    "docs/strategy/analytics/visual-seo-production.md",
+    "docs/strategy/analytics/visual-seo-prompt-manifest.md",
+    "docs/strategy/archive/README.md",
+    "docs/strategy/archive/analytics/README.md",
+    "docs/strategy/archive/analytics/ga-tracking-implementation-complete.md",
+    "docs/strategy/archive/analytics/ga-tracking-implementation-guide.md",
+    "docs/strategy/archive/analytics/ga-tracking-summary.md",
+    "docs/strategy/archive/analytics/ga-tracking-upgrade-plan.md",
+    "docs/strategy/archive/content/3-month-content-strategy.md",
+    "docs/strategy/archive/content/500_PAGES_READY.md",
+    "docs/strategy/archive/content/IMPLEMENTATION_CHECKLIST.md",
+    "docs/strategy/archive/content/IMPLEMENTATION_GUIDE.md",
+    "docs/strategy/archive/content/INTEGRATED_500_PAGES_PLAN.md",
+    "docs/strategy/archive/content/PROJECT_DELIVERY_SUMMARY.md",
+    "docs/strategy/archive/content/blog-deployment-fix.md",
+    "docs/strategy/archive/content/blog-implementation-summary.md",
+    "docs/strategy/archive/content/blog-longtail-keyword-strategy.md",
+    "docs/strategy/archive/content/page-design-templates.md",
+    "docs/strategy/archive/growth/2026-06-18-external-growth-sprint.md",
+    "docs/strategy/archive/growth/2026-06-19-x-showcase-reply-batch.md",
+    "docs/strategy/archive/growth/2026-06-24-growth-recovery-operating-plan.md",
+    "docs/strategy/archive/growth/2026-06-24-growth-volume-catchup.md",
+    "docs/strategy/archive/growth/2026-06-24-reddit-warmup-and-outreach-execution.md",
+    "docs/strategy/archive/growth/2026-07-02-60-referring-domains-gtm-plan.md",
+    "docs/strategy/archive/seo/PROGRAMMATIC_SEO_QUICKSTART.md",
+    "docs/strategy/archive/seo/PROGRAMMATIC_SEO_SUMMARY.md",
+    "docs/strategy/archive/seo/README_PROGRAMMATIC_SEO.md",
+    "docs/strategy/archive/seo/data-preparation-guide.md",
+    "docs/strategy/archive/seo/programmatic-seo-execution-plan.md",
+    "docs/strategy/archive/seo/programmatic-seo-kpi-monitoring.md",
+    "docs/strategy/archive/seo/programmatic-seo-technical-guide.md",
+    "docs/strategy/commercial-benchmarks.md",
+    "docs/strategy/commercial-strategy.md",
+    "docs/strategy/growth/2026-06-18-distribution-kit.md",
+    "docs/strategy/growth/2026-06-18-outreach-targets-batch-1.md",
+    "docs/strategy/growth/2026-06-19-directory-submission-packet.md",
+    "docs/strategy/growth/2026-08-03-search-to-tool-batch-1.md",
+    "docs/strategy/growth/2026-08-03-search-to-tool-i18n-spec.md",
+    "docs/strategy/keyword-strategy.md",
+    "docs/strategy/legacy-document-audit.md",
+    "docs/strategy/merchant-commercial-c0-scorecard-2026-10.md",
+    "docs/strategy/merchant-commercial-readiness-scorecard-2026-10-13.md",
+    "docs/strategy/merchant-commercial-v2-price-gate-2026-10-26.md",
+    "docs/strategy/merchant-plg-baseline-2026-11-03.md",
+    "docs/strategy/merchant-plg-growth-v1.md",
+    "docs/strategy/merchant-pricing-packaging-unit-economics.md",
+    "docs/strategy/merchant-provider-risk-and-fallback-economics.md",
+    "docs/strategy/prompt-management-quickstart.md",
+    "docs/strategy/prompt-management-strategy.md",
+    "docs/strategy/prompt-versions-comparison.md",
+    "docs/strategy/research/2026-05-25-ai-eyewear-vto-commercialization/README.md",
+    "docs/strategy/reseller-technical-roadmap.md",
+    "docs/strategy/seo/2026-06-11-face-analysis-to-tryon-growth-plan.md",
+    "docs/strategy/seo/2026-06-12-growth-kpi-operating-plan.md",
+    "docs/strategy/seo/2026-06-12-gsc-keyword-country-research.md",
+    "docs/strategy/seo/2026-06-24-gsc-ga-organic-check.md",
+    "docs/strategy/seo/2026-06-30-product-architecture-seo-geo-sync.md",
+    "docs/strategy/seo/2026-07-27-google-keyword-planner-brand-opportunities.md",
+    "docs/strategy/seo/2026-07-27-gsc-query-coverage-matrix.md",
+    "docs/strategy/seo/data/gsc-2026-07-27/README.md",
+    "docs/strategy/seo/internal-links-plan.md",
+    "docs/strategy/seo/keywords-mapping.md",
+    "docs/strategy/seo/merchant-search-entry-points.md",
+    "docs/strategy/seo/weekly-commercial-traffic-report-2026-06-15.md",
+    "docs/strategy/seo/weekly-growth-report-template.md",
+    "growth/community/daily/2026-08-24.md",
+    "growth/community/daily/2026-08-26.md",
+    "growth/community/daily/2026-11-21.md",
+    "growth/community/daily/2026-11-22.md",
+    "growth/community/daily/2026-11-23.md",
+    "growth/community/daily/2026-11-24.md",
+    "growth/community/daily/2026-11-25.md",
+    "growth/community/daily/2026-11-26.md",
+    "growth/community/daily/2026-11-27.md",
+    "growth/community/daily/2026-11-28.md",
+    "growth/community/daily/2026-11-29.md",
+    "growth/community/daily/2026-11-30.md",
+    "growth/community/daily/2026-12-01.md",
+    "growth/community/daily/2026-12-02.md",
+    "growth/community/daily/2026-12-03.md",
+    "growth/community/daily/2026-12-04.md",
+    "growth/community/daily/2026-12-05.md",
+    "growth/community/daily/2026-12-06.md",
+    "growth/community/daily/2026-12-07.md",
+    "growth/community/daily/2026-12-08.md",
+    "growth/community/daily/2026-12-09.md",
+    "growth/community/daily/2026-12-10.md",
+    "growth/community/daily/2026-12-11.md",
+    "growth/community/daily/2026-12-12.md",
+    "growth/community/daily/2026-12-13.md",
+    "growth/community/daily/2026-12-14.md",
+    "growth/community/insights/merchant-insights.md",
+    "growth/community/insights/product-insights.md",
+    "growth/community/insights/seo-opportunities.md",
+    "growth/community/insights/user-questions.md",
+    "growth/community/insights/visual-seo-opportunities.md",
+    "growth/community/weekly/2026-W35.md",
+    "pilot/akila/delivery-log.md",
+    "pilot/akila/evidence/README.md",
+    "pilot/akila/evidence/production-verification.md",
+    "pilot/akila/evidence/qa-results.md",
+    "pilot/akila/evidence/research-snapshot.md",
+    "pilot/akila/qa-checklist.md",
+    "pilot/article-one/delivery-log.md",
+    "pilot/article-one/evidence/README.md",
+    "pilot/article-one/evidence/production-verification.md",
+    "pilot/article-one/evidence/qa-results.md",
+    "pilot/article-one/evidence/research-snapshot.md",
+    "pilot/article-one/qa-checklist.md",
+    "pilot/ello-sunglasses/delivery-log.md",
+    "pilot/ello-sunglasses/evidence/public-source-snapshot.md",
+    "pilot/ello-sunglasses/qa-checklist.md",
+    "pilot/framed-ewe/delivery-log.md",
+    "pilot/framed-ewe/evidence/README.md",
+    "pilot/framed-ewe/evidence/production-verification.md",
+    "pilot/framed-ewe/evidence/qa-results.md",
+    "pilot/framed-ewe/evidence/research-snapshot.md",
+    "pilot/framed-ewe/qa-checklist.md",
+    "pilot/lowercase-nyc/delivery-log.md",
+    "pilot/lowercase-nyc/evidence/README.md",
+    "pilot/lowercase-nyc/evidence/catalog-selection.md",
+    "pilot/lowercase-nyc/evidence/production-verification.md",
+    "pilot/lowercase-nyc/evidence/qa-results.md",
+    "pilot/lowercase-nyc/evidence/research-snapshot.md",
+    "pilot/lowercase-nyc/qa-checklist.md",
+    "prisma/migrations-archive/README.md",
+    "public/blog-covers/IMAGE_CREDITS.md",
+    "public/experience-heroes/SOURCES.md",
+    "reports/luna-optical-retirement-2026-08-26.md",
+    "reports/paid-language-tracking-v1.md",
+    "skills/visutry-merchant/SKILL.md",
+    "tests/e2e/README.md"
+  ],
+  "deleted_sources": [
+    {
+      "path": "docs/project/LOGGING_ROADMAP.md",
+      "parent": "b124299073ee2162a9032e89b62bb16baede85d7",
+      "deletion_commit": "e2954836879627016626ff33a1493df42a62d690",
+      "blob": "56b46c19fc03e5e720d227a1115369a287675d53"
+    },
+    {
+      "path": "docs/product/campaign-intelligence/implementation-progress.md",
+      "parent": "98586d78afff5c992677ee805e4e5e375f354afe",
+      "deletion_commit": "ee78a6b98f3ee60b31bca700d97b2be9b55f41ec",
+      "blob": "e33a71c19732ca33c7fc34419f30e9c183e37443"
+    },
+    {
+      "path": "docs/product/campaign-intelligence/ga4-dashboard-spec.md",
+      "parent": "ad87fee663232e55ebc4e32fed1f1b0f14243397",
+      "deletion_commit": "98586d78afff5c992677ee805e4e5e375f354afe",
+      "blob": "89ae8794e777679b976707c28cb2fca0249fc65f"
+    },
+    {
+      "path": "skills/visutry-campaign-creation/SKILL.md",
+      "parent": "3caa8a0e3d3b70a92d6976bbfbc4a1ca65ebd80a",
+      "deletion_commit": "eab6109189b8e0d77bc2432dbf79bb1b3bb79d07",
+      "blob": "ac550a5dd8733d44f763694b7a02b5c31231d8ec"
+    },
+    {
+      "path": "skills/visutry-commerce-analyst/SKILL.md",
+      "parent": "3caa8a0e3d3b70a92d6976bbfbc4a1ca65ebd80a",
+      "deletion_commit": "eab6109189b8e0d77bc2432dbf79bb1b3bb79d07",
+      "blob": "6dd0d67cce7594d8d0c44298cd0ea662e4bea0dd"
+    },
+    {
+      "path": "skills/visutry-merchant-onboarding/SKILL.md",
+      "parent": "3caa8a0e3d3b70a92d6976bbfbc4a1ca65ebd80a",
+      "deletion_commit": "eab6109189b8e0d77bc2432dbf79bb1b3bb79d07",
+      "blob": "95b69c7eec53a50282acef25f368afc5a2bce8b9"
+    },
+    {
+      "path": "docs/strategy/seo/programmatic-seo-execution-plan.md",
+      "parent": "a00e1bdd75fabe3299b38a902ff62d217fd70642",
+      "deletion_commit": "30c5e3f89c59527a67f4ae8571dfb02385016c0a",
+      "blob": "edaef6a99f417ffa485730e87db2251b829f9497"
+    },
+    {
+      "path": "docs/partners/reseller-incentive-scheme.md",
+      "parent": "293b01ec6ff84a433f58ab7da70e22d5a1a6a49b",
+      "deletion_commit": "8242b414eb858dcb95d3a3d5bfc7ef5b22d9ae3a",
+      "blob": "2d61a4339dc2d090e5f73b03859ffa5a4d4ce19d"
+    },
+    {
+      "path": ".agent/workflows/process-business-inquiry.md",
+      "parent": "a453ebb4497e816a1dfc5e51850bdcd547371db8",
+      "deletion_commit": "fa5d3144999c55cd42cc47dff67a21b2be5d9764",
+      "blob": "eee5d3894732eddd15b20d029229c6b668409219"
+    },
+    {
+      "path": "docs/promotion_launch_brief.md",
+      "parent": "a453ebb4497e816a1dfc5e51850bdcd547371db8",
+      "deletion_commit": "fa5d3144999c55cd42cc47dff67a21b2be5d9764",
+      "blob": "60d6bc22e908372eef080b4a3a55020309131ae3"
+    },
+    {
+      "path": "docs/strategy/pricing-promo-alignment-plan-2026-03-12.md",
+      "parent": "a453ebb4497e816a1dfc5e51850bdcd547371db8",
+      "deletion_commit": "fa5d3144999c55cd42cc47dff67a21b2be5d9764",
+      "blob": "44974ac61eb0a833f2e3f75c4af4a8699e272a90"
+    },
+    {
+      "path": "docs/strategy/reseller-and-cost-model.md",
+      "parent": "a453ebb4497e816a1dfc5e51850bdcd547371db8",
+      "deletion_commit": "fa5d3144999c55cd42cc47dff67a21b2be5d9764",
+      "blob": "ad080d30fe735ed099cbdb7a6766b15f551f1f50"
+    },
+    {
+      "path": "docs/crm/leads.md",
+      "parent": "c27f45b7b1f381303ff47985860820c1d0a6c91c",
+      "deletion_commit": "c207f51f33ca91c3c61c3c809e79e2d3eda8e4d1",
+      "blob": "eac059cefb73a13eaef9c8acd3315299d0b94171"
+    },
+    {
+      "path": "docs/guides/TESTING_GUIDE.md",
+      "parent": "a6ade390268a7acc13437b9954649f8da6b28bd2",
+      "deletion_commit": "a94436da0ca720cccafefbdce9b848a60e105807",
+      "blob": "f5f4d64e070d17af4be7ef116deb02f1a31b1b06"
+    },
+    {
+      "path": "docs/project/QUOTA_CALCULATION_FIX.md",
+      "parent": "ec0d28a68bb48a2f3dff0f0c6b956491488c1d21",
+      "deletion_commit": "b9f2504b48b203e0c8752d12851a1d29230275b8",
+      "blob": "01fda4d5bb193678d68e912f6022374b07743c93"
+    },
+    {
+      "path": "docs/project/QUOTA_DESIGN_ISSUE.md",
+      "parent": "ec0d28a68bb48a2f3dff0f0c6b956491488c1d21",
+      "deletion_commit": "b9f2504b48b203e0c8752d12851a1d29230275b8",
+      "blob": "72918a1df8e96d2015f002c17e42d3f160988c4c"
+    },
+    {
+      "path": "docs/project/quota-system-fix-plan.md",
+      "parent": "ec0d28a68bb48a2f3dff0f0c6b956491488c1d21",
+      "deletion_commit": "b9f2504b48b203e0c8752d12851a1d29230275b8",
+      "blob": "cd6c83eb696cb91ac11df72d1f8c19b3914fef51"
+    },
+    {
+      "path": "FINAL_SUMMARY.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "8d23bfc7a338fcdc900719deeba5095768a53103"
+    },
+    {
+      "path": "GIT_COMMIT_SUMMARY.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "52ecbb4e7af6bd0a6d6b4bccc5df1b3b9aa35b87"
+    },
+    {
+      "path": "IMAGE-UPLOAD-FIX-PLAN.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "a93539466dcaf57ee521f9ac7ffae146b48c66ca"
+    },
+    {
+      "path": "PHASE_2_500_PAGES_EXECUTION.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "23fe03bd677ac9551520c0ce3cf48b1672956aa7"
+    },
+    {
+      "path": "PHASE_2_500_PAGES_ROADMAP.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "66e4e5de1c0d3ce0c1926a3ab960b86c9b6041a6"
+    },
+    {
+      "path": "PHASE_2_PLAN.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "83425453235850b21d06beb1ef8377e4e5935509"
+    },
+    {
+      "path": "PHASE_2_WEEK_1_COMPLETE.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "2da03f9b71a868001dba214a49e51e066cf76699"
+    },
+    {
+      "path": "TRYON_MODULE_SUMMARY.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "bb2f050008f26f7818ce3c89042ff016031f9387"
+    },
+    {
+      "path": "TRYON_QUICK_START.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "7f084b8d7f4c7efa748a739cc50c7cb083646378"
+    },
+    {
+      "path": "VERCEL_BUILD_FIX.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "176b3aea872e478bf4a36b05ad4ee79eae4cbad9"
+    },
+    {
+      "path": "docs/BRANCH_SYNC_SUMMARY.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "ec2af7fc1be290d5c7729b1198c068c997c4d485"
+    },
+    {
+      "path": "docs/BUG_FIX_SHARE_PAGE_IMAGE_DISPLAY.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "00871d7a5843de1e7584a55fe92bfb28fd80bdb9"
+    },
+    {
+      "path": "docs/BUG_FIX_TRYON_PAGE_HEIGHT.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "015b90fe409ef75aa809cd4dab63678fe1c69384"
+    },
+    {
+      "path": "docs/DEVELOP_VS_MAIN_ANALYSIS.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "bb40f8a31f0e025f89ef3f2eb6fbdd67ae1389d5"
+    },
+    {
+      "path": "docs/ICON_UPGRADE_TRYON_PAGE.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "d095ac0e91e68892e80355ce7b5bac082aac116e"
+    },
+    {
+      "path": "docs/IMAGE_OPTIMIZATION_UPGRADE.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "1ee37846f3b49e7335b3a23346c19381770cea52"
+    },
+    {
+      "path": "docs/IMAGE_PERFORMANCE_ANALYSIS.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "d92b4a5996e5555882fa32c984084fa4953b6fc7"
+    },
+    {
+      "path": "docs/NEXT_SPRINT.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "7ca05cefcda1e238842432239727615da38d8472"
+    },
+    {
+      "path": "docs/PERFORMANCE_OPTIMIZATION_COMPLETE.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "dd7f3d37d44f3bbfa5f9197fd7d11f7e7a8853da"
+    },
+    {
+      "path": "docs/PERFORMANCE_OPTIMIZATION_SUMMARY.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "76d4892ab30977279e71fb9a4b3f5893b7c580fc"
+    },
+    {
+      "path": "docs/SPRINT_SUMMARY_IMAGE_OPTIMIZATION.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "9a711f2689b251a3fd72f569de9c83e58ac65131"
+    },
+    {
+      "path": "docs/VERCEL_BUILD_FIX_IMAGE_OPTIMIZATION.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "edb9ecc2a4999dd55f5bae6d597a4b5300d2de06"
+    },
+    {
+      "path": "docs/performance-optimization-report.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "6c0349e20898f2c07550aeb309060624e98116d9"
+    },
+    {
+      "path": "docs/strategy/PHASE_0_1_COMPLETION_CHECKLIST.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "263354320a0bd5d22af8cb3d393c56f4518ad0b9"
+    },
+    {
+      "path": "docs/strategy/PHASE_0_1_SUMMARY.md",
+      "parent": "3aaaaf09a1772466f02a2a40900de505a12c3af6",
+      "deletion_commit": "97b6cfd82a8e6576176e234b4bab12f80cece282",
+      "blob": "6c2c5cebbd63f33d9e3b04b64c41a060e3c7966f"
+    },
+    {
+      "path": "QUOTA_SUMMARY.md",
+      "parent": "0d21237b1783cfc3867327a4b14e3f75e2a0fdac",
+      "deletion_commit": "f8aed08423c7c472c04dc30d8a8888345e06d6b0",
+      "blob": "1cbae125debe3a9e4135dd4ecb9f77af8d36849c"
+    },
+    {
+      "path": "docs/I18N_COMPLETION_REPORT.md",
+      "parent": "90f7409b9adfab4c1a36d59ec22e761215e0ab8d",
+      "deletion_commit": "738d81a91f2443c6ca665def7b6caabb82306a51",
+      "blob": "71febba14eaf20e78b00697bc82634a2877ed3fa"
+    },
+    {
+      "path": "docs/I18N_CURRENT_STATUS.md",
+      "parent": "90f7409b9adfab4c1a36d59ec22e761215e0ab8d",
+      "deletion_commit": "738d81a91f2443c6ca665def7b6caabb82306a51",
+      "blob": "96653ad416ffbcbc990239dfc4ccbe5260f55313"
+    },
+    {
+      "path": "docs/I18N_GIT_WORKFLOW.md",
+      "parent": "90f7409b9adfab4c1a36d59ec22e761215e0ab8d",
+      "deletion_commit": "738d81a91f2443c6ca665def7b6caabb82306a51",
+      "blob": "cae8429cc7cb2979077324b8d43ecd004e1bd955"
+    },
+    {
+      "path": "docs/I18N_IMPLEMENTATION_PLAN.md",
+      "parent": "90f7409b9adfab4c1a36d59ec22e761215e0ab8d",
+      "deletion_commit": "738d81a91f2443c6ca665def7b6caabb82306a51",
+      "blob": "edd1f6d9b0a84129a276857c7901b06bc55ded31"
+    },
+    {
+      "path": "docs/I18N_MVP_PROGRESS.md",
+      "parent": "90f7409b9adfab4c1a36d59ec22e761215e0ab8d",
+      "deletion_commit": "738d81a91f2443c6ca665def7b6caabb82306a51",
+      "blob": "dcc425086d537d93186d65bce00eb8d92ec573b1"
+    },
+    {
+      "path": "docs/I18N_PHASE2_COMPLETE.md",
+      "parent": "90f7409b9adfab4c1a36d59ec22e761215e0ab8d",
+      "deletion_commit": "738d81a91f2443c6ca665def7b6caabb82306a51",
+      "blob": "e7a3ce8376489ab5ff0449984a35b621d45e077b"
+    },
+    {
+      "path": "docs/I18N_PHASE3_SEO_COMPLETE.md",
+      "parent": "90f7409b9adfab4c1a36d59ec22e761215e0ab8d",
+      "deletion_commit": "738d81a91f2443c6ca665def7b6caabb82306a51",
+      "blob": "4177ea3a51e9395476ec73ea4bf8942f90f04c5f"
+    },
+    {
+      "path": "docs/I18N_PHASE3_SUMMARY.md",
+      "parent": "90f7409b9adfab4c1a36d59ec22e761215e0ab8d",
+      "deletion_commit": "738d81a91f2443c6ca665def7b6caabb82306a51",
+      "blob": "3abf5cdc16615f66360e2c82868b827ba4e489e1"
+    },
+    {
+      "path": "docs/I18N_TASK_CHECKLIST.md",
+      "parent": "90f7409b9adfab4c1a36d59ec22e761215e0ab8d",
+      "deletion_commit": "738d81a91f2443c6ca665def7b6caabb82306a51",
+      "blob": "218fd1be8afcb1e258a86dd369ba8df29051538d"
+    },
+    {
+      "path": "docs/I18N_VERCEL_FIX.md",
+      "parent": "90f7409b9adfab4c1a36d59ec22e761215e0ab8d",
+      "deletion_commit": "738d81a91f2443c6ca665def7b6caabb82306a51",
+      "blob": "8345819b696bbb90de2434fff2c15105228e89a4"
+    },
+    {
+      "path": "docs/PAGESPEED_FIXES.md",
+      "parent": "3fd3a1b1895e6ef6085b68f4ed1b999af87952c4",
+      "deletion_commit": "74dc851e1057d8be5d3587c9e549822f41a20be5",
+      "blob": "bb02e416cf4cf1f3415f2f4fa1c7434b2bed4b99"
+    },
+    {
+      "path": "docs/PAGESPEED_ROUND2_FIXES.md",
+      "parent": "3fd3a1b1895e6ef6085b68f4ed1b999af87952c4",
+      "deletion_commit": "74dc851e1057d8be5d3587c9e549822f41a20be5",
+      "blob": "0a74c3621ef302cb274949577de4bf4456f4c4d5"
+    },
+    {
+      "path": "docs/PERFORMANCE_COMPLETION_SUMMARY.md",
+      "parent": "3fd3a1b1895e6ef6085b68f4ed1b999af87952c4",
+      "deletion_commit": "74dc851e1057d8be5d3587c9e549822f41a20be5",
+      "blob": "4390169b8b30e65c2611e379b4a3a29e5732d2c6"
+    },
+    {
+      "path": "docs/project/cleanup-summary.md",
+      "parent": "6d9dd93b9b5d6ea8bf3b73daa004de3dd9523a24",
+      "deletion_commit": "059b7232499805d0c3305996afd19c38ba90aa6f",
+      "blob": "5377fe2873c15d56fc9fd71f4acd073bbd16afe7"
+    },
+    {
+      "path": "docs/project/seo-indexing-fix.md",
+      "parent": "6d9dd93b9b5d6ea8bf3b73daa004de3dd9523a24",
+      "deletion_commit": "059b7232499805d0c3305996afd19c38ba90aa6f",
+      "blob": "1d1cabf07fcc1ed358b1c607a7dc7b6eb6d7a810"
+    },
+    {
+      "path": "docs/project/seo-quick-action-checklist.md",
+      "parent": "6d9dd93b9b5d6ea8bf3b73daa004de3dd9523a24",
+      "deletion_commit": "059b7232499805d0c3305996afd19c38ba90aa6f",
+      "blob": "93e02e357dc0ad8c5747984f5d1dc2b46d32aecc"
+    },
+    {
+      "path": "ADMIN_DEBUG_GUIDE.md",
+      "parent": "23b84084b88ab8e72c108ce6bfdb825595879a58",
+      "deletion_commit": "2264948238f0e6ccfa575e3a182d8bd626c63cdc",
+      "blob": "cd80e14db46b82948344341464f522b5e00ca0db"
+    },
+    {
+      "path": "MIDDLEWARE_TEST_PLAN.md",
+      "parent": "23b84084b88ab8e72c108ce6bfdb825595879a58",
+      "deletion_commit": "2264948238f0e6ccfa575e3a182d8bd626c63cdc",
+      "blob": "b2ecc3b44f59043d612b714e3a561b64ab3ee22c"
+    },
+    {
+      "path": "QUALITY_REVIEW.md",
+      "parent": "23b84084b88ab8e72c108ce6bfdb825595879a58",
+      "deletion_commit": "2264948238f0e6ccfa575e3a182d8bd626c63cdc",
+      "blob": "e7d646fad4a93f20be27736f4bc3bb4f04670946"
+    },
+    {
+      "path": "docs/BLOG_COVER_IMAGES_SUMMARY.md",
+      "parent": "23b84084b88ab8e72c108ce6bfdb825595879a58",
+      "deletion_commit": "2264948238f0e6ccfa575e3a182d8bd626c63cdc",
+      "blob": "0b3077b25690a795b7eb20c4b0bd209d9f741dab"
+    },
+    {
+      "path": "docs/guides/admin-access-testing.md",
+      "parent": "23b84084b88ab8e72c108ce6bfdb825595879a58",
+      "deletion_commit": "2264948238f0e6ccfa575e3a182d8bd626c63cdc",
+      "blob": "e353d49c7fa92c34d604573a50bc807064f227a7"
+    },
+    {
+      "path": "docs/guides/admin-deployment-guide.md",
+      "parent": "23b84084b88ab8e72c108ce6bfdb825595879a58",
+      "deletion_commit": "2264948238f0e6ccfa575e3a182d8bd626c63cdc",
+      "blob": "4042c406c970c35e11c75300a06054b185bed87f"
+    },
+    {
+      "path": "docs/guides/admin-panel-guide.md",
+      "parent": "23b84084b88ab8e72c108ce6bfdb825595879a58",
+      "deletion_commit": "2264948238f0e6ccfa575e3a182d8bd626c63cdc",
+      "blob": "a825a09c29fda010664187f18dc9fced38448256"
+    },
+    {
+      "path": "docs/guides/admin-quick-start.md",
+      "parent": "23b84084b88ab8e72c108ce6bfdb825595879a58",
+      "deletion_commit": "2264948238f0e6ccfa575e3a182d8bd626c63cdc",
+      "blob": "f5c669a558d2a649377fc5f85e5c7f96a6a466a5"
+    },
+    {
+      "path": "docs/guides/admin-setup-summary.md",
+      "parent": "23b84084b88ab8e72c108ce6bfdb825595879a58",
+      "deletion_commit": "2264948238f0e6ccfa575e3a182d8bd626c63cdc",
+      "blob": "c05628ae5434eba2bef9a85fffbc6f00ed8227b0"
+    },
+    {
+      "path": "docs/strategy/blog-content-summary.md",
+      "parent": "23b84084b88ab8e72c108ce6bfdb825595879a58",
+      "deletion_commit": "2264948238f0e6ccfa575e3a182d8bd626c63cdc",
+      "blob": "579768aa60038fa6aa48204334d502170563ae0c"
+    },
+    {
+      "path": "docs/strategy/blog-expansion-summary.md",
+      "parent": "23b84084b88ab8e72c108ce6bfdb825595879a58",
+      "deletion_commit": "2264948238f0e6ccfa575e3a182d8bd626c63cdc",
+      "blob": "0c1494e215595b981658845a86cf16e4c14cde65"
+    },
+    {
+      "path": "DEPLOYMENT_FIX_SUMMARY.md",
+      "parent": "5337869d7a552454cf681895daaa1f20381af435",
+      "deletion_commit": "c97509e375faa7feb5adaaad5283e0d0ee467568",
+      "blob": "6ede7399513de06462f9d65fa5221927f390ff0b"
+    },
+    {
+      "path": "VERCEL_ENV_SETUP.md",
+      "parent": "5337869d7a552454cf681895daaa1f20381af435",
+      "deletion_commit": "c97509e375faa7feb5adaaad5283e0d0ee467568",
+      "blob": "02251798adf72a17bf8b08c6863cea34bfd3a275"
+    },
+    {
+      "path": "DEVELOP_TESTING_REPORT.md",
+      "parent": "f7679ffb17a9fb9fc094f537fa39f27b85599034",
+      "deletion_commit": "4ebea4ba5822deee7d169bf9b676142f29765571",
+      "blob": "558fa749c8ee2a0532cc6fc333932352be996da0"
+    },
+    {
+      "path": "IMPLEMENTATION_SUMMARY.md",
+      "parent": "f7679ffb17a9fb9fc094f537fa39f27b85599034",
+      "deletion_commit": "4ebea4ba5822deee7d169bf9b676142f29765571",
+      "blob": "9d9e046a585c24252d495a010e04504f71411061"
+    },
+    {
+      "path": "docs/AUTH0_INTEGRATION.md",
+      "parent": "022ca977296258eef0e306939376dd8d5615924b",
+      "deletion_commit": "d871d241a73a05d870dcb39b04ed83bca4c14106",
+      "blob": "b8bed226189d698287611c2397783087f1badf6c"
+    },
+    {
+      "path": "docs/AUTH0_MIGRATION_GUIDE.md",
+      "parent": "022ca977296258eef0e306939376dd8d5615924b",
+      "deletion_commit": "d871d241a73a05d870dcb39b04ed83bca4c14106",
+      "blob": "f4b57fefc88d8d14bc7613d87635860eb80449c6"
+    },
+    {
+      "path": "docs/AUTH0_QUICKSTART.md",
+      "parent": "022ca977296258eef0e306939376dd8d5615924b",
+      "deletion_commit": "d871d241a73a05d870dcb39b04ed83bca4c14106",
+      "blob": "cf0de0eabad90b1031d6afcd28147eb226925622"
+    },
+    {
+      "path": "LEGAL_PAGES_DEPLOYMENT_CHECKLIST.md",
+      "parent": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "deletion_commit": "bcfbfc705cc7d03c6c84bdfe814a1b2225150dd0",
+      "blob": "cf2687edc26a782e4384e87d7114cebc253b0a34"
+    },
+    {
+      "path": "LEGAL_PAGES_IMPLEMENTATION_SUMMARY.md",
+      "parent": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "deletion_commit": "bcfbfc705cc7d03c6c84bdfe814a1b2225150dd0",
+      "blob": "14ecb5ac94690a0e8c70190dee27c69904967bff"
+    },
+    {
+      "path": "docs/COUNTER_QUOTA_DEPLOYMENT.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "1b0f23a884b29afda46044e68094cff69ba19fe4"
+    },
+    {
+      "path": "docs/CREDIT_UPDATE_FIX.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "64060bdceee779c174aa3b34b84c978598e608ca"
+    },
+    {
+      "path": "docs/DOMAIN_SETUP.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "be1817338028ae21770c86eea4a301d0ac0c02ba"
+    },
+    {
+      "path": "docs/FIXES_SUMMARY.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "78a6117e6f8c29065e8c13635802112eb8d3099b"
+    },
+    {
+      "path": "docs/LEGAL_COMPLIANCE.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "4859b3c25cf7a7b63ad6f69a473e6945d9b7d3f8"
+    },
+    {
+      "path": "docs/LEGAL_PAGES_QUICKSTART.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "74b05a7963fc966d08be8d7ade471c083fdaa30c"
+    },
+    {
+      "path": "docs/LEGAL_PAGES_STRUCTURE.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "aaf2d8b04e53abeaa97d817867b9f5772d93d9bd"
+    },
+    {
+      "path": "docs/PAYMENT_DESCRIPTION_FIX.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "aa0a46c9e919d1ab73c206830fc5266744eb8b10"
+    },
+    {
+      "path": "docs/PAYMENT_DESCRIPTION_SHOWCASE.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "2ab7c8c8ade98bd583708fdc138117fa58b17ce6"
+    },
+    {
+      "path": "docs/PRICING_CONFIG_DESIGN.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "554de8a89b01b0422d54510f88064c7796351132"
+    },
+    {
+      "path": "docs/PRICING_CONFIG_REFACTORING.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "baeb208e6c6c054c3d7279da7ae451e8c12ca36f"
+    },
+    {
+      "path": "docs/VERCEL_ENV_SETUP.md",
+      "parent": "fa32fed6b3c33c854fb5489a5c7aadee9c385a00",
+      "deletion_commit": "3078dcbce811717fad0225b98d33b8dfafada929",
+      "blob": "c43d1784820e0a2d878a3651095754047534c3a9"
+    },
+    {
+      "path": "NEON_SETUP.md",
+      "parent": "2a114ec4fc9fed7d7b3fceddd4b5fd6adf6f3a17",
+      "deletion_commit": "2ec21019233e905b9bbc593ea148b1aaf526bc52",
+      "blob": "1ffec3d2696b8c3ace6b64462923f366ba9f7a34"
+    },
+    {
+      "path": "BASE64_TO_BLOB_FIX.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "c5b073a99243089bde0013309f61844e43cfeaed"
+    },
+    {
+      "path": "GEMINI_API_ERROR_FIX.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "64a937b921b31f9bc2df6db0a53967743743afc1"
+    },
+    {
+      "path": "GEMINI_PERFORMANCE_ANALYSIS.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "e080fa5b73534d66292b458a8c057b1dadd3ffb3"
+    },
+    {
+      "path": "GEMINI_PERFORMANCE_TEST_RESULTS.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "66f60543619f83225a77cba83a124d7a8e6b041c"
+    },
+    {
+      "path": "IMAGE_COMPRESSION_IMPLEMENTATION.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "20dab1f9be2d0d9f6853ed868e2ca83fd19aa5c1"
+    },
+    {
+      "path": "REALISTIC_PERFORMANCE_TEST_RESULTS.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "454e92cacabcc4940fb57356fed036b4cfc640ac"
+    },
+    {
+      "path": "docs/cache-fix-summary.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "4b0c57c1e6aeaba782b6645ad806d227ebebecb9"
+    },
+    {
+      "path": "docs/dashboard-performance-optimization.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "ac5608d88946bb988650a72cc9179a7f0749af8c"
+    },
+    {
+      "path": "docs/performance-deep-dive.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "0936a4ccce0dd81c241809648776109c676d120c"
+    },
+    {
+      "path": "docs/phase1-implementation-summary.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "297f46c9a8c5f4160b5295f424b3d91535bba489"
+    },
+    {
+      "path": "docs/phase1-testing-guide.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "388f88b11dcf9ababc7d8f535602ea981aca93d4"
+    },
+    {
+      "path": "docs/production-performance-diagnosis.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "67276143fc403d21b5ceb42288c441442dc19f43"
+    },
+    {
+      "path": "scripts/README.md",
+      "parent": "a996a31a7795562b695059a84f893de7b868fda3",
+      "deletion_commit": "dd97ea727febf1e219d6e4cf9d20c39d2491f61a",
+      "blob": "fd2d67189d106ca62179a78eaf443228f2ad66ac"
+    },
+    {
+      "path": "BASE64_IMAGE_ROOT_CAUSE_ANALYSIS.md",
+      "parent": "0900c39c80d71c3e6c446ce2edef948341eed7bc",
+      "deletion_commit": "33ff160232ddb845b593dc732ec574fbe128970f",
+      "blob": "4dde2f6cfb0ee778dd38f276ac475a633e856a51"
+    },
+    {
+      "path": "CRITICAL_PERFORMANCE_FIX.md",
+      "parent": "0900c39c80d71c3e6c446ce2edef948341eed7bc",
+      "deletion_commit": "33ff160232ddb845b593dc732ec574fbe128970f",
+      "blob": "270e8df2adc644016e262617bc394e7dcdf2830f"
+    },
+    {
+      "path": "DATABASE_PERFORMANCE_OPTIMIZATION.md",
+      "parent": "0900c39c80d71c3e6c446ce2edef948341eed7bc",
+      "deletion_commit": "33ff160232ddb845b593dc732ec574fbe128970f",
+      "blob": "b9df666134c32021409faf17281c55e09b1ba853"
+    },
+    {
+      "path": "DEBUG_BASE64_CHECKLIST.md",
+      "parent": "0900c39c80d71c3e6c446ce2edef948341eed7bc",
+      "deletion_commit": "33ff160232ddb845b593dc732ec574fbe128970f",
+      "blob": "f0bc47948974d507200163bf24c625befd547834"
+    },
+    {
+      "path": "IMAGE_OPTIMIZATION.md",
+      "parent": "0900c39c80d71c3e6c446ce2edef948341eed7bc",
+      "deletion_commit": "33ff160232ddb845b593dc732ec574fbe128970f",
+      "blob": "f29c65d1cc1d1149fd76bc7f1d26cd46de3ca28a"
+    },
+    {
+      "path": "PERFORMANCE_ANALYSIS.md",
+      "parent": "0900c39c80d71c3e6c446ce2edef948341eed7bc",
+      "deletion_commit": "33ff160232ddb845b593dc732ec574fbe128970f",
+      "blob": "b470a973c51f8b743a2d0dcb1fa3189b43b05bff"
+    },
+    {
+      "path": "PERFORMANCE_LOGGING_SUMMARY.md",
+      "parent": "0900c39c80d71c3e6c446ce2edef948341eed7bc",
+      "deletion_commit": "33ff160232ddb845b593dc732ec574fbe128970f",
+      "blob": "2fbd3c572fdef2a0803d6bb9e785ddee9a368f3e"
+    },
+    {
+      "path": "PERFORMANCE_MONITORING.md",
+      "parent": "0900c39c80d71c3e6c446ce2edef948341eed7bc",
+      "deletion_commit": "33ff160232ddb845b593dc732ec574fbe128970f",
+      "blob": "7418ff6a94d098ffdf12811364e28222eecdf72b"
+    },
+    {
+      "path": "PERFORMANCE_OPTIMIZATION_SUMMARY.md",
+      "parent": "0900c39c80d71c3e6c446ce2edef948341eed7bc",
+      "deletion_commit": "33ff160232ddb845b593dc732ec574fbe128970f",
+      "blob": "ca4152cd5eff4bd866c9ec7c95dfb7ed610cb3e5"
+    },
+    {
+      "path": "SYSTEMATIC_BASE64_ANALYSIS.md",
+      "parent": "0900c39c80d71c3e6c446ce2edef948341eed7bc",
+      "deletion_commit": "33ff160232ddb845b593dc732ec574fbe128970f",
+      "blob": "280a964bb16c9986cddc8b89b7499d73420bb7e9"
+    },
+    {
+      "path": "VERCEL_DEPLOYMENT_FIX.md",
+      "parent": "0900c39c80d71c3e6c446ce2edef948341eed7bc",
+      "deletion_commit": "33ff160232ddb845b593dc732ec574fbe128970f",
+      "blob": "fef98ae4fb1b774791632bea0a01520df024788c"
+    },
+    {
+      "path": "docs/README.md",
+      "parent": "328d7493b71858f444cee4cb697a1af994a23ab5",
+      "deletion_commit": "830a4f43aa752439f535c7fa9e82a6d304b3f450",
+      "blob": "31ad439486338c4a2285a1a96718ba5dbd82c4e6"
+    },
+    {
+      "path": "tests/README.md",
+      "parent": "328d7493b71858f444cee4cb697a1af994a23ab5",
+      "deletion_commit": "830a4f43aa752439f535c7fa9e82a6d304b3f450",
+      "blob": "115ea01cc5f39ca81e2bdcf8f67dc30a846d75de"
+    },
+    {
+      "path": "DASHBOARD_OPTIMIZATION_SUMMARY.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "4eb29ebab0fb021ac851a8b8cdabbbbf46f3e2c7"
+    },
+    {
+      "path": "DEPLOYMENT-CHECKLIST.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "f6a1de6dc20626e6d6ce4ff568ab8f6fda2bfcd4"
+    },
+    {
+      "path": "DEPLOYMENT_CHECKLIST_DASHBOARD_OPTIMIZATION.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "f4762dc7b0c7883fe028982c7ad9de520f5ddc93"
+    },
+    {
+      "path": "STRIPE_API_TEST_STATUS.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "ede831ea3540900d4237f067a685a5c61ff68096"
+    },
+    {
+      "path": "STRIPE_PRODUCTS_QUICK_REFERENCE.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "a789cc941962458f328988d1f2a1017bf80a3a31"
+    },
+    {
+      "path": "STRIPE_TEST_COMPLETION.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "c49e03ab83592087dd7210bb6910ede34ea81bd2"
+    },
+    {
+      "path": "SUCCESS_CANCEL_PAGES_SUMMARY.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "4d72806452eaa09edeb00a6d54bd6e6008a75741"
+    },
+    {
+      "path": "TEST_SUCCESS_CANCEL_PAGES.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "56ec9840b48ee4da02a243f06ff1233e3b7b1302"
+    },
+    {
+      "path": "TEST_WEBHOOK_NOW.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "297c9c5bb05dac1d70893f2ab44b28e7dd7aacbb"
+    },
+    {
+      "path": "WEBHOOK_SETUP_GUIDE.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "23e3ae1c27e59025ba608cf331a10f78f2cce1e5"
+    },
+    {
+      "path": "docs/backlog.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "9e2170620b9dae9e62db28e1264412398ae9bbed"
+    },
+    {
+      "path": "docs/bugfix-dashboard-error.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "d4593646dceb98ccb10be5780450a5cb2f09b681"
+    },
+    {
+      "path": "docs/dashboard-optimization-results.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "273177d01c7e80d6a112515acf8e4e2709d544e2"
+    },
+    {
+      "path": "docs/e2e-verification-checklist.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "854f78921bac86465f506de03daa9628f7b0bc38"
+    },
+    {
+      "path": "docs/i18n-english-translation.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "ec3fbc39f525def4ff62d006236860f2b57b6525"
+    },
+    {
+      "path": "docs/stripe-setup-guide.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "a532c0d6099f855f3952f03d5138fe8c9d426eac"
+    },
+    {
+      "path": "docs/stripe-webhook-guide.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "e0ac28c45eae5d4adb2e80a385324db709b63d1c"
+    },
+    {
+      "path": "docs/stripe-webhook-production-setup.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "86ed2e62202ac6e4c289d31075be38ae19079622"
+    },
+    {
+      "path": "docs/success-cancel-pages-guide.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "72c2478ead59b86a47e2b63748eca51fea3b605d"
+    },
+    {
+      "path": "docs/vercel-webhook-testing-guide.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "d408d018b1319eab98cf6a290d2d887b92f697a9"
+    },
+    {
+      "path": "docs/webhook-setup-comparison.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "c6cd504e5c7e16a05773dfcd56a88b4bfd109236"
+    },
+    {
+      "path": "scripts/install-stripe-cli.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "274bed174d2cad8c79f3184a199595e7a670e3e1"
+    },
+    {
+      "path": "tests/manual/checklists/testing-best-practices.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "144871ecb4b8f78c7176871eb2aef03b029bbb0f"
+    },
+    {
+      "path": "tests/manual/test-plans/integration-test-plan.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "fee3d1657eee80590dbbbbf6fac9eb045d01b531"
+    },
+    {
+      "path": "tests/reports/e2e-test-implementation-report.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "10599fa80e7ae7be19f8b227fd171fdb92ba7977"
+    },
+    {
+      "path": "tests/reports/e2e-test-success-report.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "af4f2c2689236a9d2ecf01b8aebba3a9dc667517"
+    },
+    {
+      "path": "tests/reports/legacy-test-report.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "1fa0d6328781303453baf380da62c32b2e5222a0"
+    },
+    {
+      "path": "tests/reports/stripe-manual-test-guide.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "be9b17e31a1e59520ddcae065b1cd98fdd32b760"
+    },
+    {
+      "path": "tests/reports/stripe-test-report.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "dddbfda29b116390d0a6e2168a5d1e133e7e79dc"
+    },
+    {
+      "path": "tests/reports/stripe-test-results.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "3139414bf26b3f03ad948f11e83438921414be73"
+    },
+    {
+      "path": "tests/reports/stripe-test-summary.md",
+      "parent": "b54a807841766ce77ad7148f31f47144547db6b5",
+      "deletion_commit": "cd5c9651c7ecd1a3d6803689982b7daf4977d8a6",
+      "blob": "c088af0d3c30511f60373ae33f9c9b3bbf21a57e"
+    },
+    {
+      "path": "docs/VERCEL-OAUTH-FIX.md",
+      "parent": "a00c6dd033e1895f94cac0c3ddf6605385a197e9",
+      "deletion_commit": "4a496d6730eb186ad3748fabe51eb731dd4438c2",
+      "blob": "db78c613e3b994601fdb405a5fff1840931c8daf"
+    },
+    {
+      "path": "docs/vercel-build-module-not-found-fix.md",
+      "parent": "a00c6dd033e1895f94cac0c3ddf6605385a197e9",
+      "deletion_commit": "4a496d6730eb186ad3748fabe51eb731dd4438c2",
+      "blob": "11e252387c61b39ca6c9d8caebe27353a71197bc"
+    },
+    {
+      "path": "docs/prompt.md",
+      "parent": "13f48daf2f06ba6a13cecbdcd5a401ca19bb8ab0",
+      "deletion_commit": "f311ec706da2fa4a6771b8bd8771739641c21690",
+      "blob": "4bc5b1c677364ddac9e6d187d5186bb33ba4d086"
+    },
+    {
+      "path": "docs/test-coverage-analysis.md",
+      "parent": "13f48daf2f06ba6a13cecbdcd5a401ca19bb8ab0",
+      "deletion_commit": "f311ec706da2fa4a6771b8bd8771739641c21690",
+      "blob": "c2d1e9c237d27a70f8413ee65249f59a1361bc85"
+    },
+    {
+      "path": "docs/testing.md",
+      "parent": "13f48daf2f06ba6a13cecbdcd5a401ca19bb8ab0",
+      "deletion_commit": "f311ec706da2fa4a6771b8bd8771739641c21690",
+      "blob": "3bd779a5b7a8603478278347c3d8574302391a28"
+    },
+    {
+      "path": "docs/twitter-app-configuration-checklist.md",
+      "parent": "13f48daf2f06ba6a13cecbdcd5a401ca19bb8ab0",
+      "deletion_commit": "f311ec706da2fa4a6771b8bd8771739641c21690",
+      "blob": "ba35b5182d16e6fe18b62fef2f9cc4983eb75520"
+    },
+    {
+      "path": "docs/twitter-oauth-comprehensive-guide.md",
+      "parent": "13f48daf2f06ba6a13cecbdcd5a401ca19bb8ab0",
+      "deletion_commit": "f311ec706da2fa4a6771b8bd8771739641c21690",
+      "blob": "b2f1b0747c33c1c2cceb36e8f5ce5ce67222b88c"
+    },
+    {
+      "path": "docs/vercel-deployment.md",
+      "parent": "13f48daf2f06ba6a13cecbdcd5a401ca19bb8ab0",
+      "deletion_commit": "f311ec706da2fa4a6771b8bd8771739641c21690",
+      "blob": "8fd37ea768608edbefb28df7de008496a2f0e78d"
+    },
+    {
+      "path": "docs/vercel-env-checklist.md",
+      "parent": "13f48daf2f06ba6a13cecbdcd5a401ca19bb8ab0",
+      "deletion_commit": "f311ec706da2fa4a6771b8bd8771739641c21690",
+      "blob": "b682061fe1d221d62fcc688ccab63c6ed7590c30"
+    },
+    {
+      "path": "scripts/fix-twitter-oauth.md",
+      "parent": "13f48daf2f06ba6a13cecbdcd5a401ca19bb8ab0",
+      "deletion_commit": "f311ec706da2fa4a6771b8bd8771739641c21690",
+      "blob": "04e96c57c41a14eaff25525d3b690067cc69a802"
+    },
+    {
+      "path": "TEST_REPORT.md",
+      "parent": "fc5dcebeeb7f81f7f9f3a752ebaf7d59a6f78f2c",
+      "deletion_commit": "bb7d2323bf9da3757e1358097a80bbe42314f07e",
+      "blob": "347501f97dce909e953267ad406d1caa14a484d7"
+    },
+    {
+      "path": "docs/project-summary.md",
+      "parent": "fc5dcebeeb7f81f7f9f3a752ebaf7d59a6f78f2c",
+      "deletion_commit": "bb7d2323bf9da3757e1358097a80bbe42314f07e",
+      "blob": "d022aeaca3f6c4ab5253ebf3327db337e13e47de"
+    }
+  ],
+  "validation": {
+    "document_manifest_coverage": "PASS",
+    "closed_followup_coverage": "PASS",
+    "open_items_in_project": "PASS",
+    "required_project_fields": "PASS",
+    "active_review_dates": "PASS",
+    "credentials_not_republished": "PASS",
+    "strict_documentation_audit": "PASS",
+    "git_diff_check": "PASS"
+  },
+  "artifact_sha256": {
+    "validation.json": "5e0375220472d81f3e72bbbe6fc528ff190b6c740dfd1933cfc95dea5ca8d3b9",
+    "task-mutations.json": "0162ea7185eb1094af4924bf58bce744426e9e484e8113d732571b888e8f23c4",
+    "document-dispositions.json": "bd9ea4524db0d3b4358efe8a9556e92ba3583f45b34e5ca5626f06709b979aa4",
+    "growth-source-lines.json": "493eb3018479d9365af8f96d1d5edbd4522e63e76023838d7af436465c7f4c54",
+    "candidate-dispositions.json": "f3388f1207349d2435c1b1f74dd1cc8c9d71f48db72ecc3d2c95363755091515",
+    "project-readback.json": "ed4fd11b498874a1b68de5fec9da01611af136745f463ff7264cfbf01fcbc440",
+    "issue-pr-dispositions.json": "5967825965d728fa6b2810ce4f6a2bee6b1c0083a0982d327ecceede336f5961"
+  }
+}

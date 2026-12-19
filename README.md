@@ -107,6 +107,11 @@ npm test
 
 ## 📚 Documentation
 
+- [Goals, priorities and delivery — GitHub Projects](https://github.com/users/franksunye/projects/3)
+- [Documentation map and authorities](docs/README.md)
+
+Current work, ownership, next actions and review dates are managed in GitHub Projects and its linked Issues. Documents retain strategy, product contracts, operating guidance and dated evidence.
+
 - [Project Architecture](docs/project/architecture.md)
 - [Development Guide](docs/guides/development-guide.md)
 - [Testing Guide](docs/guides/testing-guide.md)

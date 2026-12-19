@@ -1,3 +1,5 @@
+import { discoveryKind, discoveryPolicy } from './discovery-documents'
+import { B4_LOCALES } from './b4-production-public-slice'
 import { handleApprovedEdgeApi, isApprovedEdgeApi } from './approved-edge-api'
 import {
   handlePublicHtmlOffload,
@@ -45,10 +47,11 @@ export default {
     const startedAt = Date.now()
     const publicHost = env.PUBLIC_HOST || new URL(request.url).host
     const pathname = new URL(request.url).pathname
-    const publicHtmlOffloadPath = isPublicHtmlOffloadPath(pathname) || isStoreCampaignPublicHtmlPath(pathname)
+    const kind = discoveryKind(pathname, B4_LOCALES)
+    const publicHtmlOffloadPath = kind !== null || isPublicHtmlOffloadPath(pathname) || isStoreCampaignPublicHtmlPath(pathname)
     const storeCampaignOffloadPath = isStoreCampaignPublicHtmlPath(pathname)
     const storeCampaignRoute = storeCampaignPublicHtmlRoute(pathname)
-    const publicHtmlSurface = storeCampaignRoute?.surface || (isPublicHtmlOffloadPath(pathname) ? 'CONSUMER' : null)
+    const publicHtmlSurface = storeCampaignRoute?.surface || kind || (isPublicHtmlOffloadPath(pathname) ? 'CONSUMER' : null)
     const productionPublicHtmlOffload = env.ROUTER_ENV === 'production' && publicHtmlOffloadPath
 
     // The allowlist is production-only. A staging Worker must proxy the exact
@@ -68,9 +71,15 @@ export default {
     if (productionPublicHtmlOffload && decision.backend === 'cloudflare') {
       try {
         const result = await handlePublicHtmlOffload(request, {
-          fetchOrigin: (originRequest) => fetch(fallbackRequest(originRequest, env.VERCEL_ORIGIN)),
+          fetchOrigin: (originRequest) => {
+            // A shared fill must not forward arbitrary client-provided routing headers.
+            const source = kind ? new Request(originRequest.url, {
+              headers: { accept: kind === 'xml' ? 'application/xml' : 'text/html' },
+            }) : originRequest
+            return fetch(fallbackRequest(source, env.VERCEL_ORIGIN))
+          },
           waitUntil: (promise) => ctx.waitUntil(promise),
-        }, storeCampaignOffloadPath ? {
+        }, kind ? discoveryPolicy(kind) : storeCampaignOffloadPath ? {
           isEligible: isStoreCampaignPublicHtmlEligible,
           cacheKey: storeCampaignPublicHtmlCacheKey,
           cacheTag: storeCampaignPublicHtmlCacheTag,
@@ -81,7 +90,10 @@ export default {
           ...routerLogFields(request, decision, result.response.status, latencyMs),
           ...(publicHtmlSurface ? { surface: publicHtmlSurface, edgeCache: result.status, origin: 'vercel' } : {}),
         }))
-        return withB4RouterHeaders(result.response, decision, latencyMs)
+        return withB4RouterHeaders(
+          kind ? rewriteFallbackLocation(result.response, env.VERCEL_ORIGIN, publicHost) : result.response,
+          decision, latencyMs,
+        )
       } catch (error) {
         const latencyMs = Date.now() - startedAt
         const { errorClass, errorDetail } = sanitizeWorkerException(error)
@@ -103,6 +115,12 @@ export default {
           },
         })
       }
+    }
+
+    // Wrangler serves known variants before invoking the Worker. During staggered
+    // deploys the same generated path is also available in the Next public tree.
+    if (pathname.startsWith('/public-media/') && decision.backend === 'cloudflare') {
+      return fetch(fallbackRequest(request, env.VERCEL_ORIGIN))
     }
 
     if (decision.backend === 'cloudflare') {
