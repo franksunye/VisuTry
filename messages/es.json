@@ -112,7 +112,9 @@
       "includedCreditNote": "Usa tu crédito de análisis incluido"
     },
     "loading": {
-      "message": "La IA está analizando la forma y los rasgos de tu rostro..."
+      "message": "La IA está analizando la forma y los rasgos de tu rostro...",
+      "pendingRecovery": "Tu análisis está guardado. Consulta su estado para recuperar el mismo informe sin iniciar otro análisis.",
+      "checkStatus": "Consultar estado del análisis"
     },
     "empty": {
       "title": "Tu análisis aparecerá aquí",

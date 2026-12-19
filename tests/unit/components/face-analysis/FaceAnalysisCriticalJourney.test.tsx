@@ -1,6 +1,7 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { FaceAnalysisInterface } from '@/components/face-analysis/FaceAnalysisInterface'
+import { analytics } from '@/lib/analytics'
 
 const mockUpdate = jest.fn()
 const mockAnalyzeGeometry = jest.fn()
@@ -151,6 +152,7 @@ describe('Face Analysis critical business journey', () => {
     )
     expect(submitCall).toBeTruthy()
     expect(submitCall[1]?.method).toBe('POST')
+    expect(submitCall[1]?.headers).toEqual({ 'x-visutry-face-analysis-protocol': 'async-v1' })
     expect(submitCall[1]?.body).toBeInstanceOf(FormData)
 
     const body = submitCall[1].body as FormData
@@ -221,5 +223,282 @@ describe('Face Analysis critical business journey', () => {
     expect(checkoutBody.successUrl).toContain('/en/face-analysis?unlock=success')
     expect(checkoutBody.successUrl).toContain('taskId=task-critical-1')
     expect(checkoutBody.cancelUrl).toContain('/en/face-analysis?unlock=cancel')
+  })
+
+  describe('accepted analysis recovery', () => {
+    const pendingTask = {
+      ...completedTask,
+      status: 'processing',
+      basicResult: null,
+      createdAt: '2026-12-01T02:42:50.000Z',
+    }
+
+    beforeEach(() => {
+      jest.useFakeTimers()
+    })
+
+    afterEach(() => {
+      cleanup()
+      jest.clearAllTimers()
+      jest.useRealTimers()
+    })
+
+    function acceptedFetch(outcomes: Array<unknown | Error>) {
+      global.fetch = jest.fn().mockImplementation(async (url: string, options?: RequestInit) => {
+        if (url === '/api/face-analysis/submit' && options?.method === 'POST') {
+          return { status: 202, json: async () => ({
+            success: true,
+            data: { status: 'processing', taskId: pendingTask.id, task: pendingTask },
+          }) }
+        }
+        if (url === `/api/face-analysis/${pendingTask.id}`) {
+          const outcome = outcomes.length ? outcomes.shift() : pendingTask
+          if (outcome instanceof Error) throw outcome
+          return { status: 200, json: async () => ({ success: true, data: outcome }) }
+        }
+        throw new Error(`Unexpected request: ${url}`)
+      }) as jest.Mock
+    }
+
+    async function submit() {
+      const view = render(<FaceAnalysisInterface />)
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'select-critical-photo' }))
+      })
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'analyze.button' }))
+      })
+      return view
+    }
+
+    async function advance(milliseconds: number) {
+      await act(async () => { await jest.advanceTimersByTimeAsync(milliseconds) })
+    }
+
+    const postCalls = () => (global.fetch as jest.Mock).mock.calls.filter(
+      ([url, options]) => url === '/api/face-analysis/submit' && options?.method === 'POST',
+    )
+    const getCalls = () => (global.fetch as jest.Mock).mock.calls.filter(
+      ([url]) => url === `/api/face-analysis/${pendingTask.id}`,
+    )
+
+    it('polls only the accepted task and settles the report and session once', async () => {
+      acceptedFetch([pendingTask, pendingTask, completedTask])
+      await submit()
+
+      expect(window.location.search).toBe('?taskId=task-critical-1')
+      expect(screen.getByRole('button', { name: 'analyze.analyzing' })).toBeDisabled()
+      expect(mockUpdate).not.toHaveBeenCalled()
+      await advance(2_000)
+      expect(screen.queryByText('critical-result:task-critical-1')).not.toBeInTheDocument()
+      await advance(2_000)
+
+      expect(screen.getByText('critical-result:task-critical-1')).toBeInTheDocument()
+      expect(postCalls()).toHaveLength(1)
+      expect(getCalls()).toHaveLength(3)
+      expect(mockUpdate).toHaveBeenCalledTimes(1)
+      expect(analytics.trackFaceAnalysisComplete).toHaveBeenCalledTimes(1)
+      await advance(8_000)
+      expect(getCalls()).toHaveLength(3)
+      expect(analytics.trackFaceAnalysisComplete).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps rapid repeated clicks behind the same geometry and submit operation', async () => {
+      let resolveGeometry!: (value: unknown) => void
+      mockAnalyzeGeometry.mockImplementation(() => new Promise((resolve) => { resolveGeometry = resolve }))
+      acceptedFetch([completedTask])
+      render(<FaceAnalysisInterface />)
+      fireEvent.click(screen.getByRole('button', { name: 'select-critical-photo' }))
+      const analyzeButton = screen.getByRole('button', { name: 'analyze.button' })
+      await act(async () => {
+        fireEvent.click(analyzeButton)
+        fireEvent.click(analyzeButton)
+        fireEvent.click(analyzeButton)
+      })
+
+      expect(mockAnalyzeGeometry).toHaveBeenCalledTimes(1)
+      expect(postCalls()).toHaveLength(0)
+      await act(async () => {
+        resolveGeometry({ status: 'success', qualityScore: 0.95 })
+      })
+      expect(screen.getByText('critical-result:task-critical-1')).toBeInTheDocument()
+      expect(postCalls()).toHaveLength(1)
+      expect(analytics.trackFaceAnalysisStart).toHaveBeenCalledTimes(1)
+    })
+
+    it('preserves the completed report when refreshing the session fails', async () => {
+      mockUpdate.mockRejectedValue(new Error('session temporarily unavailable'))
+      acceptedFetch([completedTask])
+      await submit()
+      await advance(8_000)
+
+      expect(screen.getByText('critical-result:task-critical-1')).toBeInTheDocument()
+      expect(screen.queryByText('session temporarily unavailable')).not.toBeInTheDocument()
+      expect(postCalls()).toHaveLength(1)
+      expect(mockUpdate).toHaveBeenCalledTimes(1)
+      expect(analytics.trackFaceAnalysisComplete).toHaveBeenCalledTimes(1)
+      expect(analytics.trackFaceAnalysisFailed).not.toHaveBeenCalled()
+    })
+
+    it('stops at a failed task without another paid submission', async () => {
+      acceptedFetch([{ ...pendingTask, status: 'failed', errorMessage: 'Analysis could not be completed' }])
+      await submit()
+      await advance(8_000)
+
+      expect(screen.getByText('Analysis could not be completed')).toBeInTheDocument()
+      expect(postCalls()).toHaveLength(1)
+      expect(getCalls()).toHaveLength(1)
+      expect(mockUpdate).not.toHaveBeenCalled()
+      expect(analytics.trackFaceAnalysisComplete).not.toHaveBeenCalled()
+      expect(analytics.trackFaceAnalysisFailed).toHaveBeenCalledTimes(1)
+    })
+
+    it('recovers from a temporary lookup failure without retrying the POST', async () => {
+      acceptedFetch([new Error('temporary connection failure'), pendingTask, completedTask])
+      await submit()
+      await advance(2_000)
+      await advance(2_000)
+
+      expect(screen.getByText('critical-result:task-critical-1')).toBeInTheDocument()
+      expect(postCalls()).toHaveLength(1)
+      expect(analytics.trackFaceAnalysisFailed).not.toHaveBeenCalled()
+    })
+
+    it('pauses repeated lookup failures and lets the user check the same task with no quota', async () => {
+      acceptedFetch([new Error('offline'), new Error('offline'), new Error('offline'), completedTask])
+      const view = await submit()
+      await advance(2_000)
+      await advance(4_000)
+      mockSession = { user: { ...mockSession.user, remainingTrials: 0 } }
+      view.rerender(<FaceAnalysisInterface />)
+
+      expect(screen.getByText('loading.pendingRecovery')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'analyze.button' })).not.toBeInTheDocument()
+      expect(window.location.search).toBe('?taskId=task-critical-1')
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'loading.checkStatus' }))
+      })
+
+      expect(screen.getByText('critical-result:task-critical-1')).toBeInTheDocument()
+      expect(postCalls()).toHaveLength(1)
+      expect(getCalls()).toHaveLength(4)
+    })
+
+    it('cleans up polling and aborts an outstanding read when unmounted', async () => {
+      let lookupSignal: AbortSignal | undefined
+      let resolveLookup!: (value: unknown) => void
+      acceptedFetch([])
+      const defaultFetch = (global.fetch as jest.Mock).getMockImplementation()!
+      ;(global.fetch as jest.Mock).mockImplementation((url: string, options?: RequestInit) => {
+        if (url === `/api/face-analysis/${pendingTask.id}`) {
+          lookupSignal = options?.signal as AbortSignal
+          return new Promise((resolve) => { resolveLookup = resolve })
+        }
+        return defaultFetch(url, options)
+      })
+      const view = await submit()
+      expect(lookupSignal?.aborted).toBe(false)
+
+      view.unmount()
+      expect(lookupSignal?.aborted).toBe(true)
+      await act(async () => {
+        resolveLookup({ json: async () => ({ success: true, data: completedTask }) })
+      })
+      await advance(15_000)
+      expect(getCalls()).toHaveLength(1)
+      expect(mockUpdate).not.toHaveBeenCalled()
+      expect(analytics.trackFaceAnalysisComplete).not.toHaveBeenCalled()
+    })
+
+    it('resumes a processing task from the URL without uploading or submitting again', async () => {
+      window.history.replaceState(null, '', '/en/face-analysis?taskId=task-critical-1')
+      mockSearchParams = new URLSearchParams(window.location.search)
+      acceptedFetch([pendingTask, pendingTask, completedTask])
+
+      await act(async () => { render(<FaceAnalysisInterface />) })
+      await advance(2_000)
+
+      expect(screen.getByText('critical-result:task-critical-1')).toBeInTheDocument()
+      expect(postCalls()).toHaveLength(0)
+      expect(mockAnalyzeGeometry).not.toHaveBeenCalled()
+      expect(mockUpdate).toHaveBeenCalledTimes(1)
+    })
+
+    it('retains the URL task for GET-only recovery if the first restore lookup fails', async () => {
+      window.history.replaceState(null, '', '/en/face-analysis?taskId=task-critical-1')
+      mockSearchParams = new URLSearchParams(window.location.search)
+      acceptedFetch([new Error('offline'), completedTask])
+      await act(async () => { render(<FaceAnalysisInterface />) })
+
+      expect(screen.getByText('loading.pendingRecovery')).toBeInTheDocument()
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'loading.checkStatus' }))
+      })
+      expect(screen.getByText('critical-result:task-critical-1')).toBeInTheDocument()
+      expect(postCalls()).toHaveLength(0)
+      expect(mockAnalyzeGeometry).not.toHaveBeenCalled()
+    })
+
+    it('aborts a stalled initial lookup and resumes the same task through the recovery action', async () => {
+      window.history.replaceState(null, '', '/en/face-analysis?taskId=task-critical-1')
+      mockSearchParams = new URLSearchParams(window.location.search)
+      acceptedFetch([completedTask])
+      let lookupSignal: AbortSignal | undefined
+      ;(global.fetch as jest.Mock).mockImplementationOnce((_url: string, options?: RequestInit) => {
+        lookupSignal = options?.signal as AbortSignal
+        return new Promise((_resolve, reject) => {
+          lookupSignal?.addEventListener('abort', () => {
+            reject(new DOMException('Task lookup timed out', 'AbortError'))
+          }, { once: true })
+        })
+      })
+      await act(async () => { render(<FaceAnalysisInterface />) })
+      expect(lookupSignal?.aborted).toBe(false)
+
+      await advance(10_000)
+      expect(lookupSignal?.aborted).toBe(true)
+      expect(screen.getByText('loading.pendingRecovery')).toBeInTheDocument()
+      expect(window.location.search).toBe('?taskId=task-critical-1')
+      expect(postCalls()).toHaveLength(0)
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'loading.checkStatus' }))
+      })
+
+      expect(screen.getByText('critical-result:task-critical-1')).toBeInTheDocument()
+      expect(getCalls()).toHaveLength(2)
+      expect(postCalls()).toHaveLength(0)
+      expect(mockAnalyzeGeometry).not.toHaveBeenCalled()
+    })
+
+    it('bounds polling and keeps timeout recovery attached to the existing task', async () => {
+      const outcomes: Array<unknown> = []
+      acceptedFetch(outcomes)
+      await submit()
+      await advance(330_000)
+      expect(screen.getByText('loading.pendingRecovery')).toBeInTheDocument()
+      const requestsAtPause = getCalls().length
+      await advance(10_000)
+      expect(getCalls()).toHaveLength(requestsAtPause)
+
+      outcomes.push(completedTask)
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'loading.checkStatus' }))
+      })
+      expect(screen.getByText('critical-result:task-critical-1')).toBeInTheDocument()
+      expect(postCalls()).toHaveLength(1)
+    })
+
+    it('pauses network reads while hidden and checks the same task on return', async () => {
+      acceptedFetch([pendingTask, completedTask])
+      await submit()
+      const visibility = jest.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+      await advance(6_000)
+      expect(getCalls()).toHaveLength(1)
+
+      visibility.mockReturnValue('visible')
+      await act(async () => { fireEvent(document, new Event('visibilitychange')) })
+      expect(screen.getByText('critical-result:task-critical-1')).toBeInTheDocument()
+      expect(postCalls()).toHaveLength(1)
+    })
   })
 })

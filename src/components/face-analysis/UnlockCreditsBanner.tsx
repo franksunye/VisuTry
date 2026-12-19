@@ -31,10 +31,6 @@ export function UnlockCreditsBanner({
   // Never fabricate match scores, rankings, or paid fit explanations.
   const shapeName = locale === 'en' && faceShape && isCanonicalFaceShape(faceShape)
     ? faceShape : null
-  const teaserDirections = (previewBestFrames || [])
-    .filter((value) => typeof value === 'string' && value.trim().length > 0)
-    .map((value) => value.trim().slice(0, 48))
-    .slice(0, 2)
   const paywallHref = taskId
     ? `/${locale}/pricing?source=face-analysis-unlock&taskId=${encodeURIComponent(taskId)}`
     : null
@@ -70,9 +66,9 @@ export function UnlockCreditsBanner({
             <Sparkles className="w-5 h-5 text-blue-600" />
             {t('title')}
           </h3>
-          {shapeName && teaserDirections.length > 0 && (
+          {shapeName && previewBestFrames && previewBestFrames.length > 0 && (
             <p data-testid="advisor-personalized-unlock-preview" className="mt-2 rounded-lg border border-blue-100 bg-white/80 px-3 py-2 text-xs leading-5 text-gray-800 sm:text-sm">
-              Your <strong>{shapeName} face</strong> preview points toward <strong>{teaserDirections.join(' · ')}</strong>. Unlock the fit reasons and a try-on-ready shortlist.
+              For your <strong>{shapeName} face</strong>, try <strong className="break-words">{previewBestFrames.join(' · ')}</strong>. Unlock the report to see why.
             </p>
           )}
           <ul className="mt-2 space-y-1 text-sm text-gray-600">

@@ -1,18 +1,18 @@
 # Agent Instructions — VisuTry
 
 **Status:** Active  
-**Last reviewed:** 2026-07-22  
+**Last reviewed:** 2026-12-14 (execution-governance update; architectural rules below not re-audited in this change)  
 **Owner:** Engineering  
 
 ---
 
 ## Before You Start
 
-Read these documents first, in order:
+Check [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and the linked Issue first for current scope, priority, next action and acceptance. Then read the relevant documents in order:
 
 1. `docs/project/architecture.md` — Current technical reality (rendering strategy, session data flow, DB schema)
 2. `docs/decisions/ADR-005-ssr-to-client-gate.md` — Why public pages use client-side gates instead of SSR
-3. `docs/product/product-plan.md` — Product priorities and current direction
+3. `docs/product/product-plan.md` — Product North Star and standing capability boundaries
 4. This document — Architectural rules and conventions
 
 ---
@@ -45,13 +45,24 @@ Read these documents first, in order:
 
 ---
 
-## Current Project Priorities
+## Current Work and Reporting
+
+Use [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and its linked Issues for current goals, priority, responsible role, status and review dates. Record the next action, acceptance and evidence on the Issue; link the implementation PR. Update the Project when work starts, enters review, ships, becomes blocked or reaches a measurement decision. Do not maintain a second queue in this file.
+
+Strategy and product contracts still govern the work: Consumer Google acquisition follows `docs/strategy/analytics/gtm.md` / Organic acquisition aperture; Merchant SMB growth follows `docs/strategy/merchant-plg-growth-v1.md`. Projects state does not grant new production, billing, privacy or external-publication permissions. See `docs/decisions/ADR-014-github-projects-execution-source-of-truth.md`.
+
+<details>
+<summary>Historical July 22, 2026 priority prompts — not the current queue</summary>
+
+### July 22 snapshot
 
 1. **Stability**: Monitor Vercel logs after the SSG migration (ADR-005) to confirm timeout errors are resolved.
 2. **Test coverage**: 3 pre-existing unit test failures (locale URL routing) need fixing. E2E tests for authenticated user flows (login → try-on → history) are not yet covered.
 3. **UI/UX**: Evaluate the brief loading state for authenticated users on tool pages (gate pattern trade-off).
 4. **Growth**: Blog content, SEO surfaces, and conversion optimization per `docs/product/product-plan.md`.
 
+
+</details>
 ---
 
 ## Key File Locations

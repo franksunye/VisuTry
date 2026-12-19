@@ -1,0 +1,202 @@
+{
+  "date": "2026-12-14",
+  "governance_issue": 563,
+  "new_tasks": [
+    {
+      "number": 564,
+      "key": "PLATFORM-ADMISSION",
+      "title": "Face Analysis：补齐首次提交响应丢失与同键并发的 admission 幂等契约",
+      "url": "https://github.com/franksunye/VisuTry/issues/564",
+      "workstream": "Platform Reliability",
+      "role": "Platform",
+      "priority": "P1",
+      "status": "Ready"
+    },
+    {
+      "number": 565,
+      "key": "PLATFORM-ENGINEERING",
+      "title": "工程历史债：逐项复核组件拆分、依赖与环境契约并形成取舍",
+      "url": "https://github.com/franksunye/VisuTry/issues/565",
+      "workstream": "Product Engineering",
+      "role": "Platform",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 566,
+      "key": "PLATFORM-EFFICIENCY",
+      "title": "Consumer运行效率：补齐AP-5与上传/查询/bundle测量决策",
+      "url": "https://github.com/franksunye/VisuTry/issues/566",
+      "workstream": "Platform Reliability",
+      "role": "Platform",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 567,
+      "key": "PLATFORM-OBSERVABILITY",
+      "title": "Axiom治理收口：字段归属、Commerce分流决策与自然事件告警验收",
+      "url": "https://github.com/franksunye/VisuTry/issues/567",
+      "workstream": "Platform Reliability",
+      "role": "Platform",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 568,
+      "key": "PLATFORM-D1-MEASUREMENT",
+      "title": "P0.5E遗留收口：ISR/FOT与D1 KEEP_FOR_NOW的可获得证据和决策",
+      "url": "https://github.com/franksunye/VisuTry/issues/568",
+      "workstream": "Platform Reliability",
+      "role": "Platform",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 569,
+      "key": "PLATFORM-RETENTION",
+      "title": "Consumer保留与通知：核对升级延长、到期提醒及遗留体验承诺",
+      "url": "https://github.com/franksunye/VisuTry/issues/569",
+      "workstream": "Product Engineering",
+      "role": "Consumer Product",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 570,
+      "key": "PLATFORM-ADMIN-IDEAS",
+      "title": "历史内部管理建议：对Admin/Storage可选功能形成明确取舍",
+      "url": "https://github.com/franksunye/VisuTry/issues/570",
+      "workstream": "Product Engineering",
+      "role": "Consumer Product",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 571,
+      "key": "ROOT-SECURITY",
+      "title": "Security follow-ups: verify credential closure and legacy API authorization",
+      "url": "https://github.com/franksunye/VisuTry/issues/571",
+      "workstream": "Platform Reliability",
+      "role": "Platform",
+      "priority": "P1",
+      "status": "Ready"
+    },
+    {
+      "number": 572,
+      "key": "ROOT-DOC-DEBT",
+      "title": "Documentation lifecycle debt: active metadata, historical links and targeted consolidation",
+      "url": "https://github.com/franksunye/VisuTry/issues/572",
+      "workstream": "Governance",
+      "role": "Lead",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 573,
+      "key": "GROWTH-LOCALE",
+      "title": "公共营销本地化质量清单与一个有界修正批次",
+      "url": "https://github.com/franksunye/VisuTry/issues/573",
+      "workstream": "Consumer Acquisition",
+      "role": "Growth",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 574,
+      "key": "GROWTH-COMMUNITY",
+      "title": "承接 Reddit 人工审核发布与后续回执的现行运营",
+      "url": "https://github.com/franksunye/VisuTry/issues/574",
+      "workstream": "Consumer Acquisition",
+      "role": "Growth",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 575,
+      "key": "GROWTH-DETECTOR-QUALITY",
+      "title": "免费 Detector 真人标注质量基线的证据盘点与离线评估",
+      "url": "https://github.com/franksunye/VisuTry/issues/575",
+      "workstream": "Product Engineering",
+      "role": "Consumer Product",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 576,
+      "key": "GROWTH-COMPARE-HISTORY",
+      "title": "完成结果的私人并排比较：需求与可实现范围取舍",
+      "url": "https://github.com/franksunye/VisuTry/issues/576",
+      "workstream": "Product Engineering",
+      "role": "Consumer Product",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 577,
+      "key": "MERCHANT-OAUTH",
+      "title": "Merchant OAuth lifecycle — revocation, retention and protocol/client evidence",
+      "url": "https://github.com/franksunye/VisuTry/issues/577",
+      "workstream": "Product Engineering",
+      "role": "Merchant Product",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 578,
+      "key": "MERCHANT-CATALOG-MEDIA",
+      "title": "Merchant Catalog upload lifecycle — safe unreferenced-media retention and self-service recovery",
+      "url": "https://github.com/franksunye/VisuTry/issues/578",
+      "workstream": "Product Engineering",
+      "role": "Merchant Product",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 579,
+      "key": "MERCHANT-STORE-LOCALE",
+      "title": "Localize Store/Campaign Fit Profile and Try-On progression strings",
+      "url": "https://github.com/franksunye/VisuTry/issues/579",
+      "workstream": "Product Engineering",
+      "role": "Merchant Product",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 580,
+      "key": "MERCHANT-CATALOG-FACTS",
+      "title": "Merchant Catalog source-fact fidelity — decimal dimensions and technical facts decision",
+      "url": "https://github.com/franksunye/VisuTry/issues/580",
+      "workstream": "Product Engineering",
+      "role": "Merchant Product",
+      "priority": "P2",
+      "status": "Backlog"
+    },
+    {
+      "number": 581,
+      "key": "MERCHANT-RESULT-POLICY",
+      "title": "Merchant DecisionResult and persisted Policy lifecycle/version contract",
+      "url": "https://github.com/franksunye/VisuTry/issues/581",
+      "workstream": "Product Engineering",
+      "role": "Merchant Product",
+      "priority": "P2",
+      "status": "Backlog"
+    }
+  ],
+  "preexisting_issues_enriched": [
+    353,
+    359,
+    472,
+    514,
+    532,
+    543,
+    560
+  ],
+  "new_issue_refinements": [
+    567,
+    569,
+    571,
+    581
+  ],
+  "write_readback": "All create/update calls returned the canonical issue URL; updated body equality checked; all 18 new tasks found in Project with intended fields."
+}

@@ -144,7 +144,8 @@ test('@consumer-release 430x932: signed-out handoff restores the same image afte
     `/en/face-analysis?source=free-face-shape-detector&faceShape=oval&photoHandoff=${token}`,
     { waitUntil: 'domcontentloaded' },
   )
-  await expect(page.getByRole('button', { name: /get personalized advice/i })).toBeVisible()
+  await expect(page.getByTestId('detector-advisor-continuation')).toBeVisible()
+  await expect(page.getByRole('button', { name: /sign in and continue with my result/i })).toBeVisible()
 
   // Seed exactly the same IndexedDB schema that the real free Detector uses.
   // Fetch a checked-in, non-customer sample photo from THIS mock web server.
@@ -305,18 +306,18 @@ for (const viewport of [
       body: Buffer.from(JSON.stringify(viewportResult, null, 2)),
     })
   })
-}
 
-test('@consumer-release desktop: already unlocked report never shows an unlock offer', async ({ page }, info) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await fakeSession(page, paidSession)
-  await fakeTask(page, true)
-  await page.route(/\/api\/face-analysis\/top-picks-try-on(\?|$)/, route =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: null }) }),
-  )
-  await page.goto(`/en/face-analysis?taskId=${TASK_ID}`, { waitUntil: 'domcontentloaded' })
-  await expect(page.getByText('Frames to Wear')).toBeVisible()
-  await expect(page.getByTestId('face-analysis-primary-unlock')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /try top picks on your photo/i })).toBeEnabled()
-  await page.screenshot({ path: info.outputPath('04-unlocked-no-paywall-desktop.png') })
-})
+  test(`@consumer-release ${viewport.name}: already unlocked report never shows an unlock offer`, async ({ page }, info) => {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height })
+    await fakeSession(page, paidSession)
+    await fakeTask(page, true)
+    await page.route(/\/api\/face-analysis\/top-picks-try-on(\?|$)/, route =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: null }) }),
+    )
+    await page.goto(`/en/face-analysis?taskId=${TASK_ID}`, { waitUntil: 'domcontentloaded' })
+    await expect(page.getByText('Frames to Wear')).toBeVisible()
+    await expect(page.getByTestId('face-analysis-primary-unlock')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /try top picks on your photo/i })).toBeEnabled()
+    await page.screenshot({ path: info.outputPath(`04-unlocked-no-paywall-${viewport.name}.png`) })
+  })
+}

@@ -5,7 +5,9 @@
 **Owner:** Product / Growth / Merchant Engineering
 **Scope:** Merchant SMB acquisition and self-service activation. Consumer remains an independent product.
 **Parent:** [Commercial Strategy](commercial-strategy.md)
-**Evidence / execution:** [Merchant PLG Baseline & Three Work Packages](merchant-plg-baseline-2026-11-03.md)
+**Current execution:** [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues
+**Evidence:** [Merchant PLG Baseline & Three Work Packages](merchant-plg-baseline-2026-11-03.md)
+**Governance updated:** 2026-12-14 — [ADR-014](../decisions/ADR-014-github-projects-execution-source-of-truth.md)
 
 ## Decision
 
@@ -73,6 +75,8 @@ The 7-day window is an **experimental target**, not a currently measured SLA. Th
 No numerical improvement promise is adopted until these baselines and attribution coverage are verified. All `TEST/INTERNAL/REFERENCE/AUTOMATION/SUSPICIOUS/UNKNOWN` cohorts remain excluded.
 
 ## PO execution priority — sequential depth, 2026-11-03
+
+> The A → C → B strategic order remains in force. ACTIVE/HOLD labels and dated checkpoints below describe the November 3 decision; current delivery status, next action and review dates are maintained in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3). The baseline records A Wave 1 technical release separately from channel effectiveness; do not reopen completed engineering work or infer channel validation from a release.
 
 The earlier Stage 1 research sampled **all three tracks** to find high-level risks. **From now on, stop parallel expansion.** Complete and review one workstream before concentrating engineering/research on the next:
 
@@ -142,4 +146,4 @@ Acceptance: production-safe rollout, controlled E2E (including guest and merchan
 - [Merchant Activation v1](../merchant-activation-v1.md) — durable activation events and cohort
 - [Observability & Analytics Contract](../project/observability-and-analytics-contract.md) — acquisition/activation/ops boundaries
 - [Merchant Commercial Readiness Scorecard](merchant-commercial-readiness-scorecard-2026-10-13.md) — **historical pilot baseline**, not the active PLG success definition
-- [Consumer SEO Backlog](../project/seo-backlog.md) — independent Consumer workstream
+- [Consumer SEO delivery reference](../project/seo-backlog.md) — independent Consumer historical evidence; current tasks are in Projects

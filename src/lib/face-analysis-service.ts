@@ -1,4 +1,9 @@
-import { get, put } from '@vercel/blob'
+import { put } from '@vercel/blob'
+import { randomUUID } from 'node:crypto'
+import { consumerMediaWriteProvider, r2Reference, requirePrivateConsumerBlob } from '@/lib/consumer-media-reference'
+import { writeR2Media } from '@/lib/consumer-r2-media'
+import { commitConsumerMedia, trackConsumerMedia } from '@/lib/consumer-media-staging'
+import { loadFaceAnalysisSourcePhoto } from '@/lib/face-analysis-source-photo'
 import { Prisma, TaskStatus, User } from '@prisma/client'
 import { calculateExpiresAt } from '@/config/retention'
 import { FACE_ANALYSIS_MODEL } from '@/config/face-analysis'
@@ -7,13 +12,11 @@ import { logger } from '@/lib/logger'
 import { buildFaceAnalysisPrompt } from '@/lib/prompts/face-analysis-prompt'
 import { analyzeFaceWithGrsAi } from '@/lib/grsai-face-analysis'
 import { analyzeFaceWithKie, KIE_FACE_ANALYSIS_MODEL } from '@/lib/kie-face-analysis'
+import { describeFaceAnalysisFailure, FaceAnalysisError } from '@/lib/face-analysis-errors'
+import { completeFaceAnalysisTask, type QuotaSource } from '@/lib/quota'
 import { selectFaceAnalysisProvider } from '@/lib/generation/ai-provider-routing'
 import { normalizeGeometryAnalysis } from '@/lib/face-landmark-metrics'
-import {
-  getFaceAnalysisBlobOptions,
-  getFaceAnalysisBlobStoreId,
-  resolveFaceAnalysisBlobAccessMode,
-} from '@/lib/face-analysis-blob-access'
+import { getFaceAnalysisBlobOptions } from '@/lib/face-analysis-blob-access'
 import {
   buildAlgorithmOnlyFaceAnalysis,
   buildBasicResult,
@@ -32,6 +35,9 @@ export interface FaceAnalysisSubmitResult {
   taskId: string
   status: 'completed' | 'failed'
   serviceType: string
+  analysisSource: 'ai-assisted' | 'algorithm-only'
+  quotaConsumed: boolean
+  quotaSource: QuotaSource | null
   basicResult?: FaceAnalysisBasicResult
   fullResult?: FaceAnalysisFullResult
   reportUnlocked?: boolean
@@ -86,6 +92,9 @@ export async function submitFaceAnalysis(
     clientSubmissionId?: string
     reportUnlocked?: boolean
     geometry?: FaceGeometryAnalysis | null
+    deadlineAt?: number
+    onTaskCreated?: (task: FaceAnalysisTaskResponse) => void
+    quotaContext?: unknown
   }
 ): Promise<FaceAnalysisSubmitResult> {
   const startTime = Date.now()
@@ -104,33 +113,38 @@ export async function submitFaceAnalysis(
     geometry,
   }
   const prompt = buildFaceAnalysisPrompt(geometry)
-  const blobAccess = resolveFaceAnalysisBlobAccessMode()
-  const blobOptions = getFaceAnalysisBlobOptions()
+  const sourceRef = consumerMediaWriteProvider(user.id) === 'r2' ? r2Reference(`face-analysis/${randomUUID()}`) : null
+  let userImageUrl: string
+  let photoMetadata: Record<string, string>
+  if (sourceRef) {
+    await trackConsumerMedia([sourceRef])
+    await writeR2Media(sourceRef, userImageFile, 'face')
+    userImageUrl = sourceRef
+    photoMetadata = { mediaProvider: 'r2' }
+  } else {
+    const blobOptions = requirePrivateConsumerBlob(getFaceAnalysisBlobOptions())
+    const blob = await put(`face-analysis/${user.id}/${Date.now()}-${userImageFile.name}`, userImageFile, blobOptions)
+    userImageUrl = blob.url
+    photoMetadata = { mediaProvider: 'vercel-blob', blobAccess: blobOptions.access, blobPathname: blob.pathname }
+  }
 
-  const blob = await put(
-    `face-analysis/${user.id}/${Date.now()}-${userImageFile.name}`,
-    userImageFile,
-    blobOptions
-  )
-
-  const createMetadata = toJsonSafe({
-    ...baseMetadata,
-    blobAccess,
-    blobPathname: blob.pathname,
-  }) as Prisma.InputJsonValue
-
-  const task = await prisma.faceAnalysisTask.create({
+  const createTask = (db: Prisma.TransactionClient) => db.faceAnalysisTask.create({
     data: {
       userId: user.id,
-      userImageUrl: blob.url,
+      userImageUrl,
       status: TaskStatus.PROCESSING,
       prompt,
       expiresAt: calculateExpiresAt(user),
-      metadata: createMetadata,
+      metadata: toJsonSafe({ ...baseMetadata, ...photoMetadata }) as Prisma.InputJsonValue,
     },
   })
+  const task = sourceRef ? await commitConsumerMedia([sourceRef], createTask) : await createTask(prisma)
 
   try {
+    // Only acknowledge a durable, user-owned task. The original provider call
+    // continues once in the request's background work; polling never resubmits it.
+    options?.onTaskCreated?.(serializeFaceAnalysisTask(task))
+
     // Inline data URI (same as try-on GrsAi). Blob URL forces GrsAi to fetch Vercel
     // storage and often hangs until the socket closes (~60s+).
     const imageBuffer = Buffer.from(await userImageFile.arrayBuffer())
@@ -139,11 +153,26 @@ export async function submitFaceAnalysis(
 
     let aiResult: ReturnType<typeof parseFaceAnalysisContent>
     let analysisSource: 'ai-assisted' | 'algorithm-only' = 'ai-assisted'
+    let failureDetails: ReturnType<typeof describeFaceAnalysisFailure> | undefined
+    const providerStartedAt = Date.now()
     try {
       const rawContent = provider === 'kie'
-        ? await analyzeFaceWithKie(imageDataUri, prompt)
+        ? await analyzeFaceWithKie(imageDataUri, prompt, {
+          deadlineAt: options?.deadlineAt,
+          taskId: task.id,
+          userId: user.id,
+        })
         : await analyzeFaceWithGrsAi(imageDataUri, prompt)
-      aiResult = parseFaceAnalysisContent(rawContent)
+      try {
+        aiResult = parseFaceAnalysisContent(rawContent)
+      } catch {
+        // Valid transport JSON can still contain unusable analysis content.
+        // Preserve that distinction without logging the photograph or AI text.
+        throw new FaceAnalysisError('AI response was not valid analysis JSON', {
+          failureReason: 'content_parse',
+          errorType: 'SyntaxError',
+        })
+      }
     } catch (providerError) {
       // This is the only fallback boundary: never hide Blob or database failures.
       // Do not retry an ambiguous provider submission (cost / duplicate safety).
@@ -151,13 +180,16 @@ export async function submitFaceAnalysis(
       if (!measuredResult) throw providerError
       aiResult = measuredResult
       analysisSource = 'algorithm-only'
-      logger.warn('face-analysis-service', 'AI provider failed; completed with landmark-only analysis', {
+      failureDetails = describeFaceAnalysisFailure(providerError)
+      logger.warn('face-analysis-service', 'AI result unavailable; completed with landmark-only analysis', {
         taskId: task.id,
         userId: user.id,
         provider,
         model,
         geometryQuality: geometry?.qualityScore,
         resultStatus: 'algorithm-only',
+        durationMs: Date.now() - providerStartedAt,
+        ...failureDetails,
       })
     }
     const basicResult = buildBasicResult(aiResult, geometry, analysisSource)
@@ -173,53 +205,67 @@ export async function submitFaceAnalysis(
       clientSubmissionId: options?.clientSubmissionId,
       completionTimeMs: Date.now() - startTime,
       analysisSource,
+      ...(failureDetails ? { aiFailure: failureDetails } : {}),
       geometry,
-      blobAccess,
-      blobPathname: blob.pathname,
-    }) as Prisma.InputJsonValue
+      ...photoMetadata,
+    }) as Prisma.InputJsonObject
 
-    await prisma.faceAnalysisTask.update({
-      where: { id: task.id },
-      data: {
-        status: TaskStatus.COMPLETED,
-        detectedShape: aiResult.faceShape,
-        confidence: aiResult.confidence,
-        basicResult: basicResultJson as unknown as Prisma.InputJsonValue,
-        fullResult: fullResultJson as unknown as Prisma.InputJsonValue,
-        reportUnlocked,
-        metadata: completionMetadata,
-      },
-    })
-
-    logger.info('face-analysis-service', 'Face analysis task completed', {
+    const completion = await completeFaceAnalysisTask({
       taskId: task.id,
       userId: user.id,
+      analysisSource,
       detectedShape: aiResult.faceShape,
       confidence: aiResult.confidence,
-      provider,
-      model,
-      resultStatus: analysisSource,
+      basicResult: basicResultJson as unknown as Prisma.InputJsonValue,
+      fullResult: fullResultJson as unknown as Prisma.InputJsonValue,
       reportUnlocked,
-      completionTimeMs: Date.now() - startTime,
-    })
+      metadata: completionMetadata,
+    }, options?.quotaContext)
+
+    try {
+      logger.info('face-analysis-service', 'Face analysis task completed', {
+        taskId: task.id,
+        userId: user.id,
+        detectedShape: completion.task.detectedShape,
+        confidence: completion.task.confidence,
+        provider,
+        model,
+        resultStatus: completion.analysisSource,
+        quotaSource: completion.quotaSource,
+        usageSettled: completion.quotaConsumed,
+        reportUnlocked: completion.task.reportUnlocked,
+        completionTimeMs: Date.now() - startTime,
+      })
+    } catch { /* Logging must not invalidate an atomically completed report. */ }
 
     return {
       taskId: task.id,
       status: 'completed',
       serviceType,
-      basicResult,
-      fullResult: reportUnlocked ? fullResult : undefined,
-      reportUnlocked,
+      analysisSource: completion.analysisSource,
+      quotaConsumed: completion.quotaConsumed,
+      quotaSource: completion.quotaSource,
+      basicResult: completion.task.basicResult as unknown as FaceAnalysisBasicResult,
+      fullResult: completion.task.reportUnlocked
+        ? completion.task.fullResult as unknown as FaceAnalysisFullResult
+        : undefined,
+      reportUnlocked: completion.task.reportUnlocked,
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Analysis failed'
-    logger.error('face-analysis-service', 'Analysis failed', error as Error, {
-      taskId: task.id,
-      userId: user.id,
-    })
+    try {
+      logger.error('face-analysis-service', 'Analysis failed', error as Error, {
+        taskId: task.id,
+        userId: user.id,
+        provider,
+        model,
+        status: 'FAILED',
+        ...describeFaceAnalysisFailure(error, 'task_failure'),
+      })
+    } catch { /* Preserve the durable terminal state even if logging fails. */ }
 
-    await prisma.faceAnalysisTask.update({
-      where: { id: task.id },
+    await prisma.faceAnalysisTask.updateMany({
+      where: { id: task.id, userId: user.id, status: TaskStatus.PROCESSING },
       data: {
         status: TaskStatus.FAILED,
         errorMessage,
@@ -256,41 +302,9 @@ export async function readFaceAnalysisUserImageFile(input: {
   userImageUrl: string
   metadata: unknown
 }): Promise<File> {
-  const metadata = input.metadata && typeof input.metadata === 'object' && !Array.isArray(input.metadata)
-    ? input.metadata as Record<string, unknown>
-    : {}
-  const blobAccess = metadata.blobAccess
-  const blobPathname = typeof metadata.blobPathname === 'string' ? metadata.blobPathname : null
-
-  let contentType = 'image/jpeg'
-  let bytes: Buffer
-
-  if (blobAccess === 'private') {
-    if (!blobPathname) throw new Error('Private face analysis photo is missing its Blob pathname')
-    const result = await get(blobPathname, {
-      access: 'private',
-      storeId: getFaceAnalysisBlobStoreId(),
-    })
-    if (!result?.stream) throw new Error('Failed to load private face analysis photo')
-    const reader = result.stream.getReader()
-    const chunks: Uint8Array[] = []
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      if (value) chunks.push(value)
-    }
-    bytes = Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)))
-    contentType = result.blob.contentType || contentType
-  } else {
-    const response = await fetch(input.userImageUrl, { cache: 'no-store' })
-    if (!response.ok) throw new Error(`Failed to load face analysis photo: ${response.status}`)
-    const blob = await response.blob()
-    contentType = blob.type || response.headers.get('content-type')?.split(';')[0].trim() || contentType
-    bytes = Buffer.from(await blob.arrayBuffer())
-  }
-
+  const { bytes, contentType } = await loadFaceAnalysisSourcePhoto(input)
   const extension = contentType.split('/')[1] || 'jpg'
-  return new File([new Uint8Array(bytes)], `face-analysis-${input.taskId}.${extension}`, {
+  return new File([bytes], `face-analysis-${input.taskId}.${extension}`, {
     type: contentType,
   })
 }

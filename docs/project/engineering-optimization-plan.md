@@ -1,19 +1,25 @@
 # VisuTry Engineering Optimization Plan
 
-**Status:** Active operating plan  
+**Status:** Historical engineering audit and implementation record  
 **Created:** 2026-07-22  
+**Evidence window:** 2026-07-22–24  
+**Governance reviewed:** 2026-12-14 (execution ownership only; technical findings not re-audited)  
 **Owner:** Engineering  
-**Review cadence:** Bi-weekly until P0/P1 complete, then monthly  
+**Review cadence:** Revisit a finding through its linked Project Issue when current evidence justifies work.  
 **Scope:** Code-level engineering improvements — dependencies, build config, code architecture, runtime performance, and modularization. This plan does not change product behavior or user-facing features.  
 **Related documents:** `docs/project/architecture.md`, `docs/decisions/ADR-005-ssr-to-client-gate.md`, `docs/project/vercel-cpu-governance-spec.md`, `docs/guides/development-guide.md`
+
+> **Execution authority:** [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues own current priorities, responsibility, status and review dates under [ADR-014](../decisions/ADR-014-github-projects-execution-source-of-truth.md). The July 2026 priorities, status labels and batches below are historical evidence. An old `Not started` or `Deferred` entry does not create or reopen work; recheck the current code and governing architecture before reusing a finding.
+>
+> **Existing work:** Reuse [#273 — Next.js 16 program](https://github.com/franksunye/VisuTry/issues/273) for any upgrade decision and [#475 — security applicability](https://github.com/franksunye/VisuTry/issues/475) for current dependency-risk triage. Their linked Project state governs activation; this record does not restart the paused upgrade or create an Issue for every old finding. Documentation migration is tracked in [#559](https://github.com/franksunye/VisuTry/issues/559).
 
 ---
 
 ## 1. Purpose
 
-This document captures the findings of a three-axis engineering audit (dependencies & build config, code architecture, runtime performance) conducted on 2026-07-22. It serves as a tracked backlog for progressive implementation.
+This document preserves the findings of a three-axis engineering audit (dependencies & build config, code architecture, runtime performance) conducted on 2026-07-22 and implementation receipts through 2026-07-24. Current execution is managed in the Project linked above.
 
-Each item has:
+The original audit recorded:
 - **Priority:** P0 (urgent risk), P1 (significant benefit), P2 (quality improvement)
 - **Category:** Dependencies, Build Config, Code Architecture, Runtime Performance, DB/Prisma
 - **Status:** Not started / In progress / Done / Deferred
@@ -340,9 +346,11 @@ These items were verified as correctly implemented during the audit:
 
 ---
 
-## 7. Implementation Order
+<a id="7-implementation-order"></a>
 
-Recommended execution sequence (each batch can be a single PR):
+## 7. Historical Implementation Order (July 2026)
+
+Original execution sequence, retained with its estimates and delivery receipts:
 
 ### Batch 1: Zero-risk cleanups (P0-1, P0-3, P1-10, P2-12) ✅ Done
 - Fix SWC version mismatch
@@ -389,7 +397,7 @@ Recommended execution sequence (each batch can be a single PR):
 - Parallelize cron tasks — `Promise.allSettled` with concurrency=5
 - Optimize client polling intervals — TryOn 2s→3s, success 1s→2s
 - Fix useTestSession interval — 1s→5s
-- **Follow-up:** This batch changed polling cadence only. AP-1 through AP-4 (serial polling, type-aware recovery, JWT periodic-sync semantics, and idempotent quota settlement) were implemented on 2026-07-24. AP-5 bounded backoff remains gated on production baselines. The authoritative status is tracked in `docs/project/vercel-cpu-governance-spec.md`.
+- **Follow-up:** This batch changed polling cadence only. AP-1 through AP-4 (serial polling, type-aware recovery, JWT periodic-sync semantics, and idempotent quota settlement) were implemented on 2026-07-24. AP-5 bounded backoff remains gated on production baselines. The AP contracts and July evidence are retained in `docs/project/vercel-cpu-governance-spec.md`; current execution status belongs to linked Project Issues.
 - **Estimated effort:** 3-4 hours
 - **Risk:** Low
 
@@ -411,3 +419,5 @@ Recommended execution sequence (each batch can be a single PR):
 | 2026-07-22 | Completed Batch 5-7: P1-2 through P1-5, P1-8, P1-12-14, P2-10-11. Created `api-auth.ts` (35 routes migrated), `batch-types.ts` (StyleExplorer+FrameCompare refactored), `useQuota.ts` (7 components migrated), `api-client.ts`, `utils/download.ts`. Replaced 6 `<img>` with OptimizedImage. Parallelized cron with concurrency=5. Optimized polling intervals. tsc + next build pass. |
 | 2026-07-24 | Clarified that Batch 7 covered polling cadence only and linked the remaining authentication/polling stability work to AP-1 through AP-5 in the CPU governance backlog. |
 | 2026-07-24 | Recorded AP-1 through AP-4 implementation; AP-5 remains a separately gated production optimization. |
+| 2026-12-14 | Classified this July audit and implementation record as historical; routed current execution to Projects and existing Issues without reopening old findings. |
+

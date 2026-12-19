@@ -1,4 +1,4 @@
-import { compressImage } from '@/utils/image'
+import { compressImage, validateImageFile } from '@/utils/image'
 
 type MockCanvasContext = {
   drawImage: jest.Mock
@@ -86,6 +86,25 @@ describe('image utils', () => {
     expect(output.type).toBe('image/jpeg')
     expect(output.name).toBe('portrait.jpg')
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-url')
+  })
+
+  it('uses the non-empty original photo when the canvas encoder returns an empty Blob', async () => {
+    const { outputCanvas } = installCanvasMocks([255])
+    outputCanvas.toBlob.mockImplementationOnce(callback => callback(new Blob([], { type: 'image/jpeg' })))
+    const input = new File(['portrait'], 'portrait.png', { type: 'image/png' })
+
+    await expect(compressImage(input, undefined, undefined, { profile: 'user-photo' })).resolves.toBe(input)
+  })
+
+  it('does not fall back to an empty or oversized original photo', async () => {
+    const { outputCanvas } = installCanvasMocks([255])
+    outputCanvas.toBlob.mockImplementation(callback => callback(new Blob([], { type: 'image/jpeg' })))
+    const empty = new File([], 'portrait.jpg', { type: 'image/jpeg' })
+    const large = new File([new Uint8Array(4 * 1024 * 1024)], 'portrait.jpg', { type: 'image/jpeg' })
+    expect(validateImageFile(empty).valid).toBe(false)
+    await expect(compressImage(empty, undefined, undefined, { profile: 'user-photo' })).rejects.toThrow('Image compression failed')
+    outputCanvas.getContext.mockClear()
+    await expect(compressImage(large, undefined, undefined, { profile: 'user-photo' })).rejects.toThrow('Image compression failed')
   })
 
   it('should preserve transparency for item images by outputting png', async () => {

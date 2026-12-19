@@ -3,6 +3,7 @@
 **Status:** Active source of truth for current technical architecture
 **Owner:** Engineering  
 **Last reviewed:** 2026-09-23
+**Last updated:** 2026-12-14 (execution-authority pointer only)
 **Review cadence:** Monthly, and whenever a runtime, domain, persistence, or deployment boundary materially changes
 **Scope:** Current system shape, ownership boundaries, shared platform contracts, production runtime topology, persistence, and architectural guardrails.
 
@@ -12,7 +13,8 @@ This document describes **current architecture**, not product priority, rollout 
 
 Use the following authorities for adjacent concerns:
 
-- Product priority: `docs/product/product-plan.md`
+- Goals and execution priority: [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues, under ADR-014
+- Product North Star and standing capability boundaries: `docs/product/product-plan.md`
 - Product behavior: relevant specs under `docs/product/specs/`
 - Durable architecture decisions: accepted ADRs under `docs/decisions/`
 - Hosting/runtime ownership: ADR-011 + `docs/operations/hosting-strategy-vercel-cloudflare.md`

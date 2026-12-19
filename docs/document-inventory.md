@@ -2,14 +2,14 @@
 
 **Status:** Active documentation governance registry
 **Created:** 2026-07-08
-**Last updated:** 2026-11-01
+**Last updated:** 2026-12-14
 **Owner:** Product / Engineering
 **Review cadence:** Monthly, and at every major milestone close
 **Scope:** Authoritative documents, directory lifecycle, exceptions, and cleanup debt. This is intentionally not a file-by-file catalog.
 
 ## 1. Operating rule
 
-Start from `docs/README.md`. Current work must be routed through a source of truth, an accepted ADR, or an active plan/spec linked from those entry points.
+Start current work in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and its linked Issue. Use `docs/README.md` to find the governing strategy, accepted ADR, specification or runbook. Projects owns goals, priority, responsible role, execution state and review dates; documents retain scope-specific authority and evidence. See [ADR-014](decisions/ADR-014-github-projects-execution-source-of-truth.md).
 
 An unlisted document does not become authoritative merely because it is newer or more detailed. Directory placement and declared status determine its default role.
 
@@ -20,13 +20,15 @@ An unlisted document does not become authoritative merely because it is newer or
 | Documentation navigation | `docs/README.md` | Product / Engineering | Product direction or directory structure changes |
 | Documentation governance | `docs/document-inventory.md`, ADR-001, ADR-012 | Product / Engineering | Monthly or governance rule changes |
 | Cross-product positioning | `docs/product/product-system.md` | Product / Engineering | Product boundary or positioning changes |
-| Product execution priority | `docs/product/product-plan.md` | Product | Milestone, gate, or priority changes |
+| Goals and execution priority | [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) + linked Issues / PRs | Product / workstream owner | Priority, scope, state or review-date changes |
+| Product North Star and capability boundaries | `docs/product/product-plan.md` | Product | Product direction or capability boundary changes |
 | Merchant human operating experience | `docs/product/specs/merchant-operating-experience.md` | Product / Engineering | Merchant IA, lifecycle, First Value/Operating boundary, or Human/Agent responsibility changes |
 | Productized Demo capability and Owner access | `docs/product/specs/visutry-demo-capability.md` + `docs/ops/visutry-demo-environment-contract.md` + `docs/ops/visutry-demo-access-register.md` + `docs/engineering/local-demo-runtime-contract.md` | Product / Engineering / Growth / Sales | Any material Demo-path product, identity, membership or runtime change; no credentials in docs |
 | Merchant activation milestone semantics | `docs/merchant-activation-v1.md` | Merchant Product / Engineering | Activation event, cohort, milestone, or First Value semantics change |
 | Commercial direction | `docs/strategy/commercial-strategy.md` | Product / Strategy | Commercial thesis changes |
-| GTM execution | `docs/strategy/analytics/gtm.md` | Growth / Product / Analytics | Experiment or acquisition model changes |
-| Consumer SEO/GEO operations | `docs/strategy/analytics/gtm.md` (priorities) → `docs/project/seo-backlog.md` (queue) → `docs/strategy/seo/weekly-growth-report-template.md` (recurring scorecard); product/query route support in `docs/strategy/seo/2026-06-30-product-architecture-seo-geo-sync.md` | Growth / Product / Analytics | Weekly metrics and monthly archive/stop review |
+| Consumer acquisition strategy and measurement | `docs/strategy/analytics/gtm.md` — Organic acquisition aperture | Growth / Product / Analytics | Acquisition model or measurement-policy changes |
+| Merchant SMB growth strategy | `docs/strategy/merchant-plg-growth-v1.md` | Product / Growth / Merchant Engineering | Channel or activation strategy changes |
+| Consumer SEO/GEO execution | [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) + linked Issues; `docs/strategy/seo/weekly-growth-report-template.md` defines the recurring scorecard; `docs/project/seo-backlog.md` retains dated delivery evidence | Growth / Product / Analytics | Weekly metrics and bounded experiment review |
 | Observability / analytics / attribution / data-plane ownership | `docs/project/observability-and-analytics-contract.md` | Product / Engineering / Growth | Data-plane, schema, attribution, exclusion, dataset/property, or reporting-authority changes |
 | Bounded web event semantics | `docs/product/campaign-intelligence/event-taxonomy.md` + `src/lib/analytics-events.ts` | Product / Engineering / Growth | Product event semantics change |
 | GA4 operator configuration | `docs/product/campaign-intelligence/ga4-console-checklist.md` | Growth / Analytics | GA4 configuration or reporting-view changes |
@@ -55,7 +57,7 @@ Architecture governance follows these rules:
 | Location | Default role | Close-out rule |
 | --- | --- | --- |
 | `docs/product/specs/` | Durable product contract | Update in place; supersede explicitly when behavior changes |
-| `docs/product/plans/` | Time-bounded execution or validation plan | On completion, update status and merge durable facts into the relevant spec/authority; archive residual history |
+| `docs/product/plans/` | Bounded implementation/validation contracts and dated execution history | Current activation and progress belong to linked Project Issues. Dated plans do not reopen themselves; retain unique evidence and move durable contracts to the relevant authority. |
 | `docs/product/audits/` | Point-in-time evidence | Retain when evidence is reusable; do not treat as current priority |
 | `docs/audits/` | Cross-cutting engineering/product audits | Retain as evidence; merge durable conclusions into ADRs / architecture / relevant authority |
 | `docs/project/` | Cross-cutting current project/technical authorities | Keep small; update in place; do not duplicate with phase reports |
@@ -114,7 +116,9 @@ npm run docs:audit:strict
 
 Use the audit during monthly review and before merging broad documentation-governance changes.
 
-## 8. Current cleanup queue
+## 8. Historical cleanup checkpoints
+
+Current cleanup work is managed in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3); remaining lifecycle debt is tracked by [#572](https://github.com/franksunye/VisuTry/issues/572). The [2026-12-14 historical backlog audit](audits/2026-12-14-historical-backlog-reconciliation.md) (#563) records document-by-document dispositions following #559. The table below preserves earlier checkpoints; an old Open row is a candidate to reconcile, not an automatically active task or proof that it remains unfixed.
 
 | Priority | Action | State |
 | --- | --- | --- |
@@ -136,7 +140,7 @@ Use the audit during monthly review and before merging broad documentation-gover
 
 ### 2026-11-01 Consumer GTM/SEO/GEO closeout
 
-- **Active (one execution authority):** `docs/strategy/analytics/gtm.md`; current queue `docs/project/seo-backlog.md`; recurring `docs/strategy/seo/weekly-growth-report-template.md`.
+- **Historical November 1 routing:** `docs/strategy/analytics/gtm.md` and the then-active `docs/project/seo-backlog.md` queue; recurring `docs/strategy/seo/weekly-growth-report-template.md`. ADR-014 subsequently moves current execution to Projects while preserving GTM strategy and historical evidence.
 - **Stable supporting architecture / commercial direction:** `docs/strategy/commercial-strategy.md` (Consumer and Merchant remain independent product faces) and `docs/strategy/seo/2026-06-30-product-architecture-seo-geo-sync.md` (search-intent page architecture). Do not compress the 13-chapter commercial strategy.
 - **Reusable but not automatically active:** distribution kit, directory submission packet, outreach target research, visual SEO production/manifest and community interaction safety docs. Re-evaluate evidence and campaign authority first.
 - **Archive-only:** six ended June/July outbound sprint/recovery/Reddit/X/referring-domain plans moved to `docs/strategy/archive/growth/`. Historical KPI, GSC/keyword and conversion reports prominently labeled historical; their figures may not be reused as the current GA4/GSC baseline.
@@ -183,5 +187,5 @@ At milestone close or monthly review:
 | 2026-09-23 | Registered Merchant Operating Experience and Activation semantics as explicit authorities; reconciled post-P1-M2 active docs and marked completed phase plans as historical/superseded where appropriate. |
 | 2026-10-01 | Registered the Productized Demo capability and its Product/Engineering/Growth/Sales ownership, release-impact rule, and Local/Production operating authorities. |
 | 2026-10-17 | Closed the scoped Merchant G4/commercial document-governance milestone, registered Demo Owner access, and separated Pilot GTM execution from GA and Enterprise Factory. |
-
 | 2026-11-01 | Consolidated Consumer growth authority/queue/scorecard routing; archived six time-expired outbound plans while preserving unique historical evidence and 2B boundaries. |
+| 2026-12-14 | Registered GitHub Projects as the execution authority under ADR-014; retained product/strategy/spec authorities and historical cleanup evidence. |

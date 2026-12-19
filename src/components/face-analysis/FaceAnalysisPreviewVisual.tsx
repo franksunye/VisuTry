@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import { ArrowRight, CheckCircle2, Download, Glasses, ScanFace, Sparkles } from 'lucide-react'
 
 type FaceAnalysisPreviewVisualProps = {

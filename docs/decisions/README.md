@@ -2,7 +2,7 @@
 
 **Status:** Active decision log entry point  
 **Created:** 2026-07-08  
-**Last updated:** 2026-09-27
+**Last updated:** 2026-12-14
 **Owner:** Product / Engineering  
 **Review cadence:** Monthly, or whenever major product / strategy decisions are made.
 
@@ -69,7 +69,7 @@ What becomes easier, harder, required, or deferred because of this decision?
 | --- | --- | --- | --- |
 | ADR-001 | Documentation Governance Structure | Accepted | 2026-07-08 |
 | ADR-002 | Separate Commercial Benchmarks from Commercial Strategy | Accepted | 2026-07-08 |
-| ADR-003 | Product Plan Is the Execution Source of Truth | Accepted | 2026-07-08 |
+| ADR-003 | Product Plan Is the Execution Source of Truth | Superseded by ADR-014 | 2026-07-08 |
 | ADR-004 | Frame Compare Core Is Implemented; Next Work Is Productization | Accepted | 2026-07-08 |
 | ADR-005 | Remove SSR getServerSession from All Public Pages — Client-Side Gate Pattern | Accepted | 2026-07-22 |
 | ADR-006 | Store Uses a Modular, Multi-Tenant Foundation on the Existing Generation Core | Accepted | 2026-08-05 |
@@ -80,6 +80,7 @@ What becomes easier, harder, required, or deferred because of this decision?
 | ADR-011 | Vercel Is the Sole Next Frontend Owner | **Accepted / Current frontend authority** | 2026-08-19 |
 | ADR-012 | Govern Documentation by Authority and Lifecycle, Not a Full Manual Catalog | Accepted | 2026-08-26 |
 | ADR-013 | Canonical Merchant Handoff | Accepted | 2026-09-26 |
+| [ADR-014](ADR-014-github-projects-execution-source-of-truth.md) | GitHub Projects Owns Goals and Execution State | Accepted | 2026-12-14 |
 
 ### Hosting decision precedence
 
@@ -109,3 +110,4 @@ ADR-011 does not abandon the hybrid-cloud strategy. It prevents two independent 
 | 2026-08-26 | Added ADR-012: replace the full manual catalog with authority, directory lifecycle, and automated drift checks. |
 | 2026-09-26 | Proposed ADR-013: define the bounded Merchant Handoff contract and its privacy-safe invocation semantics. |
 | 2026-09-27 | Accepted ADR-013 after documenting null/empty-string legacy no-type and alias compatibility, canonical persistence, and equivalent draft retry semantics. |
+| 2026-12-14 | Accepted ADR-014 and explicitly superseded ADR-003 for execution ownership, while retaining product/strategy/specification authorities. |

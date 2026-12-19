@@ -59,13 +59,11 @@ export function FaceAnalysisResult({
   const locale = (params.locale as string) || 'en'
   const t = useTranslations('faceAnalysis.result')
   const basic = task.basicResult
-  const full = task.fullResult
+  const full = task.reportUnlocked ? task.fullResult : null
   const teaser = task.lockedTeaser
   const confidencePercent = basic ? Math.round((basic.confidence ?? 0) * 100) : null
   const ShapeIcon = basic ? getFaceShapeIcon(basic.faceShape) : getFaceShapeIcon('oval')
 
-  const previewBestFrames = teaser?.bestFrames ?? full?.bestFrames ?? []
-  const previewFramesToAvoid = teaser?.framesToAvoid ?? full?.framesToAvoid ?? []
   const searchStyles =
     full?.catalogRecommendedStyles ??
     teaser?.catalogRecommendedStyles
@@ -82,6 +80,9 @@ export function FaceAnalysisResult({
   const geometry = full?.geometry ?? basic.geometry
   const hasMeasuredGeometry = geometry?.status === 'measured'
   const isAlgorithmOnly = basic.analysisSource === 'algorithm-only'
+  const showPreview = locale === 'en' && task.status === 'completed' &&
+    !task.reportUnlocked && basic.analysisSource === 'ai-assisted'
+  const previewBestFrames = showPreview ? teaserLabels(teaser?.bestFrames, 2) : []
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -252,10 +253,15 @@ export function FaceAnalysisResult({
               'AI-estimated style guidance based on the uploaded photo. Results are not medical or biometric measurements.'}
           </div>
         </>
-      ) : (
-        <LockedPremiumPreview
+      ) : showPreview ? (
+        <AdvisorPreview
           bestFrames={previewBestFrames}
-          framesToAvoid={previewFramesToAvoid}
+          framesToAvoid={teaserLabels(teaser?.framesToAvoid, 1)}
+        />
+      ) : locale === 'en' && isAlgorithmOnly ? null : (
+        <LockedPremiumPreview
+          bestFrames={teaser?.bestFrames ?? []}
+          framesToAvoid={teaser?.framesToAvoid ?? []}
         />
       )}
 
@@ -896,16 +902,22 @@ function FramePresetProductImage({
   )
 }
 
-function LockedPremiumPreview({
+function teaserLabels(values: string[] | undefined, limit: number) {
+  if (!Array.isArray(values)) return []
+  return values
+    .filter((value) => typeof value === 'string')
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0 && value.length <= 48)
+    .slice(0, limit)
+}
+
+function AdvisorPreview({
   bestFrames,
   framesToAvoid,
 }: {
   bestFrames: string[]
   framesToAvoid: string[]
 }) {
-  // Only show the API's already-authorized lockedTeaser. The previous
-  // blurred metric cards used synthetic placeholder values; never invent
-  // match scores, report details, or content reserved for paid accounts.
   return (
     <section
       data-testid="advisor-trustworthy-preview"
@@ -916,7 +928,7 @@ function LockedPremiumPreview({
           <Lock className="h-5 w-5" aria-hidden="true" />
         </span>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">A preview, not the full decision</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">Frame preview</p>
           <h3 className="mt-1 text-lg font-semibold text-gray-950">Unlock your complete report</h3>
           <p className="mt-1 text-sm leading-6 text-gray-600">
             Face shape is the starting point. The complete report explains which frames
@@ -928,13 +940,13 @@ function LockedPremiumPreview({
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3.5">
           <p className="text-sm font-semibold text-gray-950">Preview: best frame directions</p>
-          <p className="mt-2 text-sm leading-6 text-gray-700">
+          <p className="mt-2 break-words text-sm leading-6 text-gray-700">
             {bestFrames.length > 0 ? bestFrames.join(' · ') : 'No individual frame preview is available yet.'}
           </p>
         </div>
         <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3.5">
           <p className="text-sm font-semibold text-gray-950">Preview: styles to avoid</p>
-          <p className="mt-2 text-sm leading-6 text-gray-700">
+          <p className="mt-2 break-words text-sm leading-6 text-gray-700">
             {framesToAvoid.length > 0 ? framesToAvoid.join(' · ') : 'Detailed avoid-first advice is in the full report.'}
           </p>
         </div>
@@ -946,6 +958,61 @@ function LockedPremiumPreview({
         <span className="rounded-full bg-blue-50 px-2.5 py-1">Four try-on directions using credits</span>
       </div>
     </section>
+  )
+}
+
+function LockedPremiumPreview({
+  bestFrames,
+  framesToAvoid,
+}: {
+  bestFrames: string[]
+  framesToAvoid: string[]
+}) {
+  return (
+    <div className="space-y-5">
+      <section className={cn(FACE_ANALYSIS_LAYOUT.card, 'relative overflow-hidden p-5')}>
+        <div className="grid gap-5 md:grid-cols-3">
+          <PremiumPreviewCard title="Face metrics" lines={['Face length', 'Face width', 'Jawline', 'Symmetry']} />
+          <PremiumPreviewCard title="Best frames" lines={bestFrames.length ? bestFrames : ['Round frames', 'Aviator frames']} />
+          <PremiumPreviewCard title="Style guide" lines={['Personalized frame notes', 'Fit and sizing tips', 'Try-on guidance']} />
+        </div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/70 p-6 text-center backdrop-blur-[2px]">
+          <Lock className="mb-3 h-9 w-9 text-blue-600" />
+          <h3 className="text-lg font-semibold text-gray-950">Unlock your complete report</h3>
+          <p className="mt-2 max-w-md text-sm leading-6 text-gray-600">
+            See detailed metrics, frame scores, styles to avoid, and a personal style guide built for your face shape.
+          </p>
+        </div>
+      </section>
+
+      <div className="grid gap-5 md:grid-cols-2">
+        <div className={cn(FACE_ANALYSIS_LAYOUT.card, 'p-5')}>
+          <p className="mb-3 text-sm font-semibold text-gray-900">Preview: best frame directions</p>
+          <p className="text-sm leading-6 text-gray-600">{bestFrames.join(' · ')}</p>
+        </div>
+        <div className={cn(FACE_ANALYSIS_LAYOUT.card, 'p-5')}>
+          <p className="mb-3 text-sm font-semibold text-gray-900">Preview: styles to avoid</p>
+          <p className="text-sm leading-6 text-gray-600">{framesToAvoid.join(' · ')}</p>
+        </div>
+      </div>
+
+    </div>
+  )
+}
+
+function PremiumPreviewCard({ title, lines }: { title: string; lines: string[] }) {
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-4 blur-sm">
+      <p className="mb-3 text-sm font-semibold text-gray-950">{title}</p>
+      <div className="space-y-2">
+        {lines.map((line) => (
+          <div key={line} className="flex items-center gap-2 text-sm text-gray-600">
+            <CheckCircle2 className="h-4 w-4 text-green-600" />
+            {line}
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }
 

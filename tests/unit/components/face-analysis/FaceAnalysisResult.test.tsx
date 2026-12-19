@@ -58,6 +58,7 @@ function makeTask(overrides: Partial<FaceAnalysisTaskResponse> = {}): FaceAnalys
     basicResult: {
       faceShape: 'square',
       faceShapeDisplayName: 'Square Face',
+      analysisSource: 'ai-assisted',
       confidence: 0.92,
       summary: 'Strong angular face with balanced proportions.',
       keyFeatures: ['Strong jawline', 'Balanced forehead and jaw width'],
@@ -165,6 +166,39 @@ describe('FaceAnalysisResult', () => {
     expect(screen.getByText('No individual frame preview is available yet.')).toBeInTheDocument()
     expect(screen.getByText('Detailed avoid-first advice is in the full report.')).toBeInTheDocument()
     expect(screen.getByTestId('advisor-trustworthy-preview')).not.toHaveTextContent('Round frames')
+  })
+
+  it('never reads a paid report as a missing locked teaser', () => {
+    render(<FaceAnalysisResult task={makeTask({
+      reportUnlocked: false,
+      fullResult: { ...full, bestFrames: ['Private frame'], framesToAvoid: ['Private avoid'] },
+    })} onUnlock={jest.fn()} />)
+    expect(screen.queryByTestId('advisor-personalized-unlock-preview')).not.toBeInTheDocument()
+    expect(screen.getByTestId('advisor-trustworthy-preview')).not.toHaveTextContent('Private')
+  })
+
+  it('bounds both previews to two wear directions and one avoid direction', () => {
+    render(<FaceAnalysisResult task={makeTask({
+      fullResult: null,
+      reportUnlocked: false,
+      lockedTeaser: { bestFrames: ['  ', 'x'.repeat(49), ' Round ', 'Oval', 'Hidden wear'], framesToAvoid: ['Narrow', 'Hidden avoid'] },
+    })} onUnlock={jest.fn()} />)
+    expect(screen.getByTestId('advisor-personalized-unlock-preview')).toHaveTextContent('Round · Oval')
+    expect(screen.getByTestId('advisor-trustworthy-preview')).toHaveTextContent('Narrow')
+    expect(screen.queryByText(/Hidden|x{49}/)).not.toBeInTheDocument()
+  })
+
+  it.each(['ja', 'algorithm-only'] as const)('excludes %s from the Advisor preview', (variant) => {
+    if (variant === 'ja') jest.spyOn(jest.requireMock('next/navigation'), 'useParams').mockReturnValue({ locale: 'ja' })
+    render(<FaceAnalysisResult task={makeTask({
+      basicResult: { ...makeTask().basicResult!, analysisSource: variant === 'ja' ? 'ai-assisted' : 'algorithm-only' },
+      fullResult: null,
+      reportUnlocked: false,
+      lockedTeaser: { bestFrames: ['Round'], framesToAvoid: ['Narrow'] },
+    })} onUnlock={jest.fn()} />)
+    expect(screen.queryByTestId('advisor-personalized-unlock-preview')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('advisor-trustworthy-preview')).not.toBeInTheDocument()
+    if (variant === 'algorithm-only') expect(screen.getByText('Landmark-only result')).toBeInTheDocument()
   })
 
   it('keeps the locked result focused on unlocking personalized recommendations', () => {

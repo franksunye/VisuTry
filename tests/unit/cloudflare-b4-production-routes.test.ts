@@ -129,6 +129,12 @@ describe('B4.2B scoped production Worker Routes', () => {
       'www.visutry.com/en/brand/gentle-monster',
       'www.visutry.com/en/store/*',
       'www.visutry.com/en/c/*',
+      'www.visutry.com/sitemap.xml',
+      'www.visutry.com/sitemaps/core.xml',
+      'www.visutry.com/sitemaps/blog.xml',
+      ...B4_LOCALES.flatMap(locale => [
+        `www.visutry.com/${locale}/glasses-guide/*`, `www.visutry.com/${locale}/style/*`,
+      ]),
     ].includes(row.pattern))).toBe(true)
     expect(p0.every((row) => row.activationGate === 'none')).toBe(true)
     expect(wwwWorkerRouteMatch('/en', '', p0)?.pattern).toBe('www.visutry.com/en')

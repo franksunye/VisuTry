@@ -99,6 +99,9 @@ jobs:
       - name: Apply canonical migration history to disposable PostgreSQL
         run: npx prisma migrate deploy
 
+      - name: Verify Face Analysis atomic completion and quota settlement
+        run: APP_ENV=local npx tsx scripts/face-analysis-completion-postgres-contract.ts
+
       - name: Run Sponsored PostgreSQL smoke
         run: npx tsx scripts/sponsored-postgres-smoke.ts
 
@@ -226,6 +229,11 @@ jobs:
       # services, and never let the report-unlock CTA slip below mobile fold.
       - name: Consumer Photo Handoff and First-Fold Unlock Browser Gate
         run: npx playwright test tests/e2e/consumer-first-session-fix.spec.ts --project=chromium --workers=1
+
+      # Guest Detector continuation must keep source context without touching
+      # Auth0, server AI, credits or real Stripe checkout.
+      - name: Detector-to-Advisor Contextual Continuation Browser Gate
+        run: npx playwright test tests/e2e/consumer-detector-advisor-bridge.spec.ts --project=chromium --workers=1
 
       - name: Upload Consumer Conversion Screenshots
         if: always()

@@ -112,7 +112,9 @@
       "includedCreditNote": "Menggunakan kredit analisis yang disertakan"
     },
     "loading": {
-      "message": "AI sedang menganalisis bentuk dan fitur wajah Anda..."
+      "message": "AI sedang menganalisis bentuk dan fitur wajah Anda...",
+      "pendingRecovery": "Analisis Anda tersimpan. Periksa statusnya untuk melihat laporan yang sama tanpa memulai analisis baru.",
+      "checkStatus": "Periksa status analisis"
     },
     "empty": {
       "title": "Analisis Anda akan muncul di sini",

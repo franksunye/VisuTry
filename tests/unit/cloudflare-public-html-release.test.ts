@@ -9,6 +9,7 @@ import {
   publicHtmlReleasePurgeRequestBody,
   releaseContractErrors,
   validateCurrentMainSha,
+  validateDiscoveryMap,
   warmAndVerifyPublicHtml,
 } from '../../cloudflare-router/public-html-release'
 import { PUBLIC_HTML_OFFLOAD_PURGE_URLS } from '../../cloudflare-router/public-html-offload'
@@ -110,13 +111,26 @@ describe('Public HTML release control plane', () => {
       .toThrow('unsupported Cloudflare deployment mode: skip')
   })
 
-  it('keeps the frozen 21-route Worker contract and seven-route release HTML contract', () => {
+  it('keeps the frozen 43-route Worker contract and seven-route release HTML contract', () => {
     const source = fs.readFileSync(path.join(ROOT, 'wrangler.production-traffic-layer.jsonc'), 'utf8')
     const config = parseProductionTrafficLayerConfig(source)
     expect(config.routes).toHaveLength(PRODUCTION_ROUTE_COUNT)
     expect(config.routes.some((route) => route.pattern === 'www.visutry.com/*')).toBe(false)
     expect(config.routes.some((route) => route.pattern.includes('/_next/'))).toBe(false)
     expect(releaseContractErrors(config)).toEqual([])
+  })
+
+  it('checks static XML responses and protects the dynamic sitemap entry', async () => {
+    const origin = 'https://www.visutry.com'
+    const index = '<sitemapindex>' + ['core', 'blog', 'dynamic'].map(name =>
+      `<sitemap><loc>${origin}/sitemaps/${name}.xml</loc></sitemap>`).join('') + '</sitemapindex>'
+    const response = () => new Response(index, {
+      headers: { 'content-type': 'application/xml; charset=utf-8', 'x-visutry-edge-cache': 'HIT' },
+    })
+    expect(validateDiscoveryMap('/sitemap.xml', response(), index.replace('dynamic', 'wrong'))).toContain('missing /sitemaps/dynamic.xml')
+    expect(validateDiscoveryMap('/sitemaps/core.xml', response(), '<html/>')).toContain('invalid sitemap URL set')
+    const observations = await warmAndVerifyPublicHtml([origin + '/sitemap.xml'], async () => response())
+    expect(observations[0].outcome).toBe('PASS')
   })
 
   it('retries a MISS and accepts an eventual HIT for every URL', async () => {
