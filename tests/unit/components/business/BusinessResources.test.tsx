@@ -2,7 +2,10 @@ import React from 'react'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { BusinessResourceStrip, BusinessResourcesPage } from '@/components/business/BusinessResources'
 import { businessGuides, inStoreRetailDemo, inStoreRetailWhitepaper, resourceTopics } from '@/config/business-resources'
+import BuyerSoftwareGuide, { metadata } from '@/app/[locale]/(business)/business/resources/how-to-choose-eyewear-virtual-try-on-software/page'
 import { analytics } from '@/lib/analytics'
+
+jest.mock('next-intl/server', () => ({ setRequestLocale: jest.fn() }))
 
 jest.mock('next/link', () => ({
   __esModule: true,
@@ -25,6 +28,16 @@ jest.mock('lucide-react', () => ({
 describe('BusinessResources', () => {
   beforeEach(() => {
     jest.clearAllMocks()
+  })
+
+  it('links software buyers to the official demo without recording sales intent', () => {
+    render(<BuyerSoftwareGuide params={{ locale: 'en' }} />)
+    expect(metadata.alternates?.canonical).toBe('https://www.visutry.com/en/business/resources/how-to-choose-eyewear-virtual-try-on-software')
+    const demo = screen.getByRole('link', { name: 'Open VisuTry Demo Optical' })
+    expect(demo).toHaveAttribute('href', '/en/store/visutry-demo-optical')
+    expect(demo.closest('p')).toHaveTextContent('compare VT Rowan with VT Lane')
+    fireEvent.click(demo)
+    expect(analytics.trackBusinessCtaClicked).not.toHaveBeenCalled()
   })
 
   it('uses the versioned Cloudflare media URLs as the canonical asset contract', () => {
