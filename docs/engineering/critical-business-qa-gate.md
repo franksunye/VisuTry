@@ -44,7 +44,7 @@ The smoke test is deliberately non-mutating. It verifies key public routes, Face
 
 ## Build responsibility
 
-The GitHub PR gate intentionally uses dummy database URLs and never connects to production data. A full Next.js build currently prerenders database-backed admin pages, so the authoritative environment-backed build check remains the Vercel preview/production deployment rather than connecting GitHub PR CI to a real database.
+Static checks use placeholder URLs. Stateful checks use disposable PostgreSQL. Vercel Preview remains disabled. Verify the guarded Production build and alias separately after merge. See the [isolated acceptance standard](quality-assurance-strategy.md#isolated-acceptance).
 
 ## What this gate does not prove
 

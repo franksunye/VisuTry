@@ -1,15 +1,20 @@
-# G1-F Merchant RC: First Value + Campaign only
+# Merchant release acceptance
 
-This new scoped CI workflow executes two real Chromium Merchant journeys against
-an ephemeral isolated local PostgreSQL service. This is 2/4 of the existing
-foundation scenario list, not G1-F, G2, G3 or G4 certification.
+Follow the [isolated acceptance standard](quality-assurance-strategy.md#isolated-acceptance). Vercel Preview remains disabled. A private Store draft is a Merchant product feature and remains part of acceptance.
+
+## Merchant signup and private preview
+
+Run `npm run test:e2e:merchant:oidc` in a clean, unprivileged Linux checkout with Chromium and PostgreSQL server binaries. See the [setup guide](../guides/development-guide.md#isolated-merchant-signup). Reserve loopback ports 3003, 3998 and 55467. Use one isolated runner per checkout. The script starts a fresh PostgreSQL cluster, applies migrations, checks the LOCAL marker and tears down its processes and temporary data.
+
+The identity issuer is synthetic. The application runs its NextAuth Auth0 provider and Prisma adapter with mock credentials login **disabled**. The browser verifies signup, one OWNER per workspace, manual import, a private draft, first-value event counts, mobile re-login, concurrent creation, tenant denial and cancelled or invalid callbacks. No real identity tenant, emails, paid AI or live checkout are tested. The existing scenario ledger below covers a separate set of local mock-credentials journeys.
+
+## Merchant RC browser suite
 
 The workflow runs for explicit dispatch or scoped Merchant PRs, not every
 routine change. It checks the actual LOCAL DB marker before and after browser
 tests, seeds synthetic identities, and never uses production credentials.
 Retries are disabled and skip/missing/failure results fail the executable
-scenario ledger. The three-day artifact contains only the ledger; browser
-cookies, traces, screenshots and server logs are excluded.
+scenario ledger. The three-day artifact includes the scenario ledger and selected synthetic screenshots. Never upload cookies, tokens or raw server logs.
 
 CI provides an actual runner wall-time observation, not a made-up baseline.
 Provider requests/cost are operator-reported zero, not independently measured.

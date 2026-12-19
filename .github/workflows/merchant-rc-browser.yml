@@ -6,6 +6,13 @@ on:
     paths:
       - '.github/workflows/merchant-rc-browser.yml'
       - 'scripts/merchant-rc-browser-ci.sh'
+      - 'scripts/container-e2e/*merchant-oidc*'
+      - 'src/lib/auth.ts'
+      - 'src/lib/auth0-issuer.ts'
+      - 'src/components/auth/**'
+      - 'src/app/api/auth/**'
+      - 'src/app/api/merchant/**'
+      - 'src/app/**/auth/signin/**'
       - 'docs/engineering/merchant-rc-foundation.v1.json'
       - 'tests/e2e/p0-l1-local-merchant-growth-lab.spec.ts'
       - 'tests/e2e/p1-m2-5-local-campaign-workspace.spec.ts'
@@ -77,6 +84,8 @@ jobs:
         run: npm ci
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Exercise isolated OIDC signup and private Store preview
+        run: npm run test:e2e:merchant:oidc
       - name: Execute Merchant scenarios and verify ledger
         shell: bash
         run: bash scripts/merchant-rc-browser-ci.sh

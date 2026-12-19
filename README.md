@@ -6,6 +6,10 @@
 
 VisuTry is a cutting-edge AI-powered virtual glasses try-on application. It allows users to upload their photos and custom glasses images to preview how different eyewear looks on them using advanced AI technology.
 
+## Engineering acceptance
+
+Use the [isolated acceptance standard](docs/engineering/quality-assurance-strategy.md#isolated-acceptance) before merging to main. Vercel Preview builds stay disabled. Merchant private Store previews remain available.
+
 ## ✨ Features
 
 - 🤖 **AI Try-On Technology**: Realistic virtual try-on powered by Google Nano Banana.

@@ -1,6 +1,8 @@
 # G4-C Preview QA Harness
 
-**Status:** Active Preview QA operating guide
+> 2026-12-19 · Vercel Preview is disabled. Any hosted Preview instructions below are historical. Follow the [isolated acceptance standard](engineering/quality-assurance-strategy.md#isolated-acceptance).
+
+**Status:** Archived. Do not run while Preview is disabled.
 **Last reviewed:** 2026-08-29
 **Owner:** Engineering
 **Environment contract:** [`docs/engineering/environment-isolation-contract.md`](engineering/environment-isolation-contract.md)

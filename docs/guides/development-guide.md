@@ -1,7 +1,7 @@
 # VisuTry Development Guide
 
 **Status:** Active operating guide  
-**Last reviewed:** 2026-09-21
+**Last reviewed:** 2026-12-19
 **Owner:** Engineering  
 **Review cadence:** Monthly, or whenever environment variables, auth, payment, database, or deployment flow changes  
 **Scope:** Local setup, environment variables, development workflow, testing, deployment, and troubleshooting.  
@@ -97,9 +97,7 @@ Notes:
 - Do not commit real secrets.
 - Keep production and test Stripe price IDs separated.
 - If `.env.example` changes, update this guide or reference `.env.example` directly instead of duplicating stale values.
-- Vercel Preview uses the project-level Preview configuration and the persistent Preview Neon branch. Do not copy Preview credentials into `.env.local`.
-- Production variables are configured separately in Vercel and must never be reused for Local or Preview.
-- The canonical Preview browser URL is `https://visutry-pre.vercel.app`. After a Preview deployment is READY, bind its deployment URL with `vercel alias set <ready-preview-deployment>.vercel.app visutry-pre.vercel.app --scope sunye`; do not use random deployment URLs for authenticated QA or add them to Auth0.
+- Vercel Preview stays disabled. Never import hosted secrets into an isolated runner. See the [acceptance standard](../engineering/quality-assurance-strategy.md#isolated-acceptance).
 
 ---
 
@@ -200,15 +198,11 @@ Store Preview; it does not publish or pay.
   npx prisma migrate dev --name <migration-name>
   ```
 
-- **Deploy migrations**:
+- Use `prisma migrate deploy` only against the disposable test database in acceptance. Production migrations use the guarded release script.
 
-  ```bash
-  npx prisma migrate deploy
-  ```
+### Isolated merchant signup
 
-For Preview QA, use the bounded Preview bootstrap and fixed QA Merchant
-workflow in [`docs/g4c-preview-qa.md`](../g4c-preview-qa.md). Do not create
-ad-hoc Preview merchants for repeatable tests.
+In a clean Linux container with Node 22, native PostgreSQL server binaries and a non-root user, run `npm ci`, `npx playwright install --with-deps chromium` and `npm run test:e2e:merchant:oidc`. Provide `PG_BIN` if `pg_config --bindir` does not locate the server. No Vercel account or live identity is needed. For fixture and coverage boundaries see [Merchant RC](../engineering/merchant-rc-execution.md).
 
 ### Code Quality Checks
 

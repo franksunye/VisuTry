@@ -162,6 +162,9 @@ jobs:
             echo 'No critical Face Analysis/Auth/Credits/Payment runtime files changed.' >> "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: Keep Vercel Preview builds disabled
+        run: bash scripts/test-vercel-ignore-build.sh
+
       - name: TypeScript gate
         run: npm run typecheck
 
@@ -186,7 +189,7 @@ jobs:
         run: npm run test:e2e:list
 
       # A full `next build` needs real database-backed admin prerender data in
-      # this application. Vercel's preview/production deployment remains the
+      # this application. Vercel's production deployment remains the
       # authoritative full build gate; the standalone lint gate remains DB-free.
 
   revenue-critical-browser:
