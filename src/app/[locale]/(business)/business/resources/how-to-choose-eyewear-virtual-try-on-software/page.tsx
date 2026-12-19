@@ -61,6 +61,8 @@ export default function BuyerSoftwareGuide({ params }: { params: { locale: strin
             <strong>Hosted catalog.</strong> Shoppers open a separate link from your website, an appointment email
             or a showroom QR code. Choose this route when staff need a shareable collection. Try a frame and follow
             the return link all the way to the matching color on your own product page.
+            {' '}<Link href="/en/store/visutry-demo-optical" prefetch={false} className={linkStyle}>Open VisuTry Demo Optical</Link>
+            {' '}and compare VT Rowan with VT Lane. Can you tell the round frame from the rectangular one at a glance?
           </p>
           <p className="mt-3 leading-7 text-slate-700">
             <strong>Embedded try-on.</strong> A widget or app opens on your existing storefront. Choose this route
