@@ -83,6 +83,7 @@ model User {
   sessions      Session[]
   tryOnTasks         TryOnTask[]
   faceAnalysisTasks  FaceAnalysisTask[]
+  faceAnalysisAdmissions FaceAnalysisAdmission[]
   payments           Payment[]
   merchantSponsoredUsages MerchantSponsoredUsage[]
   merchantMemberships MerchantMembership[]
@@ -272,6 +273,21 @@ model ConsumerMediaStaging {
   cleanupAfter DateTime
 
   @@index([cleanupAfter])
+}
+
+/// One immutable dispatch fence per owner and logical submission.
+/// Scrub inputDigest and taskId on expiry/deletion. The key remains spent
+/// until account deletion, including after a lost or ambiguous response.
+model FaceAnalysisAdmission {
+  userId             String
+  clientSubmissionId String   @db.VarChar(128)
+  inputDigest        String?  @db.Char(64)
+  taskId             String?  @unique
+  createdAt          DateTime @default(now())
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, clientSubmissionId])
+  @@index([createdAt])
 }
 
 model FaceAnalysisTask {

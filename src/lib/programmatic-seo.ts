@@ -76,39 +76,6 @@ export function generateBrandDescription(brand: string): string {
 }
 
 /**
- * Generate Product Schema structured data
- */
-export function generateProductSchema(data: {
-  name: string
-  description: string
-  image: string
-  brand: string
-  price?: number
-  url: string
-}) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: data.name,
-    description: data.description,
-    image: data.image,
-    brand: {
-      '@type': 'Brand',
-      name: data.brand,
-    },
-    ...(data.price && {
-      offers: {
-        '@type': 'Offer',
-        price: data.price.toString(),
-        priceCurrency: 'USD',
-        availability: 'https://schema.org/InStock',
-      },
-    }),
-    url: data.url,
-  }
-}
-
-/**
  * Generate BreadcrumbList Schema
  */
 export function generateBreadcrumbSchema(items: Array<{ name: string; url: string }>) {

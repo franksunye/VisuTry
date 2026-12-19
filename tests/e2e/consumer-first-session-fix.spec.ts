@@ -259,6 +259,13 @@ for (const viewport of [
 
     await page.goto(`/en/face-analysis?taskId=${TASK_ID}`, { waitUntil: 'domcontentloaded' })
     const earlyOffer = page.getByTestId('face-analysis-primary-unlock')
+    const personalized = earlyOffer.getByTestId('advisor-personalized-unlock-preview')
+    await expect(personalized).toBeVisible()
+    await expect(personalized).toContainText('oval face')
+    await expect(personalized).toContainText('Round · Aviator')
+    const honestPreview = page.getByTestId('advisor-trustworthy-preview')
+    await expect(honestPreview).toBeVisible()
+    await expect(page.getByText('Face length')).toHaveCount(0)
     await expect(earlyOffer).toBeVisible()
     const unlock = earlyOffer.getByRole('link', { name: /Unlock This Report/ })
     await expect(unlock).toBeVisible()
@@ -299,18 +306,18 @@ for (const viewport of [
       body: Buffer.from(JSON.stringify(viewportResult, null, 2)),
     })
   })
-}
 
-test('@consumer-release desktop: already unlocked report never shows an unlock offer', async ({ page }, info) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await fakeSession(page, paidSession)
-  await fakeTask(page, true)
-  await page.route(/\/api\/face-analysis\/top-picks-try-on(\?|$)/, route =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: null }) }),
-  )
-  await page.goto(`/en/face-analysis?taskId=${TASK_ID}`, { waitUntil: 'domcontentloaded' })
-  await expect(page.getByText('Frames to Wear')).toBeVisible()
-  await expect(page.getByTestId('face-analysis-primary-unlock')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /try top picks on your photo/i })).toBeEnabled()
-  await page.screenshot({ path: info.outputPath('04-unlocked-no-paywall-desktop.png') })
-})
+  test(`@consumer-release ${viewport.name}: already unlocked report never shows an unlock offer`, async ({ page }, info) => {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height })
+    await fakeSession(page, paidSession)
+    await fakeTask(page, true)
+    await page.route(/\/api\/face-analysis\/top-picks-try-on(\?|$)/, route =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: null }) }),
+    )
+    await page.goto(`/en/face-analysis?taskId=${TASK_ID}`, { waitUntil: 'domcontentloaded' })
+    await expect(page.getByText('Frames to Wear')).toBeVisible()
+    await expect(page.getByTestId('face-analysis-primary-unlock')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /try top picks on your photo/i })).toBeEnabled()
+    await page.screenshot({ path: info.outputPath(`04-unlocked-no-paywall-${viewport.name}.png`) })
+  })
+}

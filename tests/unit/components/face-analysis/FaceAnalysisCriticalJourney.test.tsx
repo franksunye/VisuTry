@@ -152,12 +152,13 @@ describe('Face Analysis critical business journey', () => {
     )
     expect(submitCall).toBeTruthy()
     expect(submitCall[1]?.method).toBe('POST')
-    expect(submitCall[1]?.headers).toEqual({ 'x-visutry-face-analysis-protocol': 'async-v1' })
+    expect(submitCall[1]?.headers).toEqual({ 'x-visutry-face-analysis-protocol': 'async-v1-keyed' })
     expect(submitCall[1]?.body).toBeInstanceOf(FormData)
 
     const body = submitCall[1].body as FormData
     expect(body.get('userImage')).toBeInstanceOf(File)
     expect(body.get('clientSubmissionId')).toEqual(expect.any(String))
+    expect(body.getAll('expectedUserId')).toEqual(['user-1'])
     expect(body.get('geometryAnalysis')).toContain('qualityScore')
     expect(mockUpdate).toHaveBeenCalledTimes(1)
     expect(window.location.search).toBe('?taskId=task-critical-1')
@@ -281,6 +282,155 @@ describe('Face Analysis critical business journey', () => {
     const getCalls = () => (global.fetch as jest.Mock).mock.calls.filter(
       ([url]) => url === `/api/face-analysis/${pendingTask.id}`,
     )
+
+    const bodyAt = (index: number): FormData => postCalls()[index][1].body
+    const clickButton = async (name: string) => {
+      await act(async () => { fireEvent.click(screen.getByRole('button', { name })) })
+    }
+
+    it('bounds a stalled POST and only retries the original request on a deliberate click', async () => {
+      acceptedFetch([completedTask])
+      ;(global.fetch as jest.Mock).mockImplementationOnce((_url, { signal }: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => reject(new Error('request aborted')))
+        }),
+      )
+      await submit()
+      await advance(61_000)
+      expect(postCalls()).toHaveLength(1)
+      expect(screen.getByText(/could not confirm this request/)).toBeInTheDocument()
+      expect(analytics.trackFaceAnalysisFailed).not.toHaveBeenCalled()
+      await clickButton('failed.retry')
+      expect(postCalls()).toHaveLength(2)
+      expect(bodyAt(1).get('clientSubmissionId')).toEqual(bodyAt(0).get('clientSubmissionId'))
+      expect(bodyAt(1).get('expectedUserId')).toEqual('user-1')
+      expect(mockAnalyzeGeometry).toHaveBeenCalledTimes(1)
+      expect(analytics.trackFaceAnalysisComplete).toHaveBeenCalledTimes(1)
+    })
+
+    it('aborts the old browser request on unmount without issuing a replacement', async () => {
+      acceptedFetch([])
+      ;(global.fetch as jest.Mock).mockImplementationOnce((_url, { signal }: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener('abort', () => reject(new Error('request aborted')))
+        }),
+      )
+      const view = await submit()
+      view.unmount()
+      await advance(61_000)
+      expect(postCalls()[0][1].signal.aborted).toBe(true)
+      expect(postCalls()).toHaveLength(1)
+      expect(analytics.trackFaceAnalysisFailed).not.toHaveBeenCalled()
+    })
+
+    it('keeps the original key on truncated JSON and mismatched task acknowledgements', async () => {
+      acceptedFetch([completedTask])
+      ;(global.fetch as jest.Mock)
+        .mockResolvedValueOnce({ status: 202, json: async () => { throw new SyntaxError('truncated') } })
+        .mockResolvedValueOnce({ status: 202, json: async () => ({
+          success: true, data: { status: 'processing', taskId: 'unrelated', task: pendingTask },
+        }) })
+        .mockResolvedValueOnce({ status: 503, ok: false, json: async () => ({
+          success: true, data: { status: 'completed', task: completedTask },
+        }) })
+      await submit()
+      await clickButton('failed.retry')
+      await clickButton('failed.retry')
+      expect(getCalls()).toHaveLength(0)
+      expect(analytics.trackFaceAnalysisComplete).not.toHaveBeenCalled()
+      expect(window.location.search).toBe('')
+      await clickButton('failed.retry')
+      expect(postCalls()).toHaveLength(4)
+      expect(new Set(postCalls().map(([, init]) => init.body.get('clientSubmissionId'))).size).toBe(1)
+      expect(mockAnalyzeGeometry).toHaveBeenCalledTimes(1)
+      expect(analytics.trackFaceAnalysisComplete).toHaveBeenCalledTimes(1)
+    })
+
+    it('reuses a lost 202 key and frozen geometry even after quota settlement, then resumes only GETs', async () => {
+      acceptedFetch([pendingTask, completedTask])
+      ;(global.fetch as jest.Mock).mockRejectedValueOnce(new Error('lost acknowledgement'))
+      const view = await submit()
+      await advance(8_000)
+      expect(postCalls()).toHaveLength(1)
+      expect(analytics.trackFaceAnalysisFailed).not.toHaveBeenCalled()
+      mockSession.user.remainingTrials = 0
+      view.rerender(<FaceAnalysisInterface />)
+      await clickButton('failed.retry')
+      expect(mockAnalyzeGeometry).toHaveBeenCalledTimes(1)
+      for (const field of ['clientSubmissionId', 'geometryAnalysis', 'siteLocale', 'userImage', 'expectedUserId']) {
+        expect(bodyAt(1).get(field)).toEqual(bodyAt(0).get(field))
+      }
+      expect(bodyAt(1).get('clientSubmissionId')).toEqual(expect.any(String))
+      expect(analytics.trackFaceAnalysisStart).toHaveBeenCalledTimes(1)
+      await advance(4_000)
+      expect(getCalls()).toHaveLength(2)
+      expect(postCalls()).toHaveLength(2)
+      expect(analytics.trackFaceAnalysisComplete).toHaveBeenCalledTimes(1)
+      expect(mockUpdate).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([
+      [425, 'SUBMISSION_PENDING'],
+      [503, 'SUBMISSION_UNKNOWN'],
+      [503, 'SUBMISSION_PAUSED'],
+      [409, 'SUBMISSION_OWNER_CHANGED'],
+      [409, 'SUBMISSION_UNKNOWN'],
+      [409, 'SUBMISSION_CONFLICT'],
+    ])('does not automatically retry or rotate the key on %s %s', async (status, code) => {
+      acceptedFetch([completedTask])
+      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+        status, json: async () => ({ success: false, code, error: 'Unconfirmed' }),
+      })
+      await submit()
+      await advance(30_000)
+      expect(postCalls()).toHaveLength(1)
+      await clickButton('failed.retry')
+      expect(bodyAt(1).get('clientSubmissionId')).toBe(bodyAt(0).get('clientSubmissionId'))
+      expect(mockAnalyzeGeometry).toHaveBeenCalledTimes(1)
+    })
+
+    it('uses a new key only on explicit re-analysis after a recovered completed task', async () => {
+      acceptedFetch([pendingTask])
+      ;(global.fetch as jest.Mock)
+        .mockRejectedValueOnce(new Error('network lost'))
+        .mockResolvedValueOnce({ status: 200, json: async () => ({
+          success: true, data: { status: 'completed', taskId: completedTask.id, task: completedTask },
+        }) })
+      await submit()
+      await clickButton('failed.retry')
+      expect(bodyAt(1).get('clientSubmissionId')).toBe(bodyAt(0).get('clientSubmissionId'))
+      await clickButton('Re-analyze Photo')
+      expect(postCalls()).toHaveLength(2)
+      await clickButton('analyze.button')
+      expect(bodyAt(2).get('clientSubmissionId')).not.toBe(bodyAt(0).get('clientSubmissionId'))
+      expect(mockAnalyzeGeometry).toHaveBeenCalledTimes(2)
+    })
+
+    it('permits a fresh submission after a server-confirmed terminal failure', async () => {
+      acceptedFetch([pendingTask])
+      ;(global.fetch as jest.Mock).mockResolvedValueOnce({
+        status: 409, json: async () => ({ success: false, code: 'SUBMISSION_FAILED', error: 'Failed' }),
+      })
+      await submit()
+      await advance(6_000)
+      expect(postCalls()).toHaveLength(1)
+      expect(analytics.trackFaceAnalysisFailed).toHaveBeenCalledTimes(1)
+      await clickButton('analyze.button')
+      expect(bodyAt(1).get('clientSubmissionId')).not.toBe(bodyAt(0).get('clientSubmissionId'))
+    })
+
+    it('never replays across accounts or reuses the old key on photo replacement', async () => {
+      acceptedFetch([pendingTask])
+      ;(global.fetch as jest.Mock).mockRejectedValueOnce(new Error('network lost'))
+      const view = await submit()
+      mockSession.user.id = 'user-2'
+      view.rerender(<FaceAnalysisInterface />)
+      expect(screen.getByRole('button', { name: 'analyze.button' })).toBeDisabled()
+      await clickButton('select-critical-photo')
+      await clickButton('analyze.button')
+      expect(bodyAt(1).get('clientSubmissionId')).not.toBe(bodyAt(0).get('clientSubmissionId'))
+      expect(mockAnalyzeGeometry).toHaveBeenCalledTimes(2)
+    })
 
     it('polls only the accepted task and settles the report and session once', async () => {
       acceptedFetch([pendingTask, pendingTask, completedTask])

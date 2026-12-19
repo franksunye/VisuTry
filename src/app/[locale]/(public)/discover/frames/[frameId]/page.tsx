@@ -19,13 +19,12 @@ function description(frame: CanaryDiscoveryFrame): string {
 function frameJsonLd(frame: CanaryDiscoveryFrame): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Product',
-    '@id': `${frame.canonicalUrl}#product`,
+    '@type': 'WebPage',
+    '@id': `${frame.canonicalUrl}#webpage`,
     url: frame.canonicalUrl,
     name: frame.name,
     description: description(frame),
     ...(frame.imageUrl ? { image: [new URL(frame.imageUrl, frame.canonicalUrl).toString()] } : {}),
-    ...(frame.shape ? { additionalProperty: [{ '@type': 'PropertyValue', name: 'Shape', value: frame.shape }] } : {}),
   }
 }
 
