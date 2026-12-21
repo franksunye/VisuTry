@@ -18,6 +18,11 @@ const cloudflareHtmlRoutes = [
   { path: '/en/brand/gentle-monster' },
   { path: '/en/glasses-guide/best-rectangle-glasses-for-round-face', discovery: true },
   { path: '/fr/style/round-face', discovery: true },
+  { path: '/en/blog', discovery: true },
+  { path: '/fr/blog/eyewear-trends-2026-glasses-sunglasses', discovery: true },
+  { path: '/en/hairstyles-for/round-face', discovery: true },
+  { path: '/en/sunglasses-for/oval-face', discovery: true },
+  { path: '/en/face-shapes/oval', discovery: true },
 ];
 
 // Application documents that are not in the exact public offload allowlist must
@@ -34,6 +39,7 @@ const rscRoutes = [
   '/en',
   '/en/glasses-guide/best-rectangle-glasses-for-round-face',
   '/fr/style/round-face',
+  '/en/blog',
 ];
 
 const protectedApiChecks = [
@@ -178,6 +184,27 @@ async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
 
   if (discovery) assertSharedCache(response, path);
   const body = await response.text();
+  if (path === '/en/blog') {
+    const links = body.match(/<link\b[^>]*>/gi) || [];
+    const canonical = links.find(link => /\brel=["']canonical["']/i.test(link));
+    if (!canonical || !/\bhref=["']https:\/\/www\.visutry\.com\/en\/blog\/?["']/i.test(canonical)
+      || !links.some(link => /\bhreflang=["']fr["']/i.test(link))
+      || !/type=["']application\/ld\+json["']/i.test(body)
+      || /<meta\b[^>]*\bnoindex\b/i.test(body)) {
+      throw new Error('Blog canonical, alternate, JSON-LD or indexing regression');
+    }
+    if (response.headers.get('x-visutry-edge-cache') !== 'HIT') {
+      // A first MISS is normal. Give the asynchronous cache fill time to settle.
+      await sleep(1000);
+      const warm = await fetch(url, { redirect: 'manual', headers: { 'user-agent': userAgent } });
+      assertCloudflarePublicHtmlOwnership(warm.headers, path);
+      assertSharedCache(warm, path);
+      if (warm.status !== 200 || warm.headers.get('x-visutry-edge-cache') !== 'HIT' || await warm.text() !== body) {
+        throw new Error('Blog repeat GET did not hit the edge with identical HTML');
+      }
+    }
+    console.log('Blog HIT verified with canonical, French alternate and JSON-LD');
+  }
   if (!body || body.length < 100 || !/<html\b/i.test(body) || !/<head\b/i.test(body)) {
     throw new Error(`${url} returned an unexpectedly small or non-HTML response body`);
   }

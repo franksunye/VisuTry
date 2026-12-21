@@ -86,6 +86,7 @@ export type PublicHtmlOffloadPolicy = {
   cacheKey: (request: Request) => Request
   cacheTag?: (request: Request) => string | null
   ttlSeconds?: number
+  storageTtlSeconds?: number
 }
 
 export type PublicHtmlOffloadResult = {
@@ -271,7 +272,7 @@ export async function handlePublicHtmlOffload(
   const storedHeaders = new Headers(stored.headers)
   storedHeaders.set(
     'Cache-Control',
-    `public, s-maxage=${ttlSeconds}, max-age=0, must-revalidate`,
+    `public, s-maxage=${policy.storageTtlSeconds ?? ttlSeconds}, max-age=0, must-revalidate`,
   )
   if (policy.isCacheable) {
     // Keep Vercel's separate surrogate TTL from overriding this cache's release policy.

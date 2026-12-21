@@ -237,6 +237,11 @@ async function warm() {
     ...PUBLIC_HTML_OFFLOAD_PURGE_URLS,
     'https://www.visutry.com/en/glasses-guide/best-rectangle-glasses-for-round-face',
     'https://www.visutry.com/fr/style/round-face',
+    'https://www.visutry.com/en/blog',
+    'https://www.visutry.com/fr/blog/eyewear-trends-2026-glasses-sunglasses',
+    'https://www.visutry.com/en/hairstyles-for/round-face',
+    'https://www.visutry.com/en/sunglasses-for/oval-face',
+    'https://www.visutry.com/en/face-shapes/oval',
     ...STATIC_MAPS.map(path => 'https://www.visutry.com' + path),
   ], fetch, {
     allowCloudflareChallenge,

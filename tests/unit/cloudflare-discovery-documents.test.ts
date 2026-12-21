@@ -6,6 +6,7 @@ import { handlePublicHtmlOffload } from '../../cloudflare-router/public-html-off
 import { COMBINATION_SEARCH_PAGE_SLUGS } from '../../src/config/search-combination-pages'
 import { publicImageLoader } from '../../src/lib/public-image-loader'
 
+const editorial = ['/en/blog', '/fr/blog/eyewear-trends-2026-glasses-sunglasses', '/en/hairstyles-for/round-face', '/en/sunglasses-for/oval-face', '/en/face-shapes/oval']
 const site = 'https://www.visutry.com'
 const guide = '/en/glasses-guide/best-rectangle-glasses-for-round-face'
 const req = (path: string, headers: Record<string, string> = {}) => new Request(site + path, { headers })
@@ -18,10 +19,13 @@ describe('public discovery delivery', () => {
       }
       expect(classify(req(`/${locale}/style/round-face`)).backend).toBe('cloudflare')
     }
+    for (const path of editorial) expect(classify(req(path)).backend).toBe('cloudflare')
     for (const path of [...STATIC_MAPS]) {
       expect(classify(req(path))).toMatchObject({ backend: 'cloudflare', cacheClass: 'static-sitemap', invocation: 'worker' })
     }
     for (const path of ['/sitemaps/dynamic.xml', '/sitemaps/other.xml', '/en/style/long-face',
+      '/en/blog/draft', '/en/blog/tag/foo', '/fr/face-shapes/oval', '/en/sunglasses-for/unknown',
+      '/de/hairstyles-for/round-face', '/en/blog?preview=1', '/en/blog/',
       '/en/glasses-guide/unknown', '/zh/style/round-face', guide + '/more', guide + '/',
       guide + '?utm_source=test', guide + '?_rsc=1', '/en/style-explorer', '/api/auth/session']) {
       expect(classify(req(path)).backend).toBe('vercel')
@@ -29,7 +33,7 @@ describe('public discovery delivery', () => {
   })
 
   it('bypasses sensitive and partial requests', () => {
-    for (const path of [guide, ...STATIC_MAPS]) {
+    for (const path of [guide, ...editorial, ...STATIC_MAPS]) {
       for (const header of ['cookie', 'authorization', 'x-preview', 'rsc', 'next-router-state-tree',
         'next-router-prefetch', 'range', 'if-none-match', 'next-action', 'x-draft-mode']) {
         expect(classify(req(path, { [header]: '1' })).backend).toBe('vercel')
@@ -39,7 +43,7 @@ describe('public discovery delivery', () => {
     }
   })
 
-  it.each([guide, ...STATIC_MAPS])('preserves bytes, SEO headers and HEAD on a hit for %s', async path => {
+  it.each([guide, ...editorial, ...STATIC_MAPS])('preserves bytes, SEO headers and HEAD on a hit for %s', async path => {
     const xml = path.endsWith('.xml')
     const body = xml ? '<urlset><url><loc>https://www.visutry.com/en</loc></url></urlset>'
       : '<html><link rel="canonical" href="' + site + path + '"><script type="application/ld+json">{}</script></html>'
@@ -64,6 +68,22 @@ describe('public discovery delivery', () => {
     expect(second.response.headers.has('cache-tag')).toBe(false)
     expect((await run('HEAD')).response.body).toBeNull()
     expect(fetchOrigin).toHaveBeenCalledTimes(1)
+  })
+
+  it('isolates static XML by release, drops early fills and keeps HTML and downstream TTLs unchanged', () => {
+    const map = req('/sitemaps/blog.xml')
+    const stable = { id: 'A', timestamp: '2020-01-01T00:00:00Z' }
+    const fresh = { ...stable, timestamp: new Date().toISOString() }
+    const old = discoveryPolicy('xml', stable)
+    expect(old.storageTtlSeconds).toBe(21600)
+    expect(old.ttlSeconds).toBe(3600)
+    expect(old.cacheKey(map).url).not.toBe(discoveryPolicy('xml', { ...stable, id: 'B' }).cacheKey(map).url)
+    expect(old.cacheKey(map).url).not.toBe(discoveryPolicy('xml', fresh).cacheKey(map).url)
+    expect(old.cacheTag?.(map)).toBe(DISCOVERY_TAG)
+    expect(discoveryPolicy('xml', fresh).storageTtlSeconds).toBe(3600)
+    expect(discoveryPolicy('xml').storageTtlSeconds).toBe(3600)
+    expect(discoveryPolicy('html', stable).storageTtlSeconds).toBe(3600)
+    expect(discoveryPolicy('html', stable).cacheKey(req(guide)).url).toBe(site + guide)
   })
 
   it('never stores errors, redirects, private responses, Flight or HTML challenges on XML paths', () => {

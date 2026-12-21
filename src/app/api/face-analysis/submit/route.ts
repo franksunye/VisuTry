@@ -9,6 +9,7 @@ import { serializeFaceAnalysisTask, submitFaceAnalysis } from '@/lib/face-analys
 import { normalizeFaceAnalysisUpload } from '@/lib/face-analysis-upload'
 import { normalizeGeometryAnalysis } from '@/lib/face-landmark-metrics'
 import { isValidLocale } from '@/i18n'
+import { observeUploadSizes, withOriginBodyObservation } from '@/lib/origin-body-observation'
 import { withFunctionObservation } from '@/lib/function-observability'
 import { FACE_ANALYSIS_REQUEST_BUDGET_MS } from '@/config/face-analysis-runtime'
 
@@ -40,6 +41,7 @@ async function postHandler(request: NextRequest) {
     }
 
     const formData = await request.formData()
+    observeUploadSizes(request, formData)
     const rawUserImage = formData.get('userImage')
     const owners = formData.getAll('expectedUserId')
     if ((protocol === 'async-v1-keyed' && owners.length !== 1) || owners.length > 1 || (owners.length === 1 && owners[0] !== user.id)) {
@@ -199,4 +201,5 @@ function safeParseJson(value: string): unknown {
   }
 }
 
-export const POST = withFunctionObservation('api.consumer.face_analysis.submit', 'consumer', postHandler)
+export const POST = withFunctionObservation('api.consumer.face_analysis.submit', 'consumer',
+  withOriginBodyObservation('/api/face-analysis/submit', postHandler))

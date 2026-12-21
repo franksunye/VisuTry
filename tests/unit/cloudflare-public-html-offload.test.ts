@@ -91,11 +91,14 @@ describe('public HTML offload allowlist and cache safety', () => {
         cacheClass: PUBLIC_HTML_OFFLOAD_CACHE_CLASS,
       })
     }
+    const localized = '/id/blog/ai-face-analysis-for-glasses-guide'
+    expect(classifyB4ProductionPublicSlice(request(localized)).backend).toBe('cloudflare')
+    expect(classifyB4ProductionPublicSlice(request(localized, 'GET', { cookie: 'session=1' })).backend).toBe('vercel')
     for (const path of [
       '/en/brand/ray-ban',
       '/en/face-analysis',
       '/en/try-on/glasses',
-      '/id/blog/ai-face-analysis-for-glasses-guide',
+      localized + '/child',
       '/_next/static/chunks/app.js',
       '/_next/image',
     ]) {
@@ -109,7 +112,7 @@ describe('public HTML offload allowlist and cache safety', () => {
 
   it('keeps the Worker route set finite with bounded Store, Campaign and discovery wildcards', () => {
     const routes = generateB4ProductionWorkerRoutes()
-    expect(routes).toHaveLength(43)
+    expect(routes).toHaveLength(92)
     for (const path of OFFLOAD_ROUTES) {
       expect(wwwWorkerRouteMatch(path, '', routes)?.pattern).toBe(`www.visutry.com${path}`)
     }

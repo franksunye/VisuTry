@@ -7,6 +7,7 @@ import { submitTryOnTask } from "@/lib/tryon-service"
 import { tryOnMediaPath } from '@/lib/tryon-media'
 import { TryOnType, isValidTryOnType } from "@/config/try-on-types"
 import { createHash } from "node:crypto"
+import { observeUploadSizes, withOriginBodyObservation } from '@/lib/origin-body-observation'
 import { withFunctionObservation } from '@/lib/function-observability'
 
 export const dynamic = 'force-dynamic'
@@ -27,6 +28,7 @@ async function postHandler(request: NextRequest) {
 
     // 3. Parse Request Data
     const formData = await request.formData()
+    observeUploadSizes(request, formData)
     const userImageFile = formData.get("userImage") as File
     const itemImageFile = formData.get("itemImage") as File || formData.get("glassesImage") as File
     const tryOnTypeParam = formData.get("type") as string || "GLASSES"
@@ -168,4 +170,5 @@ async function postHandler(request: NextRequest) {
   }
 }
 
-export const POST = withFunctionObservation('api.consumer.try_on.submit', 'consumer', postHandler)
+export const POST = withFunctionObservation('api.consumer.try_on.submit', 'consumer',
+  withOriginBodyObservation('/api/try-on/submit', postHandler))

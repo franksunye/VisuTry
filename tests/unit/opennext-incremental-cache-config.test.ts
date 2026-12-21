@@ -76,7 +76,7 @@ describe('OpenNext static-assets incremental cache production config', () => {
     const all = generateB4ProductionWorkerRoutes()
     const existingP0 = routesForPriority('P0', all)
 
-    expect(existingP0).toHaveLength(43)
+    expect(existingP0).toHaveLength(92)
     // Guide roots remain on Vercel. Cache only canonical anonymous detail pages.
     expect(classify('/en/glasses-guide')).toMatchObject({ backend: 'vercel', routeClass: 'vercel-required' })
     expect(classify('/de/glasses-guide/best-rectangle-glasses-for-round-face')).toMatchObject({
@@ -106,9 +106,14 @@ describe('OpenNext static-assets incremental cache production config', () => {
 
     expect(wwwWorkerRouteMatch('/en/style/round-face', '', existingP0)?.pattern).toBe('www.visutry.com/en/style/*')
     expect(classify('/en/style/round-face').backend).toBe('cloudflare')
+    expect(wwwWorkerRouteMatch('/en/face-shapes/oval', '', existingP0)?.pattern).toBe('www.visutry.com/en/face-shapes/oval')
+    expect(classify('/en/face-shapes/oval').backend).toBe('cloudflare')
+    expect(wwwWorkerRouteMatch('/en/sunglasses-for/round', '', existingP0)?.pattern).toBe('www.visutry.com/en/sunglasses-for/*')
+    expect(classify('/en/sunglasses-for/round').backend).toBe('vercel')
+    expect(classify('/en/sunglasses-for/round-face').backend).toBe('cloudflare')
     for (const pathname of [
-      '/en/face-shapes/oval',
-      '/en/sunglasses-for/round',
+      '/en/face-shapes/oval/child',
+      '/en/sunglasses-for',
       '/en/hairstyles-for/round',
       '/en/style-explorer',
       '/en/blog/how-to-choose-glasses-for-your-face',

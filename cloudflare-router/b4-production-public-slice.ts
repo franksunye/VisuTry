@@ -12,7 +12,7 @@
  * - Next.js force-static HTML is OpenNext Worker output, not a Static Asset file.
  */
 
-import { canShareDocument, discoveryKind, STATIC_MAPS } from './discovery-documents'
+import { DISCOVERY_LOCALES, canShareDocument, discoveryKind, STATIC_MAPS } from './discovery-documents'
 import {
   isPublicHtmlOffloadEligible,
   isPublicHtmlOffloadPath,
@@ -79,7 +79,7 @@ export interface B4ManifestRow {
   cutoverClass: B4CutoverClass
 }
 
-export const B4_LOCALES = ['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'] as const
+export const B4_LOCALES = DISCOVERY_LOCALES
 const locales = B4_LOCALES
 
 export const B4_LOCALE_LESS_MARKETING_EXACT = [
@@ -256,8 +256,8 @@ export const B4_CACHE_POLICIES: Record<B4CacheClass, {
   },
   'static-sitemap': {
     browserCacheControl: 'public, max-age=0, must-revalidate',
-    cloudflareTtl: 's-maxage=3600; purge on deploy',
-    cacheKey: 'scheme + host + path',
+    cloudflareTtl: '3600s initially, 21600s in versioned Worker storage after one hour',
+    cacheKey: 'scheme + host + path + Worker version and release phase when available',
     queryString: 'bypass',
     cookieBypass: 'bypass',
     authorizationBypass: 'bypass',
@@ -349,7 +349,7 @@ export const B4_PRODUCTION_PUBLIC_SLICE_MANIFEST: B4ManifestRow[] = [
   { route: '/favicon.ico, /public-media/*, /images/*, /home/*, /experience-heroes/*, /blog-covers/*, /assets/*', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'deploy-public-asset', invocation: 'static-asset', auth: 'none', reason: 'non-Next public files in .open-next/assets; finite TTL, not immutable', rollbackClass: 'public-cdn', cutoverClass: 'first' },
   { route: '/robots.txt, /llms.txt', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'control-files', invocation: 'static-asset', auth: 'none', reason: 'non-Next control files exist in .open-next/assets; conservative cache + deploy purge', rollbackClass: 'public-cdn', cutoverClass: 'first' },
   { route: '/sitemap.xml, /sitemaps/core.xml, /sitemaps/blog.xml', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'static-sitemap', invocation: 'worker', auth: 'none', reason: 'Cache only static XML produced by Vercel', rollbackClass: 'public-cdn', cutoverClass: 'first' },
-  { route: '/:locale/glasses-guide/:slug, /:locale/style/:shape-face', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'public-html-offload', invocation: 'worker', auth: 'none', reason: 'Canonical generated guides only', rollbackClass: 'public-cdn', cutoverClass: 'first' },
+  { route: 'Published blog hubs, selected articles, glasses-guide, style, sunglasses, EN face shape and hairstyle details', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'public-html-offload', invocation: 'worker', auth: 'none', reason: 'Only exact reviewed public documents', rollbackClass: 'public-cdn', cutoverClass: 'first' },
   { route: 'GET /api/health', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'health', invocation: 'worker', auth: 'none', reason: 'proven CF public read; not cacheable', rollbackClass: 'origin-fallback', cutoverClass: 'first' },
   { route: 'GET /api/glasses/brands|categories|face-shapes', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'public-catalog-api', invocation: 'worker', auth: 'none', reason: 'anonymous catalog lists via glasses data layer', rollbackClass: 'origin-fallback', cutoverClass: 'first' },
   { route: '/en/store/:merchantSlug', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'public-html-offload', invocation: 'worker', auth: 'none', reason: 'EN public Store HTML is produced by Vercel and cached only after strict anonymous-document checks; writes purge the exact Store URL', rollbackClass: 'public-cdn', cutoverClass: 'first' },

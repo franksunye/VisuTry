@@ -34,7 +34,7 @@ import {
   B4_LOCALES,
   B4_NEXT_FRONTEND_OWNER,
 } from './b4-production-public-slice'
-import { DISCOVERY_FAMILIES, STATIC_MAPS } from './discovery-documents'
+import { editorialPaths, DISCOVERY_FAMILIES, STATIC_MAPS } from './discovery-documents'
 import { PUBLIC_HTML_OFFLOAD_ROUTES } from './public-html-offload'
 import { STORE_CAMPAIGN_EDGE_LOCALES } from './store-campaign-public-html'
 import fs from 'node:fs'
@@ -125,7 +125,7 @@ export function isForbiddenNextClientGraphRoute(pattern: string): boolean {
  * bounded EN Store/Campaign traffic-layer routes: non-Next public static assets (favicon, /images, /home,
  * /experience-heroes, /blog-covers, /assets), control files (robots/llms), and the
  * approved read-only edge APIs (health + glasses catalog). It intentionally emits
- * no other Next HTML routes, no other locale homes, only canonical guides and static sitemap exceptions,
+ * no other Next HTML routes, no other locale homes, only approved editorial and static sitemap exceptions,
  * and no `/_next/static/*`. `assertSafeB4ProductionRoutes` fails if any forbidden
  * client-graph route or unreviewed HTML route reappears.
  */
@@ -230,7 +230,7 @@ export function generateB4ProductionWorkerRoutes(): B4ProductionWorkerRoute[] {
     }
   }
 
-  for (const path of [...STATIC_MAPS, ...B4_LOCALES.flatMap(locale =>
+  for (const path of [...STATIC_MAPS, ...editorialPaths(B4_LOCALES), ...B4_LOCALES.flatMap(locale =>
     DISCOVERY_FAMILIES.map(family => `/${locale}/${family}/*`))]) {
     push({
       pattern: hostPattern(path),
@@ -428,11 +428,11 @@ export const B4_NEGATIVE_PATHS = [
   '/store',
   '/en/pricing',
   '/en/brand/warby-parker',
-  '/en/blog',
+  '/en/blog/tag/frames',
   '/blog',
   '/en/blog/how-to-choose-glasses-for-your-face',
   '/en/glasses-guide',
-  '/en/face-shapes/oval',
+  '/fr/face-shapes/oval',
   '/en/try-on/glasses',
   '/en/face-analysis',
   '/_next/static/chunks/app.js',
@@ -470,6 +470,8 @@ export const B4_NEGATIVE_PATHS = [
 ] as const
 
 export const B4_POSITIVE_PATHS = [
+  ...editorialPaths(B4_LOCALES),
+  '/de/sunglasses-for/oval-face',
   '/en/glasses-guide/best-rectangle-glasses-for-round-face',
   '/fr/style/round-face',
   '/public-media/128/home/Sophia-try-on-glasses-screen.jpg.webp',

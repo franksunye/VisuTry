@@ -10,17 +10,36 @@ import {
 
 export const DISCOVERY_TAG = 'visutry-public-discovery-v1'
 export const STATIC_MAPS = ['/sitemap.xml', '/sitemaps/core.xml', '/sitemaps/blog.xml'] as const
-export const DISCOVERY_FAMILIES = ['glasses-guide', 'style'] as const
+export const DISCOVERY_FAMILIES = ['glasses-guide', 'style', 'sunglasses-for'] as const
 const guideSlugs = new Set<string>(COMBINATION_SEARCH_PAGE_SLUGS)
 const styleSlugs = new Set<string>(FACE_SHAPE_SLUGS.map(shape => shape + '-face'))
+
+// Exact editorial paths, never a wildcard over blog tags, drafts or untranslated
+// articles. The original English advisor article retains its exact-URL purge.
+export function editorialPaths(locales: readonly string[]): string[] {
+  return [
+    ...locales.flatMap(locale => [
+      `/${locale}/blog`,
+      `/${locale}/blog/eyewear-trends-2026-glasses-sunglasses`,
+      ...(locale === 'en' ? [] : [`/${locale}/blog/ai-face-analysis-for-glasses-guide`]),
+    ]),
+    ...(locales.includes('en') ? FACE_SHAPE_SLUGS.flatMap(shape => [
+      `/en/face-shapes/${shape}`, `/en/hairstyles-for/${shape}-face`,
+    ]) : []),
+  ]
+}
+
+export const DISCOVERY_LOCALES = ['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'] as const
+const editorial = new Set(editorialPaths(DISCOVERY_LOCALES))
 
 // Only canonical build-time entries. Never cache an arbitrary path caught by a Worker wildcard.
 export function discoveryKind(path: string, locales: readonly string[]): 'html' | 'xml' | null {
   if (STATIC_MAPS.some(map => map === path)) return 'xml'
   const parts = path.split('/')
+  if (editorial.has(path) && locales.includes(parts[1])) return 'html'
   if (parts.length !== 4 || parts[0] || !locales.includes(parts[1])) return null
   if (parts[2] === 'glasses-guide' && guideSlugs.has(parts[3])) return 'html'
-  if (parts[2] === 'style' && styleSlugs.has(parts[3])) return 'html'
+  if ((parts[2] === 'style' || parts[2] === 'sunglasses-for') && styleSlugs.has(parts[3])) return 'html'
   return null
 }
 
@@ -56,12 +75,25 @@ function safeResponse(response: Response, kind: 'html' | 'xml'): boolean {
     'next-router-prefetch', 'next-router-segment-prefetch', 'next-url'].includes(field))
 }
 
-export function discoveryPolicy(kind: 'html' | 'xml'): PublicHtmlOffloadPolicy {
+export function discoveryPolicy(
+  kind: 'html' | 'xml', version?: { id: string; timestamp: string },
+): PublicHtmlOffloadPolicy {
+  // The Worker can arrive before the corresponding Vercel deployment. Discard
+  // fills from that first hour before extending the internal static XML TTL.
+  const xmlVersion = kind === 'xml' && version?.id ? version : undefined
+  const settled = xmlVersion && Date.now() - Date.parse(xmlVersion.timestamp) >= 3600_000
   return {
     isEligible: request => canShareDocument(request, kind),
-    cacheKey: publicHtmlOffloadCacheKey,
+    cacheKey: request => {
+      const key = publicHtmlOffloadCacheKey(request)
+      if (!xmlVersion) return key
+      const url = new URL(key.url)
+      url.searchParams.set('worker', xmlVersion.id + (settled ? '-stable' : '-initial'))
+      return new Request(url)
+    },
     cacheTag: () => DISCOVERY_TAG,
     ttlSeconds: 3600,
+    storageTtlSeconds: settled ? 21600 : 3600,
     isCacheable: response => safeResponse(response, kind),
   }
 }

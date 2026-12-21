@@ -25,6 +25,7 @@ import {
 } from './b4-staging-router'
 
 interface Env {
+  CF_VERSION_METADATA?: { id: string; timestamp: string }
   VERCEL_ORIGIN: string
   ASSETS: {
     fetch(request: Request): Promise<Response>
@@ -79,7 +80,7 @@ export default {
             return fetch(fallbackRequest(source, env.VERCEL_ORIGIN))
           },
           waitUntil: (promise) => ctx.waitUntil(promise),
-        }, kind ? discoveryPolicy(kind) : storeCampaignOffloadPath ? {
+        }, kind ? discoveryPolicy(kind, env.CF_VERSION_METADATA) : storeCampaignOffloadPath ? {
           isEligible: isStoreCampaignPublicHtmlEligible,
           cacheKey: storeCampaignPublicHtmlCacheKey,
           cacheTag: storeCampaignPublicHtmlCacheTag,
