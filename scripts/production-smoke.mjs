@@ -166,38 +166,70 @@ async function checkNextHtmlAndAssets({ path, expectedPath = path, bodyMarker })
 
 // Compare the two public responses even on an already warm edge. An HTTP
 // retry must not silently skip the comparison. Never print HTML or IDs.
-function verifyBlogParity(first, second) {
+function verifyBlogParity(first, second, firstHeaders, secondHeaders) {
   if (first === second) {
     console.log('Blog parity: identical HTML');
     return;
   }
 
-  const markers = new Set();
-  const normalize = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, block => {
-    if (block.includes('data-cf-beacon=') && block.includes('static.cloudflareinsights.com/beacon')) {
-      return block.replace(/"rayId"\s*:\s*"[\da-f]+"/gi, () => {
-        markers.add('beacon rayId');
-        return '"rayId":"request"';
-      });
+  const scripts = /<script\b[^>]*>[\s\S]*?<\/script>/gi;
+  const source = block => block.match(/^<script\b[^>]*\ssrc=["']([^"']+)["']/i)?.[1] || '';
+  const role = block => {
+    if (/application\/ld\+json/i.test(block)) return 'JSON-LD';
+    if (/\/_next\/|__next_f|__NEXT_DATA__/.test(block)) return 'Next';
+    const src = source(block);
+    if (src.startsWith('https://static.cloudflareinsights.com/beacon') && block.includes('data-cf-beacon=')) return 'Cloudflare Insights';
+    if (src.startsWith('/cdn-cgi/') || src.startsWith('https://challenges.cloudflare.com/')) return 'Cloudflare external';
+    if (!src && (block.includes('/cdn-cgi/challenge-platform/') || block.includes('__CF$cv$params'))) return 'Cloudflare inline';
+    return src ? 'other external' : 'other inline';
+  };
+
+  // Match only metadata from this response. Keep all application source,
+  // Next data, SEO, asset references and script order in the comparison.
+  function normalize(html, headers) {
+    const ray = headers?.get('cf-ray')?.split('-')[0];
+    const loader = html.match(/<script\b[^>]*rocket-loader\.min\.js[^>]*data-cf-settings=["']([a-f0-9]{16,64})-/i)?.[1];
+    return html.replace(scripts, block => {
+      if (loader) block = block.replaceAll(loader + '-', 'cf-loader-');
+      if (ray && /^[a-f0-9]{16,32}$/i.test(ray) && !['Next', 'JSON-LD'].includes(role(block))) {
+        block = block.replaceAll(ray, 'cf-ray');
+      }
+      if (role(block) === 'Cloudflare inline') {
+        return block.replace(/window\.__CF\$cv\$params\s*=\s*\{[^{}]*\}/g, 'cf-request-parameters');
+      }
+      if (role(block) === 'Cloudflare Insights') {
+        return block.replace(/"rayId"\s*:\s*"[^"]+"/gi, '"rayId":"request"');
+      }
+      return block;
+    });
+  }
+  const original = first.match(scripts) || [];
+  const repeated = second.match(scripts) || [];
+  const roles = [...new Set(original.flatMap((block, i) => block === repeated[i] ? [] : [role(block)]))];
+  if (normalize(first, firstHeaders) === normalize(second, secondHeaders)) {
+    console.log('Blog parity: identical application HTML, request metadata varied in ' + roles.join(', '));
+    return;
+  }
+
+  // Some edge-managed inline scripts and beacon settings vary independently
+  // of the app. Report those separately, retaining source URLs and integrity.
+  const edgeOnly = html => html.replace(scripts, block => {
+    if (role(block) === 'Cloudflare inline') {
+      const paths = block.match(/\/cdn-cgi\/[a-z0-9_./-]+/gi) || [];
+      return '<script data-edge="inline">' + paths.join(',') + '</script>';
     }
-    if (block.includes('/cdn-cgi/challenge-platform/')) {
-      return block.replace(/window\.__CF\$cv\$params=\{r:'[\da-f]+',t:'[\w=+/.-]+'\}/gi, () => {
-        markers.add('edge request parameters');
-        return 'window.__CF$cv$params={}';
-      });
-    }
+    if (role(block) === 'Cloudflare Insights') return block.replace(/data-cf-beacon='[^']*'/i, 'data-cf-beacon');
     return block;
   });
-
-  if (normalize(first) === normalize(second)) {
-    console.log('Blog parity: identical HTML except request metadata in ' + [...markers].join(', '));
+  if (edgeOnly(first) === edgeOnly(second)) {
+    console.warn('Blog parity: application HTML identical, variable third-party script: ' + roles.join(', '));
     return;
   }
 
   const fields = {
     metadata: /<(?:title\b[^>]*>[\s\S]*?<\/title|meta\b[^>]*|link\b[^>]*)>/gi,
     jsonld: /<script\b[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>/gi,
-    scripts: /<script\b[^>]*>[\s\S]*?<\/script>/gi,
+    scripts,
     links: /<a\b[^>]*>/gi,
     images: /<img\b[^>]*>/gi,
   };
@@ -206,7 +238,7 @@ function verifyBlogParity(first, second) {
   if (JSON.stringify(extractNextStaticAssets(first)) !== JSON.stringify(extractNextStaticAssets(second))) changed.push('assets');
   const withoutScripts = html => html.replace(fields.scripts, '');
   if (withoutScripts(first) !== withoutScripts(second)) changed.push('document outside scripts');
-  throw new Error('Blog parity mismatch in ' + changed.join(', ') + ' (lengths ' + first.length + '/' + second.length + ')');
+  throw new Error('Blog parity mismatch in ' + changed.join(', ') + ' (' + roles.join(', ') + ', lengths ' + first.length + '/' + second.length + ')');
 }
 
 async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
@@ -245,7 +277,7 @@ async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
     if (warm.status !== 200 || warm.headers.get('x-visutry-edge-cache') !== 'HIT') {
       throw new Error('Blog repeat GET did not hit the edge');
     }
-    verifyBlogParity(body, await warm.text());
+    verifyBlogParity(body, await warm.text(), response.headers, warm.headers);
     console.log('Blog HIT verified with canonical, French alternate and JSON-LD');
   }
   if (!body || body.length < 100 || !/<html\b/i.test(body) || !/<head\b/i.test(body)) {
