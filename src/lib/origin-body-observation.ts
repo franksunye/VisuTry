@@ -64,7 +64,15 @@ export function withOriginBodyObservation<Handler extends (...args: never[]) => 
             uploadFileBytes: parsedUploads.get(request) ?? null,
             responseDeclaredBytes: response ? (response.body === null ? 0 : declared(response.headers)) : null,
           }
-          logger.info('api', 'origin_body_bytes:' + JSON.stringify(record), {
+          const message = 'origin_body_bytes:' + JSON.stringify(record)
+          // Next strips console.log from the production logger. Only this
+          // bounded, fixed-schema event also goes to the Node runtime log.
+          try {
+            process.stdout.write(message + '\n')
+          } catch {
+            // Keep Axiom delivery independent of the runtime log sink.
+          }
+          logger.info('api', message, {
             event: 'origin_body_bytes', route, httpStatus,
           })
         }
