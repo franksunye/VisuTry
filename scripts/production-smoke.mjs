@@ -18,6 +18,11 @@ const cloudflareHtmlRoutes = [
   { path: '/en/brand/gentle-monster' },
   { path: '/en/glasses-guide/best-rectangle-glasses-for-round-face', discovery: true },
   { path: '/fr/style/round-face', discovery: true },
+  { path: '/en/blog', discovery: true },
+  { path: '/fr/blog/eyewear-trends-2026-glasses-sunglasses', discovery: true },
+  { path: '/en/hairstyles-for/round-face', discovery: true },
+  { path: '/en/sunglasses-for/oval-face', discovery: true },
+  { path: '/en/face-shapes/oval', discovery: true },
 ];
 
 // Application documents that are not in the exact public offload allowlist must
@@ -34,6 +39,7 @@ const rscRoutes = [
   '/en',
   '/en/glasses-guide/best-rectangle-glasses-for-round-face',
   '/fr/style/round-face',
+  '/en/blog',
 ];
 
 const protectedApiChecks = [

@@ -1,3 +1,4 @@
+import { withOriginBodyObservation } from '@/lib/origin-body-observation'
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
@@ -50,7 +51,7 @@ function normalizeMediaDeliveryError(error: unknown): Error {
   return normalized
 }
 
-export async function GET(request: NextRequest, { params }: RouteParams) {
+async function getHandler(request: NextRequest, { params }: RouteParams) {
   const ctx = getRequestContext(request)
   let authenticatedUserId: string | undefined
   let ownershipResult = 'unknown'
@@ -160,3 +161,5 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ success: false, error: 'Media unavailable' }, { status: 502 })
   }
 }
+
+export const GET = withOriginBodyObservation('/api/try-on/[id]/media/[kind]', getHandler)

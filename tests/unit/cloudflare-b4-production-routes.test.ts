@@ -62,7 +62,7 @@ describe('B4.2B scoped production Worker Routes', () => {
 
   it('generates a finite NON-Next scoped set with no catch-all and no Next client-graph route', () => {
     expect(routes.length).toBeGreaterThan(8)
-    expect(routes.length).toBeLessThan(50)
+    expect(routes.length).toBe(92)
     expect(routes.some((row) => row.pattern === `${B4_PRODUCTION_PUBLIC_HOST}/*`)).toBe(false)
     expect(assertSafeB4ProductionRoutes(routes)).toEqual([])
     for (const forbidden of B4_FORBIDDEN_WRANGLER_SHAPES) {
@@ -91,7 +91,8 @@ describe('B4.2B scoped production Worker Routes', () => {
         expect(wwwWorkerRouteMatch(`/${locale}`, '', routes)).toBeNull()
       }
       expect(wwwWorkerRouteMatch(`/${locale}/store`, '', routes)).toBeNull()
-      expect(wwwWorkerRouteMatch(`/${locale}/blog`, '', routes)).toBeNull()
+      expect(wwwWorkerRouteMatch(`/${locale}/blog`, '', routes)?.pattern).toBe(`www.visutry.com/${locale}/blog`)
+      expect(wwwWorkerRouteMatch(`/${locale}/blog/draft`, '', routes)).toBeNull()
       expect(wwwWorkerRouteMatch(`/${locale}/try-on/glasses`, '', routes)).toBeNull()
     }
     expect(wwwWorkerRouteMatch('/api/health', '', routes)?.layer).toBe('layer2-worker')
@@ -133,7 +134,16 @@ describe('B4.2B scoped production Worker Routes', () => {
       'www.visutry.com/sitemaps/core.xml',
       'www.visutry.com/sitemaps/blog.xml',
       ...B4_LOCALES.flatMap(locale => [
+        `www.visutry.com/${locale}/blog`,
+        `www.visutry.com/${locale}/blog/eyewear-trends-2026-glasses-sunglasses`,
+        ...(locale === 'en' ? [] : [`www.visutry.com/${locale}/blog/ai-face-analysis-for-glasses-guide`]),
+      ]),
+      ...['oval', 'round', 'square', 'heart', 'diamond', 'oblong', 'triangle'].flatMap(shape => [
+        `www.visutry.com/en/face-shapes/${shape}`, `www.visutry.com/en/hairstyles-for/${shape}-face`,
+      ]),
+      ...B4_LOCALES.flatMap(locale => [
         `www.visutry.com/${locale}/glasses-guide/*`, `www.visutry.com/${locale}/style/*`,
+        `www.visutry.com/${locale}/sunglasses-for/*`,
       ]),
     ].includes(row.pattern))).toBe(true)
     expect(p0.every((row) => row.activationGate === 'none')).toBe(true)

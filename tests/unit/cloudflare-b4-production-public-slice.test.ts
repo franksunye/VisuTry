@@ -65,12 +65,12 @@ describe('B4.2 first production public slice', () => {
       '/id',
       '/id',
       '/de/face-shape-detector',
-      '/en/blog',
+      '/en/blog/tag/example',
       '/en/blog/how-to-choose-glasses-for-your-face',
       '/en/brand/warby-parker',
       '/en/store',
       '/en/glasses-guide/round-face-cat-eye',
-      '/en/face-shapes/oval',
+      '/fr/face-shapes/oval',
       '/en/style/not-a-shape',
       '/en/try-on/glasses',
       '/en/face-analysis',
@@ -257,7 +257,7 @@ describe('B4.2 first production public slice', () => {
   })
 
   it('routes other Next HTML, dynamic sitemap, and root to Vercel (not the CF Worker)', () => {
-    for (const path of ['/id', '/en/blog', '/en/brand/warby-parker', '/sitemaps/dynamic.xml', '/']) {
+    for (const path of ['/id', '/en/blog/tag/example', '/en/brand/warby-parker', '/sitemaps/dynamic.xml', '/']) {
       expect(classifyB4ProductionPublicSlice(request(path))).toMatchObject({
         backend: 'vercel',
         invocation: 'vercel',
@@ -272,6 +272,8 @@ describe('B4.2 first production public slice', () => {
       '/en/virtual-glasses-try-on',
       '/en/blog/ai-face-analysis-for-glasses-guide',
       '/en/brand/gentle-monster',
+      '/en/blog',
+      '/en/face-shapes/oval',
     ]) {
       expect(classifyB4ProductionPublicSlice(request(path))).toMatchObject({
         backend: 'cloudflare',
