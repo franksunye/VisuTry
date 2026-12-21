@@ -164,6 +164,51 @@ async function checkNextHtmlAndAssets({ path, expectedPath = path, bodyMarker })
   return { status: response.status, finalUrl: response.url, assetCount: assets.length };
 }
 
+// Compare the two public responses even on an already warm edge. An HTTP
+// retry must not silently skip the comparison. Never print HTML or IDs.
+function verifyBlogParity(first, second) {
+  if (first === second) {
+    console.log('Blog parity: identical HTML');
+    return;
+  }
+
+  const markers = new Set();
+  const normalize = html => html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, block => {
+    if (block.includes('data-cf-beacon=') && block.includes('static.cloudflareinsights.com/beacon')) {
+      return block.replace(/"rayId"\s*:\s*"[\da-f]+"/gi, () => {
+        markers.add('beacon rayId');
+        return '"rayId":"request"';
+      });
+    }
+    if (block.includes('/cdn-cgi/challenge-platform/')) {
+      return block.replace(/window\.__CF\$cv\$params=\{r:'[\da-f]+',t:'[\w=+/.-]+'\}/gi, () => {
+        markers.add('edge request parameters');
+        return 'window.__CF$cv$params={}';
+      });
+    }
+    return block;
+  });
+
+  if (normalize(first) === normalize(second)) {
+    console.log('Blog parity: identical HTML except request metadata in ' + [...markers].join(', '));
+    return;
+  }
+
+  const fields = {
+    metadata: /<(?:title\b[^>]*>[\s\S]*?<\/title|meta\b[^>]*|link\b[^>]*)>/gi,
+    jsonld: /<script\b[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>/gi,
+    scripts: /<script\b[^>]*>[\s\S]*?<\/script>/gi,
+    links: /<a\b[^>]*>/gi,
+    images: /<img\b[^>]*>/gi,
+  };
+  const changed = Object.entries(fields).filter(([, pattern]) =>
+    JSON.stringify(first.match(pattern)) !== JSON.stringify(second.match(pattern))).map(([name]) => name);
+  if (JSON.stringify(extractNextStaticAssets(first)) !== JSON.stringify(extractNextStaticAssets(second))) changed.push('assets');
+  const withoutScripts = html => html.replace(fields.scripts, '');
+  if (withoutScripts(first) !== withoutScripts(second)) changed.push('document outside scripts');
+  throw new Error('Blog parity mismatch in ' + changed.join(', ') + ' (lengths ' + first.length + '/' + second.length + ')');
+}
+
 async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
   const url = `${baseUrl}${path}`;
   const response = await fetch(url, {
@@ -193,16 +238,14 @@ async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
       || /<meta\b[^>]*\bnoindex\b/i.test(body)) {
       throw new Error('Blog canonical, alternate, JSON-LD or indexing regression');
     }
-    if (response.headers.get('x-visutry-edge-cache') !== 'HIT') {
-      // A first MISS is normal. Give the asynchronous cache fill time to settle.
-      await sleep(1000);
-      const warm = await fetch(url, { redirect: 'manual', headers: { 'user-agent': userAgent } });
-      assertCloudflarePublicHtmlOwnership(warm.headers, path);
-      assertSharedCache(warm, path);
-      if (warm.status !== 200 || warm.headers.get('x-visutry-edge-cache') !== 'HIT' || await warm.text() !== body) {
-        throw new Error('Blog repeat GET did not hit the edge with identical HTML');
-      }
+    if (response.headers.get('x-visutry-edge-cache') !== 'HIT') await sleep(1000);
+    const warm = await fetch(url, { redirect: 'manual', headers: { 'user-agent': userAgent } });
+    assertCloudflarePublicHtmlOwnership(warm.headers, path);
+    assertSharedCache(warm, path);
+    if (warm.status !== 200 || warm.headers.get('x-visutry-edge-cache') !== 'HIT') {
+      throw new Error('Blog repeat GET did not hit the edge');
     }
+    verifyBlogParity(body, await warm.text());
     console.log('Blog HIT verified with canonical, French alternate and JSON-LD');
   }
   if (!body || body.length < 100 || !/<html\b/i.test(body) || !/<head\b/i.test(body)) {
