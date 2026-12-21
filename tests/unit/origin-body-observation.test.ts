@@ -10,9 +10,13 @@ const last = () => JSON.parse((logger.info as jest.Mock).mock.calls.slice(-1)[0]
 
 beforeEach(() => {
   jest.clearAllMocks()
+  jest.spyOn(process.stdout, 'write').mockImplementation(() => true)
   process.env = { ...original, VERCEL_ENV: 'production', APP_ENV: 'production' }
 })
-afterEach(() => { process.env = original })
+afterEach(() => {
+  jest.restoreAllMocks()
+  process.env = original
+})
 
 it('keeps declared multipart size separate from file bytes and never logs request data', async () => {
   const req = new Request('https://example.org/private-id', {
@@ -30,6 +34,7 @@ it('keeps declared multipart size separate from file bytes and never logs reques
     uploadFileBytes: 7, responseDeclaredBytes: null })
   expect(JSON.stringify((logger.info as jest.Mock).mock.calls)).not.toContain('private')
   expect(req.bodyUsed).toBe(false)
+  expect(process.stdout.write).toHaveBeenCalledWith('origin_body_bytes:' + JSON.stringify(last()) + '\n')
 })
 
 it('preserves private media responses, null bodies, unknown lengths and handler failures', async () => {
@@ -47,6 +52,9 @@ it('preserves private media responses, null bodies, unknown lengths and handler 
   await expect(withOriginBodyObservation(media, async (_r: Request) => { throw error })(req)).rejects.toBe(error)
   expect(last()).toMatchObject({ httpStatus: null, responseDeclaredBytes: null })
   expect(JSON.stringify((logger.info as jest.Mock).mock.calls)).not.toContain('private')
+  ;(process.stdout.write as jest.Mock).mockImplementationOnce(() => { throw error })
+  expect(await run(res)).toBe(res)
+  expect(last()).toMatchObject({ httpStatus: 200, responseDeclaredBytes: 5 })
   ;(logger.info as jest.Mock).mockImplementationOnce(() => { throw error })
   expect(await run(res)).toBe(res)
 })
@@ -57,11 +65,13 @@ it('skips local runs and marks incomplete intervals once per route per instance'
   process.env.APP_ENV = 'local'
   await run(req)
   expect(logger.info).not.toHaveBeenCalled()
+  expect(process.stdout.write).not.toHaveBeenCalled()
   process.env.APP_ENV = 'production'
   const now = jest.spyOn(Date, 'now').mockReturnValue(60000)
   try {
     for (let i = 0; i < 123; i++) await run(req)
     expect(logger.info).toHaveBeenCalledTimes(120)
+    expect(process.stdout.write).toHaveBeenCalledTimes(120)
     expect(logger.warn).toHaveBeenCalledTimes(1)
     now.mockReturnValue(120000)
     await run(req)
