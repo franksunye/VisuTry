@@ -14,9 +14,13 @@ VisuTry keeps the hosting boundary explicit:
 
 The verified main release purges the original seven exact URLs and then the
 `visutry-public-discovery-v1` tag. This tag covers generated canonical
-`glasses-guide` and `style` details in nine locales, the sitemap index, and
-the core and blog XML documents. Anonymous full GET/HEAD requests can use
-the one-hour cache. Requests with cookies, authorization, query parameters,
+guide, style and sunglasses details in nine locales, blog hubs, the selected
+localized articles outside the seven original URLs, English face shape and
+hairstyle details, the sitemap index, and the core and blog XML documents.
+Anonymous full GET/HEAD requests can use the one-hour HTML cache. The three
+static XML documents get six hours of internal storage after the first
+hour of a Worker release. The initial and stable keys are separate and
+versioned. Without version metadata, the limit remains one hour. Requests with cookies, authorization, query parameters,
 conditional reads, ranges and Flight signals go to Vercel. The dynamic
 sitemap, original images and Next client graph keep their existing owners.
 
