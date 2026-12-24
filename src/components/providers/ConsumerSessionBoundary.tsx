@@ -10,7 +10,7 @@ import { SessionProvider } from '@/components/providers/SessionProvider'
  */
 export function ConsumerSessionBoundary({ children }: { children: ReactNode }) {
   return (
-    <SessionProvider>
+    <SessionProvider pausePollingWhenHidden>
       <PaymentConversionTracker />
       {children}
     </SessionProvider>

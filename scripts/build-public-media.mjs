@@ -1,5 +1,6 @@
 // Same URLs in both deployments. Generate only repository-owned images,
 // never remote URLs, uploads, Next bundles or user media.
+import readGuideFigures from './read-guide-figures.cjs'
 import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import fs from 'node:fs/promises'
@@ -9,6 +10,31 @@ import { pathToFileURL } from 'node:url'
 const sharp = createRequire(import.meta.url)('sharp')
 const widths = [64, 96, 128, 256, 384, 640, 828, 1080, 1200]
 const sources = ['blog-covers', 'home', 'images/seo', 'assets/glasses-presets', 'assets/marketing', 'assets/face-analysis']
+
+// Generate only the reviewed local PNG imports in the editorial registry.
+// The same content hash, resize policy and encoder run on both platforms.
+export async function buildGuideMedia(directory) {
+  const manifest = {}
+  const figures = await readGuideFigures()
+  for (const [file, figure] of figures) {
+    const input = await fs.readFile(file)
+    const image = sharp(input)
+    const meta = await image.metadata()
+    if (meta.pages > 1 || !meta.width || meta.orientation > 1) continue
+    const id = createHash('sha256').update('guide-v1:').update(input).digest('hex').slice(0, 20)
+    const variants = []
+    const sizes = new Set([...widths, 1920, 2048].map(width => Math.min(width, meta.width)))
+    for (const width of sizes) {
+      const bytes = await image.clone().resize({ width, withoutEnlargement: true })
+        .webp({ quality: 85, effort: 3 }).toBuffer()
+      if (bytes.length >= input.length) continue
+      await fs.writeFile(path.join(directory, id + '-' + width + '.webp'), bytes)
+      variants.push(width)
+    }
+    if (variants.length) manifest[figure.src] = { id, variants, nativeWidth: meta.width }
+  }
+  return manifest
+}
 
 export async function buildPublicMedia(root, output) {
   const manifest = {}
@@ -43,6 +69,9 @@ export async function buildPublicMedia(root, output) {
       if (variants.length) manifest[src] = { id, variants }
     }
   }
+  const guides = await buildGuideMedia(directory)
+  Object.assign(manifest, guides)
+  count += Object.values(guides).reduce((sum, entry) => sum + entry.variants.length, 0)
   console.log('Public image variants:', count, 'for', Object.keys(manifest).length, 'sources')
   return manifest
 }

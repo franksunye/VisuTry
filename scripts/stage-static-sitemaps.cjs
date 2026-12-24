@@ -3,32 +3,13 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
-const { preProcessFile } = require('typescript')
-const { trace } = require('next/dist/trace')
-const imageLoader = require('next/dist/build/webpack/loaders/next-image-loader').default
+const readGuideFigures = require('./read-guide-figures.cjs')
 
 const site = 'https://www.visutry.com'
 process.env.NEXT_PUBLIC_SITE_URL = site
 
 async function stage(output) {
-  const registry = path.resolve('src/config/combination-visual-seo-assets.ts')
-  const figures = new Map()
-  for (const { fileName } of preProcessFile(fs.readFileSync(registry, 'utf8')).importedFiles) {
-    if (!fileName.endsWith('.png')) continue
-    const resourcePath = path.resolve(path.dirname(registry), fileName)
-    const result = await imageLoader.call({
-      resourcePath,
-      rootContext: process.cwd(),
-      currentTraceSpan: trace('sitemap-image'),
-      // Dev skips generating blur placeholders. Next uses the same src in both modes.
-      getOptions: () => ({ compilerType: 'client', isDev: true, basePath: '', assetPrefix: '' }),
-      emitFile() {}, // Next owns the files. Never copy client assets to the Worker.
-    }, fs.readFileSync(resourcePath))
-    const image = JSON.parse(result.replace(/^export default /, '').replace(/;\s*$/, ''))
-    assert.match(image.src, /^\/_next\/static\/media\/.+\.png$/)
-    figures.set(resourcePath, image)
-  }
-  assert.ok(figures.size > 0, 'Missing guide image inventory')
+  const figures = await readGuideFigures()
   require('tsx/cjs')
   require.extensions['.png'] = (mod, filename) => {
     assert.ok(figures.has(filename), 'Unregistered sitemap image')

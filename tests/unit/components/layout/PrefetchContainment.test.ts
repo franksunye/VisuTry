@@ -1,7 +1,14 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+const consumerLandingFiles = [
+  'src/app/[locale]/(consumer-app)/try-on/[type]/page.tsx',
+  'src/app/[locale]/(consumer-app)/try-on/glasses/compare/page.tsx',
+  'src/app/[locale]/(consumer-app)/pricing/page.tsx',
+]
+
 const highFanoutLinkFiles = [
+  ...consumerLandingFiles,
   'src/components/layout/Header.tsx',
   'src/components/layout/Footer.tsx',
   'src/app/[locale]/(public)/blog/page.tsx',
@@ -56,6 +63,12 @@ describe('P0-D1 prefetch containment', () => {
     linkTags.forEach((tag) => {
       expect(tag).toContain('prefetch={false}')
     })
+  })
+
+  it('does not eagerly fetch login or comparison through the Try-On CTA wrappers', () => {
+    const tags = readSource(consumerLandingFiles[0]).match(/<(?:GrowthFunnelLink|TryOnStartLink)\b[\s\S]*?>/g) ?? []
+    expect(tags).toHaveLength(2)
+    tags.forEach(tag => expect(tag).toContain('prefetch={false}'))
   })
 
   it('disables speculative prefetch for style sibling SEO links', () => {
