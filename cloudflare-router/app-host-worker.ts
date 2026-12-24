@@ -1,3 +1,4 @@
+import { blogSnapshot } from './blog-snapshots'
 import { readStaticSitemap } from './static-sitemaps'
 import { discoveryKind, discoveryPolicy } from './discovery-documents'
 import { B4_LOCALES } from './b4-production-public-slice'
@@ -84,7 +85,12 @@ export default {
           }
         }
         const result = await handlePublicHtmlOffload(request, {
-          fetchOrigin: (originRequest) => {
+          fetchOrigin: async (originRequest) => {
+            if (kind === 'html') {
+              const snapshot = await blogSnapshot(request, env.ASSETS, path =>
+                fetch(new Request(new URL(path, env.VERCEL_ORIGIN), { redirect: 'manual' })))
+              if (snapshot) return snapshot
+            }
             // A shared fill must not forward arbitrary client-provided routing headers.
             const source = kind ? new Request(originRequest.url, {
               headers: { accept: kind === 'xml' ? 'application/xml' : 'text/html' },

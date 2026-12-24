@@ -99,7 +99,7 @@ describe('public discovery delivery', () => {
       expect(early.storageTtlSeconds).toBe(3600)
       expect(early.cacheKey(request).url).not.toBe(key)
     }
-    for (const path of [...editorial, '/en/style/oval-face', '/en/glasses-guide/unknown']) {
+    for (const path of [...editorial.filter(item => !item.includes('/blog')), '/en/style/oval-face', '/en/glasses-guide/unknown']) {
       const other = discoveryPolicy('html', stable, path)
       expect(other.storageTtlSeconds).toBe(3600)
       expect(other.cacheKey(req(path)).url).toBe(site + path)

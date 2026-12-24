@@ -30,9 +30,14 @@ if (!fs.existsSync(source) || !fs.statSync(source).isDirectory()) {
 // `.open-next` is a generated build directory, not a source or user-data path.
 fs.rmSync(outputRoot, { recursive: true, force: true })
 fs.mkdirSync(output, { recursive: true })
-fs.cpSync(source, output, { recursive: true, filter: file => file !== path.join(source, 'public-media') })
+fs.cpSync(source, output, { recursive: true, filter: file => file !== path.join(source, 'public-media') && file !== path.join(source, '__blog-snapshots') })
 await buildPublicMedia(source, output)
 execFileSync(process.execPath, ['scripts/stage-static-sitemaps.cjs', output], { stdio: 'inherit' })
+
+const revision = process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || ''
+if (/^[a-f0-9]{40}$/.test(revision)) {
+  fs.writeFileSync(path.join(output, '__discovery/blog-revision.txt'), revision)
+}
 
 const fileCount = countFiles(output)
 console.log(`Prepared Cloudflare traffic-layer assets at ${path.relative(root, output)} (${fileCount} files).`)

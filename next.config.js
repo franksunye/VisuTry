@@ -138,6 +138,16 @@ const nextConfig = {
     : [],
 
   output: 'standalone',
+  async headers() {
+    return [{
+      source: '/__blog-snapshots/:path*',
+      headers: [
+        { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+      ],
+    }]
+  },
+
   async rewrites() {
     return [
       {
