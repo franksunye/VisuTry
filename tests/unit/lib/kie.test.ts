@@ -1,4 +1,5 @@
 import { pollKieTask, submitKieTask } from '@/lib/kie'
+import { resolveTryOnPrompt } from '@/lib/try-on-prompt-registry'
 
 function envelope(body: unknown, status = 200) {
   return { ok: status === 200, status, json: jest.fn().mockResolvedValue(body) } as unknown as Response
@@ -45,6 +46,26 @@ describe('Kie async adapter — no real provider requests', () => {
     ])
     expect(created.input).toMatchObject({ aspect_ratio: 'auto', prompt: expect.stringContaining('test instruction') })
     expect(JSON.stringify(created)).not.toContain('YWJj')
+  })
+
+  it('changes only the prompt in the V3 glasses request', async () => {
+    const requests = []
+    for (const version of ['tryon-v1', 'tryon-v3']) {
+      const mockFetch = global.fetch as jest.Mock
+      mockFetch.mockClear()
+        .mockResolvedValueOnce(upload('person'))
+        .mockResolvedValueOnce(upload('frame'))
+        .mockResolvedValueOnce(accepted)
+      const prompt = resolveTryOnPrompt('GLASSES', undefined, version)
+      await submitKieTask(media, media, prompt.detailedInstructions, version)
+      expect(mockFetch).toHaveBeenCalledTimes(3)
+      const [url, options] = mockFetch.mock.calls[2]
+      const body = JSON.parse(options.body)
+      expect(body.input.prompt).toBe(prompt.renderedPrompt)
+      delete body.input.prompt
+      requests.push({ url, body })
+    }
+    expect(requests[1]).toEqual(requests[0])
   })
 
   it('rejects absent Kie credentials before sending any media', async () => {

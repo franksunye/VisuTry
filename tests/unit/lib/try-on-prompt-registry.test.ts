@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { buildTryOnPrompt } from '@/lib/prompt-builder'
 import {
   DEFAULT_TRY_ON_PROMPT_VERSION,
   getActiveTryOnPromptVersion,
@@ -25,6 +26,7 @@ describe('try-on prompt registry', () => {
     expect(listTryOnPromptVersions().map((item) => item.version)).toEqual([
       'tryon-v1',
       'tryon-v2',
+      'tryon-v3',
     ])
   })
 
@@ -60,6 +62,46 @@ describe('try-on prompt registry', () => {
     expect(v2.instructions.OUTFIT).toBe(v1.instructions.OUTFIT)
     expect(v2.instructions.SHOES).toBe(v1.instructions.SHOES)
     expect(v2.instructions.ACCESSORIES).toBe(v1.instructions.ACCESSORIES)
+  })
+
+  it('opts into an image-only glasses edit and pins replay across rollback', () => {
+    process.env.TRY_ON_PROMPT_VERSION = 'tryon-v3'
+    const candidate = resolveTryOnPrompt('GLASSES')
+    expect(candidate.version).toBe('tryon-v3')
+    expect(candidate.source).toBe('registry')
+    expect(candidate.renderedPrompt).toBe(candidate.detailedInstructions)
+    expect(candidate.renderedPrompt).toContain('exactly one pair of glasses')
+    expect(candidate.renderedPrompt).toContain('Scale the frame uniformly')
+    expect(candidate.renderedPrompt).toContain('only faint reflections')
+    expect(candidate.renderedPrompt).toContain('Preserve tinted, dark or mirrored lenses')
+    expect(candidate.renderedPrompt).not.toContain('2-3 sentence description')
+
+    process.env.TRY_ON_PROMPT_VERSION = 'tryon-v1'
+    expect(resolveTryOnPrompt('GLASSES').version).toBe('tryon-v1')
+    expect(buildTryOnPrompt(candidate.detailedInstructions, candidate.version))
+      .toBe(candidate.renderedPrompt)
+  })
+
+  it('keeps the legacy wrapper for custom instructions and other products', () => {
+    for (const type of ['GLASSES', 'OUTFIT', 'SHOES', 'ACCESSORIES'] as const) {
+      const custom = 'custom instructions'
+      const v3 = resolveTryOnPrompt(type, custom, 'tryon-v3')
+      expect(v3.source).toBe('override')
+      expect(v3.renderedPrompt).toBe(resolveTryOnPrompt(type, custom, 'tryon-v1').renderedPrompt)
+      if (type !== 'GLASSES') {
+        expect(resolveTryOnPrompt(type, undefined, 'tryon-v3').renderedPrompt)
+          .toBe(resolveTryOnPrompt(type, undefined, 'tryon-v1').renderedPrompt)
+      }
+    }
+  })
+
+  it('protects the v3 release text', () => {
+    const definition = getTryOnPromptDefinition('tryon-v3')
+    const payload = Object.entries(definition.instructions)
+      .map(([type, instructions]) => `${type}\n${definition.render(instructions)}`)
+      .join('\n---\n')
+    expect(createHash('sha256').update(payload).digest('hex'))
+      .toBe('cce42c77c8c78bbadc1c49670cd0b86c2ec7735f0e5b52d82dc7528b9790fa93')
   })
 
   it('fails closed for an unknown configured version', () => {

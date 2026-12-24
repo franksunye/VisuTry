@@ -51,6 +51,21 @@ Use Image 2 as the only eyewear reference. Preserve the target glasses' frame sh
 PRESERVATION AND REALISM:
 Keep the person's identity, facial structure, skin tone, expression, hairstyle, head position, clothing, background, crop, framing, and aspect ratio visually unchanged. Match the original lighting, focus, image grain, reflections, and color temperature. Do not copy the product image's background, stand, text, or packaging.`
 
+const V3_GLASSES_INSTRUCTIONS = `Edit Image 1, the original portrait. Return one photograph only, with the same dimensions, aspect ratio and framing. Use Image 2 solely as the eyewear reference.
+
+Keep the original photograph intact outside the eyewear, its occlusions and small contact shadows. Keep the eyes, gaze, facial landmarks, skin texture, expression, head position, hair, clothing and background fixed. Do not retouch, move or resize the face to fit the frame. If eyewear is already present, completely replace it, including old reflections and shadows. Reconstruct only newly exposed areas. Show exactly one pair of glasses.
+
+Reproduce the frame silhouette, lens proportions, rim thickness, bridge, nose pads, hinges, color and material from Image 2. Ignore product background, crop and magnification as size cues. Preserve intentionally oversized or narrow styling. Scale the frame uniformly before matching head rotation and perspective. Seat the bridge naturally on the nose with the eyes inside the lens openings. Align the hinges near the temples and run the arms toward the ears with natural hair occlusion. Do not stretch the rims or move the eyes.
+
+Match the portrait's lighting, focus and grain. Use soft contact shadows where the frame touches skin. For clear lenses keep the original eyes visible and unchanged, with only faint reflections consistent with the scene. Avoid invented window or screen glare and eye magnification. Preserve tinted, dark or mirrored lenses as shown in Image 2, including their opacity. Do not add captions or commentary.`
+
+// Providers and retries receive only the recorded instructions and version.
+// Only the complete V3 eyewear template is standalone. Keep the legacy
+// wrapper for custom text and the three unrelated product categories.
+function renderV3(instructions: string): string {
+  return instructions === V3_GLASSES_INSTRUCTIONS ? instructions : renderV1(instructions)
+}
+
 /**
  * Prompt versions are immutable release artifacts. Never edit an existing entry
  * after it has served production traffic; add a new version instead.
@@ -79,6 +94,18 @@ const TRY_ON_PROMPT_VERSIONS: Readonly<Record<string, TryOnPromptDefinition>> = 
       ACCESSORIES: TRY_ON_CONFIGS.ACCESSORIES.aiPrompt,
     }),
     render: renderV1,
+  }),
+  'tryon-v3': Object.freeze({
+    version: 'tryon-v3',
+    description: 'Opt-in glasses candidate for local edits, frame fidelity and lens clarity',
+    createdAt: '2026-12-24',
+    instructions: Object.freeze({
+      GLASSES: V3_GLASSES_INSTRUCTIONS,
+      OUTFIT: TRY_ON_CONFIGS.OUTFIT.aiPrompt,
+      SHOES: TRY_ON_CONFIGS.SHOES.aiPrompt,
+      ACCESSORIES: TRY_ON_CONFIGS.ACCESSORIES.aiPrompt,
+    }),
+    render: renderV3,
   }),
 })
 

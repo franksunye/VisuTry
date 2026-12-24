@@ -13,6 +13,7 @@ jest.mock('@/lib/consumer-media-staging', () => ({
 }))
 
 import { submitTryOnTask, getTryOnResult } from '@/lib/tryon-service'
+import { resolveTryOnPrompt } from '@/lib/try-on-prompt-registry'
 import { prisma } from '@/lib/prisma'
 import { submitAsyncTask, pollTaskResult } from '@/lib/grsai'
 import { submitKieTask, pollKieTask } from '@/lib/kie'
@@ -188,6 +189,35 @@ describe('TryOnService', () => {
           serviceType: 'kie', dispatchOutcome: 'ACCEPTED', externalTaskId: 'kie-external',
         }) }),
       }))
+    })
+
+    it('records the selected V3 prompt and dispatches it to Kie once', async () => {
+      const previous = process.env.TRY_ON_PROMPT_VERSION
+      process.env.TRY_ON_PROMPT_VERSION = 'tryon-v3'
+      process.env.AI_PROVIDER = 'kie'
+      process.env.KIE_API_KEY = 'synthetic-secret'
+      try {
+        const prompt = resolveTryOnPrompt('GLASSES', undefined, 'tryon-v3')
+        ;(prisma.tryOnTask.create as jest.Mock).mockResolvedValueOnce({
+          id: 'v3-kie', status: TaskStatus.PENDING, metadata: {},
+        })
+        ;(submitKieTask as jest.Mock).mockResolvedValueOnce('v3-external')
+        await submitTryOnTask(mockUser as any, mockFile, mockFile, 'GLASSES')
+        expect(prisma.tryOnTask.create).toHaveBeenCalledWith({
+          data: expect.objectContaining({ metadata: expect.objectContaining({
+            promptVersion: 'tryon-v3', promptSource: 'registry',
+            effectivePrompt: prompt.detailedInstructions, renderedPrompt: prompt.renderedPrompt,
+          }) }),
+        })
+        expect(submitKieTask).toHaveBeenCalledTimes(1)
+        expect(submitKieTask).toHaveBeenCalledWith(
+          expect.any(String), expect.any(String), prompt.detailedInstructions, 'tryon-v3', expect.any(Number),
+        )
+        expect(submitAsyncTask).not.toHaveBeenCalled()
+      } finally {
+        if (previous === undefined) delete process.env.TRY_ON_PROMPT_VERSION
+        else process.env.TRY_ON_PROMPT_VERSION = previous
+      }
     })
 
     it('routes async-only Consumer batches to Kie when selected', async () => {
@@ -1283,7 +1313,9 @@ describe('TryOnService', () => {
       expect(result.error).toBe('GrsAi task succeeded without a result image URL')
     })
 
-    it('should retry once when GrsAi fails with timeout', async () => {
+    it.each([undefined, 'tryon-v2', 'tryon-v3'])('pins GrsAi timeout retry to the recorded version (%s)', async (version) => {
+      const expectedVersion = version ?? 'tryon-v1'
+      const retryPrompt = version ? resolveTryOnPrompt('GLASSES', undefined, version).detailedInstructions : 'retry prompt'
       const mockTask = {
         id: 'task-3',
         userId: 'user-1',
@@ -1295,7 +1327,8 @@ describe('TryOnService', () => {
           serviceType: 'grsai',
           externalTaskId: 'grsai-task-id-1',
           retryCount: 0,
-          effectivePrompt: 'retry prompt',
+          effectivePrompt: retryPrompt,
+          promptVersion: version,
         },
       }
 
@@ -1318,8 +1351,8 @@ describe('TryOnService', () => {
       expect(submitAsyncTask).toHaveBeenCalledWith(
         'https://blob.public.blob.vercel-storage.com/user.jpg',
         'https://blob.public.blob.vercel-storage.com/item.jpg',
-        'retry prompt',
-        'tryon-v1',
+        retryPrompt,
+        expectedVersion,
         expect.objectContaining({
           taskId: 'task-3',
           origin: 'CONSUMER',
@@ -1335,7 +1368,7 @@ describe('TryOnService', () => {
             previousExternalTaskId: 'grsai-task-id-1',
             retryCount: 1,
             lastRetryReason: 'google gemini timeout...',
-            promptVersion: 'tryon-v1',
+            promptVersion: expectedVersion,
           }),
         }),
       })
