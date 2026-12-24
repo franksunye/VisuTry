@@ -80,7 +80,7 @@ export default {
             return fetch(fallbackRequest(source, env.VERCEL_ORIGIN))
           },
           waitUntil: (promise) => ctx.waitUntil(promise),
-        }, kind ? discoveryPolicy(kind, env.CF_VERSION_METADATA) : storeCampaignOffloadPath ? {
+        }, kind ? discoveryPolicy(kind, env.CF_VERSION_METADATA, pathname) : storeCampaignOffloadPath ? {
           isEligible: isStoreCampaignPublicHtmlEligible,
           cacheKey: storeCampaignPublicHtmlCacheKey,
           cacheTag: storeCampaignPublicHtmlCacheTag,

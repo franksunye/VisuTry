@@ -17,12 +17,20 @@ The verified main release purges the original seven exact URLs and then the
 guide, style and sunglasses details in nine locales, blog hubs, the selected
 localized articles outside the seven original URLs, English face shape and
 hairstyle details, the sitemap index, and the core and blog XML documents.
-Anonymous full GET/HEAD requests can use the one-hour HTML cache. The three
-static XML documents get six hours of internal storage after the first
+Anonymous full GET/HEAD requests retain the one-hour downstream policy.
+Only allowlisted glasses-guide details and the three static XML documents get six hours of internal storage after the first
 hour of a Worker release. The initial and stable keys are separate and
 versioned. Without version metadata, the limit remains one hour. Requests with cookies, authorization, query parameters,
 conditional reads, ranges and Flight signals go to Vercel. The dynamic
 sitemap, original images and Next client graph keep their existing owners.
+
+For the guide pilot, compare production ISR units and bytes for
+`/[locale]/glasses-guide/[slug]` against incoming guide requests, both
+absolute and per thousand, paired by weekday and hour. Exclude the initial
+hour. Track unmodified style routes as a control and reconcile daily network
+totals separately. Revert the guide change and purge the discovery tag on
+stale assets, parity or isolation failures. Do not extend to other HTML
+until the production figures confirm a reduction.
 
 Run the release workflow with the verified production deployment ID and
 current main SHA. Check the route diff and both purge results. Warm probes

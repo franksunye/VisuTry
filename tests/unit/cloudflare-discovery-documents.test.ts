@@ -86,6 +86,49 @@ describe('public discovery delivery', () => {
     expect(discoveryPolicy('html', stable).cacheKey(req(guide)).url).toBe(site + guide)
   })
 
+  it('isolates canonical guide HTML by release without changing other HTML or downstream caching', async () => {
+    const stable = { id: 'A', timestamp: '2020-01-01T00:00:00Z' }
+    const policy = discoveryPolicy('html', stable, guide)
+    const request = req(guide)
+    const key = policy.cacheKey(request).url
+    expect(policy.storageTtlSeconds).toBe(21600)
+    expect(key).toBe(site + guide + '?worker=A-stable')
+    for (const version of [undefined, { ...stable, id: '' }, { ...stable, timestamp: 'invalid' },
+      { ...stable, timestamp: new Date().toISOString() }]) {
+      const early = discoveryPolicy('html', version, guide)
+      expect(early.storageTtlSeconds).toBe(3600)
+      expect(early.cacheKey(request).url).not.toBe(key)
+    }
+    for (const path of [...editorial, '/en/style/oval-face', '/en/glasses-guide/unknown']) {
+      const other = discoveryPolicy('html', stable, path)
+      expect(other.storageTtlSeconds).toBe(3600)
+      expect(other.cacheKey(req(path)).url).toBe(site + path)
+    }
+    const entries = new Map<string, Response>()
+    const html = '<link rel="canonical" href="' + site + guide + '"><script type="application/ld+json">{}</script>'
+    const fetchOrigin = jest.fn(async () => new Response(html, { headers: { 'content-type': 'text/html' } }))
+    const cache = {
+      match: async (k: Request) => entries.get(k.url)?.clone(),
+      put: async (k: Request, value: Response) => { entries.set(k.url, value) },
+    }
+    const runtime = { cache, fetchOrigin }
+    expect((await handlePublicHtmlOffload(request, runtime, policy)).status).toBe('MISS')
+    expect(entries.get(key)?.headers.get('cache-control')).toContain('s-maxage=21600')
+    expect(entries.get(key)?.headers.get('cache-tag')).toBe(DISCOVERY_TAG)
+    const hit = await handlePublicHtmlOffload(request, runtime, policy)
+    expect(hit.status).toBe('HIT')
+    expect(hit.response.headers.get('cache-control')).toContain('s-maxage=3600')
+    expect(await hit.response.text()).toBe(html)
+    expect(fetchOrigin).toHaveBeenCalledTimes(1)
+    const next = discoveryPolicy('html', { ...stable, id: 'B' }, guide)
+    expect((await handlePublicHtmlOffload(request, runtime, next)).status).toBe('MISS')
+    for (const bypass of [req(guide, { cookie: 'session=test' }), req(guide + '?utm_source=test'),
+      req(guide, { rsc: '1' }), req(guide, { 'next-router-prefetch': '1' })]) {
+      expect((await handlePublicHtmlOffload(bypass, runtime, policy)).status).toBe('BYPASS')
+    }
+    expect(entries.size).toBe(2)
+  })
+
   it('never stores errors, redirects, private responses, Flight or HTML challenges on XML paths', () => {
     for (const kind of ['html', 'xml'] as const) {
       const usable = discoveryPolicy(kind).isCacheable!
