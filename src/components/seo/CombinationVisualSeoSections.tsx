@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import { VisualSeoAsset as VisualSeoAssetView } from '@/components/seo/VisualSeoAsset'
 import { getCombinationVisualSeoAssets } from '@/config/combination-visual-seo-assets'
 import type { CombinationSearchPage } from '@/config/search-combination-pages'

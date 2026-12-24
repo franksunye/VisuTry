@@ -22,6 +22,38 @@ it('builds responsive WebP variants for the exact Next guide URLs and selects th
     const xml = readFileSync(join(dir, '__discovery/sitemaps/core.xml'), 'utf8')
     const index: PublicMediaIndex = JSON.parse(readFileSync(join(dir, 'index.json'), 'utf8'))
     expect(Object.keys(index).length).toBeGreaterThanOrEqual(30)
+    // Jest normally replaces every PNG with the same stub. Supply the actual
+    // generated source keys while rendering the real Hero and section tree.
+    const paths = Object.keys(index).filter(key => /VSEO-05[5-8]__/.test(key)).sort()
+    expect(paths).toHaveLength(4)
+    const previous = process.env.NEXT_PUBLIC_MEDIA_INDEX
+    try {
+      process.env.NEXT_PUBLIC_MEDIA_INDEX = JSON.stringify(index)
+      jest.isolateModules(() => {
+        const { createElement } = require('react')
+        const { renderToStaticMarkup } = require('react-dom/server')
+        jest.doMock('@/config/combination-visual-seo-assets', () => ({
+          getCombinationVisualSeoAssets: () => paths.map((src, i) => ({
+            id: 'VSEO-' + (55 + i), alt: 'image-' + i, heading: 'Guide', body: 'Details',
+            role: i === 0 ? 'hero' : 'why', priority: i === 0, publicPath: src, width: 1448, height: 1086,
+          })),
+        }))
+        const { CombinationVisualSeoHero, CombinationVisualSeoSections } =
+          require('../../src/components/seo/CombinationVisualSeoSections')
+        const props = { locale: 'en', page: { title: 'Guide', slug: 'best-rectangle-glasses-for-round-face' } }
+        const render = (locale: string) => [CombinationVisualSeoHero, CombinationVisualSeoSections]
+          .map(component => renderToStaticMarkup(createElement(component, { ...props, locale }))).join('')
+        const html = render('en')
+        expect(html.match(/<img /g)).toHaveLength(4)
+        expect(html).not.toContain('/_next/image')
+        for (const src of paths) expect(html).toContain('/public-media/' + index[src].id + '-')
+        expect(render('fr')).toBe('')
+      })
+    } finally {
+      jest.dontMock('@/config/combination-visual-seo-assets')
+      if (previous === undefined) delete process.env.NEXT_PUBLIC_MEDIA_INDEX
+      else process.env.NEXT_PUBLIC_MEDIA_INDEX = previous
+    }
     let count = 0
     for (const [src, entry] of Object.entries(index)) {
       expect(src).toMatch(/^\/_next\/static\/media\/VSEO-.+\.png$/)
