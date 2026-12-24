@@ -15,6 +15,7 @@
     "mediapipe:assets:serve": "node scripts/serve-mediapipe-assets.mjs",
     "mail": "tsx scripts/mail.ts",
     "refund:payment": "tsx scripts/refund-payment.ts",
+    "postbuild": "tsx scripts/public-blog-snapshots.ts",
     "prebuild": "node scripts/build-public-media.mjs",
     "build": "prisma generate && bash scripts/migrate-deploy.sh && next build",
     "build:production": "npm run build",

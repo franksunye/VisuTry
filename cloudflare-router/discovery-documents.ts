@@ -83,8 +83,10 @@ export function discoveryPolicy(
   // initial fills in the stable namespace. Only generated guides join XML.
   const guide = kind === 'html' && pathname && pathname.split('/')[2] === 'glasses-guide' &&
     discoveryKind(pathname, DISCOVERY_LOCALES) === 'html'
-  const release = (kind === 'xml' || guide) && version?.id ? version : undefined
-  const settled = release && Date.now() - Date.parse(release.timestamp) >= 3600_000
+  const blog = kind === 'html' && pathname && editorial.has(pathname) &&
+    /\/blog(?:\/eyewear-trends-2026-glasses-sunglasses)?$/.test(pathname)
+  const release = (kind === 'xml' || guide || blog) && version?.id ? version : undefined
+  const settled = release && Date.now() - Date.parse(release.timestamp) >= (blog ? 300_000 : 3600_000)
   return {
     isEligible: request => canShareDocument(request, kind),
     cacheKey: request => {
@@ -96,7 +98,7 @@ export function discoveryPolicy(
     },
     cacheTag: () => DISCOVERY_TAG,
     ttlSeconds: 3600,
-    storageTtlSeconds: settled ? 21600 : 3600,
+    storageTtlSeconds: settled && !blog ? 21600 : 3600,
     isCacheable: response => safeResponse(response, kind),
   }
 }

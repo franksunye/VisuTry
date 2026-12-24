@@ -10,6 +10,23 @@ VisuTry keeps the hosting boundary explicit:
 - Cloudflare does not independently render, build, or produce a second Next.js frontend or client artifact graph.
 - Cloudflare may deliver final anonymous HTML produced by Vercel for the separately reviewed Consumer and bounded EN Store/Campaign contracts. This does not transfer Next.js producer ownership to Cloudflare.
 
+## Blog snapshot delivery
+
+The Vercel production postbuild stages only the nine blog hubs and nine
+2026 trends pages from the Next prerender manifest when revalidation is
+disabled. The noindex JSON objects under `/__blog-snapshots/` contain the
+unmodified public HTML. On eligible cache misses the production Worker checks
+the build revision in its Static Assets binding against the object from its
+configured Vercel origin. Any mismatch or absent object uses the original
+canonical producer. A Worker release changes the cache key and drops early
+fills after five minutes. The one-hour document limit and discovery tag remain.
+
+Check both blog source markers in the post-alias smoke log. A cache HIT alone
+cannot establish that a static object filled it. Verify canonical and alternate
+links, structured data, robots, asset loads, navigation and Flight. Roll back
+the Worker lookup on any mismatch. Compare ISR read units and bytes against
+static-file delivery and total transfer, including Vercel FDT.
+
 ## Static XML delivery
 
 The production traffic build stages the sitemap index, core and blog XML

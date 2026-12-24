@@ -260,6 +260,10 @@ async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
   assertCloudflarePublicHtmlOwnership(response.headers, `HTML ${path}`);
 
   if (discovery) assertSharedCache(response, path);
+  if (discovery && path.includes('/blog')) {
+    console.log('Blog source ' + path + ': ' + (response.headers.get('x-visutry-html-source') || 'origin'));
+    if (/noindex/i.test(response.headers.get('x-robots-tag') || '')) throw new Error('Blog noindex header');
+  }
   const body = await response.text();
   if (path === '/en/blog') {
     const links = body.match(/<link\b[^>]*>/gi) || [];

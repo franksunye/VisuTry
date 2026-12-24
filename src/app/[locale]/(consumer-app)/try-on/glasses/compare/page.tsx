@@ -103,7 +103,7 @@ async function PublicFrameCompareLanding({ locale }: { locale: string }) {
           </p>
           <p className="mt-2 text-sm text-blue-900">
             {t('shortlistPrefix')}{' '}
-            <Link href={`/${locale}/face-shape-detector`} className="font-bold text-blue-700 hover:text-blue-950">
+            <Link href={`/${locale}/face-shape-detector`} prefetch={false} className="font-bold text-blue-700 hover:text-blue-950">
               {t('shortlistLink')}
             </Link>
           </p>
@@ -111,6 +111,7 @@ async function PublicFrameCompareLanding({ locale }: { locale: string }) {
         <div className="mt-4 flex flex-col gap-3 sm:mt-0 sm:flex-row">
           <Link
             href={signInHref}
+            prefetch={false}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
           >
             <Sparkles className="h-4 w-4" />
@@ -118,6 +119,7 @@ async function PublicFrameCompareLanding({ locale }: { locale: string }) {
           </Link>
           <Link
             href={`/${locale}/pricing`}
+            prefetch={false}
             className="inline-flex items-center justify-center rounded-lg border border-blue-200 bg-white px-5 py-3 text-sm font-bold text-blue-700 hover:border-blue-300"
           >
             {t('viewPricing')}
@@ -139,6 +141,7 @@ async function PublicFrameCompareLanding({ locale }: { locale: string }) {
         </div>
         <Link
           href={`/${locale}/store`}
+          prefetch={false}
           className="mt-4 inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-3 text-sm font-bold text-gray-700 hover:border-blue-300 hover:text-blue-700 sm:mt-0"
         >
           {t('sellingFramesCta')}

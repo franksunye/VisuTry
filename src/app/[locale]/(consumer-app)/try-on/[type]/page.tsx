@@ -279,10 +279,11 @@ async function PublicTryOnLanding({
             ))}
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <TryOnStartLink locale={locale} type={type} label={t('startButton')} />
+            <TryOnStartLink locale={locale} type={type} label={t('startButton')} prefetch={false} />
             {isGlasses && (
               <GrowthFunnelLink
                 href={`/${locale}/try-on/glasses/compare`}
+                prefetch={false}
                 sourcePage={`/try-on/${type}`}
                 destination="frame-compare"
                 ctaLocation="try-on-landing"
@@ -296,6 +297,7 @@ async function PublicTryOnLanding({
             )}
             <Link
               href={`/${locale}/pricing`}
+              prefetch={false}
               className="inline-flex items-center justify-center rounded-lg border border-gray-300 px-5 py-3 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50"
             >
               {t('pricingButton')}
@@ -321,7 +323,7 @@ async function PublicTryOnLanding({
           </div>
           <p className="mt-4 rounded-lg bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-900">
             {t('shortlistNotePrefix')}{' '}
-            <Link href={`/${locale}/face-shape-detector`} className="font-semibold text-blue-700 hover:text-blue-900">
+            <Link href={`/${locale}/face-shape-detector`} prefetch={false} className="font-semibold text-blue-700 hover:text-blue-900">
               {t('shortlistNoteLink')}
             </Link>
             {' '}{t('shortlistNoteSuffix')}
@@ -341,6 +343,7 @@ async function PublicTryOnLanding({
           </div>
           <Link
             href={`/${locale}/blog/prescription-glasses-virtual-tryon-guide`}
+            prefetch={false}
             className="text-sm font-semibold text-blue-600 hover:text-blue-800"
           >
             {t('guideLink')}
