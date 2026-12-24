@@ -10,6 +10,24 @@ VisuTry keeps the hosting boundary explicit:
 - Cloudflare does not independently render, build, or produce a second Next.js frontend or client artifact graph.
 - Cloudflare may deliver final anonymous HTML produced by Vercel for the separately reviewed Consumer and bounded EN Store/Campaign contracts. This does not transfer Next.js producer ownership to Cloudflare.
 
+## Static XML delivery
+
+The production traffic build stages the sitemap index, core and blog XML
+under `__discovery` in the Static Assets binding. It invokes the same three
+force-static Next GET handlers in an isolated process. Next's image loader
+resolves the guide image URLs. No client images or Next bundles are copied
+by that step. Dynamic entries remain on the original dynamic endpoint.
+A change to static sitemap inputs must ship in the Worker build as well.
+
+A clean anonymous XML response has `x-visutry-edge-cache: STATIC`.
+The versioned six-hour XML cache described below is the fallback for a
+missing asset, invalid XML envelope or binding failure. Private, conditional,
+query and Flight requests retain their previous bypass. Never treat a
+fallback HIT as proof the new assets are active. Check the three source
+markers in the post-deploy smoke log and compare per-route ISR units and
+bytes against matched production windows. Revert the asset lookup on parity
+or freshness failure. A tag purge alone cannot change a deployed static file.
+
 ## Discovery delivery release
 
 The verified main release purges the original seven exact URLs and then the

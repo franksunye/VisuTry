@@ -1,3 +1,4 @@
+import { readStaticSitemap } from './static-sitemaps'
 import { discoveryKind, discoveryPolicy } from './discovery-documents'
 import { B4_LOCALES } from './b4-production-public-slice'
 import { handleApprovedEdgeApi, isApprovedEdgeApi } from './approved-edge-api'
@@ -71,6 +72,17 @@ export default {
 
     if (productionPublicHtmlOffload && decision.backend === 'cloudflare') {
       try {
+        if (kind === 'xml') {
+          const asset = await readStaticSitemap(request, env.ASSETS)
+          if (asset) {
+            const latencyMs = Date.now() - startedAt
+            console.log(JSON.stringify({
+              ...routerLogFields(request, decision, asset.status, latencyMs),
+              surface: 'xml', edgeCache: 'STATIC', origin: 'assets',
+            }))
+            return withB4RouterHeaders(asset, decision, latencyMs)
+          }
+        }
         const result = await handlePublicHtmlOffload(request, {
           fetchOrigin: (originRequest) => {
             // A shared fill must not forward arbitrary client-provided routing headers.

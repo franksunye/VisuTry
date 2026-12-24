@@ -14,6 +14,7 @@
  */
 
 import { buildPublicMedia } from './build-public-media.mjs'
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -31,6 +32,7 @@ fs.rmSync(outputRoot, { recursive: true, force: true })
 fs.mkdirSync(output, { recursive: true })
 fs.cpSync(source, output, { recursive: true, filter: file => file !== path.join(source, 'public-media') })
 await buildPublicMedia(source, output)
+execFileSync(process.execPath, ['scripts/stage-static-sitemaps.cjs', output], { stdio: 'inherit' })
 
 const fileCount = countFiles(output)
 console.log(`Prepared Cloudflare traffic-layer assets at ${path.relative(root, output)} (${fileCount} files).`)

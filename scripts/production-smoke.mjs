@@ -323,7 +323,12 @@ async function checkMap(path) {
     if (response.headers.get('x-visutry-router-cache') !== 'static-sitemap') {
       throw new Error(`Static sitemap ownership mismatch for ${path}`);
     }
-    assertSharedCache(response, path);
+    if (response.headers.get('x-visutry-edge-cache') === 'STATIC') {
+      if (response.headers.has('set-cookie')) throw new Error('Unexpected sitemap cookie');
+      console.log('Static asset delivery ' + path);
+    } else {
+      assertSharedCache(response, path);
+    }
   }
   const body = await response.text();
   if (path === '/sitemap.xml') {
