@@ -77,18 +77,21 @@ function safeResponse(response: Response, kind: 'html' | 'xml'): boolean {
 
 export function discoveryPolicy(
   kind: 'html' | 'xml', version?: { id: string; timestamp: string },
+  pathname?: string,
 ): PublicHtmlOffloadPolicy {
-  // The Worker can arrive before the corresponding Vercel deployment. Discard
-  // fills from that first hour before extending the internal static XML TTL.
-  const xmlVersion = kind === 'xml' && version?.id ? version : undefined
-  const settled = xmlVersion && Date.now() - Date.parse(xmlVersion.timestamp) >= 3600_000
+  // A Worker can precede the matching Next deployment. Never reuse the
+  // initial fills in the stable namespace. Only generated guides join XML.
+  const guide = kind === 'html' && pathname && pathname.split('/')[2] === 'glasses-guide' &&
+    discoveryKind(pathname, DISCOVERY_LOCALES) === 'html'
+  const release = (kind === 'xml' || guide) && version?.id ? version : undefined
+  const settled = release && Date.now() - Date.parse(release.timestamp) >= 3600_000
   return {
     isEligible: request => canShareDocument(request, kind),
     cacheKey: request => {
       const key = publicHtmlOffloadCacheKey(request)
-      if (!xmlVersion) return key
+      if (!release) return key
       const url = new URL(key.url)
-      url.searchParams.set('worker', xmlVersion.id + (settled ? '-stable' : '-initial'))
+      url.searchParams.set('worker', release.id + (settled ? '-stable' : '-initial'))
       return new Request(url)
     },
     cacheTag: () => DISCOVERY_TAG,
