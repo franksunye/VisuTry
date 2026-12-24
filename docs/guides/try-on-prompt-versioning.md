@@ -2,7 +2,7 @@
 
 Try-on prompts are immutable release artifacts registered in
 `src/lib/try-on-prompt-registry.ts`. The selected version controls both the
-type-specific instructions and the wrapper sent to Gemini or GrsAi.
+type-specific instructions and the wrapper sent to Kie, Gemini or GrsAi.
 
 ## Inspect the active version
 
@@ -10,6 +10,8 @@ type-specific instructions and the wrapper sent to Gemini or GrsAi.
 npm run prompt:versions
 ```
 
+This command reports the current process only. For a deployed task check its
+`promptVersion` and `promptSource` metadata without exporting photos or prompt text.
 The default is `tryon-v1`. Production can select a different registered version
 with the server-side environment variable:
 
@@ -25,6 +27,30 @@ Registered versions:
 - `tryon-v2`: inactive eyewear-replacement candidate. Its presence in the
   registry does not activate it; activation still requires explicitly setting
   `TRY_ON_PROMPT_VERSION=tryon-v2`.
+- `tryon-v3` is an inactive candidate. Only the exact V3 glasses template
+  renders as a standalone image edit. Other instructions retain the V1 wrapper.
+  The environment selector is global. It does not support percentage rollout.
+
+## Evaluate V3 with a small paired sample
+
+Keep registration separate from activation. Run the registry, Kie and
+tryon-service tests with simulated external dependencies. Verify V1 and V2
+fingerprints, dispatch count, request shape, persisted version and retry behavior.
+Complete isolated acceptance before release. Do not enable Vercel Preview.
+
+For a separately authorized offline visual review, use six synthetic or licensed
+fixtures with the same provider, model, input order and settings in both arms.
+Compare the active baseline with V3 once per case (12 outputs). Never replay
+customer tasks. Include a large acetate frame, slim rectangular frame, browline,
+tinted lenses, an angled head and replacement of existing glasses. Freeze the
+inputs and randomize left/right labels before review.
+
+Reject a new face or gaze change, missing or duplicated frame, lost tint,
+obscured eyes behind clear lenses, or a changed crop. Check frame proportions,
+bridge placement, reflections and the original style on each pair. Require
+improvement in the target defects without a clear regression on controls.
+Repeat ambiguous pairs only. This screens obvious regressions and cannot
+estimate population-wide quality. Hold activation if evidence is inconclusive.
 
 ## Create an upgrade
 
@@ -44,7 +70,8 @@ Set the production environment variable to the previous version and redeploy:
 TRY_ON_PROMPT_VERSION=tryon-v1
 ```
 
-No code revert or database migration is required. Every new task records:
+Keep the release containing V3 deployed while V3 tasks can retry. A rollback of
+the selector affects new tasks only. No database migration is required. Every new task records:
 
 - `promptVersion`
 - `promptSource` (`registry` or `override`)
