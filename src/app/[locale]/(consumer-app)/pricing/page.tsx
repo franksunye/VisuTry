@@ -85,6 +85,7 @@ export default async function PricingPage({ params }: { params: { locale: string
 
       <Link
         href={`/${params.locale}/face-shape-detector`}
+        prefetch={false}
         className="mb-5 flex gap-3 rounded-lg border border-green-200 bg-green-50 p-4 transition hover:border-green-300 md:mb-8 md:flex-row md:items-center md:justify-between md:p-5"
       >
         <span className="flex items-start gap-3">
@@ -196,15 +197,15 @@ export default async function PricingPage({ params }: { params: { locale: string
         <p className="flex flex-col items-center justify-center gap-2 text-sm text-gray-700 sm:flex-row">
           <CheckCircle2 className="h-4 w-4 text-green-600" />
           <span className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-            <Link href={`/${params.locale}/terms`} className="font-medium text-blue-600 hover:underline">
+            <Link href={`/${params.locale}/terms`} prefetch={false} className="font-medium text-blue-600 hover:underline">
               {t('legal.terms')}
             </Link>
             <span aria-hidden="true">·</span>
-            <Link href={`/${params.locale}/privacy`} className="font-medium text-blue-600 hover:underline">
+            <Link href={`/${params.locale}/privacy`} prefetch={false} className="font-medium text-blue-600 hover:underline">
               {t('legal.privacy')}
             </Link>
             <span aria-hidden="true">·</span>
-            <Link href={`/${params.locale}/refund`} className="font-medium text-blue-600 hover:underline">
+            <Link href={`/${params.locale}/refund`} prefetch={false} className="font-medium text-blue-600 hover:underline">
               {t('legal.refund')}
             </Link>
           </span>
