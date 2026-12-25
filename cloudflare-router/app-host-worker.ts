@@ -1,3 +1,5 @@
+import { stageUpload } from './private-upload'
+import { stagePath } from '../src/lib/private-upload-policy'
 import { privateMedia, type PrivateMediaEnv } from './private-media'
 import { rejectNonApplicationPath } from './origin-guard'
 import { discoverySnapshot } from './blog-snapshots'
@@ -46,6 +48,7 @@ interface RouterExecutionContext {
 
 export default {
   async fetch(request: Request, env: Env, ctx: RouterExecutionContext): Promise<Response> {
+    if (new URL(request.url).pathname === stagePath) return stageUpload(request, env)
     if (new URL(request.url).pathname.startsWith('/api/private-try-on/')) {
       const media = await privateMedia(request, env)
       if (media) return media

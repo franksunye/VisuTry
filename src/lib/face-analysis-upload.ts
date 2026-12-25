@@ -1,4 +1,4 @@
-import { TRY_ON_MEDIA_MAX_BYTES } from '@/lib/tryon-media'
+import { TRY_ON_MEDIA_MAX_BYTES } from './tryon-media'
 
 /**
  * Normalize the multipart Content-Type before storing or sending the upload to AI.

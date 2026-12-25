@@ -61,3 +61,55 @@ test('@revenue-critical private try-on image streams from local R2, reauthorizes
     rmSync(root, { force: true, recursive: true })
   }
 })
+
+import { stageUpload } from '../../cloudflare-router/private-upload'
+import { stagePath } from '../../src/lib/private-upload-policy'
+
+test('@revenue-critical canary uploads original PNG to ephemeral R2 only once and returns an opaque receipt', async ({ page }) => {
+  const root = mkdtempSync(join(tmpdir(), 'stage-fixture-'))
+  const configPath = join(root, 'wrangler.json')
+  writeFileSync(configPath, JSON.stringify({ name: 'offline-stage-test', compatibility_date: '2025-01-01',
+    r2_buckets: [{ binding: 'MEDIA', bucket_name: 'local-test-only' }] }))
+  const proxy = await getPlatformProxy({ configPath, persist: false })
+  try {
+    const id = '0139a164-d833-4db8-b9cf-3bf176420811'
+    const receipt = 'synthetic-opaque-receipt'.repeat(3)
+    const pixels = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
+    const local = 'http://127.0.0.1:3001'
+    await page.route('**/*', async route => {
+      const url = new URL(route.request().url())
+      if (url.origin !== local) return route.abort()
+      if (url.pathname === '/fixture') return route.fulfill({ contentType: 'text/html', body: '<p>fixture</p>' })
+      if (url.pathname !== stagePath) return route.abort()
+      const body = route.request().postDataBuffer()!
+      const input = new Request('https://www.visutry.com' + stagePath, {
+        method: 'POST', body: new Uint8Array(body),
+        headers: { origin: 'https://www.visutry.com', cookie: 'fixture=true', 'sec-fetch-site': 'same-origin',
+          'content-length': String(body.length), 'content-type': route.request().headers()['content-type'] },
+      })
+      const res = await stageUpload(input, { ROUTER_ENV: 'production', VERCEL_ORIGIN: 'https://visutry.vercel.app',
+        TRYON_MEDIA: proxy.env.MEDIA as never }, async () => Response.json({
+          ids: [id], receipt, until: Date.now() + 60000,
+        }, { headers: { 'cache-control': 'private, no-store' } }))
+      return route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers.entries()), body: await res.text() })
+    })
+    await page.goto(local + '/fixture')
+    const send = () => page.evaluate(async ({ path, pixels }) => {
+      const form = new FormData()
+      form.set('userImage', new File([Uint8Array.from(atob(pixels), c => c.charCodeAt(0))], 'photo', { type: 'image/png' }))
+      form.set('purpose', 'face')
+      form.set('clientSubmissionId', 'submission')
+      form.set('expectedUserId', 'fixture')
+      const result = await fetch(path, { method: 'POST', body: form })
+      return [result.status, await result.text()]
+    }, { path: stagePath, pixels })
+    expect(await send()).toEqual([200, JSON.stringify({ receipt })])
+    expect(await send()).toEqual([403, ''])
+    const bucket = proxy.env.MEDIA as { get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> }> }
+    const obj = await bucket.get('face-analysis/' + id)
+    expect(Buffer.from(await obj.arrayBuffer()).toString('base64')).toBe(pixels)
+  } finally {
+    await proxy.dispose()
+    rmSync(root, { force: true, recursive: true })
+  }
+})

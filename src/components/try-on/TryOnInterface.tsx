@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { stageIfEnabled } from '@/lib/private-upload-client'
 import { useSession } from "next-auth/react"
 import { useParams, useSearchParams } from "next/navigation"
 import { ImageUpload } from "@/components/upload/ImageUpload"
@@ -389,10 +390,10 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
       formData.append("type", type)
       formData.append("clientSubmissionId", clientSubmissionId)
 
-      // Use new submit endpoint
+      const submitForm = await stageIfEnabled(formData, 'try-on', session?.user?.id)
       const response = await fetch("/api/try-on/submit", {
         method: "POST",
-        body: formData,
+        body: submitForm,
       })
 
       const data = await response.json()

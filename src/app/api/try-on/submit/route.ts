@@ -29,12 +29,26 @@ async function postHandler(request: NextRequest) {
     // 3. Parse Request Data
     const formData = await request.formData()
     observeUploadSizes(request, formData)
-    const userImageFile = formData.get("userImage") as File
-    const itemImageFile = formData.get("itemImage") as File || formData.get("glassesImage") as File
+    let userImageFile = formData.get("userImage") as File
+    let itemImageFile = formData.get("itemImage") as File || formData.get("glassesImage") as File
     const tryOnTypeParam = formData.get("type") as string || "GLASSES"
     const prompt = formData.get("prompt") as string || undefined
     const clientSubmissionId = formData.get("clientSubmissionId") as string || undefined
 
+    let stagedSources: string[] | undefined
+    if (formData.get('expectedUserId') != null && formData.get('expectedUserId') !== userId) {
+      return NextResponse.json({ success: false, code: 'SUBMISSION_OWNER_CHANGED' }, { status: 409 })
+    }
+    if (formData.get('privateUploadReceipt') != null) {
+      const { redeemUpload } = await import('@/lib/private-upload-server')
+      const staged = typeof clientSubmissionId === 'string'
+        ? await redeemUpload(formData, userId, clientSubmissionId, 'try-on').catch(() => null) : null
+      if (!staged) return NextResponse.json({ success: false, code: 'INVALID_STAGED_MEDIA' },
+        { status: 409, headers: { 'Cache-Control': 'private, no-store' } })
+      userImageFile = staged.files[0]
+      itemImageFile = staged.files[1]
+      stagedSources = staged.refs
+    }
     // Validate inputs
     if (!userImageFile || !itemImageFile) {
       return NextResponse.json(
@@ -140,7 +154,7 @@ async function postHandler(request: NextRequest) {
       itemImageFile,
       tryOnType,
       prompt,
-      { clientSubmissionId }
+      { clientSubmissionId, ...(stagedSources ? { stagedSources } : {}) }
     )
 
     // 5. Handle Synchronous Completion (e.g. Gemini Premium)

@@ -64,6 +64,7 @@ interface FileInspection {
 type TryOnInputDiagnostics = Prisma.InputJsonObject
 type TryOnUploadDiagnostics = Prisma.InputJsonObject
 interface TryOnSubmissionOptions {
+  stagedSources?: string[]
   clientSubmissionId?: string
   enforceIdempotency?: boolean
   metadata?: Record<string, unknown>
@@ -282,7 +283,9 @@ export async function submitTryOnTask(
   const useR2 = consumerMediaWriteProvider(user.id) === 'r2'
   const sourceBlobOptions = useR2 ? null : requirePrivateConsumerBlob(getTryOnSourceBlobOptions())
   const resultStorage = sourceBlobOptions?.access ?? 'r2'
-  const sourceRefs = useR2 ? [r2Reference(`tryon/user/${randomUUID()}`), r2Reference(`tryon/item/${randomUUID()}`)] : []
+  if (options?.stagedSources && (!useR2 || options.stagedSources.length !== 2)) throw new Error('Invalid staging state')
+  const sourceRefs = options?.stagedSources ?? (useR2
+    ? [r2Reference(`tryon/user/${randomUUID()}`), r2Reference(`tryon/item/${randomUUID()}`)] : [])
   let userBlob: { url: string }, itemBlob: { url: string }
   try {
     if (sourceBlobOptions) {
@@ -292,11 +295,13 @@ export async function submitTryOnTask(
       ])
     } else {
       const [userRef, itemRef] = sourceRefs
-      await trackConsumerMedia(sourceRefs)
-      await Promise.all([
-        writeR2Media(userRef, userImageFile, 'user'),
-        writeR2Media(itemRef, itemImageFile, 'item'),
-      ])
+      if (!options?.stagedSources) {
+        await trackConsumerMedia(sourceRefs)
+        await Promise.all([
+          writeR2Media(userRef, userImageFile, 'user'),
+          writeR2Media(itemRef, itemImageFile, 'item'),
+        ])
+      }
       userBlob = { url: userRef }
       itemBlob = { url: itemRef }
     }
