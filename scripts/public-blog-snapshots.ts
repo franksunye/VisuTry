@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { packDiscovery } from './discovery-transfer'
 import { snapshotPaths } from '../cloudflare-router/discovery-documents'
 import { validSnapshotHtml } from '../cloudflare-router/blog-snapshots'
 
@@ -10,7 +11,9 @@ export function stageDiscoverySnapshots(root: string, revision: string) {
   const dist = join(root, '.next')
   const { routes } = JSON.parse(readFileSync(join(dist, 'prerender-manifest.json'), 'utf8'))
   const staged: Record<string, number> = {}
-  let count = 0
+  const exported: string[] = []
+  const directory = join(root, 'public/__blog-snapshots')
+  rmSync(join(directory, 'discovery-v1.json'), { force: true })
   for (const path of snapshotPaths) {
     const file = join(dist, 'server/app', path + '.html')
     if (routes[path]?.initialRevalidateSeconds !== false || !existsSync(file)) continue
@@ -27,10 +30,11 @@ export function stageDiscoverySnapshots(root: string, revision: string) {
     writeFileSync(dest, JSON.stringify({ path, revision, html }))
     const family = path.split('/')[2]
     staged[family] = (staged[family] || 0) + 1
-    count++
+    exported.push(path)
   }
   console.log('Validated static HTML by family', staged)
-  return count
+  if (exported.length) packDiscovery(directory, revision, exported)
+  return exported.length
 }
 
 if (require.main === module && process.env.VERCEL_ENV === 'production') {

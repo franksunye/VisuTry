@@ -12,13 +12,34 @@ VisuTry keeps the hosting boundary explicit:
 
 ## Discovery snapshot delivery
 
-The Vercel postbuild considers a finite set of 571 canonical URLs. They cover the
+The Vercel postbuild considers a finite set of 573 canonical URLs. They cover the
 localized blog hubs, selected articles, guide, style and sunglasses detail pages,
 English face shape and hairstyle details, and selected localized tool landing pages. The count is a ceiling. Stage
 only non-revalidating Next HTML with safe metadata, correct canonical URL,
 language, alternates, structured data and client assets. Keep the existing
 noindex JSON namespace and fail back to Next for any missing or invalid object.
+During the main Workers Build, wait up to five minutes for the corresponding
+public Next manifest. The producer exports only the validated documents as
+compressed batches of 16. Verify revision, membership, ordering, checksums,
+canonical and SEO metadata and recheck the live manifest before moving the
+complete set into the Static Assets directory. The original seven URL routes
+include the English detector and advisor article. These two now join the
+versioned document set without duplicating a route. No client bundles or
+RSC responses enter the release. A clean cold document loads first from
+the Worker asset binding, then the same-revision static Next object and
+finally the original page on failure. No request data enters the lookup.
 The Worker compares the producer revision with its asset binding before use.
+
+Check the active Worker commit and production alias together. Rerun the
+read-only production smoke after both deploy. Require cloudflare-assets and
+the deployed revision on discovery samples to claim direct delivery. A
+fallback to vercel-static can preserve functionality but is not acceptance.
+Include the one-time transfer in project network measurements. Monitor
+ISR units, FOT and public request volume independently for two full days.
+For producer changes always build the Worker against that deployment.
+Rollback both artifacts to the same revision. Purging alone cannot remove
+a bundled document. Retain the prior working pair until checks pass.
+
 Versioned keys separate early and stable fills. Guide storage can reach six
 hours after the first hour. Other snapshot storage stays at one hour with
 a five-minute initial namespace. The discovery purge tag remains in use.

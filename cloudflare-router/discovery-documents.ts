@@ -41,8 +41,7 @@ function additionalDocuments(locales: readonly string[]) {
   ]
 }
 
-// Exact editorial paths, never a wildcard over blog tags, drafts or untranslated
-// articles. The original English advisor article retains its exact-URL purge.
+// Exact editorial paths, never a wildcard over blog tags, drafts or untranslated articles.
 export function editorialPaths(locales: readonly string[]): string[] {
   return [
     ...locales.flatMap(locale => [
@@ -59,7 +58,9 @@ export function editorialPaths(locales: readonly string[]): string[] {
 
 export const DISCOVERY_LOCALES = ['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'] as const
 const snapshotOnly = new Set(additionalDocuments(DISCOVERY_LOCALES))
-const editorial = new Set(editorialPaths(DISCOVERY_LOCALES))
+// These English URLs already have exact Worker routes. Do not register twice.
+const editorial = new Set([...editorialPaths(DISCOVERY_LOCALES),
+  '/en/face-shape-detector', '/en/blog/ai-face-analysis-for-glasses-guide'])
 
 // The build and the Worker share a finite set, independent of the request URL.
 export const snapshotPaths = new Set([
@@ -142,4 +143,16 @@ export function discoveryPolicy(
     isCacheable: response => safeResponse(response, kind) &&
       (!pathname || !snapshotOnly.has(pathname) || response.headers.get('x-visutry-html-source') === 'next-static'),
   }
+}
+
+// Log a bounded category, never query values, headers or visitor identifiers.
+export function documentBypassReason(request: Request) {
+  if (!['GET', 'HEAD'].includes(request.method)) return 'method'
+  if (hasRscOrPrefetchSignal(request) || request.headers.has('next-router-segment-prefetch')) return 'flight-or-prefetch'
+  if (hasPreviewOrPersonalizationSignal(request) || request.headers.has('authorization')) return 'personalized'
+  if (request.headers.has('cookie')) return 'cookie'
+  if (new URL(request.url).search) return 'query'
+  if (['if-match', 'if-none-match', 'if-modified-since', 'if-unmodified-since', 'if-range', 'range']
+    .some(name => request.headers.has(name))) return 'partial-or-conditional'
+  return 'other'
 }

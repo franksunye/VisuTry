@@ -41,7 +41,7 @@ describe('production traffic-layer exact public HTML offload', () => {
     jest.restoreAllMocks()
   })
 
-  it('serves the corrected target as MISS then HIT without a second Vercel fetch', async () => {
+  it('uses one canonical fetch and then a HIT when the local release marker is invalid', async () => {
     const cache = memoryCache()
     ;(globalThis as unknown as { caches: { default: PublicHtmlOffloadCache } }).caches = { default: cache }
     const origin = jest.fn(async () => new Response('<html><h1>origin</h1></html>', {
@@ -68,7 +68,11 @@ describe('production traffic-layer exact public HTML offload', () => {
     expect(second.headers.get('x-visutry-edge-cache')).toBe('HIT')
     await expect(second.text()).resolves.toContain('<h1>origin</h1>')
     expect(origin).toHaveBeenCalledTimes(1)
-    expect(productionEnv.ASSETS.fetch).not.toHaveBeenCalled()
+    expect(productionEnv.ASSETS.fetch).toHaveBeenCalledTimes(1)
+    expect(productionEnv.ASSETS.fetch).toHaveBeenCalledWith(expect.objectContaining({
+      url: 'https://www.visutry.com/__discovery/blog-revision.txt',
+    }))
+    expect(first.headers.has('x-visutry-html-store')).toBe(false)
   })
 
   it('applies the same exact offload contract to the curated Gentle Monster page', async () => {

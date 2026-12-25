@@ -9,14 +9,16 @@ describe('production smoke ownership contract', () => {
     expect(smoke).toContain("const cloudflareHtmlRoutes = [")
     for (const route of [
       '/en',
-      '/en/face-shape-detector',
       '/en/what-glasses-suit-my-face',
       '/en/ai-glasses-advisor',
       '/en/virtual-glasses-try-on',
-      '/en/blog/ai-face-analysis-for-glasses-guide',
       '/en/brand/gentle-monster',
     ]) {
       expect(smoke).toContain(`{ path: '${route}' }`)
+    }
+    for (const route of ['/en/face-shape-detector', '/en/blog/ai-face-analysis-for-glasses-guide']) {
+      const edge = smoke.slice(smoke.indexOf('const cloudflareHtmlRoutes'), smoke.indexOf('const nextHtmlRoutes'))
+      expect(edge).toContain(`{ path: '${route}', discovery: true }`)
     }
     expect(smoke).toContain("const nextHtmlRoutes = [")
     expect(smoke).toContain("{ path: '/en/glasses-guide' }")

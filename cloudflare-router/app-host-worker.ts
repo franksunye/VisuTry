@@ -4,7 +4,7 @@ import { privateMedia, type PrivateMediaEnv } from './private-media'
 import { rejectNonApplicationPath } from './origin-guard'
 import { discoverySnapshot } from './blog-snapshots'
 import { readStaticSitemap } from './static-sitemaps'
-import { discoveryKind, discoveryPolicy } from './discovery-documents'
+import { discoveryKind, discoveryPolicy, documentBypassReason } from './discovery-documents'
 import { B4_LOCALES } from './b4-production-public-slice'
 import { handleApprovedEdgeApi, isApprovedEdgeApi } from './approved-edge-api'
 import {
@@ -118,6 +118,10 @@ export default {
         const latencyMs = Date.now() - startedAt
         console.log(JSON.stringify({
           ...routerLogFields(request, decision, result.response.status, latencyMs),
+          ...(kind === 'html' ? {
+            family: pathname.split('/')[2], locale: pathname.split('/')[1],
+            documentStore: result.response.headers.get('x-visutry-html-store') || 'canonical',
+          } : {}),
           ...(publicHtmlSurface ? { surface: publicHtmlSurface, edgeCache: result.status,
             origin: result.status === 'HIT' ? 'cache' : result.response.headers.get('x-visutry-html-source') || 'vercel' } : {}),
         }))
@@ -198,6 +202,8 @@ export default {
       const latencyMs = Date.now() - startedAt
       console.log(JSON.stringify({
         ...routerLogFields(request, decision, response.status, latencyMs),
+        ...(kind === 'html' ? { family: pathname.split('/')[2], locale: pathname.split('/')[1],
+          documentBypass: documentBypassReason(request) } : {}),
         ...(publicHtmlSurface ? { surface: publicHtmlSurface, edgeCache: 'BYPASS', origin: 'vercel' } : {}),
       }))
       const responseWithOffloadStatus = productionPublicHtmlOffload
