@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { test, expect } from '@playwright/test'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -23,14 +24,21 @@ test('@revenue-critical private try-on image streams from local R2, reauthorizes
     await bucket.put(key, pixels, { httpMetadata: { contentType: 'image/png', cacheControl: 'private, no-store' },
       customMetadata: { 'visutry-key': key } })
     const local = 'http://127.0.0.1:3001'
+    const { src, resultHtml, historyHtml } = JSON.parse(execFileSync(process.execPath,
+      ['--require', 'tsx/cjs', 'tests/fixtures/render-private-media.ts'], { encoding: 'utf8' }))
+    for (const html of [resultHtml, historyHtml]) {
+      expect(html).toContain('src="' + src + '"')
+      expect(html).not.toContain('/_next/image')
+      expect(html.toLowerCase()).not.toContain('srcset=')
+    }
     let checks = 0
     let signedIn = true
     await page.route('**/*', async route => {
       const url = new URL(route.request().url())
       if (url.origin !== local) return route.abort()
       if (url.pathname === '/fixture') return route.fulfill({ contentType: 'text/html',
-        body: '<img alt="synthetic" src="/api/private-try-on/owner/synthetic/result">' })
-      if (url.pathname !== '/api/private-try-on/owner/synthetic/result') return route.abort()
+        body: resultHtml })
+      if (url.pathname !== '/api/try-on/authorized/owner/synthetic/media/result') return route.abort()
       const input = new Request('https://www.visutry.com' + url.pathname, { headers: { cookie: 'synthetic=fixture' } })
       const result = await privateMedia(input, { ROUTER_ENV: 'production', VERCEL_ORIGIN: 'https://visutry.vercel.app',
         TRYON_MEDIA: proxy.env.MEDIA as never }, async request => {
@@ -55,6 +63,10 @@ test('@revenue-critical private try-on image streams from local R2, reauthorizes
     signedIn = false
     expect(await read()).toEqual([401, 'private, no-store', null, []])
     expect(checks).toBe(3)
+    signedIn = true
+    await page.setContent(historyHtml)
+    await expect.poll(() => page.locator('img').evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1)
+    expect(await page.locator('img').getAttribute('src')).toBe(src)
   } finally {
     process.env = original
     await proxy.dispose()

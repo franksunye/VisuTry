@@ -2,7 +2,7 @@
 import { NextRequest } from 'next/server'
 import { GET as owner } from '@/app/api/try-on/[id]/media/[kind]/route'
 import { GET as admin } from '@/app/api/admin/try-on/[id]/media/[kind]/route'
-import { GET as direct } from '@/app/api/private-try-on/[audience]/[id]/[kind]/route'
+import { GET as direct } from '@/app/api/try-on/authorized/[audience]/[id]/media/[kind]/route'
 import { requireAuth, requireAdmin } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
 import { serveLegacyTryOnMedia } from '@/lib/tryon-media-response'
@@ -38,7 +38,7 @@ const send = jest.fn(async (request: Request) => {
   return handler(new NextRequest(request.url, { headers: request.headers }),
     { params: { id: taskId, kind: path.split('/').pop()! } })
 })
-const req = (audience = 'owner', kind = 'result') => new Request(origin + '/api/private-try-on/' + audience + '/' + taskId + '/' + kind,
+const req = (audience = 'owner', kind = 'result') => new Request(origin + '/api/try-on/authorized/' + audience + '/' + taskId + '/media/' + kind,
   { headers: { cookie: 'test=fixture', [assetHeader]: 'ignored', [nonceHeader]: uuid, 'x-forwarded-host': 'ignored' } })
 const original = process.env
 beforeEach(() => {
@@ -54,7 +54,7 @@ it.each(['admin', 'owner'])('checks %s authorization per image and keeps the sto
   for (const kind of ['user', 'item', 'result'] as const) {
     const path = (audience === 'admin' ? adminTryOnMediaPath : tryOnMediaPath)(taskId, kind)
     expect(origin + path).toBe(req(audience, kind).url)
-    expect(wwwWorkerRouteMatch(path, '')?.pattern).toBe('www.visutry.com/api/private-try-on/*')
+    expect(wwwWorkerRouteMatch(path, '')?.pattern).toBe('www.visutry.com/api/try-on/authorized/*')
     const result = await privateMedia(req(audience, kind), env, send)
     expect(result?.status).toBe(200)
     expect(result?.headers.get('cache-control')).toBe('private, no-store')
@@ -150,4 +150,19 @@ it('retains origin ownership on rollback, legacy storage, preview, missing bindi
   expect(tryOnMediaPath(taskId, 'result')).toBe('/api/try-on/fixture1/media/result')
   expect((await direct(new NextRequest(req().url)))?.status).toBe(200)
   expect(get).not.toHaveBeenCalled()
+})
+
+it('keeps pre-update clients on their authenticated image path without catching original writes', async () => {
+  for (const audience of ['owner', 'admin']) {
+    const path = new URL(req(audience).url).pathname
+    // Contract in already-open tabs: these are the exact checks used by old OptimizedImage.
+    expect(path.startsWith('/api/try-on/') && path.includes('/media/')).toBe(true)
+    const previous = '/api/private-try-on/' + audience + '/' + taskId + '/result'
+    expect((await direct(new NextRequest(origin + previous))).status).toBe(200)
+    expect(await privateMedia(new Request(origin + previous), env, send)).toBeNull()
+  }
+  for (const path of ['/api/try-on/submit', '/api/try-on/poll', '/api/try-on/history',
+    '/api/try-on/fixture1/media/result', '/api/share/try-on/fixture1/result']) {
+    expect(wwwWorkerRouteMatch(path, '')).toBeFalsy()
+  }
 })
