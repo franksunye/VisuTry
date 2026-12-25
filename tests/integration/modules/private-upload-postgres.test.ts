@@ -35,7 +35,7 @@ run('private upload PostgreSQL commit, rollback, concurrent claim, orphan deleti
     const user = await prisma.user.create({ data: { id: userId, email: userId + '@example.test', creditsPurchased: 1 } })
     // Emulate the rollout contract only after binding Prisma to the local fixture.
     process.env = { ...original, APP_ENV: 'local', VERCEL_ENV: 'production', CONSUMER_MEDIA_WRITE_PROVIDER: 'r2',
-      CONSUMER_MEDIA_R2_BUCKET: 'visutry-consumer-media-prod', PRIVATE_UPLOAD_CANARY_USER_ID: user.id,
+      CONSUMER_MEDIA_R2_BUCKET: 'visutry-consumer-media-prod', NEXT_PUBLIC_PRIVATE_UPLOAD_STAGE: 'enabled',
       PRIVATE_UPLOAD_SECRET: randomUUID() + randomUUID() }
     const submission = randomUUID()
     const slot = await reserveUpload(user.id, submission, 'try-on')

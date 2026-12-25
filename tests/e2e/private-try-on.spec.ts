@@ -78,7 +78,7 @@ test('@revenue-critical private try-on image streams from local R2, reauthorizes
   }
 })
 
-test('@revenue-critical canary uploads original PNG to ephemeral R2 only once and returns an opaque receipt', async ({ page }) => {
+test('@revenue-critical private upload preserves original PNG through Worker and app SDK read, deletion retry and missing-object handling', async ({ page }) => {
   const root = mkdtempSync(join(tmpdir(), 'stage-fixture-'))
   const configPath = join(root, 'wrangler.json')
   writeFileSync(configPath, JSON.stringify({ name: 'offline-stage-test', compatibility_date: '2025-01-01',

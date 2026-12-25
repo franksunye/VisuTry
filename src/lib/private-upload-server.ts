@@ -13,7 +13,7 @@ const lifeSeconds = 120
 function keyFor(owner: string) {
   const key = process.env.PRIVATE_UPLOAD_SECRET
   if (process.env.VERCEL_ENV !== 'production' ||
-      process.env.PRIVATE_UPLOAD_CANARY_USER_ID !== owner || !owner ||
+      !idPattern.test(owner) || !owner ||
       !key || key.trim().length < 32 || key === process.env.NEXTAUTH_SECRET ||
       process.env.CONSUMER_MEDIA_R2_BUCKET?.trim() !== 'visutry-consumer-media-prod' ||
       consumerMediaWriteProvider(owner) !== 'r2') return null
@@ -28,16 +28,17 @@ function references(purpose: Purpose, ids: string[]) {
 // The Worker can only ask for fresh slots. It cannot supply a storage reference.
 export async function reserveUpload(owner: string, submission: string, purpose: Purpose) {
   const secret = keyFor(owner)
-  if (!secret || !idPattern.test(submission)) return null
+  if (process.env.NEXT_PUBLIC_PRIVATE_UPLOAD_STAGE !== 'enabled' || !secret || !idPattern.test(submission)) return null
   const ids = imageFields(purpose).map(() => randomUUID())
   const refs = references(purpose, ids)
   const until = Date.now() + lifeSeconds * 1000
   const receipt = await encode({ secret, maxAge: lifeSeconds,
     token: { scope: 'private-stage-v1', owner, purpose, submission, ids, until } })
-  // Keep this single-account pilot bounded even when uploads are abandoned.
+  // Cap outstanding private objects below one cleanup batch. Saturation
+  // declines reservations only. It must not prevent finalizing a valid grant.
   // Serialize the cap with other reservations, never hold a DB lock across R2 I/O.
   const reserved = await prisma.$transaction(async db => {
-    if (await db.consumerMediaStaging.count() + refs.length > 16) return false
+    if (await db.consumerMediaStaging.count() + refs.length > 64) return false
     await db.consumerMediaStaging.createMany({
       data: refs.map(reference => ({ reference, cleanupAfter: new Date(Date.now() + 3600_000) })),
     })

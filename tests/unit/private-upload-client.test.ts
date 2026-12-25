@@ -7,9 +7,9 @@ const receipt = 'synthetic-proof-fixture'.repeat(4)
 const originalFetch = globalThis.fetch
 const send = jest.fn()
 beforeEach(() => {
-  process.env = { ...original, NEXT_PUBLIC_PRIVATE_UPLOAD_STAGE: 'canary' }
+  process.env = { ...original, NEXT_PUBLIC_PRIVATE_UPLOAD_STAGE: 'enabled' }
   Object.defineProperty(globalThis, 'window', { configurable: true, value: {
-    location: { origin: 'https://www.visutry.com' }, sessionStorage: { getItem: () => 'canary' },
+    location: { origin: 'https://www.visutry.com' },
   } })
   send.mockReset().mockImplementation(async () => Response.json({ receipt }))
   globalThis.fetch = send
@@ -55,4 +55,16 @@ it('leaves a complete ordinary request and the original owner on failed staging,
   expect(result.get('expectedUserId')).toBe('fixture')
   expect(result.get('clientSubmissionId')).toBe('one-key')
   expect(send.mock.calls.map(call => call[0])).toEqual([stagePath])
+})
+
+it('keeps unsupported hosts and oversized payloads on the original path', async () => {
+  const data = form()
+  const huge = form()
+  huge.set('userImage', new File([new Uint8Array(4194305)], 'image', { type: 'image/png' }))
+  expect(await stageIfEnabled(huge, 'face', 'fixture')).toBe(huge)
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {
+    location: { origin: 'https://preview.example.test' },
+  } })
+  expect(await stageIfEnabled(data, 'face', 'fixture')).toBe(data)
+  expect(send).not.toHaveBeenCalled()
 })

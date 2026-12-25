@@ -70,7 +70,7 @@ function submit(form: FormData, purpose: Purpose) {
   return purpose === 'face' ? analyze(req) : tryOn(req)
 }
 beforeEach(() => {
-  process.env = { ...original, VERCEL_ENV: 'production', PRIVATE_UPLOAD_CANARY_USER_ID: owner,
+  process.env = { ...original, VERCEL_ENV: 'production', NEXT_PUBLIC_PRIVATE_UPLOAD_STAGE: 'enabled',
     PRIVATE_UPLOAD_SECRET: 'synthetic-fixture-only-'.repeat(3), CONSUMER_MEDIA_WRITE_PROVIDER: 'r2',
     CONSUMER_MEDIA_R2_BUCKET: 'visutry-consumer-media-prod' }
   delete process.env.CONSUMER_MEDIA_R2_CANARY_USER_IDS
@@ -125,9 +125,7 @@ it('denies wrong owner, purpose, key, duplicate, mixed, corrupt and expired rece
   const form = finalForm(receipt)
   expect(await redeemUpload(form, owner, submission, 'try-on')).toBeNull()
   form.set('expectedUserId', 'another')
-  process.env.PRIVATE_UPLOAD_CANARY_USER_ID = 'another'
   expect(await redeemUpload(form, 'another', submission, 'face')).toBeNull()
-  process.env.PRIVATE_UPLOAD_CANARY_USER_ID = owner
   form.set('expectedUserId', owner)
   form.set('clientSubmissionId', 'other')
   expect(await redeemUpload(form, owner, 'other', 'face')).toBeNull()
@@ -152,9 +150,9 @@ it('no stage for disabled, unauthenticated, over quota, cross-site or saturated 
   await attempt()
   ;(checkUserQuota as jest.Mock).mockReturnValueOnce({ allowed: false })
   await attempt()
-  count.mockResolvedValueOnce(16)
+  count.mockResolvedValueOnce(64)
   await attempt()
-  delete process.env.PRIVATE_UPLOAD_CANARY_USER_ID
+  delete process.env.NEXT_PUBLIC_PRIVATE_UPLOAD_STAGE
   await attempt()
   expect(put).not.toHaveBeenCalled()
 })
@@ -163,4 +161,39 @@ it('leaves partial writes tracked and returns neither a receipt nor a dispatch',
   const res = await stageUpload(request('try-on'), env, send)
   expect([res.status, await res.text(), pending.size, store.size]).toEqual([403, '', 2, 1])
   expect(submitTryOnTask).not.toHaveBeenCalled()
+})
+
+it('allows other authenticated owners but never grants a reservation for someone else', async () => {
+  auth.mockResolvedValue({ ok: true, userId: 'second', user: { id: 'second' } })
+  expect((await stageUpload(request('face'), env, send)).status).toBe(403)
+  expect(put).not.toHaveBeenCalled()
+  const form = finalForm()
+  form.set('expectedUserId', 'second')
+  form.set('purpose', 'face')
+  form.set('userImage', new File([pixels(1)], 'image', { type: 'image/jpeg' }))
+  const req = new Request(site + stagePath, { method: 'POST', body: form, headers: request('face').headers })
+  const result = await stageUpload(req, env, reserve)
+  expect(result.status).toBe(200)
+  expect(put).toHaveBeenCalledTimes(1)
+  const submitted = finalForm((await result.json()).receipt)
+  submitted.set('expectedUserId', 'second')
+  expect((await redeemUpload(submitted, 'second', submission, 'face'))?.refs).toEqual([...pending])
+})
+it('disabling new uploads drains existing receipts; wrong providers, environments and missing keys fail closed', async () => {
+  const result = await stageUpload(request('face'), env, send)
+  const form = finalForm((await result.json()).receipt)
+  const refuse = async () => expect((await stageUpload(request('face'), env, send)).status).toBe(403)
+  delete process.env.NEXT_PUBLIC_PRIVATE_UPLOAD_STAGE
+  await refuse()
+  expect((await redeemUpload(form, owner, submission, 'face'))?.refs).toEqual([...pending])
+  process.env.NEXT_PUBLIC_PRIVATE_UPLOAD_STAGE = 'enabled'
+  process.env.VERCEL_ENV = 'preview'
+  await refuse()
+  process.env.VERCEL_ENV = 'production'
+  process.env.CONSUMER_MEDIA_WRITE_PROVIDER = 'vercel-blob'
+  await refuse()
+  process.env.CONSUMER_MEDIA_WRITE_PROVIDER = 'r2'
+  delete process.env.PRIVATE_UPLOAD_SECRET
+  await refuse()
+  expect(put).toHaveBeenCalledTimes(1)
 })

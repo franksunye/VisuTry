@@ -1,11 +1,10 @@
 import { imageFields, receiptField, stagePath, uploadLimit, validReceipt, type Purpose } from './private-upload-policy'
 
-// Opt-in browser + server-selected account. Never put a canary user ID in the client bundle.
+// Production www only. The origin independently verifies session, owner, provider and quota.
 export async function stageIfEnabled(original: FormData, purpose: Purpose, owner?: string, signal?: AbortSignal) {
-  if (process.env.NEXT_PUBLIC_PRIVATE_UPLOAD_STAGE !== 'canary' || !owner ||
+  if (process.env.NEXT_PUBLIC_PRIVATE_UPLOAD_STAGE !== 'enabled' || !owner ||
       typeof window === 'undefined' || window.location.origin !== 'https://www.visutry.com') return original
   try {
-    if (window.sessionStorage.getItem('visutry-private-upload') !== 'canary') return original
     const submission = original.get('clientSubmissionId')
     if (typeof submission !== 'string') return original
     // Carry the original owner through a pre-submit fallback as well.
