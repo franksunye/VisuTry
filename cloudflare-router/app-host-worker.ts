@@ -1,4 +1,5 @@
-import { blogSnapshot } from './blog-snapshots'
+import { rejectNonApplicationPath } from './origin-guard'
+import { discoverySnapshot } from './blog-snapshots'
 import { readStaticSitemap } from './static-sitemaps'
 import { discoveryKind, discoveryPolicy } from './discovery-documents'
 import { B4_LOCALES } from './b4-production-public-slice'
@@ -44,6 +45,8 @@ interface RouterExecutionContext {
 
 export default {
   async fetch(request: Request, env: Env, ctx: RouterExecutionContext): Promise<Response> {
+    const denied = rejectNonApplicationPath(request, env.ROUTER_ENV)
+    if (denied) return denied
     // Vercel is the sole Next frontend owner. The hard guard ensures the Worker
     // never serves Next HTML client assets (`/_next/*`) or RSC/Flight.
     let decision = forceVercelForNextFrontend(request, classifyStagingPublicSlice(request))
@@ -87,7 +90,7 @@ export default {
         const result = await handlePublicHtmlOffload(request, {
           fetchOrigin: async (originRequest) => {
             if (kind === 'html') {
-              const snapshot = await blogSnapshot(request, env.ASSETS, path =>
+              const snapshot = await discoverySnapshot(request, env.ASSETS, path =>
                 fetch(new Request(new URL(path, env.VERCEL_ORIGIN), { redirect: 'manual' })))
               if (snapshot) return snapshot
             }
@@ -107,7 +110,8 @@ export default {
         const latencyMs = Date.now() - startedAt
         console.log(JSON.stringify({
           ...routerLogFields(request, decision, result.response.status, latencyMs),
-          ...(publicHtmlSurface ? { surface: publicHtmlSurface, edgeCache: result.status, origin: 'vercel' } : {}),
+          ...(publicHtmlSurface ? { surface: publicHtmlSurface, edgeCache: result.status,
+            origin: result.status === 'HIT' ? 'cache' : result.response.headers.get('x-visutry-html-source') || 'vercel' } : {}),
         }))
         return withB4RouterHeaders(
           kind ? rewriteFallbackLocation(result.response, env.VERCEL_ORIGIN, publicHost) : result.response,

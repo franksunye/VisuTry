@@ -34,6 +34,7 @@ import {
   B4_LOCALES,
   B4_NEXT_FRONTEND_OWNER,
 } from './b4-production-public-slice'
+import { NON_APPLICATION_PATHS } from './origin-guard'
 import { editorialPaths, DISCOVERY_FAMILIES, STATIC_MAPS } from './discovery-documents'
 import { PUBLIC_HTML_OFFLOAD_ROUTES } from './public-html-offload'
 import { STORE_CAMPAIGN_EDGE_LOCALES } from './store-campaign-public-html'
@@ -245,6 +246,19 @@ export function generateB4ProductionWorkerRoutes(): B4ProductionWorkerRoute[] {
     })
   }
 
+  for (const path of NON_APPLICATION_PATHS) {
+    push({
+      pattern: hostPattern(path),
+      layer: 'layer2-worker',
+      expectedExecution: 'worker',
+      workerQuota: true,
+      reason: 'return empty 404 for an exact non-application GET or HEAD before origin',
+      excludedConflicts: ['application paths', 'query variants', 'non-read methods'],
+      rollbackClass: 'delete-route',
+      priority: 'P0',
+      feasibility: 'A',
+    })
+  }
   return routes
 }
 

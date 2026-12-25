@@ -28,8 +28,8 @@ describe('B4.2C Phase A DNS zone diff', () => {
     ].sort())
     // Vercel owns the Next frontend with reviewed public document
     // offload routes; /_next/static remains Vercel-owned.
-    expect(generateB4ProductionWorkerRoutes().length).toBe(92)
-    expect(routesForPriority('P0').length).toBe(92)
+    expect(generateB4ProductionWorkerRoutes().length).toBe(108)
+    expect(routesForPriority('P0').length).toBe(108)
   })
 
   it('skips when the Cloudflare dump is empty', () => {

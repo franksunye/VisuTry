@@ -14,6 +14,21 @@ export const DISCOVERY_FAMILIES = ['glasses-guide', 'style', 'sunglasses-for'] a
 const guideSlugs = new Set<string>(COMBINATION_SEARCH_PAGE_SLUGS)
 const styleSlugs = new Set<string>(FACE_SHAPE_SLUGS.map(shape => shape + '-face'))
 
+// English pages reviewed as force-static. Other translations can have different publishing rules.
+export const STATIC_ARTICLES = [
+  '/en/blog/acetate-vs-plastic-eyeglass-frames-guide',
+  '/en/blog/best-ai-virtual-glasses-tryon-tools-2025',
+  '/en/blog/browline-clubmaster-glasses-complete-guide',
+  '/en/blog/celebrity-glasses-style-guide-2025',
+  '/en/blog/find-perfect-glasses-online-guide',
+  '/en/blog/oliver-peoples-finley-vintage-review',
+  '/en/blog/prescription-glasses-online-shopping-guide-2025',
+  '/en/blog/prescription-glasses-virtual-tryon-guide',
+  '/en/blog/rayban-glasses-virtual-tryon-guide',
+  '/en/blog/tom-ford-luxury-eyewear-guide-2025',
+  '/en/blog/virtual-try-on-reduce-eyewear-returns',
+] as const
+
 // Exact editorial paths, never a wildcard over blog tags, drafts or untranslated
 // articles. The original English advisor article retains its exact-URL purge.
 export function editorialPaths(locales: readonly string[]): string[] {
@@ -23,6 +38,7 @@ export function editorialPaths(locales: readonly string[]): string[] {
       `/${locale}/blog/eyewear-trends-2026-glasses-sunglasses`,
       ...(locale === 'en' ? [] : [`/${locale}/blog/ai-face-analysis-for-glasses-guide`]),
     ]),
+    ...(locales.includes('en') ? STATIC_ARTICLES : []),
     ...(locales.includes('en') ? FACE_SHAPE_SLUGS.flatMap(shape => [
       `/en/face-shapes/${shape}`, `/en/hairstyles-for/${shape}-face`,
     ]) : []),
@@ -31,6 +47,16 @@ export function editorialPaths(locales: readonly string[]): string[] {
 
 export const DISCOVERY_LOCALES = ['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'] as const
 const editorial = new Set(editorialPaths(DISCOVERY_LOCALES))
+
+// The build and the Worker share a finite set, independent of the request URL.
+export const snapshotPaths = new Set([
+  ...editorial,
+  ...DISCOVERY_LOCALES.flatMap(locale => [
+    ...Array.from(guideSlugs, slug => '/' + locale + '/glasses-guide/' + slug),
+    ...Array.from(styleSlugs, slug => '/' + locale + '/style/' + slug),
+    ...Array.from(styleSlugs, slug => '/' + locale + '/sunglasses-for/' + slug),
+  ]),
+])
 
 // Only canonical build-time entries. Never cache an arbitrary path caught by a Worker wildcard.
 export function discoveryKind(path: string, locales: readonly string[]): 'html' | 'xml' | null {
@@ -83,10 +109,10 @@ export function discoveryPolicy(
   // initial fills in the stable namespace. Only generated guides join XML.
   const guide = kind === 'html' && pathname && pathname.split('/')[2] === 'glasses-guide' &&
     discoveryKind(pathname, DISCOVERY_LOCALES) === 'html'
-  const blog = kind === 'html' && pathname && editorial.has(pathname) &&
-    /\/blog(?:\/eyewear-trends-2026-glasses-sunglasses)?$/.test(pathname)
-  const release = (kind === 'xml' || guide || blog) && version?.id ? version : undefined
-  const settled = release && Date.now() - Date.parse(release.timestamp) >= (blog ? 300_000 : 3600_000)
+  const snapshot = kind === 'html' && pathname && snapshotPaths.has(pathname)
+  const release = (kind === 'xml' || snapshot) && version?.id ? version : undefined
+  const longRetention = kind === 'xml' || guide
+  const settled = release && Date.now() - Date.parse(release.timestamp) >= (longRetention ? 3600_000 : 300_000)
   return {
     isEligible: request => canShareDocument(request, kind),
     cacheKey: request => {
@@ -98,7 +124,9 @@ export function discoveryPolicy(
     },
     cacheTag: () => DISCOVERY_TAG,
     ttlSeconds: 3600,
-    storageTtlSeconds: settled && !blog ? 21600 : 3600,
-    isCacheable: response => safeResponse(response, kind),
+    storageTtlSeconds: settled && longRetention ? 21600 : 3600,
+    // Newly routed articles may only store the validated static object.
+    isCacheable: response => safeResponse(response, kind) &&
+      (!STATIC_ARTICLES.some(path => path === pathname) || response.headers.get('x-visutry-html-source') === 'next-static'),
   }
 }

@@ -2,7 +2,7 @@ import { NativeEditorialArticle } from '@/components/blog/NativeEditorialArticle
 import { getNativeFaceFrameGuide } from '@/config/native-face-shape-frame-guide'
 import { generateBlogArticleSEO } from '@/lib/blog-seo'
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import Link from '@/components/layout/PublicLink'
 import { FaceAnalysisFunnelCTA } from '@/components/blog/FaceAnalysisFunnelCTA'
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs'

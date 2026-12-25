@@ -86,7 +86,7 @@ describe('public discovery delivery', () => {
     expect(discoveryPolicy('html', stable).cacheKey(req(guide)).url).toBe(site + guide)
   })
 
-  it('isolates canonical guide HTML by release without changing other HTML or downstream caching', async () => {
+  it('isolates all snapshot keys by release while retaining the longer guide TTL only', async () => {
     const stable = { id: 'A', timestamp: '2020-01-01T00:00:00Z' }
     const policy = discoveryPolicy('html', stable, guide)
     const request = req(guide)
@@ -102,7 +102,7 @@ describe('public discovery delivery', () => {
     for (const path of [...editorial.filter(item => !item.includes('/blog')), '/en/style/oval-face', '/en/glasses-guide/unknown']) {
       const other = discoveryPolicy('html', stable, path)
       expect(other.storageTtlSeconds).toBe(3600)
-      expect(other.cacheKey(req(path)).url).toBe(site + path)
+      expect(other.cacheKey(req(path)).url).toBe(site + path + (path.endsWith('/unknown') ? '' : '?worker=A-stable'))
     }
     const entries = new Map<string, Response>()
     const html = '<link rel="canonical" href="' + site + guide + '"><script type="application/ld+json">{}</script>'

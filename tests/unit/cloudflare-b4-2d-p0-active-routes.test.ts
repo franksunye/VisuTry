@@ -39,6 +39,17 @@ const EXPECTED_UNGATED_P0 = [
     `${B4_PRODUCTION_PUBLIC_HOST}/${locale}/blog/eyewear-trends-2026-glasses-sunglasses`,
     ...(locale === 'en' ? [] : [`${B4_PRODUCTION_PUBLIC_HOST}/${locale}/blog/ai-face-analysis-for-glasses-guide`]),
   ]),
+  'www.visutry.com/en/blog/acetate-vs-plastic-eyeglass-frames-guide',
+  'www.visutry.com/en/blog/best-ai-virtual-glasses-tryon-tools-2025',
+  'www.visutry.com/en/blog/browline-clubmaster-glasses-complete-guide',
+  'www.visutry.com/en/blog/celebrity-glasses-style-guide-2025',
+  'www.visutry.com/en/blog/find-perfect-glasses-online-guide',
+  'www.visutry.com/en/blog/oliver-peoples-finley-vintage-review',
+  'www.visutry.com/en/blog/prescription-glasses-online-shopping-guide-2025',
+  'www.visutry.com/en/blog/prescription-glasses-virtual-tryon-guide',
+  'www.visutry.com/en/blog/rayban-glasses-virtual-tryon-guide',
+  'www.visutry.com/en/blog/tom-ford-luxury-eyewear-guide-2025',
+  'www.visutry.com/en/blog/virtual-try-on-reduce-eyewear-returns',
   ...['oval', 'round', 'square', 'heart', 'diamond', 'oblong', 'triangle'].flatMap(shape => [
     `${B4_PRODUCTION_PUBLIC_HOST}/en/face-shapes/${shape}`, `${B4_PRODUCTION_PUBLIC_HOST}/en/hairstyles-for/${shape}-face`,
   ]),
@@ -47,6 +58,11 @@ const EXPECTED_UNGATED_P0 = [
     `${B4_PRODUCTION_PUBLIC_HOST}/${locale}/style/*`,
     `${B4_PRODUCTION_PUBLIC_HOST}/${locale}/sunglasses-for/*`,
   ]),
+  'www.visutry.com/phpinfo.php',
+  'www.visutry.com/.env.prod',
+  'www.visutry.com/service-account.json',
+  'www.visutry.com/config.yml',
+  'www.visutry.com/env',
 ] as const
 
 describe('B4.2D active ungated P0 production routes', () => {
@@ -57,15 +73,15 @@ describe('B4.2D active ungated P0 production routes', () => {
   it('activates the reviewed asset, API, HTML, static XML and bounded public routes', () => {
     // Vercel owns the Next frontend; HTML exceptions are limited to the
     // reviewed exact allowlist routes. /_next/static is never generated.
-    expect(all).toHaveLength(92)
-    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(92)
-    expect(active).toHaveLength(92)
+    expect(all).toHaveLength(108)
+    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(108)
+    expect(active).toHaveLength(108)
     expect(active.map((row) => row.pattern)).toEqual([...EXPECTED_UNGATED_P0])
     expect(active.every((row) => row.priority === 'P0')).toBe(true)
     expect(active.every((row) => row.activationGate === 'none')).toBe(true)
     expect(all.some((row) => row.pattern.includes('/_next/static'))).toBe(false)
     expect(all.some((row) => row.pattern.includes('/_next/'))).toBe(false)
-    expect(payload).toHaveLength(92)
+    expect(payload).toHaveLength(108)
     expect(payload.every((row) => row.script === 'visutry-cf-production')).toBe(true)
     expect(payload.every((row) => row.request_limit_fail_open === true)).toBe(true)
   })

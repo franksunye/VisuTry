@@ -83,3 +83,37 @@ it('builds responsive WebP variants for the exact Next guide URLs and selects th
     rmSync(dir, { recursive: true, force: true })
   }
 }, 180000)
+
+it('serves indexed blog art and presets without enlarging or proxying private assets', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'public-art-'))
+  try {
+    execFileSync(process.execPath, ['--input-type=module', '-e', `
+      import { buildLocalMedia } from './scripts/build-public-media.mjs'
+      import { mkdirSync, writeFileSync } from 'node:fs'
+      import { join } from 'node:path'
+      import sharp from 'sharp'
+      const root = process.argv[1]
+      for (const folder of ['blog-covers','home','images/seo','assets/glasses-presets','assets/marketing','assets/face-analysis','uploads']) {
+        mkdirSync(join(root, folder), { recursive: true })
+        await sharp({ create: { width: 510, height: 340, channels: 3, background: '#abcdef' } })
+          .png({ compressionLevel: 0 }).toFile(join(root, folder, 'cover.png'))
+      }
+      writeFileSync(join(root, 'index.json'), JSON.stringify(await buildLocalMedia(root, root)))
+    `, root], { stdio: 'inherit' })
+    const index: PublicMediaIndex = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8'))
+    for (const src of ['/blog-covers/cover.png', '/assets/glasses-presets/cover.png']) {
+      const loader = publicImageLoader(index, src)!
+      for (const width of [128, 384, 640, 1920, 2048]) {
+        const file = loader({ width })
+        expect(file).toMatch(/^\/public-media\/[a-f0-9]{20}-\d+\.webp$/)
+        const meta = await sharp(join(root, file.split('/').pop()!)).metadata()
+        expect(meta.width).toBe(Math.min(width, 510))
+        expect(meta.format).toBe('webp')
+      }
+      const { props } = getImageProps({ src, width: 510, height: 340, loader, alt: 'cover', sizes: '100vw' })
+      expect(props.srcSet).not.toContain('/_next/image')
+      expect(publicImageLoader(index, src + '?v=private')).toBeUndefined()
+    }
+    expect(publicImageLoader(index, '/uploads/cover.png')).toBeUndefined()
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})

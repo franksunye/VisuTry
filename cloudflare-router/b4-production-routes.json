@@ -7,17 +7,17 @@
   "generatedFrom": "cloudflare-router/b4-production-routes.ts",
   "note": "Do not paste into wrangler.jsonc. Do not deploy. Review only.",
   "summary": {
-    "total": 92,
+    "total": 108,
     "byLayer": {
       "layer1-static-asset": 9,
-      "layer2-worker": 83
+      "layer2-worker": 99
     },
     "byPriority": {
-      "P0": 92,
+      "P0": 108,
       "P1": 0,
       "P2": 0
     },
-    "activationP0": 92,
+    "activationP0": 108,
     "parityGated": 0,
     "requestLimitFailOpenRequired": true,
     "wwwDnsTargetFrozen": true,
@@ -894,6 +894,204 @@
       "requestLimitFailOpen": true
     },
     {
+      "pattern": "www.visutry.com/en/blog/acetate-vs-plastic-eyeglass-frames-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/best-ai-virtual-glasses-tryon-tools-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/browline-clubmaster-glasses-complete-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/celebrity-glasses-style-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/find-perfect-glasses-online-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/oliver-peoples-finley-vintage-review",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/prescription-glasses-online-shopping-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/prescription-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/rayban-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/tom-ford-luxury-eyewear-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/virtual-try-on-reduce-eyewear-returns",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
       "pattern": "www.visutry.com/en/face-shapes/oval",
       "layer": "layer2-worker",
       "expectedExecution": "worker",
@@ -1624,6 +1822,91 @@
         "Cookie/Authorization",
         "query variants",
         "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/phpinfo.php",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "return empty 404 for an exact non-application GET or HEAD before origin",
+      "excludedConflicts": [
+        "application paths",
+        "query variants",
+        "non-read methods"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/.env.prod",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "return empty 404 for an exact non-application GET or HEAD before origin",
+      "excludedConflicts": [
+        "application paths",
+        "query variants",
+        "non-read methods"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/service-account.json",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "return empty 404 for an exact non-application GET or HEAD before origin",
+      "excludedConflicts": [
+        "application paths",
+        "query variants",
+        "non-read methods"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/config.yml",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "return empty 404 for an exact non-application GET or HEAD before origin",
+      "excludedConflicts": [
+        "application paths",
+        "query variants",
+        "non-read methods"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/env",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "return empty 404 for an exact non-application GET or HEAD before origin",
+      "excludedConflicts": [
+        "application paths",
+        "query variants",
+        "non-read methods"
       ],
       "rollbackClass": "delete-route",
       "priority": "P0",

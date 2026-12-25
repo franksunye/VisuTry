@@ -112,7 +112,7 @@ describe('public HTML offload allowlist and cache safety', () => {
 
   it('keeps the Worker route set finite with bounded Store, Campaign and discovery wildcards', () => {
     const routes = generateB4ProductionWorkerRoutes()
-    expect(routes).toHaveLength(92)
+    expect(routes).toHaveLength(108)
     for (const path of OFFLOAD_ROUTES) {
       expect(wwwWorkerRouteMatch(path, '', routes)?.pattern).toBe(`www.visutry.com${path}`)
     }

@@ -2,9 +2,9 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { blogSnapshot, blogPaths } from '../../cloudflare-router/blog-snapshots'
-import { stageBlogSnapshots } from '../../scripts/public-blog-snapshots'
-import { discoveryPolicy } from '../../cloudflare-router/discovery-documents'
+import { discoverySnapshot } from '../../cloudflare-router/blog-snapshots'
+import { stageDiscoverySnapshots } from '../../scripts/public-blog-snapshots'
+import { discoveryPolicy, snapshotPaths, discoveryKind, DISCOVERY_LOCALES } from '../../cloudflare-router/discovery-documents'
 import { handlePublicHtmlOffload } from '../../cloudflare-router/public-html-offload'
 
 const rev = 'a'.repeat(40)
@@ -21,8 +21,9 @@ it('moves only immutable canonical pages from the same Next release through the 
   const dir = mkdtempSync(join(tmpdir(), 'blog-'))
   const routes: Record<string, { initialRevalidateSeconds: number | false }> = {}
   try {
-    expect(blogPaths.size).toBe(18)
-    for (const path of blogPaths) {
+    expect(snapshotPaths.size).toBe(447)
+    for (const path of snapshotPaths) {
+      expect(discoveryKind(path, DISCOVERY_LOCALES)).toBe('html')
       routes[path] = { initialRevalidateSeconds: false }
       const base = join(dir, '.next/server/app', path)
       mkdirSync(base, { recursive: true })
@@ -31,16 +32,16 @@ it('moves only immutable canonical pages from the same Next release through the 
     }
     const manifest = join(dir, '.next/prerender-manifest.json')
     writeFileSync(manifest, JSON.stringify({ routes }))
-    expect(stageBlogSnapshots(dir, rev)).toBe(18)
-    for (const path of blogPaths) {
+    expect(stageDiscoverySnapshots(dir, rev)).toBe(447)
+    for (const path of snapshotPaths) {
       const request = new Request(origin + path)
-      const snapshot = await blogSnapshot(request, assets, async name => object(readFileSync(join(dir, 'public', name), 'utf8')))
+      const snapshot = await discoverySnapshot(request, assets, async name => object(readFileSync(join(dir, 'public', name), 'utf8')))
       expect(snapshot?.headers.has('x-robots-tag')).toBe(false)
       expect(snapshot?.headers.get('x-visutry-html-source')).toBe('next-static')
       expect(await snapshot?.clone().text()).toBe(markup(path))
       const policy = discoveryPolicy('html', { id: 'A', timestamp: '2020-01-01' }, path)
       expect(policy.cacheKey(request).url).toContain('worker=A-stable')
-      expect(policy.storageTtlSeconds).toBe(3600)
+      expect(policy.storageTtlSeconds).toBe(path.includes('/glasses-guide/') ? 21600 : 3600)
       expect(policy.cacheKey(request).url).not.toBe(discoveryPolicy('html', { id: 'B', timestamp: '2020-01-01' }, path).cacheKey(request).url)
       const entries = new Map<string, Response>()
       const cache = {
@@ -58,7 +59,7 @@ it('moves only immutable canonical pages from the same Next release through the 
     routes['/en/blog'].initialRevalidateSeconds = 60
     writeFileSync(manifest, JSON.stringify({ routes }))
     writeFileSync(join(dir, '.next/server/app/fr/blog.meta'), '{"headers":{"set-cookie":"test"}}')
-    expect(stageBlogSnapshots(dir, rev)).toBe(16)
+    expect(stageDiscoverySnapshots(dir, rev)).toBe(445)
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
@@ -70,14 +71,25 @@ it('fails open to the canonical handler on mismatches and does not access object
   for (const req of [new Request(url + '?x=1'), new Request(url + '/draft'), new Request(origin + '/en'),
     ...['cookie', 'authorization', 'rsc', 'next-router-prefetch', 'range', 'if-none-match'].map(
       name => new Request(url, { headers: { [name]: '1' } }))]) {
-    expect(await blogSnapshot(req, assets, fetchObject)).toBeNull()
+    expect(await discoverySnapshot(req, assets, fetchObject)).toBeNull()
   }
   expect(fetchObject).not.toHaveBeenCalled()
   const data = { revision: rev, path, html: markup(path) }
   for (const change of [{ revision: 'b'.repeat(40) }, { path: '/fr/blog' }, { html: markup('/fr/blog') },
     { html: markup(path).replace('<head>', '<head><meta name="robots" content="noindex">') }]) {
-    expect(await blogSnapshot(request, assets, async () => object(JSON.stringify({ ...data, ...change })))).toBeNull()
+    expect(await discoverySnapshot(request, assets, async () => object(JSON.stringify({ ...data, ...change })))).toBeNull()
   }
-  expect(await blogSnapshot(request, assets, async () => new Response('gone', { status: 404 }))).toBeNull()
-  expect(await blogSnapshot(request, assets, async () => { throw new Error('offline') })).toBeNull()
+  expect(await discoverySnapshot(request, assets, async () => new Response('gone', { status: 404 }))).toBeNull()
+  expect(await discoverySnapshot(request, assets, async () => { throw new Error('offline') })).toBeNull()
+})
+
+it('does not cache the canonical fallback for a newly admitted article', async () => {
+  const path = '/en/blog/acetate-vs-plastic-eyeglass-frames-guide'
+  const policy = discoveryPolicy('html', { id: 'prod', timestamp: '2020-01-01' }, path)
+  const cache = { match: async () => undefined, put: jest.fn() }
+  const runtime = { cache, fetchOrigin: async () => new Response(markup(path), {
+    headers: { 'content-type': 'text/html' },
+  }) }
+  expect((await handlePublicHtmlOffload(new Request(origin + path), runtime, policy)).status).toBe('BYPASS')
+  expect(cache.put).not.toHaveBeenCalled()
 })

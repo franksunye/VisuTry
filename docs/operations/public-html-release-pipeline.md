@@ -10,16 +10,32 @@ VisuTry keeps the hosting boundary explicit:
 - Cloudflare does not independently render, build, or produce a second Next.js frontend or client artifact graph.
 - Cloudflare may deliver final anonymous HTML produced by Vercel for the separately reviewed Consumer and bounded EN Store/Campaign contracts. This does not transfer Next.js producer ownership to Cloudflare.
 
-## Blog snapshot delivery
+## Discovery snapshot delivery
 
-The Vercel production postbuild stages only the nine blog hubs and nine
-2026 trends pages from the Next prerender manifest when revalidation is
-disabled. The noindex JSON objects under `/__blog-snapshots/` contain the
-unmodified public HTML. On eligible cache misses the production Worker checks
-the build revision in its Static Assets binding against the object from its
-configured Vercel origin. Any mismatch or absent object uses the original
-canonical producer. A Worker release changes the cache key and drops early
-fills after five minutes. The one-hour document limit and discovery tag remain.
+The Vercel postbuild considers a finite set of 447 canonical URLs. They cover the
+localized blog hubs, selected articles, guide, style and sunglasses detail pages,
+and English face shape and hairstyle details. The count is a ceiling. Stage
+only non-revalidating Next HTML with safe metadata, correct canonical URL,
+language, alternates, structured data and client assets. Keep the existing
+noindex JSON namespace and fail back to Next for any missing or invalid object.
+The Worker compares the producer revision with its asset binding before use.
+Versioned keys separate early and stable fills. Guide storage can reach six
+hours after the first hour. Other snapshot storage stays at one hour with
+a five-minute initial namespace. The discovery purge tag remains in use.
+The additional eleven English article routes cannot store a fallback response.
+
+Public article covers and frame examples use the same build-time variant
+registry as guides. Inspect the responsive srcset and verify native clamping
+and original metadata URLs. Remote and private inputs stay outside the index.
+Five exact non-application GET/HEAD paths return an empty no-store 404 on
+the production host. No path prefixes, agent matching or authentication rules.
+Roll back the Worker and route declarations together, then revert the application
+if needed. Purge discovery and check the versions and public smoke.
+
+Compare matched production windows, recording total Vercel ISR units, FOT,
+FDT and Cloudflare requests by family. Track 50% decreases in both ISR and
+FOT as targets only. Break out traffic mix, image transforms, errors and
+deployments. Never count a snapshot fill or an edge hit as billed savings.
 
 Check both blog source markers in the post-alias smoke log. A cache HIT alone
 cannot establish that a static object filled it. Verify canonical and alternate

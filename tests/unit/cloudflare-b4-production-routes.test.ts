@@ -62,7 +62,7 @@ describe('B4.2B scoped production Worker Routes', () => {
 
   it('generates a finite NON-Next scoped set with no catch-all and no Next client-graph route', () => {
     expect(routes.length).toBeGreaterThan(8)
-    expect(routes.length).toBe(92)
+    expect(routes.length).toBe(108)
     expect(routes.some((row) => row.pattern === `${B4_PRODUCTION_PUBLIC_HOST}/*`)).toBe(false)
     expect(assertSafeB4ProductionRoutes(routes)).toEqual([])
     for (const forbidden of B4_FORBIDDEN_WRANGLER_SHAPES) {
@@ -138,6 +138,17 @@ describe('B4.2B scoped production Worker Routes', () => {
         `www.visutry.com/${locale}/blog/eyewear-trends-2026-glasses-sunglasses`,
         ...(locale === 'en' ? [] : [`www.visutry.com/${locale}/blog/ai-face-analysis-for-glasses-guide`]),
       ]),
+      'www.visutry.com/en/blog/acetate-vs-plastic-eyeglass-frames-guide',
+      'www.visutry.com/en/blog/best-ai-virtual-glasses-tryon-tools-2025',
+      'www.visutry.com/en/blog/browline-clubmaster-glasses-complete-guide',
+      'www.visutry.com/en/blog/celebrity-glasses-style-guide-2025',
+      'www.visutry.com/en/blog/find-perfect-glasses-online-guide',
+      'www.visutry.com/en/blog/oliver-peoples-finley-vintage-review',
+      'www.visutry.com/en/blog/prescription-glasses-online-shopping-guide-2025',
+      'www.visutry.com/en/blog/prescription-glasses-virtual-tryon-guide',
+      'www.visutry.com/en/blog/rayban-glasses-virtual-tryon-guide',
+      'www.visutry.com/en/blog/tom-ford-luxury-eyewear-guide-2025',
+      'www.visutry.com/en/blog/virtual-try-on-reduce-eyewear-returns',
       ...['oval', 'round', 'square', 'heart', 'diamond', 'oblong', 'triangle'].flatMap(shape => [
         `www.visutry.com/en/face-shapes/${shape}`, `www.visutry.com/en/hairstyles-for/${shape}-face`,
       ]),
@@ -145,6 +156,11 @@ describe('B4.2B scoped production Worker Routes', () => {
         `www.visutry.com/${locale}/glasses-guide/*`, `www.visutry.com/${locale}/style/*`,
         `www.visutry.com/${locale}/sunglasses-for/*`,
       ]),
+      'www.visutry.com/phpinfo.php',
+      'www.visutry.com/.env.prod',
+      'www.visutry.com/service-account.json',
+      'www.visutry.com/config.yml',
+      'www.visutry.com/env',
     ].includes(row.pattern))).toBe(true)
     expect(p0.every((row) => row.activationGate === 'none')).toBe(true)
     expect(wwwWorkerRouteMatch('/en', '', p0)?.pattern).toBe('www.visutry.com/en')

@@ -260,11 +260,20 @@ async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
   assertCloudflarePublicHtmlOwnership(response.headers, `HTML ${path}`);
 
   if (discovery) assertSharedCache(response, path);
-  if (discovery && path.includes('/blog')) {
-    console.log('Blog source ' + path + ': ' + (response.headers.get('x-visutry-html-source') || 'origin'));
-    if (/noindex/i.test(response.headers.get('x-robots-tag') || '')) throw new Error('Blog noindex header');
+  if (discovery) {
+    console.log('Discovery source ' + path + ': ' + (response.headers.get('x-visutry-html-source') || 'origin'));
+    if (/noindex/i.test(response.headers.get('x-robots-tag') || '')) throw new Error('Unexpected noindex header on ' + path);
   }
   const body = await response.text();
+  if (discovery && response.headers.get('x-visutry-html-source') === 'next-static') {
+    const links = body.match(/<link\b[^>]*>/gi) || [];
+    const canonical = links.filter(tag => /\brel="canonical"/i.test(tag));
+    if (canonical.length !== 1 || !canonical[0].includes('href="https://www.visutry.com' + path + '"') ||
+        !links.some(tag => /\bhreflang="fr"/i.test(tag)) ||
+        !body.includes('application/ld+json') || /<meta\b[^>]*\bnoindex\b/i.test(body)) {
+      throw new Error('Snapshot metadata mismatch on ' + path);
+    }
+  }
   if (path === '/en/blog') {
     const links = body.match(/<link\b[^>]*>/gi) || [];
     const canonical = links.find(link => /\brel=["']canonical["']/i.test(link));
