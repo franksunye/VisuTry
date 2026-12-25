@@ -369,7 +369,7 @@ export function FaceAnalysisInterface() {
       // the UI for a manual same-key retry, never dispatch on timeout.
       activePost.current = controller
       timeout = setTimeout(() => controller.abort(), SUBMISSION_ACK_TIMEOUT_MS)
-      const submitForm = await stageIfEnabled(formData, 'face', submission.owner, controller.signal)
+      const submitForm = unacknowledged ? formData : await stageIfEnabled(formData, 'face', submission.owner, controller.signal)
       const response = await fetch('/api/face-analysis/submit', {
         method: 'POST',
         headers: { 'x-visutry-face-analysis-protocol': 'async-v1-keyed' },

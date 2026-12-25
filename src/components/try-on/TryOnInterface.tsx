@@ -74,6 +74,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
   const [processingMessage, setProcessingMessage] = useState(`AI is processing your ${config.name.toLowerCase()} try-on request...`)
   const [error, setError] = useState<ErrorState | null>(null)
   const submissionAttemptRef = useRef<ReturnType<typeof getOrCreateConsumerSubmission> | null>(null)
+  const submissionOwnerRef = useRef<string | null>(null)
   const submitInFlightRef = useRef(false)
   const tryOnStartedAtRef = useRef<number | null>(null)
   const handledPhotoHandoffRef = useRef<string | null>(null)
@@ -373,6 +374,12 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
       }
     }
 
+    const resuming = submissionAttemptRef.current?.clientSubmissionId === clientSubmissionId
+    if (!resuming) submissionOwnerRef.current = session?.user?.id || null
+    if (submissionOwnerRef.current && submissionOwnerRef.current !== session?.user?.id) {
+      setError({ type: 'generic', message: 'Your account changed. Please select your images again.' })
+      return
+    }
     submissionAttemptRef.current = attempt
     setIsProcessing(true)
     submitInFlightRef.current = true
@@ -389,8 +396,10 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
       formData.append("itemImage", itemImage.file)
       formData.append("type", type)
       formData.append("clientSubmissionId", clientSubmissionId)
+      if (submissionOwnerRef.current) formData.set('expectedUserId', submissionOwnerRef.current)
 
-      const submitForm = await stageIfEnabled(formData, 'try-on', session?.user?.id)
+      // Resume on the original keyed endpoint without creating another staging slot.
+      const submitForm = resuming ? formData : await stageIfEnabled(formData, 'try-on', session?.user?.id)
       const response = await fetch("/api/try-on/submit", {
         method: "POST",
         body: submitForm,
@@ -452,7 +461,8 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
           ? Date.now() - tryOnStartedAtRef.current
           : 0
         tryOnStartedAtRef.current = null
-        const definitePreDispatchRejection = [400, 403, 409].includes(response.status)
+        const definitePreDispatchRejection = [400, 403, 409].includes(response.status) &&
+          data.code !== 'INVALID_STAGED_MEDIA' && data.code !== 'SUBMISSION_OWNER_CHANGED'
         // HTTP 5xx/lost response is not evidence that a generation failed.
         if (definitePreDispatchRejection) {
           analytics.trackTryOnComplete(userType, processingTime, false, type)

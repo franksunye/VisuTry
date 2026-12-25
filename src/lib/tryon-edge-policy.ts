@@ -4,18 +4,19 @@ export type Audience = 'owner' | 'admin'
 export type Part = 'result' | 'user' | 'item'
 export const idPattern = /^[a-zA-Z0-9_-]{1,128}$/
 export const leafPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
-export const mediaPrefix = '/api/private-try-on/'
+export const mediaPrefix = '/api/try-on/authorized/'
 export const nonceHeader = 'x-visutry-read-request'
 export const approvalHeader = 'x-visutry-read-decision'
 export const assetHeader = 'x-visutry-media-id'
 export const expiryHeader = 'x-visutry-read-until'
 
 export function privateMediaPath(audience: Audience, id: string, kind: Part) {
-  return mediaPrefix + audience + '/' + id + '/' + kind
+  return mediaPrefix + audience + '/' + id + '/media/' + kind
 }
 
 export function parsePrivateMediaPath(path: string) {
-  const m = /^\/api\/private-try-on\/(admin|owner)\/([a-zA-Z0-9_-]{1,128})\/(result|user|item)$/.exec(path)
+  const m = /^\/api\/try-on\/authorized\/(admin|owner)\/([a-zA-Z0-9_-]{1,128})\/media\/(result|user|item)$/.exec(path)
+    ?? /^\/api\/private-try-on\/(admin|owner)\/([a-zA-Z0-9_-]{1,128})\/(result|user|item)$/.exec(path)
   if (!m || m[0] !== path) return null
   return { audience: m[1] as Audience, id: m[2], kind: m[3] as Part }
 }

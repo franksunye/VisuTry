@@ -49,7 +49,7 @@ interface RouterExecutionContext {
 export default {
   async fetch(request: Request, env: Env, ctx: RouterExecutionContext): Promise<Response> {
     if (new URL(request.url).pathname === stagePath) return stageUpload(request, env)
-    if (new URL(request.url).pathname.startsWith('/api/private-try-on/')) {
+    if (new URL(request.url).pathname.startsWith('/api/try-on/authorized/')) {
       const media = await privateMedia(request, env)
       if (media) return media
     }

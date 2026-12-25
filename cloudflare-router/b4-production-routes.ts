@@ -260,7 +260,7 @@ export function generateB4ProductionWorkerRoutes(): B4ProductionWorkerRoute[] {
     })
   }
   push({
-    pattern: hostPattern('/api/private-try-on/*'),
+    pattern: hostPattern('/api/try-on/authorized/*'),
     layer: 'layer2-worker',
     expectedExecution: 'worker',
     workerQuota: true,

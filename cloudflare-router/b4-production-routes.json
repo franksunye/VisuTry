@@ -4147,7 +4147,7 @@
       "requestLimitFailOpen": true
     },
     {
-      "pattern": "www.visutry.com/api/private-try-on/*",
+      "pattern": "www.visutry.com/api/try-on/authorized/*",
       "layer": "layer2-worker",
       "expectedExecution": "worker",
       "workerQuota": true,

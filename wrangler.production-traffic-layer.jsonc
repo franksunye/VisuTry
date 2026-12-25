@@ -271,7 +271,7 @@
         { "pattern": "www.visutry.com/service-account.json", "zone_name": "visutry.com" },
         { "pattern": "www.visutry.com/config.yml", "zone_name": "visutry.com" },
         { "pattern": "www.visutry.com/env", "zone_name": "visutry.com" },
-        { "pattern": "www.visutry.com/api/private-try-on/*", "zone_name": "visutry.com" },
+        { "pattern": "www.visutry.com/api/try-on/authorized/*", "zone_name": "visutry.com" },
         { "pattern": "www.visutry.com/api/private-upload/stage", "zone_name": "visutry.com" }
       ],
       "r2_buckets": [

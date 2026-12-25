@@ -70,7 +70,7 @@ const EXPECTED_UNGATED_P0 = [
   'www.visutry.com/service-account.json',
   'www.visutry.com/config.yml',
   'www.visutry.com/env',
-  'www.visutry.com/api/private-try-on/*',
+  'www.visutry.com/api/try-on/authorized/*',
   'www.visutry.com/api/private-upload/stage',
 ] as const
 
