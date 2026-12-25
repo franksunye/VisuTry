@@ -1,7 +1,4 @@
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { TryOnResultImage, TryOnThumbnail } from '../../src/components/OptimizedImage'
-import { tryOnMediaPath } from '../../src/lib/tryon-media'
+import { execFileSync } from 'node:child_process'
 import { test, expect } from '@playwright/test'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -27,11 +24,8 @@ test('@revenue-critical private try-on image streams from local R2, reauthorizes
     await bucket.put(key, pixels, { httpMetadata: { contentType: 'image/png', cacheControl: 'private, no-store' },
       customMetadata: { 'visutry-key': key } })
     const local = 'http://127.0.0.1:3001'
-    process.env = { ...original, VERCEL_ENV: 'production' }
-    const src = tryOnMediaPath('synthetic', 'result')
-    process.env = original
-    const resultHtml = renderToStaticMarkup(createElement(TryOnResultImage, { src, useFill: true }))
-    const historyHtml = renderToStaticMarkup(createElement(TryOnThumbnail, { src, priority: true }))
+    const { src, resultHtml, historyHtml } = JSON.parse(execFileSync(process.execPath,
+      ['--require', 'tsx/cjs', 'tests/fixtures/render-private-media.ts'], { encoding: 'utf8' }))
     for (const html of [resultHtml, historyHtml]) {
       expect(html).toContain('src="' + src + '"')
       expect(html).not.toContain('/_next/image')
