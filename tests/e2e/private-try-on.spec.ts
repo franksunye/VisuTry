@@ -1,6 +1,8 @@
 import { stageUpload } from '../../cloudflare-router/private-upload'
 import { stagePath } from '../../src/lib/private-upload-policy'
-import { execFileSync } from 'node:child_process'
+import { createServer } from 'node:http'
+import { promisify } from 'node:util'
+import { execFile, execFileSync } from 'node:child_process'
 import { test, expect } from '@playwright/test'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -116,9 +118,58 @@ test('@revenue-critical canary uploads original PNG to ephemeral R2 only once an
     }, { path: stagePath, pixels })
     expect(await send()).toEqual([200, JSON.stringify({ receipt })])
     expect(await send()).toEqual([403, ''])
-    const bucket = proxy.env.MEDIA as { get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> }> }
+    const bucket = proxy.env.MEDIA as {
+      get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer>; size: number
+        customMetadata: Record<string, string>; httpMetadata: { cacheControl: string; contentType: string } } | null>
+      delete(key: string): Promise<void>
+    }
     const obj = await bucket.get('face-analysis/' + id)
-    expect(Buffer.from(await obj.arrayBuffer()).toString('base64')).toBe(pixels)
+    expect(Buffer.from(await obj!.arrayBuffer()).toString('base64')).toBe(pixels)
+    const key = 'face-analysis/' + id
+    expect(obj!.customMetadata['visutry-key']).toBe(key)
+    expect(obj!.httpMetadata.cacheControl).toBe('private, no-store')
+    // Bind only to loopback. The S3 wire adapter reads the same temporary
+    // Wrangler bucket as the Worker. Provider authentication is not simulated.
+    const calls: string[] = []
+    let outage = true
+    const server = createServer(async (req, res) => {
+      try {
+        if (req.url?.split('?')[0] !== '/local-test-only/' + key || !req.headers.authorization) {
+          res.writeHead(400).end()
+          return
+        }
+        calls.push(req.method!)
+        const failure = (status: number, code: string) => res.writeHead(status, { 'Content-Type': 'application/xml' })
+          .end('<Error><Code>' + code + '</Code><Message>fixture</Message></Error>')
+        if (req.method === 'DELETE') {
+          if (outage) {
+            outage = false
+            failure(503, 'ServiceUnavailable')
+          } else {
+            await bucket.delete(key)
+            res.writeHead(204).end()
+          }
+          return
+        }
+        const item = await bucket.get(key)
+        if (!item) { failure(404, 'NoSuchKey'); return }
+        res.writeHead(200, { 'Content-Type': item.httpMetadata.contentType,
+          'Content-Length': item.size, 'Cache-Control': item.httpMetadata.cacheControl })
+        res.end(Buffer.from(await item.arrayBuffer()))
+      } catch { res.writeHead(500).end() }
+    })
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(0, '127.0.0.1', resolve)
+    })
+    try {
+      const address = server.address()
+      if (!address || typeof address === 'string') throw new Error('Missing test endpoint')
+      await promisify(execFile)(process.execPath, ['--require', 'tsx/cjs', 'tests/fixtures/private-upload-s3.ts',
+        String(address.port), id, pixels], { timeout: 15000 })
+      expect(calls).toEqual(['GET', 'DELETE', 'DELETE', 'GET'])
+      expect(await bucket.get(key)).toBeNull()
+    } finally { server.close() }
   } finally {
     await proxy.dispose()
     rmSync(root, { force: true, recursive: true })
