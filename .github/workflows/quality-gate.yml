@@ -99,6 +99,9 @@ jobs:
       - name: Apply canonical migration history to disposable PostgreSQL
         run: npx prisma migrate deploy
 
+      - name: Verify private upload publication, concurrency and orphan retry on local PostgreSQL
+        run: APP_ENV=local PRIVATE_UPLOAD_DISPOSABLE_POSTGRES=1 npx jest --runInBand --testTimeout=30000 --runTestsByPath tests/integration/modules/private-upload-postgres.test.ts
+
       - name: Verify Face Analysis atomic completion and quota settlement
         run: APP_ENV=local npx tsx scripts/face-analysis-completion-postgres-contract.ts
 

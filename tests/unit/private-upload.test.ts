@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { waitUntil } from '@vercel/functions'
 import { NextRequest } from 'next/server'
 import { POST as reserve } from '@/app/api/private-upload/reserve/route'
 import { POST as analyze } from '@/app/api/face-analysis/submit/route'
@@ -25,7 +26,7 @@ jest.mock('@/lib/quota', () => ({ checkUserQuota: jest.fn(), getNextQuotaSource:
 jest.mock('@/lib/tryon-service', () => ({ submitTryOnTask: jest.fn() }))
 jest.mock('@/lib/face-analysis-service', () => ({ submitFaceAnalysis: jest.fn() }))
 jest.mock('@/lib/face-analysis-admission', () => ({ reserveOrReplaySubmission: jest.fn().mockResolvedValue(null) }))
-jest.mock('@vercel/functions', () => ({ waitUntil: jest.fn() }))
+jest.mock('@vercel/functions', () => ({ waitUntil: jest.fn() }), { virtual: true })
 
 const original = process.env
 const owner = 'synthetic-owner'
@@ -114,6 +115,7 @@ it.each(['face', 'try-on'] as const)('round trips %s through actual reservation,
   if (purpose === 'try-on') expect(new Uint8Array(await args[2].arrayBuffer())).toEqual(pixels(2))
   expect(args.at(-1)).toMatchObject({ clientSubmissionId: submission, ...(purpose === 'face'
     ? { stagedSource: [...pending][0] } : { stagedSources: [...pending] }) })
+  expect(waitUntil).toHaveBeenCalledTimes(purpose === 'face' ? 1 : 0)
   pending.clear()
   expect((await submit(form, purpose)).status).toBe(409)
   expect(mock).toHaveBeenCalledTimes(1)
