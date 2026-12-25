@@ -1,4 +1,8 @@
-import { execFileSync } from 'node:child_process'
+import { stageUpload } from '../../cloudflare-router/private-upload'
+import { stagePath } from '../../src/lib/private-upload-policy'
+import { createServer } from 'node:http'
+import { promisify } from 'node:util'
+import { execFile, execFileSync } from 'node:child_process'
 import { test, expect } from '@playwright/test'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -69,6 +73,104 @@ test('@revenue-critical private try-on image streams from local R2, reauthorizes
     expect(await page.locator('img').getAttribute('src')).toBe(src)
   } finally {
     process.env = original
+    await proxy.dispose()
+    rmSync(root, { force: true, recursive: true })
+  }
+})
+
+test('@revenue-critical private upload preserves original PNG through Worker and app SDK read, deletion retry and missing-object handling', async ({ page }) => {
+  const root = mkdtempSync(join(tmpdir(), 'stage-fixture-'))
+  const configPath = join(root, 'wrangler.json')
+  writeFileSync(configPath, JSON.stringify({ name: 'offline-stage-test', compatibility_date: '2025-01-01',
+    r2_buckets: [{ binding: 'MEDIA', bucket_name: 'local-test-only' }] }))
+  const proxy = await getPlatformProxy({ configPath, persist: false })
+  try {
+    const id = '0139a164-d833-4db8-b9cf-3bf176420811'
+    const receipt = 'synthetic-opaque-receipt'.repeat(3)
+    const pixels = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
+    const local = 'http://127.0.0.1:3001'
+    await page.route('**/*', async route => {
+      const url = new URL(route.request().url())
+      if (url.origin !== local) return route.abort()
+      if (url.pathname === '/fixture') return route.fulfill({ contentType: 'text/html', body: '<p>fixture</p>' })
+      if (url.pathname !== stagePath) return route.abort()
+      const body = route.request().postDataBuffer()!
+      const input = new Request('https://www.visutry.com' + stagePath, {
+        method: 'POST', body: new Uint8Array(body),
+        headers: { origin: 'https://www.visutry.com', cookie: 'fixture=true', 'sec-fetch-site': 'same-origin',
+          'content-length': String(body.length), 'content-type': route.request().headers()['content-type'] },
+      })
+      const res = await stageUpload(input, { ROUTER_ENV: 'production', VERCEL_ORIGIN: 'https://visutry.vercel.app',
+        TRYON_MEDIA: proxy.env.MEDIA as never }, async () => Response.json({
+          ids: [id], receipt, until: Date.now() + 60000,
+        }, { headers: { 'cache-control': 'private, no-store' } }))
+      return route.fulfill({ status: res.status, headers: Object.fromEntries(res.headers.entries()), body: await res.text() })
+    })
+    await page.goto(local + '/fixture')
+    const send = () => page.evaluate(async ({ path, pixels }) => {
+      const form = new FormData()
+      form.set('userImage', new File([Uint8Array.from(atob(pixels), c => c.charCodeAt(0))], 'photo', { type: 'image/png' }))
+      form.set('purpose', 'face')
+      form.set('clientSubmissionId', 'submission')
+      form.set('expectedUserId', 'fixture')
+      const result = await fetch(path, { method: 'POST', body: form })
+      return [result.status, await result.text()]
+    }, { path: stagePath, pixels })
+    expect(await send()).toEqual([200, JSON.stringify({ receipt })])
+    expect(await send()).toEqual([403, ''])
+    const bucket = proxy.env.MEDIA as {
+      get(key: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer>; size: number
+        customMetadata: Record<string, string>; httpMetadata: { cacheControl: string; contentType: string } } | null>
+      delete(key: string): Promise<void>
+    }
+    const obj = await bucket.get('face-analysis/' + id)
+    expect(Buffer.from(await obj!.arrayBuffer()).toString('base64')).toBe(pixels)
+    const key = 'face-analysis/' + id
+    expect(obj!.customMetadata['visutry-key']).toBe(key)
+    expect(obj!.httpMetadata.cacheControl).toBe('private, no-store')
+    // Bind only to loopback. The S3 wire adapter reads the same temporary
+    // Wrangler bucket as the Worker. Provider authentication is not simulated.
+    const calls: string[] = []
+    let outage = true
+    const server = createServer(async (req, res) => {
+      try {
+        if (req.url?.split('?')[0] !== '/local-test-only/' + key || !req.headers.authorization) {
+          res.writeHead(400).end()
+          return
+        }
+        calls.push(req.method!)
+        const failure = (status: number, code: string) => res.writeHead(status, { 'Content-Type': 'application/xml' })
+          .end('<Error><Code>' + code + '</Code><Message>fixture</Message></Error>')
+        if (req.method === 'DELETE') {
+          if (outage) {
+            outage = false
+            failure(503, 'ServiceUnavailable')
+          } else {
+            await bucket.delete(key)
+            res.writeHead(204).end()
+          }
+          return
+        }
+        const item = await bucket.get(key)
+        if (!item) { failure(404, 'NoSuchKey'); return }
+        res.writeHead(200, { 'Content-Type': item.httpMetadata.contentType,
+          'Content-Length': item.size, 'Cache-Control': item.httpMetadata.cacheControl })
+        res.end(Buffer.from(await item.arrayBuffer()))
+      } catch { res.writeHead(500).end() }
+    })
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(0, '127.0.0.1', resolve)
+    })
+    try {
+      const address = server.address()
+      if (!address || typeof address === 'string') throw new Error('Missing test endpoint')
+      await promisify(execFile)(process.execPath, ['--require', 'tsx/cjs', 'tests/fixtures/private-upload-s3.ts',
+        String(address.port), id, pixels], { timeout: 15000 })
+      expect(calls).toEqual(['GET', 'DELETE', 'DELETE', 'GET'])
+      expect(await bucket.get(key)).toBeNull()
+    } finally { server.close() }
+  } finally {
     await proxy.dispose()
     rmSync(root, { force: true, recursive: true })
   }

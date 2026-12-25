@@ -71,6 +71,7 @@ const EXPECTED_UNGATED_P0 = [
   'www.visutry.com/config.yml',
   'www.visutry.com/env',
   'www.visutry.com/api/try-on/authorized/*',
+  'www.visutry.com/api/private-upload/stage',
 ] as const
 
 describe('B4.2D active ungated P0 production routes', () => {
@@ -81,15 +82,15 @@ describe('B4.2D active ungated P0 production routes', () => {
   it('activates the reviewed asset, API, HTML, static XML and bounded public routes', () => {
     // Vercel owns the Next frontend; HTML exceptions are limited to the
     // reviewed exact allowlist routes. /_next/static is never generated.
-    expect(all).toHaveLength(233)
-    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(233)
-    expect(active).toHaveLength(233)
+    expect(all).toHaveLength(234)
+    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(234)
+    expect(active).toHaveLength(234)
     expect(active.map((row) => row.pattern)).toEqual([...EXPECTED_UNGATED_P0])
     expect(active.every((row) => row.priority === 'P0')).toBe(true)
     expect(active.every((row) => row.activationGate === 'none')).toBe(true)
     expect(all.some((row) => row.pattern.includes('/_next/static'))).toBe(false)
     expect(all.some((row) => row.pattern.includes('/_next/'))).toBe(false)
-    expect(payload).toHaveLength(233)
+    expect(payload).toHaveLength(234)
     expect(payload.every((row) => row.script === 'visutry-cf-production')).toBe(true)
     expect(payload.every((row) => row.request_limit_fail_open === true)).toBe(true)
   })

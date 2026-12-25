@@ -14,7 +14,7 @@ type ObjectRead = {
 export interface PrivateMediaEnv {
   ROUTER_ENV?: string
   VERCEL_ORIGIN: string
-  TRYON_MEDIA?: { get(key: string): Promise<ObjectRead | null> }
+  TRYON_MEDIA?: { put?: import('./private-upload').StageWrite; get(key: string): Promise<ObjectRead | null> }
 }
 
 const origin = 'https://visutry.vercel.app'

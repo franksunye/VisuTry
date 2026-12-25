@@ -76,7 +76,7 @@ describe('OpenNext static-assets incremental cache production config', () => {
     const all = generateB4ProductionWorkerRoutes()
     const existingP0 = routesForPriority('P0', all)
 
-    expect(existingP0).toHaveLength(233)
+    expect(existingP0).toHaveLength(234)
     // Guide roots remain on Vercel. Cache only canonical anonymous detail pages.
     expect(classify('/en/glasses-guide')).toMatchObject({ backend: 'vercel', routeClass: 'vercel-required' })
     expect(classify('/de/glasses-guide/best-rectangle-glasses-for-round-face')).toMatchObject({

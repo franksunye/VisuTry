@@ -90,6 +90,7 @@ export async function submitFaceAnalysis(
   userImageFile: File,
   options?: {
     clientSubmissionId?: string
+    stagedSource?: string
     reportUnlocked?: boolean
     geometry?: FaceGeometryAnalysis | null
     deadlineAt?: number
@@ -113,12 +114,15 @@ export async function submitFaceAnalysis(
     geometry,
   }
   const prompt = buildFaceAnalysisPrompt(geometry)
-  const sourceRef = consumerMediaWriteProvider(user.id) === 'r2' ? r2Reference(`face-analysis/${randomUUID()}`) : null
+  const sourceRef = options?.stagedSource ?? (consumerMediaWriteProvider(user.id) === 'r2'
+    ? r2Reference(`face-analysis/${randomUUID()}`) : null)
   let userImageUrl: string
   let photoMetadata: Record<string, string>
   if (sourceRef) {
-    await trackConsumerMedia([sourceRef])
-    await writeR2Media(sourceRef, userImageFile, 'face')
+    if (!options?.stagedSource) {
+      await trackConsumerMedia([sourceRef])
+      await writeR2Media(sourceRef, userImageFile, 'face')
+    }
     userImageUrl = sourceRef
     photoMetadata = { mediaProvider: 'r2' }
   } else {

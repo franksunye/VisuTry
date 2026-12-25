@@ -270,6 +270,17 @@ export function generateB4ProductionWorkerRoutes(): B4ProductionWorkerRoute[] {
     priority: 'P0',
     feasibility: 'A',
   })
+  push({
+    pattern: hostPattern('/api/private-upload/stage'),
+    layer: 'layer2-worker',
+    expectedExecution: 'worker',
+    workerQuota: true,
+    reason: 'stage canary uploads after fresh authorization without dispatching business requests',
+    excludedConflicts: ['original APIs', 'shared cache', 'Store'],
+    rollbackClass: 'delete-route',
+    priority: 'P0',
+    feasibility: 'A',
+  })
   return routes
 }
 

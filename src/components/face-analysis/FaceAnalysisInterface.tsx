@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import { stageIfEnabled } from '@/lib/private-upload-client'
 import { useSession } from 'next-auth/react'
 import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -368,11 +369,12 @@ export function FaceAnalysisInterface() {
       // the UI for a manual same-key retry, never dispatch on timeout.
       activePost.current = controller
       timeout = setTimeout(() => controller.abort(), SUBMISSION_ACK_TIMEOUT_MS)
+      const submitForm = unacknowledged ? formData : await stageIfEnabled(formData, 'face', submission.owner, controller.signal)
       const response = await fetch('/api/face-analysis/submit', {
         method: 'POST',
         headers: { 'x-visutry-face-analysis-protocol': 'async-v1-keyed' },
         signal: controller.signal,
-        body: formData,
+        body: submitForm,
       })
       const json = await response.json()
       clearTimeout(timeout)

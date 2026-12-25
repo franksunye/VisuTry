@@ -42,7 +42,7 @@ async function postHandler(request: NextRequest) {
 
     const formData = await request.formData()
     observeUploadSizes(request, formData)
-    const rawUserImage = formData.get('userImage')
+    let rawUserImage = formData.get('userImage')
     const owners = formData.getAll('expectedUserId')
     if ((protocol === 'async-v1-keyed' && owners.length !== 1) || owners.length > 1 || (owners.length === 1 && owners[0] !== user.id)) {
       return NextResponse.json({
@@ -62,6 +62,16 @@ async function postHandler(request: NextRequest) {
     }
     if (keys.length !== 1 || typeof clientSubmissionId !== 'string' || !/^[a-zA-Z0-9_-]{1,128}$/.test(clientSubmissionId)) {
       return NextResponse.json({ success: false, code: 'INVALID_SUBMISSION_ID' }, { status: 400 })
+    }
+    let stagedSource: string | undefined
+    if (formData.get('privateUploadReceipt') != null) {
+      const { redeemUpload } = await import('@/lib/private-upload-server')
+      const staged = protocol === 'async-v1-keyed'
+        ? await redeemUpload(formData, user.id, clientSubmissionId, 'face').catch(() => null) : null
+      if (!staged) return NextResponse.json({ success: false, code: 'INVALID_STAGED_MEDIA' },
+        { status: 409, headers: { 'Cache-Control': 'private, no-store' } })
+      rawUserImage = staged.files[0]
+      stagedSource = staged.refs[0]
     }
     const rawSiteLocale = formData.get('siteLocale')
     const siteLocale = typeof rawSiteLocale === 'string' && isValidLocale(rawSiteLocale)
@@ -123,6 +133,7 @@ async function postHandler(request: NextRequest) {
       try {
         const result = await submitFaceAnalysis(user, userImageFile, {
           clientSubmissionId,
+          ...(stagedSource ? { stagedSource } : {}),
           reportUnlocked: quotaSource !== 'free_trial',
           geometry,
           deadlineAt,
