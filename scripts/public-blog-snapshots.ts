@@ -1,15 +1,17 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { blogPaths, validBlogHtml } from '../cloudflare-router/blog-snapshots'
+import { snapshotPaths } from '../cloudflare-router/discovery-documents'
+import { validSnapshotHtml } from '../cloudflare-router/blog-snapshots'
 
-export function stageBlogSnapshots(root: string, revision: string) {
+export function stageDiscoverySnapshots(root: string, revision: string) {
   // This generated namespace belongs exclusively to the postbuild.
-  for (const path of blogPaths) rmSync(join(root, 'public/__blog-snapshots', path + '.json'), { force: true })
+  for (const path of snapshotPaths) rmSync(join(root, 'public/__blog-snapshots', path + '.json'), { force: true })
   if (!/^[a-f0-9]{40}$/.test(revision)) return 0
   const dist = join(root, '.next')
   const { routes } = JSON.parse(readFileSync(join(dist, 'prerender-manifest.json'), 'utf8'))
+  const staged: Record<string, number> = {}
   let count = 0
-  for (const path of blogPaths) {
+  for (const path of snapshotPaths) {
     const file = join(dist, 'server/app', path + '.html')
     if (routes[path]?.initialRevalidateSeconds !== false || !existsSync(file)) continue
     const metaFile = file.replace(/\.html$/, '.meta')
@@ -19,15 +21,18 @@ export function stageBlogSnapshots(root: string, revision: string) {
       key => /^(set-cookie|location|x-robots-tag|content-security-policy)$/i.test(key),
     ) || /private|no-store|no-cache/i.test(JSON.stringify(meta.headers ?? {}))) continue
     const html = readFileSync(file, 'utf8')
-    if (!validBlogHtml(path, html)) continue
+    if (!validSnapshotHtml(path, html)) continue
     const dest = join(root, 'public/__blog-snapshots', path + '.json')
     mkdirSync(dirname(dest), { recursive: true })
     writeFileSync(dest, JSON.stringify({ path, revision, html }))
+    const family = path.split('/')[2]
+    staged[family] = (staged[family] || 0) + 1
     count++
   }
+  console.log('Validated static HTML by family', staged)
   return count
 }
 
 if (require.main === module && process.env.VERCEL_ENV === 'production') {
-  console.log('Staged Next blog snapshots:', stageBlogSnapshots(process.cwd(), process.env.VERCEL_GIT_COMMIT_SHA || ''))
+  console.log('Staged Next discovery snapshots:', stageDiscoverySnapshots(process.cwd(), process.env.VERCEL_GIT_COMMIT_SHA || ''))
 }

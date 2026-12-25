@@ -7,17 +7,17 @@
   "generatedFrom": "cloudflare-router/b4-production-routes.ts",
   "note": "Do not paste into wrangler.jsonc. Do not deploy. Review only.",
   "summary": {
-    "total": 92,
+    "total": 232,
     "byLayer": {
       "layer1-static-asset": 9,
-      "layer2-worker": 83
+      "layer2-worker": 223
     },
     "byPriority": {
-      "P0": 92,
+      "P0": 232,
       "P1": 0,
       "P2": 0
     },
-    "activationP0": 92,
+    "activationP0": 232,
     "parityGated": 0,
     "requestLimitFailOpenRequired": true,
     "wwwDnsTargetFrozen": true,
@@ -894,6 +894,2436 @@
       "requestLimitFailOpen": true
     },
     {
+      "pattern": "www.visutry.com/en/blog/acetate-vs-plastic-eyeglass-frames-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/best-ai-virtual-glasses-tryon-tools-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/browline-clubmaster-glasses-complete-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/celebrity-glasses-style-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/find-perfect-glasses-online-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/oliver-peoples-finley-vintage-review",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/prescription-glasses-online-shopping-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/prescription-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/tom-ford-luxury-eyewear-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/virtual-try-on-reduce-eyewear-returns",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/what-is-my-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/glasses-for-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/find-glasses-for-my-face",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/try-glasses-on-photo",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/blog/acetate-vs-plastic-eyeglass-frames-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/blog/best-ai-virtual-glasses-tryon-tools-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/blog/browline-clubmaster-glasses-complete-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/blog/celebrity-glasses-style-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/blog/find-perfect-glasses-online-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/blog/oliver-peoples-finley-vintage-review",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/blog/prescription-glasses-online-shopping-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/blog/prescription-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/blog/tom-ford-luxury-eyewear-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/blog/virtual-try-on-reduce-eyewear-returns",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/what-is-my-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/glasses-for-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/find-glasses-for-my-face",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/try-glasses-on-photo",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/id/face-shape-detector",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/blog/acetate-vs-plastic-eyeglass-frames-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/blog/best-ai-virtual-glasses-tryon-tools-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/blog/browline-clubmaster-glasses-complete-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/blog/celebrity-glasses-style-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/blog/find-perfect-glasses-online-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/blog/oliver-peoples-finley-vintage-review",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/blog/prescription-glasses-online-shopping-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/blog/prescription-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/blog/tom-ford-luxury-eyewear-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/blog/virtual-try-on-reduce-eyewear-returns",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/what-is-my-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/glasses-for-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/find-glasses-for-my-face",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/try-glasses-on-photo",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ar/face-shape-detector",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/blog/acetate-vs-plastic-eyeglass-frames-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/blog/best-ai-virtual-glasses-tryon-tools-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/blog/browline-clubmaster-glasses-complete-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/blog/celebrity-glasses-style-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/blog/find-perfect-glasses-online-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/blog/oliver-peoples-finley-vintage-review",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/blog/prescription-glasses-online-shopping-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/blog/prescription-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/blog/tom-ford-luxury-eyewear-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/blog/virtual-try-on-reduce-eyewear-returns",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/what-is-my-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/glasses-for-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/find-glasses-for-my-face",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/try-glasses-on-photo",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ru/face-shape-detector",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/blog/acetate-vs-plastic-eyeglass-frames-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/blog/best-ai-virtual-glasses-tryon-tools-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/blog/browline-clubmaster-glasses-complete-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/blog/celebrity-glasses-style-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/blog/find-perfect-glasses-online-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/blog/oliver-peoples-finley-vintage-review",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/blog/prescription-glasses-online-shopping-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/blog/prescription-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/blog/tom-ford-luxury-eyewear-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/blog/virtual-try-on-reduce-eyewear-returns",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/what-is-my-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/glasses-for-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/find-glasses-for-my-face",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/try-glasses-on-photo",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/de/face-shape-detector",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/blog/acetate-vs-plastic-eyeglass-frames-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/blog/best-ai-virtual-glasses-tryon-tools-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/blog/browline-clubmaster-glasses-complete-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/blog/celebrity-glasses-style-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/blog/find-perfect-glasses-online-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/blog/oliver-peoples-finley-vintage-review",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/blog/prescription-glasses-online-shopping-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/blog/prescription-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/blog/tom-ford-luxury-eyewear-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/blog/virtual-try-on-reduce-eyewear-returns",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/what-is-my-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/glasses-for-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/find-glasses-for-my-face",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/try-glasses-on-photo",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/ja/face-shape-detector",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/blog/acetate-vs-plastic-eyeglass-frames-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/blog/best-ai-virtual-glasses-tryon-tools-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/blog/browline-clubmaster-glasses-complete-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/blog/celebrity-glasses-style-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/blog/find-perfect-glasses-online-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/blog/oliver-peoples-finley-vintage-review",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/blog/prescription-glasses-online-shopping-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/blog/prescription-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/blog/tom-ford-luxury-eyewear-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/blog/virtual-try-on-reduce-eyewear-returns",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/what-is-my-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/glasses-for-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/find-glasses-for-my-face",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/try-glasses-on-photo",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/es/face-shape-detector",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/blog/acetate-vs-plastic-eyeglass-frames-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/blog/best-ai-virtual-glasses-tryon-tools-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/blog/browline-clubmaster-glasses-complete-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/blog/celebrity-glasses-style-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/blog/find-perfect-glasses-online-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/blog/oliver-peoples-finley-vintage-review",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/blog/prescription-glasses-online-shopping-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/blog/prescription-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/blog/tom-ford-luxury-eyewear-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/blog/virtual-try-on-reduce-eyewear-returns",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/what-is-my-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/glasses-for-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/find-glasses-for-my-face",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/try-glasses-on-photo",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/pt/face-shape-detector",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/blog/acetate-vs-plastic-eyeglass-frames-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/blog/best-ai-virtual-glasses-tryon-tools-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/blog/browline-clubmaster-glasses-complete-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/blog/celebrity-glasses-style-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/blog/find-perfect-glasses-online-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/blog/oliver-peoples-finley-vintage-review",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/blog/prescription-glasses-online-shopping-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/blog/prescription-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/blog/tom-ford-luxury-eyewear-guide-2025",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/blog/virtual-try-on-reduce-eyewear-returns",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/what-is-my-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/glasses-for-face-shape",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/find-glasses-for-my-face",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/try-glasses-on-photo",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/fr/face-shape-detector",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/en/blog/rayban-glasses-virtual-tryon-guide",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "anonymous canonical discovery document from Vercel, validated before caching",
+      "excludedConflicts": [
+        "RSC/Flight",
+        "Cookie/Authorization",
+        "query variants",
+        "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
       "pattern": "www.visutry.com/en/face-shapes/oval",
       "layer": "layer2-worker",
       "expectedExecution": "worker",
@@ -1624,6 +4054,91 @@
         "Cookie/Authorization",
         "query variants",
         "dynamic sitemap"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/phpinfo.php",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "return empty 404 for an exact non-application GET or HEAD before origin",
+      "excludedConflicts": [
+        "application paths",
+        "query variants",
+        "non-read methods"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/.env.prod",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "return empty 404 for an exact non-application GET or HEAD before origin",
+      "excludedConflicts": [
+        "application paths",
+        "query variants",
+        "non-read methods"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/service-account.json",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "return empty 404 for an exact non-application GET or HEAD before origin",
+      "excludedConflicts": [
+        "application paths",
+        "query variants",
+        "non-read methods"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/config.yml",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "return empty 404 for an exact non-application GET or HEAD before origin",
+      "excludedConflicts": [
+        "application paths",
+        "query variants",
+        "non-read methods"
+      ],
+      "rollbackClass": "delete-route",
+      "priority": "P0",
+      "feasibility": "A",
+      "activationGate": "none",
+      "requestLimitFailOpen": true
+    },
+    {
+      "pattern": "www.visutry.com/env",
+      "layer": "layer2-worker",
+      "expectedExecution": "worker",
+      "workerQuota": true,
+      "reason": "return empty 404 for an exact non-application GET or HEAD before origin",
+      "excludedConflicts": [
+        "application paths",
+        "query variants",
+        "non-read methods"
       ],
       "rollbackClass": "delete-route",
       "priority": "P0",

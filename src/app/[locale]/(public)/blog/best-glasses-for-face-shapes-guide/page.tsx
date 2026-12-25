@@ -1,5 +1,5 @@
 import Link from '@/components/layout/PublicLink'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import { generateStructuredData } from '@/lib/seo'
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs'
 import { FaceAnalysisFunnelCTA } from '@/components/blog/FaceAnalysisFunnelCTA'

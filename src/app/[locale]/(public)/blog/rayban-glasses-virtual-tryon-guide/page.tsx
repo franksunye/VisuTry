@@ -1,6 +1,6 @@
 import { blogArt } from '@/config/blog-art'
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import Link from '@/components/layout/PublicLink'
 import { ArrowRight, CheckCircle2, ScanFace } from 'lucide-react'
 import { GrowthFunnelLink } from '@/components/analytics/GrowthFunnelLink'

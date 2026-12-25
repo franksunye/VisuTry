@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import Link from '@/components/layout/PublicLink'
 import { ArrowRight, CheckCircle2, Eye, Glasses, ScanFace, Sparkles } from 'lucide-react'
 import { FaceAnalysisFunnelCTA } from '@/components/blog/FaceAnalysisFunnelCTA'

@@ -1,7 +1,7 @@
 import { blogArt } from '@/config/blog-art'
 import type { Locale } from '@/i18n'
 import { localeDirections } from '@/i18n'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import Link from '@/components/layout/PublicLink'
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs'
 import { getNativeBlogHubText } from '@/config/native-blog-hub'

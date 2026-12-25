@@ -3,7 +3,7 @@ import { Native2026TrendsArticle } from '@/components/blog/Native2026TrendsArtic
 import { getNative2026Trends } from '@/config/native-eyewear-trends-2026'
 import { generateBlogArticleSEO } from '@/lib/blog-seo'
 import { Metadata } from 'next'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import { blogArt } from '@/config/blog-art'
 import Link from '@/components/layout/PublicLink'
 import {

@@ -2,7 +2,7 @@ import { NativeEditorialArticle } from '@/components/blog/NativeEditorialArticle
 import { getNativeFinleyVintageGuide } from '@/config/native-finley-vintage-guide'
 import { generateBlogArticleSEO } from '@/lib/blog-seo'
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import BlogTags from '@/components/BlogTags'
 import Link from '@/components/layout/PublicLink'
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs'

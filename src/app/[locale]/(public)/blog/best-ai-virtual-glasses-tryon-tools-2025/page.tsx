@@ -2,7 +2,7 @@ import { NativeEditorialArticle } from '@/components/blog/NativeEditorialArticle
 import { getNativeTryOnToolComparison } from '@/config/native-tryon-tools-comparison'
 import { generateBlogArticleSEO } from '@/lib/blog-seo'
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import Link from '@/components/layout/PublicLink'
 import { FaceAnalysisFunnelCTA } from '@/components/blog/FaceAnalysisFunnelCTA'
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs'

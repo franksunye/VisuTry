@@ -37,11 +37,18 @@ export async function buildGuideMedia(directory) {
 }
 
 export async function buildPublicMedia(root, output) {
-  const manifest = {}
   const directory = path.join(output, 'public-media')
   await fs.rm(directory, { recursive: true, force: true })
   await fs.mkdir(directory, { recursive: true })
-  let count = 0
+  const manifest = await buildLocalMedia(root, directory)
+  Object.assign(manifest, await buildGuideMedia(directory))
+  const count = Object.values(manifest).reduce((sum, entry) => sum + entry.variants.length, 0)
+  console.log('Public image variants:', count, 'for', Object.keys(manifest).length, 'sources')
+  return manifest
+}
+
+export async function buildLocalMedia(root, directory) {
+  const manifest = {}
   for (const folder of sources) {
     const base = path.join(root, folder)
     for (const name of (await fs.readdir(base, { recursive: true })).sort()) {
@@ -57,22 +64,21 @@ export async function buildPublicMedia(root, output) {
       if (meta.pages > 1 || !meta.width) continue
       const originalWidth = meta.autoOrient?.width || meta.width
       const variants = []
-      for (const width of widths) {
-        if (width >= originalWidth) break
+      // Include the native slot for small presets and bound high-DPI cover requests.
+      const editorial = folder === 'blog-covers' || folder === 'assets/glasses-presets'
+      const sizes = editorial
+        ? new Set([...widths, 1920, 2048].map(width => Math.min(width, originalWidth)))
+        : widths.filter(width => width < originalWidth)
+      for (const width of sizes) {
         const bytes = await image.clone().rotate().resize({ width, withoutEnlargement: true })
           .webp({ quality: 83, effort: 3 }).toBuffer()
         if (bytes.length >= input.length) continue
         await fs.writeFile(path.join(directory, id + '-' + width + '.webp'), bytes)
         variants.push(width)
-        count++
       }
-      if (variants.length) manifest[src] = { id, variants }
+      if (variants.length) manifest[src] = editorial ? { id, variants, nativeWidth: originalWidth } : { id, variants }
     }
   }
-  const guides = await buildGuideMedia(directory)
-  Object.assign(manifest, guides)
-  count += Object.values(guides).reduce((sum, entry) => sum + entry.variants.length, 0)
-  console.log('Public image variants:', count, 'for', Object.keys(manifest).length, 'sources')
   return manifest
 }
 
