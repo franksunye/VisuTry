@@ -259,6 +259,17 @@ export function generateB4ProductionWorkerRoutes(): B4ProductionWorkerRoute[] {
       feasibility: 'A',
     })
   }
+  push({
+    pattern: hostPattern('/api/private-try-on/*'),
+    layer: 'layer2-worker',
+    expectedExecution: 'worker',
+    workerQuota: true,
+    reason: 'same-origin private image delivery after fresh Vercel authorization',
+    excludedConflicts: ['original APIs', 'writes', 'shared cache', 'Store'],
+    rollbackClass: 'delete-route',
+    priority: 'P0',
+    feasibility: 'A',
+  })
   return routes
 }
 

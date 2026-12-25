@@ -78,29 +78,26 @@ export default function TryOnDetailDialog({
   const inputDiagnostics = task?.metadata?.inputDiagnostics as TaskDiagnostics | undefined;
   const uploadDiagnostics = task?.metadata?.uploadDiagnostics as UploadDiagnostics | undefined;
 
-  // 加载任务详情
   useEffect(() => {
-    if (open && taskId) {
-      loadTask();
-    }
-  }, [open, taskId]);
-
-  const loadTask = async () => {
-    if (!taskId) return;
-
+    setShowImages(false);
+    setTask(null);
+    if (!open || !taskId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
     setLoading(true);
-    try {
-      const response = await fetch(`/api/admin/try-on/${taskId}`);
-      const data = await response.json();
-      if (data.success) {
-        setTask(data.data);
-      }
-    } catch (error) {
-      console.error('Failed to load task:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    void fetch(`/api/admin/try-on/${encodeURIComponent(taskId)}`, { signal, cache: 'no-store' })
+      .then(response => response.json())
+      .then(data => {
+        if (!signal.aborted && data.success && data.data?.id === taskId) setTask(data.data);
+      })
+      .catch(() => {
+        if (!signal.aborted) console.error('Failed to load task');
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [open, taskId]);
 
   // 删除任务
   const handleDelete = async () => {
@@ -131,7 +128,7 @@ export default function TryOnDetailDialog({
     }
   };
 
-  if (loading || !task) {
+  if (loading || !open || !task || task.id !== taskId) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>

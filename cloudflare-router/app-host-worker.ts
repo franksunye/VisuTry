@@ -1,3 +1,4 @@
+import { privateMedia, type PrivateMediaEnv } from './private-media'
 import { rejectNonApplicationPath } from './origin-guard'
 import { discoverySnapshot } from './blog-snapshots'
 import { readStaticSitemap } from './static-sitemaps'
@@ -27,7 +28,7 @@ import {
   withB4RouterHeaders,
 } from './b4-staging-router'
 
-interface Env {
+interface Env extends PrivateMediaEnv {
   CF_VERSION_METADATA?: { id: string; timestamp: string }
   VERCEL_ORIGIN: string
   ASSETS: {
@@ -45,6 +46,10 @@ interface RouterExecutionContext {
 
 export default {
   async fetch(request: Request, env: Env, ctx: RouterExecutionContext): Promise<Response> {
+    if (new URL(request.url).pathname.startsWith('/api/private-try-on/')) {
+      const media = await privateMedia(request, env)
+      if (media) return media
+    }
     const denied = rejectNonApplicationPath(request, env.ROUTER_ENV)
     if (denied) return denied
     // Vercel is the sole Next frontend owner. The hard guard ensures the Worker

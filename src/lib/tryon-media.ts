@@ -1,3 +1,5 @@
+import { privateMediaPath, idPattern } from './tryon-edge-policy'
+
 export type TryOnMediaKind = 'user' | 'item' | 'result'
 
 export const TRY_ON_MEDIA_MAX_BYTES = 15 * 1024 * 1024
@@ -20,6 +22,9 @@ const CLIENT_METADATA_KEYS = [
 ] as const
 
 export function tryOnMediaPath(taskId: string, kind: TryOnMediaKind): string {
+  if (process.env.VERCEL_ENV === 'production' && process.env.TRYON_EDGE_READS !== 'off' && idPattern.test(taskId)) {
+    return privateMediaPath('owner', taskId, kind)
+  }
   return `/api/try-on/${encodeURIComponent(taskId)}/media/${kind}`
 }
 
@@ -29,6 +34,9 @@ export function isTryOnMediaAvailable(task: { expiresAt?: Date | null; retention
 }
 
 export function adminTryOnMediaPath(taskId: string, kind: TryOnMediaKind): string {
+  if (process.env.VERCEL_ENV === 'production' && process.env.TRYON_EDGE_READS !== 'off' && idPattern.test(taskId)) {
+    return privateMediaPath('admin', taskId, kind)
+  }
   return `/api/admin/try-on/${encodeURIComponent(taskId)}/media/${kind}`
 }
 
