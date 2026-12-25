@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { isTryOnMediaAvailable, parseLegacyTryOnHttpUrl, type TryOnMediaKind } from '@/lib/tryon-media'
 import { getRequestContext, logger } from '@/lib/logger'
 import { serveLegacyTryOnMedia } from '@/lib/tryon-media-response'
+import { authorizedMediaDecision } from '@/lib/tryon-edge-read'
 import { ConsumerMediaNotFound } from '@/lib/consumer-r2-media'
 
 export const dynamic = 'force-dynamic'
@@ -89,6 +90,7 @@ async function getHandler(request: NextRequest, { params }: RouteParams) {
       where: { id: params.id },
       select: {
         userId: true,
+        origin: true,
         userImageUrl: true,
         itemImageUrl: true,
         glassesImageUrl: true,
@@ -145,6 +147,8 @@ async function getHandler(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ success: false, error: 'Media not found' }, { status: 404 })
     }
 
+    const approval = task.origin === 'CONSUMER' && authorizedMediaDecision(request, 'owner', params.id, kind, sourceUrl, task.expiresAt)
+    if (approval) return approval
     return await serveLegacyTryOnMedia(sourceUrl, kind)
   } catch (error) {
     if (error instanceof ConsumerMediaNotFound) {

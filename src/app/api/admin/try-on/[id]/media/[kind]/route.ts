@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/api-auth'
 import { prisma } from '@/lib/prisma'
-import { type TryOnMediaKind } from '@/lib/tryon-media'
+import { isTryOnMediaAvailable, type TryOnMediaKind } from '@/lib/tryon-media'
 import { serveLegacyTryOnMedia } from '@/lib/tryon-media-response'
+import { authorizedMediaDecision } from '@/lib/tryon-edge-read'
 import { ConsumerMediaNotFound } from '@/lib/consumer-r2-media'
 
 export const dynamic = 'force-dynamic'
@@ -43,16 +44,18 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
         ? task.itemImageUrl || task.glassesImageUrl
         : task.resultImageUrl
 
-    if (!sourceUrl || (task.retentionStatus && task.retentionStatus !== 'ACTIVE')) {
+    if (!sourceUrl || !isTryOnMediaAvailable(task)) {
       return NextResponse.json({ success: false, error: 'Media not found' }, { status: 404 })
     }
 
+    const approval = authorizedMediaDecision(request, 'admin', params.id, kind, sourceUrl, task.expiresAt)
+    if (approval) return approval
     return await serveLegacyTryOnMedia(sourceUrl, kind)
   } catch (error) {
     if (error instanceof ConsumerMediaNotFound) {
       return NextResponse.json({ success: false, error: 'Media not found' }, { status: 404 })
     }
-    console.error('[Admin Try-On Media] Failed to serve media', error)
+    console.error('[Admin Try-On Media] Failed to serve media')
     return NextResponse.json({ success: false, error: 'Media unavailable' }, { status: 502 })
   }
 }

@@ -17,12 +17,12 @@ const revenueCriticalProjects = isLocalRevenueBaseUrl
   ? [
       {
         name: 'face-analysis-paywall-desktop',
-        testMatch: /consumer-face-analysis-paywall\.spec\.ts/,
+        testMatch: /(?:consumer-face-analysis-paywall|private-try-on)\.spec\.ts/,
         use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
       },
       {
         name: 'face-analysis-paywall-mobile',
-        testMatch: /consumer-face-analysis-paywall\.spec\.ts/,
+        testMatch: /(?:consumer-face-analysis-paywall|private-try-on)\.spec\.ts/,
         use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true },
       },
     ]
@@ -54,7 +54,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: /consumer-face-analysis-paywall\.spec\.ts/,
+      testIgnore: /(?:consumer-face-analysis-paywall|private-try-on)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
     ...revenueCriticalProjects,
