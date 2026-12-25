@@ -39,7 +39,10 @@ interface OptimizedImageProps extends Omit<ImageProps, 'onLoad'> {
 }
 
 function isProtectedMediaSrc(src: ImageProps['src']): boolean {
-  return typeof src === 'string' && src.startsWith('/api/try-on/') && src.includes('/media/')
+  return typeof src === 'string' && (
+    (src.startsWith('/api/try-on/') && src.includes('/media/')) ||
+    src.startsWith('/api/private-try-on/')
+  )
 }
 
 export default function OptimizedImage({
