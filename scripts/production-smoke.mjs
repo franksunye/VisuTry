@@ -6,15 +6,15 @@ if (smokeTarget !== 'public-edge' && smokeTarget !== 'vercel-origin') {
 
 // These are the representative final HTML documents expected to be served
 // by the Cloudflare traffic layer. Vercel remains the sole Next.js producer;
-// the Worker may only serve a cached response fetched from that Vercel origin.
+// the Worker can serve only the approved Next public document or its cached response.
 // Include the seven exact pages plus one canonical sample per discovery family.
 const cloudflareHtmlRoutes = [
   { path: '/en' },
-  { path: '/en/face-shape-detector' },
+  { path: '/en/face-shape-detector', discovery: true },
   { path: '/en/what-glasses-suit-my-face' },
   { path: '/en/ai-glasses-advisor' },
   { path: '/en/virtual-glasses-try-on' },
-  { path: '/en/blog/ai-face-analysis-for-glasses-guide' },
+  { path: '/en/blog/ai-face-analysis-for-glasses-guide', discovery: true },
   { path: '/en/brand/gentle-monster' },
   { path: '/en/glasses-guide/best-rectangle-glasses-for-round-face', discovery: true },
   { path: '/fr/style/round-face', discovery: true },
@@ -262,6 +262,8 @@ async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
   if (discovery) assertSharedCache(response, path);
   if (discovery) {
     console.log('Discovery source ' + path + ': ' + (response.headers.get('x-visutry-html-source') || 'origin'));
+    console.log('Discovery storage ' + path + ': ' + (response.headers.get('x-visutry-html-store') || 'canonical')
+      + ' revision ' + (response.headers.get('x-visutry-html-revision') || 'none'));
     if (/noindex/i.test(response.headers.get('x-robots-tag') || '')) throw new Error('Unexpected noindex header on ' + path);
   }
   const body = await response.text();

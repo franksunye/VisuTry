@@ -586,7 +586,7 @@ export function classifyB4ProductionPublicSlice(request: Request): B4RouteDecisi
   // Worker Cache API offload. Unsafe variants fail open to Vercel; RSC/Flight
   // already returned above and never enter this capability.
   if (isPublicHtmlOffloadPath(path)) {
-    if (isPublicHtmlOffloadEligible(request)) {
+    if (!documentKind && isPublicHtmlOffloadEligible(request)) {
       return decision('cloudflare', 'public-html-offload', 'first', PUBLIC_HTML_OFFLOAD_CACHE_CLASS)
     }
     return decision('vercel', 'public-html-offload', 'vercel', PUBLIC_HTML_OFFLOAD_CACHE_CLASS)

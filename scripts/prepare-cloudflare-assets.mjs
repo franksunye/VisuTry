@@ -5,7 +5,7 @@
  *
  * Cloudflare is not a second Next application in production. Vercel owns the
  * Next HTML, RSC/Flight, client graph, and all business/runtime page data.
- * This build only stages non-Next public assets for the Wrangler Static Assets
+ * This stages public files and approved immutable Next documents for the Static Assets
  * binding; the Worker itself is the thin capability router in
  * cloudflare-router/app-host-worker.ts.
  *
@@ -37,6 +37,13 @@ execFileSync(process.execPath, ['scripts/stage-static-sitemaps.cjs', output], { 
 const revision = process.env.WORKERS_CI_COMMIT_SHA || process.env.GITHUB_SHA || ''
 if (/^[a-f0-9]{40}$/.test(revision)) {
   fs.writeFileSync(path.join(output, '__discovery/blog-revision.txt'), revision)
+  // Never fetch in local, preview or pull-request tests.
+  if (process.env.WORKERS_CI_COMMIT_SHA === revision && process.env.WORKERS_CI_BRANCH === 'main') {
+    fs.appendFileSync(path.join(output, '_headers'),
+      '\n/__discovery/pages/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n')
+    execFileSync(process.execPath, ['scripts/sync-discovery-assets.cjs', output, revision],
+      { stdio: 'inherit', timeout: 420000 })
+  }
 }
 
 const fileCount = countFiles(output)

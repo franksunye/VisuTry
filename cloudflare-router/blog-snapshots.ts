@@ -17,8 +17,29 @@ export function validSnapshotHtml(path: string, html: string): boolean {
     (englishOnly || links.some(tag => /\bhreflang="fr"/i.test(tag)))
 }
 
-// Read the same deployment's static file only on an eligible edge miss.
-// Never forward client headers or expose the storage object's noindex header.
+async function verifiedPage(response: Response, revision: string, path: string, local: boolean) {
+  const headers = response.headers
+  if (response.status !== 200 || response.redirected || headers.has('content-range') ||
+      /private|no-store/i.test(headers.get('cache-control') || '') ||
+      headers.has('set-cookie') || headers.has('location') ||
+      !/^application\/json\b/i.test(headers.get('content-type') || '') ||
+      (!local && !/\bnoindex\b/i.test(headers.get('x-robots-tag') || ''))) return null
+  const page = await response.json() as { revision: string; path: string; html: string }
+  if (page.revision !== revision || page.path !== path ||
+      typeof page.html !== 'string' || !validSnapshotHtml(path, page.html)) return null
+  // Never forward storage headers, request metadata, or the wrapper's noindex.
+  return new Response(page.html, { headers: {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'public, max-age=0, must-revalidate',
+    'Vary': 'RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Url, Accept-Encoding',
+    'X-Visutry-HTML-Source': 'next-static',
+    'X-Visutry-HTML-Store': local ? 'cloudflare-assets' : 'vercel-static',
+    'X-Visutry-HTML-Revision': revision.slice(0, 12),
+  } })
+}
+
+// Only clean documents from the reviewed set may reach either static store.
+// No visitor headers, cookies, query strings or dynamic paths on these reads.
 export async function discoverySnapshot(
   request: Request,
   assets: { fetch(request: Request): Promise<Response> },
@@ -31,20 +52,15 @@ export async function discoverySnapshot(
     if (marker.status !== 200) return null
     const revision = (await marker.text()).trim()
     if (!/^[a-f0-9]{40}$/.test(revision)) return null
-    const object = await fetchObject('/__blog-snapshots' + pathname + '.json')
-    if (object.status !== 200 || object.headers.has('content-range') ||
-        /private|no-store/i.test(object.headers.get('cache-control') || '') || object.headers.has('set-cookie') || object.headers.has('location') ||
-        !/^application\/json\b/i.test(object.headers.get('content-type') || '') ||
-        !/\bnoindex\b/i.test(object.headers.get('x-robots-tag') || '')) return null
-    const payload = await object.json() as { revision: string; path: string; html: string }
-    if (payload.revision !== revision || payload.path !== pathname ||
-        typeof payload.html !== 'string' || !validSnapshotHtml(pathname, payload.html)) return null
-    return new Response(payload.html, { headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=0, must-revalidate',
-      'Vary': 'RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Url, Accept-Encoding',
-      'X-Visutry-HTML-Source': 'next-static',
-    } })
+    try {
+      const asset = await assets.fetch(new Request(origin + '/__discovery/pages' + pathname + '.json'))
+      const local = await verifiedPage(asset, revision, pathname, true)
+      if (local) return local
+    } catch {
+      // A missing, malformed or older bundle cannot replace the canonical fallback.
+    }
+    const remote = await fetchObject('/__blog-snapshots' + pathname + '.json')
+    return await verifiedPage(remote, revision, pathname, false)
   } catch {
     return null
   }

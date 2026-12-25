@@ -23,7 +23,7 @@ it('moves only immutable canonical pages from the same Next release through the 
   const dir = mkdtempSync(join(tmpdir(), 'blog-'))
   const routes: Record<string, { initialRevalidateSeconds: number | false }> = {}
   try {
-    expect(snapshotPaths.size).toBe(571)
+    expect(snapshotPaths.size).toBe(573)
     for (const path of snapshotPaths) {
       expect(discoveryKind(path, DISCOVERY_LOCALES)).toBe('html')
       routes[path] = { initialRevalidateSeconds: false }
@@ -34,7 +34,7 @@ it('moves only immutable canonical pages from the same Next release through the 
     }
     const manifest = join(dir, '.next/prerender-manifest.json')
     writeFileSync(manifest, JSON.stringify({ routes }))
-    expect(stageDiscoverySnapshots(dir, rev)).toBe(571)
+    expect(stageDiscoverySnapshots(dir, rev)).toBe(573)
     for (const path of snapshotPaths) {
       const request = new Request(origin + path)
       const snapshot = await discoverySnapshot(request, assets, async name => object(readFileSync(join(dir, 'public', name), 'utf8')))
@@ -61,7 +61,7 @@ it('moves only immutable canonical pages from the same Next release through the 
     routes['/en/blog'].initialRevalidateSeconds = 60
     writeFileSync(manifest, JSON.stringify({ routes }))
     writeFileSync(join(dir, '.next/server/app/fr/blog.meta'), '{"headers":{"set-cookie":"test"}}')
-    expect(stageDiscoverySnapshots(dir, rev)).toBe(569)
+    expect(stageDiscoverySnapshots(dir, rev)).toBe(571)
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
@@ -103,4 +103,99 @@ it('does not cache the canonical fallback for a newly admitted article', async (
   }) }
   expect((await handlePublicHtmlOffload(new Request(origin + path), runtime, policy)).status).toBe('BYPASS')
   expect(cache.put).not.toHaveBeenCalled()
+})
+
+it('transfers the exact Next release and serves every cold document without a runtime origin fetch', async () => {
+  const { importDiscovery } = await import('../../scripts/discovery-transfer')
+  const dir = mkdtempSync(join(tmpdir(), 'offline-discovery-'))
+  const output = join(dir, 'assets')
+  try {
+    const routes: Record<string, { initialRevalidateSeconds: false }> = {}
+    for (const path of snapshotPaths) {
+      routes[path] = { initialRevalidateSeconds: false }
+      const file = join(dir, '.next/server/app', path)
+      mkdirSync(join(file, '..'), { recursive: true })
+      writeFileSync(file + '.html', markup(path))
+      writeFileSync(file + '.meta', '{}')
+    }
+    writeFileSync(join(dir, '.next/prerender-manifest.json'), JSON.stringify({ routes }))
+    expect(stageDiscoverySnapshots(dir, rev)).toBe(snapshotPaths.size)
+    const send = jest.fn(async (req: Request) => {
+      const url = new URL(req.url)
+      expect(url.origin).toBe('https://visutry.vercel.app')
+      expect(url.pathname).toMatch(/^\/__blog-snapshots\/(discovery-v1|batch-[a-f0-9]{64})\.json$/)
+      expect(Array.from(req.headers.keys())).toEqual(['accept'])
+      return object(readFileSync(join(dir, 'public', url.pathname), 'utf8'))
+    })
+    expect(await importDiscovery(output, rev, send)).toBe(573)
+    expect(send).toHaveBeenCalledTimes(38)
+    const remote = jest.fn(async () => new Response(null, { status: 404 }))
+    const local = { fetch: async (req: Request) => {
+      expect(Array.from(req.headers.keys())).toEqual([])
+      const path = new URL(req.url).pathname
+      return path === '/__discovery/blog-revision.txt' ? new Response(rev)
+        : object(readFileSync(join(output, path), 'utf8'))
+    } }
+    for (const path of snapshotPaths) {
+      const response = await discoverySnapshot(new Request(origin + path), local, remote)
+      expect(response?.headers.get('x-visutry-html-store')).toBe('cloudflare-assets')
+      expect(response?.headers.get('x-visutry-html-revision')).toBe(rev.slice(0, 12))
+      expect(response?.headers.has('x-robots-tag')).toBe(false)
+      expect(await response?.text()).toBe(markup(path))
+    }
+    expect(remote).not.toHaveBeenCalled()
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+it('rejects mixed revisions, incomplete packs, unknown paths and corrupt content without publishing partial files', async () => {
+  const { existsSync } = await import('node:fs')
+  const { importDiscovery } = await import('../../scripts/discovery-transfer')
+  const dir = mkdtempSync(join(tmpdir(), 'offline-mixed-'))
+  const path = '/en/blog'
+  const output = join(dir, 'assets')
+  try {
+    const base = join(dir, '.next/server/app', path)
+    mkdirSync(join(base, '..'), { recursive: true })
+    writeFileSync(base + '.html', markup(path))
+    writeFileSync(base + '.meta', '{}')
+    writeFileSync(join(dir, '.next/prerender-manifest.json'), JSON.stringify({
+      routes: { [path]: { initialRevalidateSeconds: false } },
+    }))
+    expect(stageDiscoverySnapshots(dir, rev)).toBe(1)
+    const local = (r: Request) => readFileSync(join(dir, 'public', new URL(r.url).pathname), 'utf8')
+    for (const scenario of ['stale', 'changed', 'unknown', 'corrupt', 'missing', 'private', 'redirect']) {
+      let calls = 0
+      await expect(importDiscovery(output, rev, async req => {
+        calls++
+        if (scenario === 'stale' || (scenario === 'changed' && calls === 3)) return object('{}')
+        if (scenario === 'unknown') return object(JSON.stringify({ ...JSON.parse(local(req)), paths: ['/en/dashboard'] }))
+        if (scenario === 'corrupt' && calls === 2) return object('"AAAA"')
+        if (scenario === 'missing' && calls === 2) return new Response(null, { status: 404 })
+        if (scenario === 'redirect') return Response.redirect('https://example.test/')
+        const res = object(local(req))
+        if (scenario === 'private') res.headers.set('set-cookie', 'test=1')
+        return res
+      })).rejects.toThrow()
+      expect(existsSync(join(output, '__discovery/pages'))).toBe(false)
+      expect(existsSync(join(dir, 'pending-discovery'))).toBe(false)
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+it('never serves stale local data or visits either store for ineligible requests', async () => {
+  const path = '/en/face-shape-detector'
+  const page = { revision: rev, path, html: markup(path) }
+  const remote = jest.fn(async () => object(JSON.stringify(page)))
+  const stale = jest.fn(async (req: Request) => req.url.endsWith('.txt') ? new Response(rev)
+    : object(JSON.stringify({ ...page, revision: 'b'.repeat(40) })))
+  for (const key of ['if-none-match', 'authorization', 'range', 'cookie', 'rsc', 'x-draft-mode', 'next-action']) {
+    expect(await discoverySnapshot(new Request(origin + path, { headers: { [key]: 'test' } }),
+      { fetch: stale }, remote)).toBeNull()
+  }
+  expect(stale).not.toHaveBeenCalled()
+  expect(remote).not.toHaveBeenCalled()
+  const response = await discoverySnapshot(new Request(origin + path), { fetch: stale }, remote)
+  expect(response?.headers.get('x-visutry-html-store')).toBe('vercel-static')
+  expect(await response?.text()).toBe(markup(path))
+  expect(remote).toHaveBeenCalledTimes(1)
 })

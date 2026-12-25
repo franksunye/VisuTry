@@ -22,6 +22,9 @@ export const CLOUDFLARE_ARTIFACT_CHANGE_RULES = [
   'cloudflare-router/**',
   'wrangler.production-traffic-layer.jsonc',
   'scripts/prepare-cloudflare-assets.mjs',
+  'scripts/discovery-transfer.ts',
+  'scripts/sync-discovery-assets.cjs',
+  'scripts/public-blog-snapshots.ts',
   'scripts/build-public-media.mjs',
   'src/config/search-combination-pages.ts',
   'src/config/face-shape-content.ts',
@@ -72,6 +75,9 @@ function isCloudflareArtifactChange(file: string): boolean {
   return normalized.startsWith('cloudflare-router/')
     || normalized === 'wrangler.production-traffic-layer.jsonc'
     || normalized === 'scripts/prepare-cloudflare-assets.mjs'
+    || normalized === 'scripts/discovery-transfer.ts'
+    || normalized === 'scripts/sync-discovery-assets.cjs'
+    || normalized === 'scripts/public-blog-snapshots.ts'
     || normalized === 'scripts/build-public-media.mjs'
     || normalized === 'src/config/search-combination-pages.ts'
     || normalized === 'src/config/face-shape-content.ts'
