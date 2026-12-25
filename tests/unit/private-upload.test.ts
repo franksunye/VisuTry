@@ -48,8 +48,9 @@ const send = jest.fn(async (req: Request) => {
 })
 const auth = requireAuthWithUser as jest.Mock
 const count = prisma.consumerMediaStaging.count as jest.Mock
-function request(purpose: Purpose) {
+function request(purpose: Purpose, account = owner) {
   const form = finalForm()
+  form.set('expectedUserId', account)
   form.set('purpose', purpose)
   form.set('userImage', new File([pixels(1)], 'a.jpg', { type: 'image/jpeg' }))
   if (purpose === 'try-on') form.set('itemImage', new File([pixels(2)], 'b.jpg', { type: 'image/jpeg' }))
@@ -167,12 +168,7 @@ it('allows other authenticated owners but never grants a reservation for someone
   auth.mockResolvedValue({ ok: true, userId: 'second', user: { id: 'second' } })
   expect((await stageUpload(request('face'), env, send)).status).toBe(403)
   expect(put).not.toHaveBeenCalled()
-  const form = finalForm()
-  form.set('expectedUserId', 'second')
-  form.set('purpose', 'face')
-  form.set('userImage', new File([pixels(1)], 'image', { type: 'image/jpeg' }))
-  const req = new Request(site + stagePath, { method: 'POST', body: form, headers: request('face').headers })
-  const result = await stageUpload(req, env, reserve)
+  const result = await stageUpload(request('face', 'second'), env, reserve)
   expect(result.status).toBe(200)
   expect(put).toHaveBeenCalledTimes(1)
   const submitted = finalForm((await result.json()).receipt)
