@@ -12,9 +12,9 @@ VisuTry keeps the hosting boundary explicit:
 
 ## Discovery snapshot delivery
 
-The Vercel postbuild considers a finite set of 447 canonical URLs. They cover the
+The Vercel postbuild considers a finite set of 571 canonical URLs. They cover the
 localized blog hubs, selected articles, guide, style and sunglasses detail pages,
-and English face shape and hairstyle details. The count is a ceiling. Stage
+English face shape and hairstyle details, and selected localized tool landing pages. The count is a ceiling. Stage
 only non-revalidating Next HTML with safe metadata, correct canonical URL,
 language, alternates, structured data and client assets. Keep the existing
 noindex JSON namespace and fail back to Next for any missing or invalid object.
@@ -22,9 +22,9 @@ The Worker compares the producer revision with its asset binding before use.
 Versioned keys separate early and stable fills. Guide storage can reach six
 hours after the first hour. Other snapshot storage stays at one hour with
 a five-minute initial namespace. The discovery purge tag remains in use.
-The additional eleven English article routes cannot store a fallback response.
+The additional 135 article and landing routes cannot store a fallback response.
 
-Public article covers and frame examples use the same build-time variant
+Public article covers, curated brand imagery and frame examples use the same build-time variant
 registry as guides. Inspect the responsive srcset and verify native clamping
 and original metadata URLs. Remote and private inputs stay outside the index.
 Five exact non-application GET/HEAD paths return an empty no-store 404 on

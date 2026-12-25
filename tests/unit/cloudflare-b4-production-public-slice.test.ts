@@ -64,7 +64,7 @@ describe('B4.2 first production public slice', () => {
       '/',
       '/id',
       '/id',
-      '/de/face-shape-detector',
+      '/de/face-shape-detector?preview=1',
       '/en/blog/tag/example',
       '/en/blog/how-to-choose-glasses-for-your-face',
       '/en/brand/warby-parker',
@@ -274,6 +274,8 @@ describe('B4.2 first production public slice', () => {
       '/en/brand/gentle-monster',
       '/en/blog',
       '/en/face-shapes/oval',
+      '/de/face-shape-detector',
+      '/fr/blog/acetate-vs-plastic-eyeglass-frames-guide',
     ]) {
       expect(classifyB4ProductionPublicSlice(request(path))).toMatchObject({
         backend: 'cloudflare',

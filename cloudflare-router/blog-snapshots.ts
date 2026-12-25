@@ -7,8 +7,14 @@ export function validSnapshotHtml(path: string, html: string): boolean {
       /<meta\b[^>]*\bnoindex\b|NEXT_REDIRECT|NEXT_NOT_FOUND|__next_error__/i.test(html)) return false
   const links = html.match(/<link\b[^>]*>/gi) || []
   const canonical = links.filter(tag => /\brel="canonical"/i.test(tag))
-  return canonical.length === 1 && canonical[0].includes('href="https://www.visutry.com' + path + '"') &&
-    links.some(tag => /\bhreflang="fr"/i.test(tag))
+  const href = 'href="https://www.visutry.com' + path + '"'
+  const englishOnly = path.startsWith('/en/face-shapes/') || path.startsWith('/en/hairstyles-for/') ||
+    path === '/en/blog/rayban-glasses-virtual-tryon-guide'
+  const self = 'hreflang="' + path.split('/')[1] + '"'
+  return canonical.length === 1 && canonical[0].includes(href) &&
+    links.some(tag => tag.toLowerCase().includes(self) && tag.includes(href)) &&
+    links.some(tag => /\bhreflang="x-default"/i.test(tag)) &&
+    (englishOnly || links.some(tag => /\bhreflang="fr"/i.test(tag)))
 }
 
 // Read the same deployment's static file only on an eligible edge miss.

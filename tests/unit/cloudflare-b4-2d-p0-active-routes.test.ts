@@ -39,17 +39,24 @@ const EXPECTED_UNGATED_P0 = [
     `${B4_PRODUCTION_PUBLIC_HOST}/${locale}/blog/eyewear-trends-2026-glasses-sunglasses`,
     ...(locale === 'en' ? [] : [`${B4_PRODUCTION_PUBLIC_HOST}/${locale}/blog/ai-face-analysis-for-glasses-guide`]),
   ]),
-  'www.visutry.com/en/blog/acetate-vs-plastic-eyeglass-frames-guide',
-  'www.visutry.com/en/blog/best-ai-virtual-glasses-tryon-tools-2025',
-  'www.visutry.com/en/blog/browline-clubmaster-glasses-complete-guide',
-  'www.visutry.com/en/blog/celebrity-glasses-style-guide-2025',
-  'www.visutry.com/en/blog/find-perfect-glasses-online-guide',
-  'www.visutry.com/en/blog/oliver-peoples-finley-vintage-review',
-  'www.visutry.com/en/blog/prescription-glasses-online-shopping-guide-2025',
-  'www.visutry.com/en/blog/prescription-glasses-virtual-tryon-guide',
+  ...['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'].flatMap(locale => [
+    `www.visutry.com/${locale}/blog/acetate-vs-plastic-eyeglass-frames-guide`,
+    `www.visutry.com/${locale}/blog/best-ai-virtual-glasses-tryon-tools-2025`,
+    `www.visutry.com/${locale}/blog/browline-clubmaster-glasses-complete-guide`,
+    `www.visutry.com/${locale}/blog/celebrity-glasses-style-guide-2025`,
+    `www.visutry.com/${locale}/blog/find-perfect-glasses-online-guide`,
+    `www.visutry.com/${locale}/blog/oliver-peoples-finley-vintage-review`,
+    `www.visutry.com/${locale}/blog/prescription-glasses-online-shopping-guide-2025`,
+    `www.visutry.com/${locale}/blog/prescription-glasses-virtual-tryon-guide`,
+    `www.visutry.com/${locale}/blog/tom-ford-luxury-eyewear-guide-2025`,
+    `www.visutry.com/${locale}/blog/virtual-try-on-reduce-eyewear-returns`,
+    `www.visutry.com/${locale}/what-is-my-face-shape`,
+    `www.visutry.com/${locale}/glasses-for-face-shape`,
+    `www.visutry.com/${locale}/find-glasses-for-my-face`,
+    `www.visutry.com/${locale}/try-glasses-on-photo`,
+    ...(locale === 'en' ? [] : [`www.visutry.com/${locale}/face-shape-detector`]),
+  ]),
   'www.visutry.com/en/blog/rayban-glasses-virtual-tryon-guide',
-  'www.visutry.com/en/blog/tom-ford-luxury-eyewear-guide-2025',
-  'www.visutry.com/en/blog/virtual-try-on-reduce-eyewear-returns',
   ...['oval', 'round', 'square', 'heart', 'diamond', 'oblong', 'triangle'].flatMap(shape => [
     `${B4_PRODUCTION_PUBLIC_HOST}/en/face-shapes/${shape}`, `${B4_PRODUCTION_PUBLIC_HOST}/en/hairstyles-for/${shape}-face`,
   ]),
@@ -73,15 +80,15 @@ describe('B4.2D active ungated P0 production routes', () => {
   it('activates the reviewed asset, API, HTML, static XML and bounded public routes', () => {
     // Vercel owns the Next frontend; HTML exceptions are limited to the
     // reviewed exact allowlist routes. /_next/static is never generated.
-    expect(all).toHaveLength(108)
-    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(108)
-    expect(active).toHaveLength(108)
+    expect(all).toHaveLength(232)
+    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(232)
+    expect(active).toHaveLength(232)
     expect(active.map((row) => row.pattern)).toEqual([...EXPECTED_UNGATED_P0])
     expect(active.every((row) => row.priority === 'P0')).toBe(true)
     expect(active.every((row) => row.activationGate === 'none')).toBe(true)
     expect(all.some((row) => row.pattern.includes('/_next/static'))).toBe(false)
     expect(all.some((row) => row.pattern.includes('/_next/'))).toBe(false)
-    expect(payload).toHaveLength(108)
+    expect(payload).toHaveLength(232)
     expect(payload.every((row) => row.script === 'visutry-cf-production')).toBe(true)
     expect(payload.every((row) => row.request_limit_fail_open === true)).toBe(true)
   })

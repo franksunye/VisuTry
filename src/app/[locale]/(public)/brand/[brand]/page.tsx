@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import PublicMediaImage from '@/components/seo/PublicMediaImage'
 import Link from '@/components/layout/PublicLink'
 import { notFound } from 'next/navigation'
 import { ArrowRight, CheckCircle2, Glasses, ScanFace } from 'lucide-react'
@@ -149,7 +150,7 @@ function CuratedBrandPage({ locale, slug }: { locale: string; slug: string }) {
             <p className="mt-4 max-w-xl text-sm leading-6 text-slate-300">{BRAND_PHOTO_TRY_ON_GUIDANCE.heroNote}</p>
           </div>
           <div className="relative min-h-72 overflow-hidden rounded-xl bg-white/10">
-            <Image src={content.styles[0].image} alt={`${content.name} virtual try-on style direction`} fill priority className="object-cover" sizes="(min-width: 1024px) 40vw, 100vw" />
+            <PublicMediaImage src={content.styles[0].image} alt={`${content.name} virtual try-on style direction`} fill priority className="object-cover" sizes="(min-width: 1024px) 40vw, 100vw" />
           </div>
         </section>
 
@@ -185,7 +186,7 @@ function CuratedBrandPage({ locale, slug }: { locale: string; slug: string }) {
                 className="group overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:-translate-y-0.5 hover:shadow-lg"
               >
                 <div className="relative h-48 bg-gray-100">
-                  <Image src={style.image} alt={`${style.name} glasses style`} fill className="object-cover transition group-hover:scale-105" sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw" />
+                  <PublicMediaImage src={style.image} alt={`${style.name} glasses style`} fill className="object-cover transition group-hover:scale-105" sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw" />
                 </div>
                 <div className="p-5">
                   <h3 className="font-semibold text-gray-950 group-hover:text-blue-700">{style.name}</h3>

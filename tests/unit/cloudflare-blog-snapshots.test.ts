@@ -2,7 +2,7 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { discoverySnapshot } from '../../cloudflare-router/blog-snapshots'
+import { discoverySnapshot, validSnapshotHtml } from '../../cloudflare-router/blog-snapshots'
 import { stageDiscoverySnapshots } from '../../scripts/public-blog-snapshots'
 import { discoveryPolicy, snapshotPaths, discoveryKind, DISCOVERY_LOCALES } from '../../cloudflare-router/discovery-documents'
 import { handlePublicHtmlOffload } from '../../cloudflare-router/public-html-offload'
@@ -14,14 +14,16 @@ const object = (payload: string) => new Response(payload, {
   headers: { 'content-type': 'application/json', 'x-robots-tag': 'noindex, nofollow' },
 })
 const markup = (path: string) => '<html lang="' + path.split('/')[1] + '"><head><link rel="canonical" href="' +
-  origin + path + '"><link rel="alternate" hreflang="fr"><script type="application/ld+json">{}</script>' +
+  origin + path + '"><link rel="alternate" hreflang="' + path.split('/')[1] + '" href="' + origin + path + '">' +
+  '<link rel="alternate" hreflang="x-default"><link rel="alternate" hreflang="fr">' +
+  '<script type="application/ld+json">{}</script>' +
   '<script src="/_next/static/a.js"></script></head><body>Article</body></html>'
 
 it('moves only immutable canonical pages from the same Next release through the edge', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'blog-'))
   const routes: Record<string, { initialRevalidateSeconds: number | false }> = {}
   try {
-    expect(snapshotPaths.size).toBe(447)
+    expect(snapshotPaths.size).toBe(571)
     for (const path of snapshotPaths) {
       expect(discoveryKind(path, DISCOVERY_LOCALES)).toBe('html')
       routes[path] = { initialRevalidateSeconds: false }
@@ -32,7 +34,7 @@ it('moves only immutable canonical pages from the same Next release through the 
     }
     const manifest = join(dir, '.next/prerender-manifest.json')
     writeFileSync(manifest, JSON.stringify({ routes }))
-    expect(stageDiscoverySnapshots(dir, rev)).toBe(447)
+    expect(stageDiscoverySnapshots(dir, rev)).toBe(571)
     for (const path of snapshotPaths) {
       const request = new Request(origin + path)
       const snapshot = await discoverySnapshot(request, assets, async name => object(readFileSync(join(dir, 'public', name), 'utf8')))
@@ -59,7 +61,7 @@ it('moves only immutable canonical pages from the same Next release through the 
     routes['/en/blog'].initialRevalidateSeconds = 60
     writeFileSync(manifest, JSON.stringify({ routes }))
     writeFileSync(join(dir, '.next/server/app/fr/blog.meta'), '{"headers":{"set-cookie":"test"}}')
-    expect(stageDiscoverySnapshots(dir, rev)).toBe(445)
+    expect(stageDiscoverySnapshots(dir, rev)).toBe(569)
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
@@ -81,6 +83,15 @@ it('fails open to the canonical handler on mismatches and does not access object
   }
   expect(await discoverySnapshot(request, assets, async () => new Response('gone', { status: 404 }))).toBeNull()
   expect(await discoverySnapshot(request, assets, async () => { throw new Error('offline') })).toBeNull()
+})
+
+it('checks the published language contract without adding translations to English-only pages', () => {
+  for (const path of ['/en/face-shapes/oval', '/en/hairstyles-for/round-face', '/en/blog/rayban-glasses-virtual-tryon-guide']) {
+    expect(validSnapshotHtml(path, markup(path).replace('hreflang="fr"', ''))).toBe(true)
+  }
+  for (const marker of ['hreflang="en"', 'hreflang="fr"', 'hreflang="x-default"', 'application/ld+json']) {
+    expect(validSnapshotHtml('/en/blog', markup('/en/blog').replace(marker, ''))).toBe(false)
+  }
 })
 
 it('does not cache the canonical fallback for a newly admitted article', async () => {

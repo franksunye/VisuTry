@@ -14,20 +14,32 @@ export const DISCOVERY_FAMILIES = ['glasses-guide', 'style', 'sunglasses-for'] a
 const guideSlugs = new Set<string>(COMBINATION_SEARCH_PAGE_SLUGS)
 const styleSlugs = new Set<string>(FACE_SHAPE_SLUGS.map(shape => shape + '-face'))
 
-// English pages reviewed as force-static. Other translations can have different publishing rules.
-export const STATIC_ARTICLES = [
-  '/en/blog/acetate-vs-plastic-eyeglass-frames-guide',
-  '/en/blog/best-ai-virtual-glasses-tryon-tools-2025',
-  '/en/blog/browline-clubmaster-glasses-complete-guide',
-  '/en/blog/celebrity-glasses-style-guide-2025',
-  '/en/blog/find-perfect-glasses-online-guide',
-  '/en/blog/oliver-peoples-finley-vintage-review',
-  '/en/blog/prescription-glasses-online-shopping-guide-2025',
-  '/en/blog/prescription-glasses-virtual-tryon-guide',
-  '/en/blog/rayban-glasses-virtual-tryon-guide',
-  '/en/blog/tom-ford-luxury-eyewear-guide-2025',
-  '/en/blog/virtual-try-on-reduce-eyewear-returns',
+// Only published force-static translations. All additions must pass the
+// producer and Worker checks before an entry may be stored.
+const localizedArticles = [
+  'acetate-vs-plastic-eyeglass-frames-guide',
+  'best-ai-virtual-glasses-tryon-tools-2025',
+  'browline-clubmaster-glasses-complete-guide',
+  'celebrity-glasses-style-guide-2025',
+  'find-perfect-glasses-online-guide',
+  'oliver-peoples-finley-vintage-review',
+  'prescription-glasses-online-shopping-guide-2025',
+  'prescription-glasses-virtual-tryon-guide',
+  'tom-ford-luxury-eyewear-guide-2025',
+  'virtual-try-on-reduce-eyewear-returns',
 ] as const
+
+function additionalDocuments(locales: readonly string[]) {
+  return [
+    ...locales.flatMap(locale => [
+      ...localizedArticles.map(slug => '/' + locale + '/blog/' + slug),
+      ...['what-is-my-face-shape', 'glasses-for-face-shape', 'find-glasses-for-my-face', 'try-glasses-on-photo']
+        .map(slug => '/' + locale + '/' + slug),
+      ...(locale === 'en' ? [] : ['/' + locale + '/face-shape-detector']),
+    ]),
+    ...(locales.includes('en') ? ['/en/blog/rayban-glasses-virtual-tryon-guide'] : []),
+  ]
+}
 
 // Exact editorial paths, never a wildcard over blog tags, drafts or untranslated
 // articles. The original English advisor article retains its exact-URL purge.
@@ -38,7 +50,7 @@ export function editorialPaths(locales: readonly string[]): string[] {
       `/${locale}/blog/eyewear-trends-2026-glasses-sunglasses`,
       ...(locale === 'en' ? [] : [`/${locale}/blog/ai-face-analysis-for-glasses-guide`]),
     ]),
-    ...(locales.includes('en') ? STATIC_ARTICLES : []),
+    ...additionalDocuments(locales),
     ...(locales.includes('en') ? FACE_SHAPE_SLUGS.flatMap(shape => [
       `/en/face-shapes/${shape}`, `/en/hairstyles-for/${shape}-face`,
     ]) : []),
@@ -46,6 +58,7 @@ export function editorialPaths(locales: readonly string[]): string[] {
 }
 
 export const DISCOVERY_LOCALES = ['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'] as const
+const snapshotOnly = new Set(additionalDocuments(DISCOVERY_LOCALES))
 const editorial = new Set(editorialPaths(DISCOVERY_LOCALES))
 
 // The build and the Worker share a finite set, independent of the request URL.
@@ -125,8 +138,8 @@ export function discoveryPolicy(
     cacheTag: () => DISCOVERY_TAG,
     ttlSeconds: 3600,
     storageTtlSeconds: settled && longRetention ? 21600 : 3600,
-    // Newly routed articles may only store the validated static object.
+    // Newly routed documents may only store the validated static object.
     isCacheable: response => safeResponse(response, kind) &&
-      (!STATIC_ARTICLES.some(path => path === pathname) || response.headers.get('x-visutry-html-source') === 'next-static'),
+      (!pathname || !snapshotOnly.has(pathname) || response.headers.get('x-visutry-html-source') === 'next-static'),
   }
 }

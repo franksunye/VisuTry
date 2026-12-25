@@ -62,7 +62,7 @@ describe('B4.2B scoped production Worker Routes', () => {
 
   it('generates a finite NON-Next scoped set with no catch-all and no Next client-graph route', () => {
     expect(routes.length).toBeGreaterThan(8)
-    expect(routes.length).toBe(108)
+    expect(routes.length).toBe(232)
     expect(routes.some((row) => row.pattern === `${B4_PRODUCTION_PUBLIC_HOST}/*`)).toBe(false)
     expect(assertSafeB4ProductionRoutes(routes)).toEqual([])
     for (const forbidden of B4_FORBIDDEN_WRANGLER_SHAPES) {
@@ -138,17 +138,24 @@ describe('B4.2B scoped production Worker Routes', () => {
         `www.visutry.com/${locale}/blog/eyewear-trends-2026-glasses-sunglasses`,
         ...(locale === 'en' ? [] : [`www.visutry.com/${locale}/blog/ai-face-analysis-for-glasses-guide`]),
       ]),
-      'www.visutry.com/en/blog/acetate-vs-plastic-eyeglass-frames-guide',
-      'www.visutry.com/en/blog/best-ai-virtual-glasses-tryon-tools-2025',
-      'www.visutry.com/en/blog/browline-clubmaster-glasses-complete-guide',
-      'www.visutry.com/en/blog/celebrity-glasses-style-guide-2025',
-      'www.visutry.com/en/blog/find-perfect-glasses-online-guide',
-      'www.visutry.com/en/blog/oliver-peoples-finley-vintage-review',
-      'www.visutry.com/en/blog/prescription-glasses-online-shopping-guide-2025',
-      'www.visutry.com/en/blog/prescription-glasses-virtual-tryon-guide',
+      ...B4_LOCALES.flatMap(locale => [
+        `www.visutry.com/${locale}/blog/acetate-vs-plastic-eyeglass-frames-guide`,
+        `www.visutry.com/${locale}/blog/best-ai-virtual-glasses-tryon-tools-2025`,
+        `www.visutry.com/${locale}/blog/browline-clubmaster-glasses-complete-guide`,
+        `www.visutry.com/${locale}/blog/celebrity-glasses-style-guide-2025`,
+        `www.visutry.com/${locale}/blog/find-perfect-glasses-online-guide`,
+        `www.visutry.com/${locale}/blog/oliver-peoples-finley-vintage-review`,
+        `www.visutry.com/${locale}/blog/prescription-glasses-online-shopping-guide-2025`,
+        `www.visutry.com/${locale}/blog/prescription-glasses-virtual-tryon-guide`,
+        `www.visutry.com/${locale}/blog/tom-ford-luxury-eyewear-guide-2025`,
+        `www.visutry.com/${locale}/blog/virtual-try-on-reduce-eyewear-returns`,
+        `www.visutry.com/${locale}/what-is-my-face-shape`,
+        `www.visutry.com/${locale}/glasses-for-face-shape`,
+        `www.visutry.com/${locale}/find-glasses-for-my-face`,
+        `www.visutry.com/${locale}/try-glasses-on-photo`,
+        ...(locale === 'en' ? [] : [`www.visutry.com/${locale}/face-shape-detector`]),
+      ]),
       'www.visutry.com/en/blog/rayban-glasses-virtual-tryon-guide',
-      'www.visutry.com/en/blog/tom-ford-luxury-eyewear-guide-2025',
-      'www.visutry.com/en/blog/virtual-try-on-reduce-eyewear-returns',
       ...['oval', 'round', 'square', 'heart', 'diamond', 'oblong', 'triangle'].flatMap(shape => [
         `www.visutry.com/en/face-shapes/${shape}`, `www.visutry.com/en/hairstyles-for/${shape}-face`,
       ]),

@@ -269,7 +269,9 @@ async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
     const links = body.match(/<link\b[^>]*>/gi) || [];
     const canonical = links.filter(tag => /\brel="canonical"/i.test(tag));
     if (canonical.length !== 1 || !canonical[0].includes('href="https://www.visutry.com' + path + '"') ||
-        !links.some(tag => /\bhreflang="fr"/i.test(tag)) ||
+        !links.some(tag => tag.toLowerCase().includes('hreflang="' + path.split('/')[1] + '"') &&
+          tag.includes('href="https://www.visutry.com' + path + '"')) ||
+        !links.some(tag => /\bhreflang="x-default"/i.test(tag)) ||
         !body.includes('application/ld+json') || /<meta\b[^>]*\bnoindex\b/i.test(body)) {
       throw new Error('Snapshot metadata mismatch on ' + path);
     }
