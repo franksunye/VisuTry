@@ -28,6 +28,7 @@ export const CLOUDFLARE_ARTIFACT_CHANGE_RULES = [
   'scripts/build-public-media.mjs',
   'src/config/search-combination-pages.ts',
   'src/config/face-shape-content.ts',
+  'src/lib/sitemap-static.ts',
   'public/**',
   'package.json',
   'package-lock.json',
@@ -81,6 +82,7 @@ function isCloudflareArtifactChange(file: string): boolean {
     || normalized === 'scripts/build-public-media.mjs'
     || normalized === 'src/config/search-combination-pages.ts'
     || normalized === 'src/config/face-shape-content.ts'
+    || normalized === 'src/lib/sitemap-static.ts'
     || normalized.startsWith('public/')
     || normalized === 'package.json'
     || normalized === 'package-lock.json'
