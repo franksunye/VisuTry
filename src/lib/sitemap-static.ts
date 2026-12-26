@@ -8,6 +8,14 @@ import { COMBINATION_SEARCH_PAGES } from '@/config/search-combination-pages'
 import { getEditorialImagePaths } from '@/config/editorial-image-discovery'
 import { VISUTRY_DEMO_FRAME_ROUTES } from '@/lib/visutry-demo-frame-routes'
 
+// Verified content release in #551, recorded in
+// docs/operations/evidence/2026-11-21-search-acquisition-release.json.
+// Maintain these dates when the corresponding page content materially changes.
+const PAGE_CONTENT_LAST_MODIFIED: Readonly<Record<string, string>> = {
+  '/en/style/round-face': '2026-11-21',
+  '/en/sunglasses-for/round-face': '2026-11-21',
+}
+
 export function buildSitemapAlternates(baseUrl: string, path: string): Record<string, string> {
   const alternates: Record<string, string> = {}
   locales.forEach((locale) => {
@@ -149,5 +157,8 @@ export function buildCoreSitemapEntries(baseUrl: string): SitemapEntry[] {
     })
   })
 
-  return entries
+  return entries.map((entry) => {
+    const lastModified = PAGE_CONTENT_LAST_MODIFIED[entry.url.slice(baseUrl.length)]
+    return lastModified ? { ...entry, lastModified } : entry
+  })
 }

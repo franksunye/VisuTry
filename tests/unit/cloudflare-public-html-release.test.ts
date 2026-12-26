@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {
   classifyCloudflareDeployment,
+  CLOUDFLARE_ARTIFACT_CHANGE_RULES,
   isCloudflareChallengeResponse,
   PUBLIC_HTML_RELEASE_USER_AGENT,
   publicHtmlReleasePurgeRequestBody,
@@ -86,6 +87,22 @@ describe('Public HTML release control plane', () => {
     })
     expect(classifyCloudflareDeployment(['wrangler.production-traffic-layer.jsonc'])).toMatchObject({
       deployRequired: true,
+    })
+  })
+
+  it('rebuilds Worker sitemap assets when their shared core source changes', () => {
+    const sitemapSource = 'src/lib/sitemap-static.ts'
+    expect(CLOUDFLARE_ARTIFACT_CHANGE_RULES).toContain(sitemapSource)
+    expect(classifyCloudflareDeployment([sitemapSource])).toMatchObject({
+      deployRequired: true,
+      matchingFiles: [sitemapSource],
+    })
+    expect(classifyCloudflareDeployment([
+      'src/lib/seo.ts',
+      'tests/unit/sitemap-static.test.ts',
+    ])).toMatchObject({
+      deployRequired: false,
+      matchingFiles: [],
     })
   })
 
