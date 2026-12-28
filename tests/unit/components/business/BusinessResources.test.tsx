@@ -1,4 +1,5 @@
 import React from 'react'
+import { GlassesMerchantDemo } from '@/components/business/BuyerGuideDemoLink'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { BusinessResourceStrip, BusinessResourcesPage } from '@/components/business/BusinessResources'
 import { businessGuides, inStoreRetailDemo, inStoreRetailWhitepaper, resourceTopics } from '@/config/business-resources'
@@ -49,6 +50,27 @@ describe('BusinessResources', () => {
       journey_type: 'visutry_b2b_acquisition',
     })
     expect(analytics.trackBusinessCtaClicked).not.toHaveBeenCalled()
+  })
+
+  it('limits the retailer link to English glasses and separates demo navigation from sales intent', () => {
+    const { rerender } = render(<GlassesMerchantDemo locale="en" type="glasses" />)
+    const name = 'Explore the demo store'
+    const link = screen.getByRole('link', { name })
+    expect(link).toHaveAttribute('href', '/en/store/visutry-demo-optical')
+    expect(analytics.trackCustomEvent).not.toHaveBeenCalled()
+    fireEvent.click(link)
+    expect(analytics.trackCustomEvent).toHaveBeenCalledTimes(1)
+    expect(analytics.trackCustomEvent).toHaveBeenCalledWith('b2b_resource_navigated', expect.objectContaining({
+      resource_id: 'visutry-demo-optical',
+      placement: 'glasses_landing_footer',
+      source_page: '/en/try-on/glasses',
+      entry_point: 'b2b',
+    }))
+    expect(analytics.trackBusinessCtaClicked).not.toHaveBeenCalled()
+    rerender(<GlassesMerchantDemo locale="en" type="other" />)
+    expect(screen.queryByRole('link', { name })).toBeNull()
+    rerender(<GlassesMerchantDemo locale="fr" type="glasses" />)
+    expect(screen.queryByRole('link', { name })).toBeNull()
   })
 
   it('uses the versioned Cloudflare media URLs as the canonical asset contract', () => {
