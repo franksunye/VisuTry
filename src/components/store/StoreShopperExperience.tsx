@@ -13,6 +13,8 @@ import {
   ShieldCheck,
   Store,
 } from 'lucide-react'
+import type { StylistFilters } from '@/modules/store/contracts/requests'
+import { DemoStylistBrief } from './DemoStylistBrief'
 import { ImageUpload } from '@/components/upload/ImageUpload'
 import { StoreTryOnComparePanel } from '@/components/store/StoreTryOnComparePanel'
 import { ExperiencePresentationShell, type ExperiencePresentationCopy } from '@/components/store/ExperiencePresentationShell'
@@ -77,6 +79,7 @@ type StoreShopperExperienceProps = {
   publicPocStorage: boolean
   initialPublicMerchant?: PublicMerchantProfile | null
   kioskMode?: boolean
+  stylist?: boolean
 }
 
 type LoadState = 'loading' | 'ready' | 'unavailable' | 'error'
@@ -174,10 +177,14 @@ export function StoreShopperExperience({
   publicPocStorage,
   initialPublicMerchant = null,
   kioskMode = false,
+  stylist = false,
 }: StoreShopperExperienceProps) {
   const t = useTranslations('storeShopper')
   const [loadState, setLoadState] = useState<LoadState>(initialPublicMerchant ? 'ready' : 'loading')
   const [merchant, setMerchant] = useState<MerchantProfile | null>(initialPublicMerchant)
+  const showBrief = Boolean(stylist && !kioskMode && !experienceSlug && locale === 'en'
+    && merchantSlug === 'visutry-demo-optical' && merchant?.isCanonicalVisuTryDemo)
+  const [filters, setFilters] = useState<StylistFilters | null>(null)
   const [privacyAccepted, setPrivacyAccepted] = useState(false)
   const [session, setSession] = useState<SessionState | null>(null)
   const [sessionStarting, setSessionStarting] = useState(false)
@@ -630,6 +637,7 @@ export function StoreShopperExperience({
           body: JSON.stringify({
             merchantSlug,
             merchantSessionId: activeSession.merchantSessionId,
+            ...(showBrief && filters ? { stylist: filters } : {}),
             measuredShape,
             faceAspectRatio,
             geometryAnalysis,
@@ -641,6 +649,10 @@ export function StoreShopperExperience({
         const json = await res.json()
         if (!res.ok || !json.success) {
           setErrorMessage(json.error || t('errors.recommend'))
+          return
+        }
+        if (showBrief && (json.data.stylistStatus !== 'MATCH' || !json.data.frames?.length)) {
+          setErrorMessage('No eligible frames returned. Remove the photo and try again.')
           return
         }
         setRecommendations(json.data.frames || [])
@@ -655,13 +667,16 @@ export function StoreShopperExperience({
         setRecommending(false)
       }
     },
-    [merchantSlug, locale, t],
+    [merchantSlug, locale, t, showBrief, filters],
   )
 
   const handleAcceptPrivacy = async () => {
     if (kioskResetting || kioskPendingSession.current || kioskResetSafetyLatch.current) return
     const created = await ensureSession()
-    if (created) setPrivacyAccepted(true)
+    if (created) {
+      setPrivacyAccepted(true)
+      if (showBrief) void loadCatalogFrames()
+    }
   }
 
   const scrollToFeaturedFrames = useCallback(() => {
@@ -669,6 +684,10 @@ export function StoreShopperExperience({
   }, [])
 
   const handleImageSelect = async (file: File, preview: string) => {
+    if (showBrief) {
+      setCompareStarted(false)
+      setResumeTryOnTasks([])
+    }
     clearRuntimeContinuation()
     setResumeBatchId(null)
     setPhotoPreview(preview)
@@ -720,6 +739,13 @@ export function StoreShopperExperience({
   }
 
   const handleImageRemove = () => {
+    if (showBrief) {
+      setFilters(null)
+      setErrorMessage(null)
+      setResumeTryOnTasks([])
+      setCompareStarted(false)
+      void loadCatalogFrames()
+    }
     clearRuntimeContinuation()
     setResumeBatchId(null)
     setPhotoPreview(undefined)
@@ -1025,7 +1051,22 @@ export function StoreShopperExperience({
 
             <div className={`grid gap-6 ${recommendations.length > 0 ? 'xl:grid-cols-[minmax(0,1fr)_340px]' : ''}`}>
               <div className="space-y-6">
-                <section className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white p-5 shadow-[0_22px_70px_rgba(15,23,42,0.07)] sm:p-7">
+                {showBrief && session && !photoPreview && catalogFramesError && (
+                  <button type="button" className="text-sm text-blue-700" onClick={() => void loadCatalogFrames()}>Retry loading catalog filters</button>
+                )}
+                {showBrief && session && !photoPreview && (
+                  <DemoStylistBrief
+                    merchantSessionId={session.merchantSessionId}
+                    merchantSlug={merchantSlug}
+                    catalog={catalogFrames}
+                    onApply={setFilters}
+                  />
+                )}
+                {showBrief && photoPreview && <p className="rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
+                  Demo samples only. Previews are prepared images, not generated from this photo.
+                  Removing the photo clears your selection and lets you start again.
+                </p>}
+                {(!showBrief || filters?.preparedOnly) && <section className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white p-5 shadow-[0_22px_70px_rgba(15,23,42,0.07)] sm:p-7">
                   <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                     <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">Step {journeyStageNumber('FACE_ANALYSIS')}</p>
@@ -1047,7 +1088,7 @@ export function StoreShopperExperience({
                     onImageRemove={handleImageRemove}
                   />
                   {errorMessage ? <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{errorMessage}</p> : null}
-                </section>
+                </section>}
 
                 {enabledJourneyStages.includes('FIT_PROFILE') && photoReady && (recommending || recommendations.length > 0) ? (
                   <StoreFitProfile
@@ -1115,7 +1156,7 @@ export function StoreShopperExperience({
                   </section>
                 ) : null}
 
-                {photoReady && !recommending && recommendations.length > 0 && canExploreCatalog ? (
+                {photoReady && !recommending && recommendations.length > 0 && canExploreCatalog && !showBrief ? (
                   <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-label={moreFramesTitle}>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>

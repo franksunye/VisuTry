@@ -47,6 +47,7 @@ export async function POST(request: NextRequest) {
       locale: parsed.data.locale ?? null,
       deviceType: parsed.data.deviceType ?? null,
       limit: parsed.data.limit,
+      ...(parsed.data.stylist ? { stylist: parsed.data.stylist } : {}),
       clientActionId: parsed.data.clientActionId ?? null,
     })
 
