@@ -11,7 +11,7 @@ mkdirSync(out)
 const sources=[
  ['src/lib/is-loopback-image-url.ts','publicMerchantImageUrl,isLoopbackImageUrl'],
  ['src/modules/merchant/domain/merchant-frame-readiness.ts','validateMerchantFrameReadiness,isMerchantFrameRecommendationReady,resolveMerchantFrameCorrectionEnrichmentStatus'],
- ['src/modules/merchant/domain/stylist-catalog.ts','assessStylistFrame,eligibleAddress'],
+ ['src/modules/merchant/domain/stylist-catalog.ts','assessStylistFrame,eligibleAddress,isStylistCurrency'],
  ['src/modules/store/domain/frame-fit-preferences.ts','frameShapePreference'],
  ['src/modules/store/domain/ranking.ts','rankMerchantFrames'],
  ['src/modules/store/domain/stylist-ranking.ts','rankStylistFrames'],

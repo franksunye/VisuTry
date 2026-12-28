@@ -1,4 +1,4 @@
-import { assessStylistFrame, type StylistFrame } from '../../merchant/domain/stylist-catalog'
+import { assessStylistFrame, isStylistCurrency, type StylistFrame } from '../../merchant/domain/stylist-catalog'
 import { rankMerchantFrames, type RankableMerchantFrame, type ShopperAnalysisSignals } from './ranking'
 
 export type StylistVariant = StylistFrame & RankableMerchantFrame & {
@@ -30,10 +30,6 @@ type StylistResult = {
   frames: StylistChoice[]
 }
 
-const supported = new Set<string>(
-  'supportedValuesOf' in Intl && typeof Intl.supportedValuesOf === 'function'
-    ? Intl.supportedValuesOf('currency') : [],
-)
 const clean = (value?: string | null) => value?.trim().toLowerCase() ?? ''
 const positive = (n?: number | null): n is number => n != null && Number.isFinite(n) && n > 0
 
@@ -45,7 +41,7 @@ export function rankStylistFrames(catalog: readonly StylistVariant[], request: S
   const { maxPrice, minWidthMm, maxWidthMm, maxWeightGrams } = hard
   const currency = clean(hard.currency)
   if ((maxPrice !== undefined && (!Number.isSafeInteger(maxPrice) || maxPrice < 0 || !currency))
-      || (currency && !supported.has(currency.toUpperCase()))
+      || (currency && !isStylistCurrency(currency))
       || [minWidthMm, maxWidthMm, maxWeightGrams].some(v => v !== undefined && !positive(v))
       || (minWidthMm !== undefined && maxWidthMm !== undefined && minWidthMm > maxWidthMm)) {
     return result('CLARIFY')

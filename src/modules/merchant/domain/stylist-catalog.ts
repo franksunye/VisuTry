@@ -30,10 +30,14 @@ export type StylistAssessment = {
 
 // A price comparison requires known units on both sides. Monetary amounts remain integers.
 // Reject unassigned or local codes, even though Intl.NumberFormat may format them.
-const knownCurrencies = new Set<string>(
-  'supportedValuesOf' in Intl && typeof Intl.supportedValuesOf === 'function'
-    ? Intl.supportedValuesOf('currency') : [],
-)
+const currencyIntl = Intl as typeof Intl & {
+  supportedValuesOf?: (key: 'currency') => string[]
+}
+const knownCurrencies = new Set<string>(currencyIntl.supportedValuesOf?.('currency') ?? [])
+
+export function isStylistCurrency(code?: string | null): boolean {
+  return knownCurrencies.has(code?.trim().toUpperCase() ?? '')
+}
 
 function eligibleAddress(value: string | null | undefined): boolean {
   const url = value?.trim()
@@ -61,7 +65,7 @@ export function assessStylistFrame(frame: StylistFrame, context: StylistContext)
   if (!image) issues.add('MISSING_IMAGE_URL')
   if (!link) issues.add(frame.productUrl?.trim() ? 'INVALID_PRODUCT_URL' : 'MISSING_PRODUCT_URL')
   const price = frame.price != null && Number.isSafeInteger(frame.price) && frame.price >= 0
-  const currency = knownCurrencies.has(frame.currency?.trim().toUpperCase() ?? '')
+  const currency = isStylistCurrency(frame.currency)
   if (!price) issues.add(frame.price == null ? 'MISSING_PRICE' : 'INVALID_PRICE')
   if (!currency) issues.add('INVALID_CURRENCY')
 
