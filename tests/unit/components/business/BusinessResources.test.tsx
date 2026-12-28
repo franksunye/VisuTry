@@ -36,7 +36,18 @@ describe('BusinessResources', () => {
     const demo = screen.getByRole('link', { name: 'Open VisuTry Demo Optical' })
     expect(demo).toHaveAttribute('href', '/en/store/visutry-demo-optical')
     expect(demo.closest('p')).toHaveTextContent('compare VT Rowan with VT Lane')
+    expect(analytics.trackCustomEvent).not.toHaveBeenCalled()
     fireEvent.click(demo)
+    expect(analytics.trackCustomEvent).toHaveBeenCalledTimes(1)
+    expect(analytics.trackCustomEvent).toHaveBeenCalledWith('b2b_resource_navigated', {
+      resource_id: 'visutry-demo-optical',
+      resource_type: 'hosted_store_demo',
+      placement: 'buyer_software_guide',
+      source_page: '/en/business/resources/how-to-choose-eyewear-virtual-try-on-software',
+      entry_point: 'b2b',
+      actor_type: 'merchant_prospect',
+      journey_type: 'visutry_b2b_acquisition',
+    })
     expect(analytics.trackBusinessCtaClicked).not.toHaveBeenCalled()
   })
 
