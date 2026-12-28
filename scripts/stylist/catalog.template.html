@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>VisuTry · 商品纠错预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#182c38;font:15px/1.55 system-ui,sans-serif}main,header>div{max-width:1110px;margin:auto;padding:0 24px}header{background:#fff;border-bottom:1px solid #dfe6eb}header>div,.flex{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}header>div{padding-block:15px}header b{font-size:20px;letter-spacing:-.6px}header small{color:#64727d;font-weight:500}h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:20px}.intro{margin:30px 0 20px}p,.sub{color:#5c6b76;font-size:13px}.tag{color:#006e61;font-size:12px;padding:4px 10px;border-radius:20px;background:#dff4ed;font-weight:700}button,select,input{font:inherit;border-radius:9px;border:1px solid #d3dde4;background:white;color:inherit;padding:9px 12px;min-height:40px}button,select{cursor:pointer}button:hover{background:#ecf7f4;border-color:#188a78}input:focus,select:focus,button:focus-visible{outline:2px solid #009b8c;outline-offset:2px}.primary,.primary:hover{background:#006a60;color:white;border-color:#006a60}.primary:hover{background:#00554d}#summary{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px}.stat{background:#fff;border-radius:12px;border:1px solid #dee6ea;padding:15px 18px;color:#5c6b76;font-size:13px}.stat b{display:block;color:#123c43;font-size:27px}.stat i{display:block;height:4px;background:#09967c;border-radius:6px;margin-top:8px}.cols{display:grid;grid-template-columns: .94fr 1.06fr;gap:18px}.card{border:1px solid #dbe3e8;background:#fff;border-radius:14px;padding:20px;min-width:0}.item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:13px 12px;border:1px solid transparent;border-bottom:1px solid #e8edef;border-radius:8px;font-weight:600}.item.active{border-color:#008775;background:#eef9f6}.item small{display:block;font-size:12px;color:#72828e;font-weight:400}.warn{color:#955715;font-size:12px;text-align:right}.ok{color:#007666;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}label{display:block;font-size:13px;font-weight:550;min-width:0}input,form select{display:block;width:100%;margin-top:4px;font-weight:400}.wide{grid-column:1/-1}#caps{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.off{background:#f9eee4;color:#92551b}#notice{margin-top:10px;font-size:13px;min-height:22px}footer{color:#62717c;font-size:12px;margin:16px 0 34px}#list{margin-top:10px}#status{padding:10px 0 0}#apply{margin-top:12px}.toggles{display:flex;gap:16px;font-size:13px;align-items:center}input[type=checkbox]{display:inline-block;width:auto;min-height:0;margin:0 5px 0 0;accent-color:#006a60}
+@media(max-width:800px){#summary{grid-template-columns:repeat(3,1fr);gap:8px}.cols{grid-template-columns:1fr}.stat{padding:10px}.stat b{font-size:23px}main,header>div{padding-inline:14px}.card{padding:14px}.intro{margin-top:18px}h1{font-size:25px}.item{padding:10px}.grid{gap:8px}.toggles{flex-wrap:wrap}}
+</style></head>
+<body><header><div><b>VisuTry　<small>Atelier Optical</small></b><span class="tag">#608 · 离线私有预览</span></div></header>
+<main><div class="flex intro"><div><h1>商品质量检查</h1><p>选择商品，纠正一项资料，即时查看可用能力与数量变化。</p></div><div class="flex"><select id="scope" aria-label="预览范围"><option value="store">店铺 · Store</option><option value="campaign">活动 · Campaign</option></select><button id="reset">重置样本</button></div></div>
+<div id="summary" aria-live="polite"></div>
+<div class="cols">
+<section class="card"><div class="flex"><h2>镜框清单</h2><span id="count" class="sub"></span></div><p id="instructions">先修复 Pine 的无效链接，再查看价格缺失与无链接的差别。</p><div id="list"></div>
+</section>
+<section class="card" id="editor"><div class="flex"><h2 id="name"></h2><span id="sku" class="sub"></span></div>
+<div id="caps"></div><p id="status"></p>
+<form id="edit"><div class="grid">
+<label>单价（USD）<input id="price" inputmode="decimal" autocomplete="off" placeholder="例如 89.00"></label>
+<label>框型<select id="shape"><option value="">请选择</option><option>rectangle</option><option>round</option><option>oval</option><option>square</option></select></label>
+<label class="wide">商品链接（有独立 SKU 时可留空）<input id="link" autocomplete="off"></label>
+<label class="wide">商品图地址<input id="photo" autocomplete="off"></label></div>
+<div class="flex"><button type="button" id="fill">填入示例修正值</button><button class="primary">应用到预览</button></div>
+<div id="notice" role="status"></div>
+</form>
+<div class="toggles"><label><input type="checkbox" checked id="tryon">允许试戴</label><label><input type="checkbox" checked id="contact">已配置咨询</label></div>
+</section></div>
+<footer>使用 #607 合成商品的 6 个变体模拟已存数据，含异常样本。活动仅包含前 4 款。链接及图片只校验地址格式，未联网验证可访问性。试戴与咨询按示例权限判断。所有修改仅在本页内存生效，刷新即恢复，不生成图片、不发布、不计费、不记录行为。未验证实时库存或物理适配。</footer></main>
+<script>
+/*RULES*/
+const original=/*FIXTURE*/
+const $=id=>document.getElementById(id)
+const names=['可推荐','可筛价','可试戴','可跳转','可咨询']
+const keys=['recommendable','budgetable','tryOn','purchasable','inquiry']
+const reasons={MISSING_PRODUCT_URL:'无商品链接',INVALID_PRODUCT_URL:'链接无效',MISSING_PRICE:'缺少单价',MISSING_SHAPE:'缺少框型',MISSING_IMAGE_URL:'缺少合规图片地址',ENRICHMENT_PENDING:'资料待补全',INVALID_CURRENCY:'币种无效'}
+let items=original.slice(),current=items[0].id
+const visible=()=> $('scope').value==='campaign'?items.slice(0,4):items
+function assess(f){return assessStylistFrame(f,{merchantId:'atelier',frameIds:visible().map(x=>x.id),tryOnAllowed:$('tryon').checked,inquiryAllowed:$('contact').checked})}
+function element(tag,cl,content){const e=document.createElement(tag);e.className=cl;e.textContent=content;return e}
+function draw(){
+ const rows=visible(),results=rows.map(assess)
+ if(!rows.some(x=>x.id===current)) current=rows[0].id
+ $('summary').replaceChildren()
+ ;['范围内商品',...names].forEach((label,n)=>{
+ const value=n===0?rows.length:results.filter(r=>r[keys[n-1]]).length
+ const e=element('div','stat',label),bar=element('i','','');bar.style.width=100*value/rows.length+'%';e.append(element('b','',value),bar);$('summary').append(e)})
+ const flags=results.filter(r=>r.issues.length).length
+ $('count').textContent=flags?'需检查 '+flags+' 款':'检查通过'
+ $('list').replaceChildren()
+ rows.forEach((f,i)=>{
+ const s=results[i],b=element('button','item'+(f.id===current?' active':''),'')
+ const label=element('span','',f.name)
+ label.append(element('small','',f.sku+' · '+f.source+' · '+(f.price==null?'未定价':'$'+(f.price/100).toFixed(2))))
+ b.append(label,element('span',s.issues.length?'warn':'ok',s.issues.length?(reasons[s.issues[0]]||s.issues[0]):'资料齐全'))
+ b.setAttribute('aria-pressed',String(f.id===current));b.onclick=()=>{current=f.id;draw();if(innerWidth<801)$('editor').scrollIntoView()};$('list').append(b)
+ })
+ const f=items.find(x=>x.id===current),s=assess(f)
+ $('caps').replaceChildren(...keys.map((key,i)=>element('span',s[key]?'tag':'tag off',(s[key]?'✓ ':'× ')+names[i])))
+ $('name').textContent=f.name;$('sku').textContent=f.sku+' · '+f.source
+ $('status').textContent=s.issues.map(x=>reasons[x]||x).join(' · ')||'当前资料已满足商品检查。'
+ $('price').value=f.price==null?'':(f.price/100).toFixed(2);$('shape').value=f.shape||'';$('link').value=f.productUrl||'';$('photo').value=f.imageUrl||'';$('notice').textContent=''
+}
+$('reset').onclick=()=>{items=original.slice();current=items[0].id;$('scope').value='store';$('tryon').checked=$('contact').checked=true;draw()}
+for(const id of ['scope','tryon','contact'])$(id).onchange=draw
+$('fill').onclick=()=>{
+ const f=items.find(x=>x.id===current)
+ if(!eligibleAddress($('link').value))$('link').value='https://shop.example.org/'+f.id
+ if(!eligibleAddress($('photo').value))$('photo').value='https://images.example.org/'+f.id+'.jpg'
+ if(!$('price').value)$('price').value='79.00'
+ if(!$('shape').value)$('shape').value='rectangle'
+ $('notice').textContent='已填入示例，请点击“应用到预览”。'
+}
+$('edit').onsubmit=e=>{
+ e.preventDefault()
+ const price=$('price').value.trim(),i=items.findIndex(x=>x.id===current),old=items[i]
+ if(price&&!/^\d{1,8}(\.\d{1,2})?$/.test(price))return $('notice').textContent='请填入非负美元金额，最多两位小数。'
+ const [major,minor='']=price.split('.'),amount=price?Number(major)*100+Number(minor.padEnd(2,'0')):null
+ if(amount>2147483647)return $('notice').textContent='单价超过商品金额限制。'
+ const next={...old,shape:$('shape').value||null,price:amount,imageUrl:$('photo').value.trim(),productUrl:$('link').value.trim()||null}
+ next.enrichmentStatus=resolveMerchantFrameCorrectionEnrichmentStatus({shape:next.shape,previousShape:old.shape,currentStatus:old.enrichmentStatus})
+ const check=assess(next)
+ if(check.issues.includes('INVALID_PRODUCT_URL')||check.issues.includes('MISSING_IMAGE_URL'))return $('notice').textContent='图片地址和非空的商品链接需有效。商品未更新。'
+ const before=visible().filter(x=>assess(x).recommendable).length
+ items[i]=next;draw()
+ $('notice').textContent='已更新 '+next.sku+'，可推荐 '+before+' → '+visible().filter(x=>assess(x).recommendable).length+' 款。商品总数 '+visible().length+' 款。'
+}
+draw()
+</script></body></html>
