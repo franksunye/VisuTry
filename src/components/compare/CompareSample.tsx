@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSampleReady } from '@/components/consumer/useSampleReady'
 import { ArrowRight, Check, Plus } from 'lucide-react'
 import Image from '@/components/seo/PublicMediaImage'
 import Link from '@/components/layout/PublicLink'
@@ -15,6 +16,7 @@ const looks = [
 ]
 
 export function CompareSample({ startHref, presetCount }: { startHref: string; presetCount: number }) {
+  const ready = useSampleReady()
   const [selected, setSelected] = useState(() => looks.map(look => look.photo))
   const count = selected.length
 
@@ -34,7 +36,7 @@ export function CompareSample({ startHref, presetCount }: { startHref: string; p
           return (
             <button
               key={photo}
-              type="button"
+              type="button" disabled={!ready}
               aria-label={shape}
               aria-pressed={on}
               aria-describedby="compare-hint"

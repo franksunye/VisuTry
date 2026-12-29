@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { useState } from 'react'
+import { useSampleReady } from '@/components/consumer/useSampleReady'
 import { FACE_ANALYSIS_CREDIT_COST } from '@/config/face-analysis'
 import ui from './FaceStudio.module.css'
 import styles from './AdvisorGuest.module.css'
@@ -34,6 +35,7 @@ const details = [
 ]
 
 export function AdvisorSample() {
+  const ready = useSampleReady()
   const [view, setView] = useState<View>('Preview')
   const free = view === 'Free check'
   const full = view === 'Full report'
@@ -44,7 +46,7 @@ export function AdvisorSample() {
         <h2>Inside the report</h2>
         <div className={styles.toggle} role="group" aria-label="Choose a sample">
           {views.map(option => (
-            <button key={option} type="button" aria-pressed={view === option}
+            <button key={option} type="button" disabled={!ready} aria-pressed={view === option}
               aria-controls="sample-result" onClick={() => setView(option)}>
               {option}
             </button>

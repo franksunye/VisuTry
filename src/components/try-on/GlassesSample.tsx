@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSampleReady } from '@/components/consumer/useSampleReady'
 import { useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { ArrowLeftRight, Info } from 'lucide-react'
@@ -22,6 +23,7 @@ export function GlassesHandoff() {
 
 // A local visual example only. Never pass a sample as the shopper's upload or preset.
 export function GlassesSample({ direct = false, handoff = false }: { direct?: boolean; handoff?: boolean }) {
+  const ready = useSampleReady()
   const [frame, setFrame] = useState(samples[0])
   const [original, setOriginal] = useState(false)
   return (
@@ -38,7 +40,7 @@ export function GlassesSample({ direct = false, handoff = false }: { direct?: bo
           alt={original ? 'Sample portrait without glasses' : `Sample portrait in ${frame.description} glasses`}
           width={768} height={768} priority unoptimized />
         <figcaption aria-live="polite">{original ? 'Original' : `Sample · ${frame.name}`}</figcaption>
-        <button type="button" onClick={() => setOriginal(!original)}>
+        <button type="button" disabled={!ready} onClick={() => setOriginal(!original)}>
           <ArrowLeftRight size={16} />{original ? 'Show preview' : 'Show original'}
         </button>
       </figure>
@@ -46,7 +48,7 @@ export function GlassesSample({ direct = false, handoff = false }: { direct?: bo
         <p>Try a sample frame <span>Free preview</span></p>
         <div className={s.frames} role="group" aria-label="Sample frames">
           {samples.map(item => (
-            <button type="button" key={item.photo} aria-pressed={!original && item === frame}
+            <button type="button" disabled={!ready} key={item.photo} aria-pressed={!original && item === frame}
               onClick={() => { setFrame(item); setOriginal(false) }}>
               <span aria-hidden="true" className={`vt-product vt-${item.crop}-frame`} />
               {item.name}

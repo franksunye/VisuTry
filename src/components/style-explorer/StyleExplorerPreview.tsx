@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useSampleReady } from '@/components/consumer/useSampleReady'
 import { ArrowRight, RefreshCw } from 'lucide-react'
 import Link from '@/components/layout/PublicLink'
 import Image from '@/components/seo/PublicMediaImage'
@@ -28,7 +29,7 @@ function pick(direction: (typeof directions)[number], exclusionIds: string[] = [
   return selectStyleExplorerFrames({ ...direction, exclusionIds, limit: 4 }).map(({ presetId }) => presetId)
 }
 
-function Portrait() {
+function Portrait({ ready }: { ready: boolean }) {
   const [selected, setSelected] = useState(portraits[0])
   const [original, setOriginal] = useState(false)
   return (
@@ -41,14 +42,14 @@ function Portrait() {
         width={768}
         height={768}
       />
-      <button className={css.original} type="button" onClick={() => setOriginal(value => !value)}>
+      <button className={css.original} type="button" disabled={!ready} onClick={() => setOriginal(value => !value)}>
         {original ? 'Show frames' : 'Show original'}
       </button>
       <div role="group" aria-label="Compare sample looks" className={css.switch}>
         {portraits.map(item => (
           <button
             key={item.photo}
-            type="button"
+            type="button" disabled={!ready}
             aria-pressed={!original && item === selected}
             onClick={() => {
               setOriginal(false)
@@ -65,6 +66,7 @@ function Portrait() {
 }
 
 export function StyleExplorerPreview({ signInHref }: { signInHref: string }) {
+  const ready = useSampleReady()
   const [direction, setDirection] = useState<(typeof directions)[number]>(directions[0])
   const [ids, setIds] = useState(() => pick(direction))
   return (
@@ -80,7 +82,7 @@ export function StyleExplorerPreview({ signInHref }: { signInHref: string }) {
           </div>
           <small>Generating four looks requires 4 credits.</small>
         </div>
-        <Portrait />
+        <Portrait ready={ready} />
       </section>
       <section className={css.edit} aria-labelledby="style-edit">
         <span className="vt-k">Free preview</span>
@@ -89,7 +91,7 @@ export function StyleExplorerPreview({ signInHref }: { signInHref: string }) {
         <div className={css.choices} role="group" aria-label="Sample style and occasion">
           {directions.map(option => (
             <button
-              type="button"
+              type="button" disabled={!ready}
               key={option.styleIntent}
               aria-pressed={option === direction}
               onClick={() => {
@@ -103,7 +105,7 @@ export function StyleExplorerPreview({ signInHref }: { signInHref: string }) {
         </div>
         <div className={css.heading}>
           <h3>Recommended frames</h3>
-          <button type="button" onClick={() => setIds(pick(direction, ids))}>
+          <button type="button" disabled={!ready} onClick={() => setIds(pick(direction, ids))}>
             Refresh <RefreshCw size={16} aria-hidden />
           </button>
         </div>

@@ -22,9 +22,9 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     }
     await checkHandoff()
     await studio.getByRole('button', { name: 'Rose' }).click()
-    await expect(studio.getByRole('img')).toHaveAttribute('src', '/assets/consumer15/rose.webp')
+    await expect(studio.getByRole('img', { name: /^Sample portrait/ })).toHaveAttribute('src', '/assets/consumer15/rose.webp')
     await studio.getByRole('button', { name: 'Show original' }).click()
-    await expect(studio.getByRole('img')).toHaveAttribute('src', '/assets/consumer15/self.webp')
+    await expect(studio.getByRole('img', { name: /^Sample portrait/ })).toHaveAttribute('src', '/assets/consumer15/self.webp')
     await checkHandoff()
 
     // The offline browser test does not perform Auth0 login; it verifies the
