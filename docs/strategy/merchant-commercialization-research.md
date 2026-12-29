@@ -6,7 +6,7 @@
 
 **Last updated:** 2026-12-29
 
-**Scope:** 商家端行业证据、产品假设与验证方法。每月 1 日结合上月行业月报复核，有实质增量才更新。
+**Scope:** 商家端行业证据、产品假设与验证方法。每月 28 日结合上月行业月报复核，有实质增量才更新。
 
 [商业策略](commercial-strategy.md)和[商家自助增长策略](merchant-plg-growth-v1.md)决定业务方向，[选镜技术规范](../engineering/ai-es.md)约束导购实现。本文保留研究依据与适用条件，实际优先级与进度见 [GitHub Project](https://github.com/users/franksunye/projects/3)。
 
