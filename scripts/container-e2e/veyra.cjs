@@ -20,6 +20,7 @@ async function journey(browser, mobile) {
   const page = await context.newPage()
   page.setDefaultTimeout(60000)
   let unexpected = 0
+  const modelCalls = []
   let lostAcknowledgement = false
   const attempts = []
   const completed = new Set()
@@ -37,6 +38,9 @@ async function journey(browser, mobile) {
     if (url.origin !== origin) {
       unexpected++
       return route.abort('blockedbyclient')
+    }
+    if (url.pathname === '/api/store/sessions/stylist-intent' && request.method() === 'POST') {
+      modelCalls.push(request.postDataJSON())
     }
     if (url.pathname === '/api/store/sessions/try-on' && request.method() === 'POST') {
       attempts.push(request.postDataJSON().clientSubmissionId)
@@ -130,6 +134,69 @@ async function journey(browser, mobile) {
       await button('Back to my picks').click()
       await screen(11)
     }
+    stage = label + ' consent and clarification'
+    await button('Ask the stylist').click()
+    const panel = page.getByRole('dialog', { name: 'Ask the stylist' })
+    const optIn = panel.getByRole('checkbox', { name: 'Use Kie.ai' })
+    await optIn.waitFor()
+    assert.equal(await optIn.isChecked(), false)
+    const typeQuestion = async text => {
+      await panel.getByRole('textbox').fill(text)
+      await button('Update my style').click()
+    }
+    await typeQuestion('I want a round frame for dinner but also a polished look')
+    await button('Frame shape').waitFor()
+    await button('Frame shape').click()
+    await screen(11)
+    await page.locator('[data-veyra-step] h1 + p').filter({ hasText: /going out/ }).waitFor()
+    await button('Ask the stylist').click()
+    await typeQuestion('I don’t want either frame. Neither.')
+    await button('Browse the collection').click()
+    const gallery = page.getByRole('dialog', { name: 'Explore the collection' })
+    assert.equal(await gallery.getByRole('listitem').count(), 10)
+    await button('Back to stylist').click()
+    await button('Reset exclusions').click()
+    await optIn.check()
+    await typeQuestion('My glasses keep sliding down. Will Lane stay put?')
+    assert.match(await panel.getByRole('alert').innerText(), /optician/i)
+    assert.equal(modelCalls.length, 0)
+    if (mobile) {
+      stage = label + ' fixture-backed consent'
+      await typeQuestion('An art opening with an understated dress code')
+      await panel.waitFor({ state: 'hidden' })
+      await page.locator('[data-veyra-step]').getByText(/AI-assisted interpretation/).waitFor()
+      assert.equal(modelCalls.length, 1)
+      const input = modelCalls[0]
+      assert.equal(input.consent, true)
+      const url = origin + '/api/store/sessions/stylist-intent'
+      const post = async (overrides, client = context.request, from = origin) => {
+        const r = await client.post(url, { headers: { origin: from }, data: { ...input, ...overrides } })
+        return r.status()
+      }
+      stage = label + ' model authorization'
+      const outsider = await browser.newContext()
+      try { assert.equal(await post({}, outsider.request), 403) } finally { await outsider.close() }
+      assert.equal(await post({consent: false}), 400)
+      assert.equal(await post({sessionId: 'unknown'}), 403)
+      assert.equal(await post({}, context.request, 'https://invalid.example'), 403)
+      assert.equal(await post({text: 'Which one is under $100?'}), 422)
+      assert.equal(await post({text: 'a'.repeat(401)}), 400)
+      assert.equal(await post({text: 'Please call me at 2025550133'}), 422)
+      assert.equal(await post({photo: 'forbidden'}), 400)
+      stage = label + ' concurrent model budget'
+      assert.equal(await post({}), 429)
+      const race = await Promise.all([1,2,3].map(() => post({text: 'a gallery opening under natural light'})))
+      assert.deepEqual(race.sort(), [200,429,429])
+      const burst = await Promise.all([1,2,3,4].map(i => post({text: 'a quiet gallery opening with subdued lines '+i})))
+      assert.deepEqual(burst.sort(), [200,200,429,429])
+      await button('Ask the stylist').click()
+      await typeQuestion('I need an unusual vibe for an art opening')
+      await page.getByText(/Online help unavailable/).first().waitFor()
+      if (await panel.isVisible()) await button('Close conversation').click()
+      console.log('PASS fixture transport, consent, private context, replay, concurrency, four-call cap and fallback')
+    } else {
+      await button('Close conversation').click()
+    }
     const choice = mobile ? 'Lane' : 'Rowan'
     await button('Choose ' + choice).click()
     await screen(mobile ? 12 : 9)
@@ -187,6 +254,10 @@ async function main() {
     await journey(browser, false)
     await journey(browser, true)
     stage = 'database'
+    const counters = await rows('SELECT bucket, count FROM "StoreAbuseCounter" WHERE "merchantId"=$1 AND bucket LIKE $2', [id, 'veyra:%'])
+    assert.equal(counters.find(c => c.bucket === 'veyra:day')?.count, 4)
+    assert.equal(counters.filter(c => c.bucket.startsWith('veyra:turn:')).length, 4)
+    assert.ok(counters.every(c => !c.bucket.includes('gallery')))
     const results = await rows(`
       SELECT s."photoAssetId", d.payload
       FROM "MerchantSession" s LEFT JOIN "DecisionResult" d

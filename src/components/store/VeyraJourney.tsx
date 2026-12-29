@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import { ArrowRight, Check, ChevronLeft, Download, Sparkles, X } from 'lucide-react'
-import { advise, type Brief } from '@/modules/store/domain/veyra-advisor'
+import { advise, type Advice, type Brief } from '@/modules/store/domain/veyra-advisor'
 import type { DemoJourneyProps } from './DemoStylistJourney'
+import { stylistAvailable } from './veyra-client'
+import { VeyraAdviceDialog } from './VeyraAdviceDialog'
 import { VeyraIntro } from './VeyraIntro'
 import { prepareLooks, type Looks } from './veyra-previews'
 import { framePath, saveStyleCard, cardText } from './veyra-card'
@@ -42,16 +44,17 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
   const [looks, setLooks] = useState<Looks | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [prompt, setPrompt] = useState('')
-  const [reply, setReply] = useState('')
-  const [explanation, setExplanation] = useState('')
+  const [conversation, setConversation] = useState<Advice | null>(null)
+  const [available, setAvailable] = useState<boolean | null>(null)
+  const [consent, setConsent] = useState(false)
+  const [source, setSource] = useState('')
   const trail = useRef<number[]>([])
   const [updated, setUpdated] = useState(false)
   const [downloaded, setDownloaded] = useState(false)
   const root = useRef<HTMLDivElement>(null)
-  const dialog = useRef<HTMLDialogElement>(null)
   const request = useRef<AbortController | null>(null)
   const batch = useRef('')
+  const staged = useRef<Advice | null>(null)
   const pending = useRef<'start'|'apply'|'prepare'|null>(null)
   const waiting = starting || preparing || busy
   const isLane = step === 7 || step === 12 || step === 13
@@ -63,6 +66,7 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
   const use = advice.brief.occasion === 'work' ? 'work' : advice.brief.occasion === 'social' ? 'going out' : 'everyday wear'
   const fail = (message:string) => {
     pending.current = null
+    staged.current = null
     setError(message)
     setBusy(false)
   }
@@ -74,8 +78,20 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
     setDownloaded(false)
   }, [step])
   useEffect(() => {
-    if (error) root.current?.querySelector<HTMLElement>('[role=alert]')?.scrollIntoView?.({block:'nearest'})
+    if (!error) return
+    const alert = root.current?.querySelector<HTMLElement>('[role=alert]')
+    // Keep the message and its adjacent retry button visible as a unit on small screens.
+    alert?.scrollIntoView?.({ block: 'center' })
   }, [error])
+
+  useEffect(() => {
+    if (!conversation || available !== null || !sessionId) return
+    const active = new AbortController()
+    void stylistAvailable(active.signal).then(enabled => {
+      if (!active.signal.aborted) setAvailable(enabled)
+    })
+    return () => active.abort()
+  }, [conversation, available, sessionId])
 
   // Reuse the store's consent, original demo photo and server ranking lifecycle.
   // Only commit a new brief after the corresponding recommendation succeeds.
@@ -95,8 +111,9 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
         return fail('Both model previews are required. Please try again later or browse the collection.')
       }
       pending.current = null
+      if (staged.current) setAdvice(staged.current)
+      staged.current = null
       batch.current = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
-      setAdvice(advise(brief))
       setUpdated(false)
       setLooks(null)
       setBusy(false)
@@ -138,13 +155,16 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
       return
     }
     if (target === 5 && step === 4) {
+      const choice = advise(brief, '', undefined, advice.memory)
+      if (choice.blocked || choice.clarification) return setConversation(choice)
       if (props.activeFilters?.occasion === brief.occasion && props.activeFilters.impression === brief.impression
         && props.activeFilters.preparedOnly && batch.current) {
-        setAdvice(advise(brief))
+        setAdvice(choice)
         setUpdated(false)
         setStep(5)
         return
       }
+      staged.current = choice
       pending.current = 'apply'
       setBusy(true)
       props.onApply({...brief, preparedOnly:true})
@@ -169,24 +189,21 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
     next(step === 9 || step === 12 ? compare : step - 1)
   }
 
-  function refine(text:string) {
-    const result = advise(brief, text, step === 4 ? undefined : pick)
-    setExplanation('')
-    setReply('')
-    if (result.explanation) return setExplanation(result.explanation)
-    if (result.clarification) return setReply(result.clarification)
+  function applyAdvice(result: Advice, responseSource = '') {
+    if (result.blocked || result.clarification || result.explanation) return setConversation(result)
     setBrief(result.brief)
     setAdvice(result)
+    setSource(responseSource)
     setUpdated(true)
     if (stage === 3) setStep(11)
-    dialog.current?.close()
+    setConversation(null)
   }
+
   function ask() {
-    setExplanation('')
-    setReply('')
-    setPrompt('')
-    dialog.current?.showModal()
+    const current = step === 4 ? advise(brief, '', undefined, advice.memory) : advice
+    setConversation(current)
   }
+
   async function save() {
     if (busy || !looks) return
     setError('')
@@ -219,7 +236,7 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
       {['Style','Picks','Try-on','Compare','Choice'].map((label,i)=>
         <div key={label} aria-current={i===stage?'step':undefined} className={i===stage?s.active:i<stage?s.done:''}><i/>{label}</div>)}
     </div>}
-    {step <= 5 && <VeyraIntro step={step as 2|3|4|5} brief={brief} change={setBrief} next={next} advice={advice}
+    {step <= 5 && <VeyraIntro step={step as 2|3|4|5} brief={brief} change={value => { setBrief(value); setSource('') }} next={next} advice={advice} source={source}
       busy={waiting} error={error} ask={ask} />}
     {step===3 && <button className={s.answer} disabled={waiting} onClick={props.advanced}>Explore advanced frame filters</button>}
     {step>5 && error && <p role="alert" className={s.alert}>{error}</p>}
@@ -245,7 +262,8 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
       </button>)}<div className={s.fine}>{preview}</div></div>
       <div className={s.copy} aria-live="polite"><Tip>{updated?'Updated advice':'Veyra AI Stylist'}</Tip>
         <h1>I’d pick <Accent>{pick}.</Accent></h1><p>{advice.reason}</p>
-        <button className={s.pivot} onClick={()=>refine(pick==='Lane'?'softer':'sharper')}>{pick==='Lane'?'I prefer a softer look':'I want a sharper look'}<ArrowRight size={21}/></button>
+        {source && <div role="status" className={s.fine}>{source}</div>}
+        <button className={s.pivot} onClick={() => applyAdvice(advise(brief, pick === 'Lane' ? 'softer' : 'sharper', pick, advice.memory))}>{pick==='Lane'?'I prefer a softer look':'I want a sharper look'}<ArrowRight size={21}/></button>
         {action(pick==='Lane'?12:9,'Choose '+pick)}
         <div className={s.pair}>{link(pick==='Lane'?9:12,'Choose '+other(pick)+' instead')}<button className={s.link} onClick={ask}>Ask the stylist</button></div>
       </div>
@@ -273,17 +291,11 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
         {link(1,'Back to the collection')}
       </div>
     </main>}
-    <dialog ref={dialog} className={s.ask} onKeyDown={e=>e.stopPropagation()} aria-label="Ask the stylist">
-      <form onSubmit={e=>{e.preventDefault();if(prompt.trim())refine(prompt)}}>
-        <label htmlFor="style-request">What matters to you?</label>
-        <p>Tell me about the occasion, shape or mood. I can compare Rowan and Lane. Your words stay on this device.</p>
-        <textarea id="style-request" placeholder="I want to look professional, but not too formal." maxLength={400} value={prompt}
-          onChange={e=>{setPrompt(e.target.value);setReply('');setExplanation('')}} />
-        {explanation && <p role="status">{explanation}</p>}
-        {reply && <p role="alert">{reply}</p>}
-        <button type="submit" disabled={!prompt.trim()} className={s.cta}>Update my style</button>
-        <button type="button" className={s.link} onClick={()=>dialog.current?.close()}>{explanation ? 'Back to my picks' : 'Cancel'}</button>
-      </form>
-    </dialog>
+    {conversation && <VeyraAdviceDialog
+      sessionId={sessionId} brief={brief} initial={conversation} first={step === 5 ? pick : 'Rowan'}
+      available={available === true} consent={consent} onConsent={setConsent}
+      catalog={props.catalog} catalogBusy={props.catalogBusy} onRetryCatalog={props.onRetryCatalog}
+      onApply={applyAdvice} onDismiss={() => setConversation(null)}
+    />}
   </div>
 }
