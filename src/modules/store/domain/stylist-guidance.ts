@@ -83,13 +83,17 @@ export function stylistReason(frame: Features, intent: Intent, index: number, si
 }
 
 /** Expects selected frames in original recommendation order, never click order. */
-export function stylistVerdict(frames: readonly DescribedFrame[]): string {
+export function stylistVerdict(frames: readonly DescribedFrame[], intent: Intent = {}): string {
   const [first, next] = frames
   if (!first) return ''
   const pick = profileOf(first)
   const alternative = next && profileOf(next)
-  const recommendation = 'I’d start with ' + first.name + (pick ? ' for ' + pick[1] : '') + '.'
-  if (!next) return recommendation
+  const context = intent.occasion ? settings[intent.occasion] + ', ' : ''
+  const benefit = intent.impression && ((intent.impression === "polished" && first.shape === "rectangle") || (intent.impression !== "polished" && first.shape === "round"))
+    ? { polished: 'the straight lines give a crisp, polished impression', approachable: 'the curves give a softer, more approachable impression', expressive: 'the rounded silhouette adds character' }[intent.impression]
+    : ''
+  const recommendation = context + 'I’d start with ' + first.name + (benefit ? '. ' + benefit.charAt(0).toUpperCase() + benefit.slice(1) : pick ? ' for ' + pick[1] : '') + '.'
+  if (!next) return first.name + (pick ? ' gives you ' + pick[1] + '. Look for another shape if you want ' + pick[2] : ' is your selected frame') + '.'
   if (alternative && alternative !== pick) return recommendation + ' Switch to ' + next.name + ' if you prefer ' + alternative[1] + '.'
   return recommendation + ' Compare the finish with ' + next.name + '.'
 }

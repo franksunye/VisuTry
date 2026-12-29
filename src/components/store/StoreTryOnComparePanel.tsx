@@ -65,6 +65,7 @@ type StoreTryOnComparePanelProps = {
   onTryOnTasksChange?: (tasks: MerchantRuntimeTryOnTaskRef[]) => void
   onCompareStarted?: (started: boolean) => void
   stylist?: boolean
+  stylistIntent?: Parameters<typeof stylistVerdict>[1]
   onStylistBusy?: (busy: boolean) => void
   decisionResultHref?: string | null
 }
@@ -126,6 +127,7 @@ export function StoreTryOnComparePanel({
   onTryOnTasksChange,
   onCompareStarted,
   stylist = false,
+  stylistIntent,
   onStylistBusy,
   decisionResultHref,
 }: StoreTryOnComparePanelProps) {
@@ -692,7 +694,7 @@ export function StoreTryOnComparePanel({
         {ready && (showCompare || !canCompare) && (
           <div className="rounded-2xl bg-teal-50 p-4 text-teal-950" role="status">
             <h3 className="font-semibold">My recommendation</h3>
-            <p className="mt-1 text-sm leading-6 sm:text-base">{stylistVerdict(selectedFrames)}</p>
+            <p className="mt-1 text-sm leading-6 sm:text-base">{stylistVerdict(selectedFrames, stylistIntent)}</p>
           </div>
         )}
         <div className={`mx-auto grid gap-3 ${selectedFrames.length > 1 ? 'grid-cols-2' : 'max-w-sm'}`}>

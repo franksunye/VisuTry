@@ -20,3 +20,10 @@ it('explains differences in finish between two oval designs', () => {
   expect(stylistReason({ shape: 'oval', color: 'gold' }, {}, 0)).toContain('warm accent')
   expect(stylistReason({ shape: 'oval', color: 'dark metal appearance' }, {}, 1)).toContain('muted')
 })
+
+test('the comparison keeps the requested occasion and impression', () => {
+  const pick = { name: 'Lane', shape: 'rectangle' }
+  const second = { name: 'Rowan', shape: 'round' }
+  expect(stylistVerdict([pick, second], {occasion:'work',impression:'polished'})).toMatch(/For work.*Lane.*polished.*Rowan/)
+  expect(stylistVerdict([second, pick], {occasion:'work',impression:'approachable'})).toMatch(/For work.*Rowan.*approachable.*Lane/)
+})

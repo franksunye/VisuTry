@@ -53,9 +53,13 @@ export function DemoStylistJourney({
   const [busy, setBusy] = useState(false)
   const [compared, setCompared] = useState(false)
   const choosing = editing || !recommendations.length
+  const warning = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (error) warning.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [error, preparing])
   const selected = recommendations.filter(f => selectedIds.includes(f.id))
   const labels = ['Style', 'Shortlist', 'Try-on', 'Compare']
-  const current = choosing ? 0 : !saved ? 1 : compared ? 3 : 2
+  const current = choosing ? 0 : !saved ? 1 : compared && selected.length > 1 ? 3 : 2
   useEffect(() => {
     if (sessionId) top.current?.scrollIntoView({ block: 'start' })
   }, [sessionId, current, preparing])
@@ -67,15 +71,15 @@ export function DemoStylistJourney({
 
   if (!sessionId) return (
     <section className="mx-auto grid max-w-4xl overflow-hidden rounded-3xl border border-slate-200 bg-white md:grid-cols-2">
-      <div className="relative h-44 bg-stone-100 md:h-auto">
+      <div className="relative h-36 bg-stone-100 sm:h-44 md:h-auto">
         <Image src={portrait} alt="The demonstration portrait" fill unoptimized className="object-cover object-[center_40%]" />
       </div>
-      <div className="self-center space-y-4 p-5 text-sm leading-6 text-slate-700 sm:p-9">
+      <div className="self-center space-y-3 p-4 sm:space-y-4 text-sm leading-6 text-slate-700 sm:p-9">
         <p className="text-xs font-semibold uppercase tracking-widest text-teal-800">Guided demo</p>
-        <h1 className="font-serif text-3xl font-semibold leading-tight text-slate-950">What would you like your frames to say about you?</h1>
-        <p>Tell us where you’ll wear them and the look you want. We’ll suggest frames, explain the differences and help you choose.</p>
-        <p>Explore ten sample frames. Two have prepared previews on the same demo portrait. These frames are not for sale.</p>
-        <p className="rounded-xl bg-slate-50 p-3 text-xs leading-5">No personal photo needed. Continuing starts a private session. The sample portrait is stored temporarily and deleted under the retention policy. Style guidance cannot guarantee physical fit.</p>
+        <h1 className="font-serif text-3xl font-semibold leading-tight text-slate-950">Find your signature look</h1>
+        <p>Tell us where you’ll wear your frames and how you want to look. We’ll explain which pair to try first.</p>
+        <p>Explore ten sample frames. Two have prepared try-ons. None are for sale.</p>
+        <p className="rounded-xl bg-slate-50 p-3 text-xs leading-5">No personal photo needed. Your private session uses a temporary demo portrait, deleted under our retention policy. Fit is not guaranteed.</p>
         <button className={primary} type="button" onClick={onStart} disabled={starting}>{starting ? 'Starting…' : 'I understand — continue'}</button>
         {error && <p role="alert" className="text-red-700">{error}</p>}
       </div>
@@ -120,7 +124,7 @@ export function DemoStylistJourney({
       {!!recommendations.length && <div hidden={choosing || preparing} className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-x-3">
           <h2 className="font-serif text-2xl font-semibold sm:text-3xl">
-            {saved ? compared ? 'Which look works best?' : 'Your prepared looks' : 'Your picks, in order'}
+            {saved ? compared && selected.length > 1 ? 'Which look works best?' : selected.length === 1 ? 'Your prepared look' : 'Your prepared looks' : 'Your picks, in order'}
           </h2>
           <button className={secondary} type="button" disabled={busy || saving} onClick={() => onEdit(true)}>Edit preferences</button>
         </div>
@@ -160,10 +164,10 @@ export function DemoStylistJourney({
             merchantSessionId={sessionId} decisionResultToken={decisionResultToken} selectedFrames={selected}
             accent="#134e4a" onError={onError} experiencePolicy={merchant.experiencePolicy}
             decisionResultHref={decisionResultHref} onCompareStarted={setCompared} onStylistBusy={setBusy}
-            stylist />
+            stylist stylistIntent={activeFilters ?? undefined} />
         )}
       </div>}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p ref={warning} role="alert" className="text-sm text-red-700">{error}</p>}
     </div>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { publicMerchantImageUrl, shouldBypassMerchantImageOptimization } from '@/lib/is-loopback-image-url'
 import type { StylistFilters } from '@/modules/store/contracts/requests'
 import type { PublicMerchantCatalogFrame } from '@/modules/store/application/get-public-merchant'
@@ -51,6 +51,11 @@ export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onA
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [busy, setBusy] = useState(false)
   const [expanded, setExpanded] = useState(() => fields.some(key => Boolean(initialFilters?.[key])))
+
+  const notice = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (feedback) notice.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [feedback])
 
   function edit(next: StylistFilters) {
     setDraft(next)
@@ -153,7 +158,7 @@ export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onA
           </div>
         </fieldset>
       </form>
-      {feedback && <div role="status" className="mt-4 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+      {feedback && <div ref={notice} role="status" className="mt-4 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-950">
         <p>{feedback.text}</p>
         {recovery && <button type="button" onClick={() => void search(recovery.filters)} className="min-h-11 font-semibold underline underline-offset-4">{recovery.label}</button>}
       </div>}
@@ -162,7 +167,7 @@ export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onA
           {frames.map((frame, index) => {
             const src = publicMerchantImageUrl(frame.imageUrl)
             return <li key={frame.id} className={'min-w-0 rounded-2xl border p-4 ' + (index === 0 ? 'border-teal-300 bg-teal-50/50' : 'border-slate-200')}>
-              <p className="text-xs font-bold uppercase tracking-wider text-teal-800">{index === 0 ? 'First choice' : 'Alternative ' + index}</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-teal-800">{index === 0 ? 'First choice' : frames.length === 2 ? 'Alternative' : 'Alternative ' + index}</p>
               {src && <div className="relative my-2 h-28"><Image alt={frame.name} src={src} fill sizes="300px" unoptimized={shouldBypassMerchantImageOptimization(src)} className="object-contain" /></div>}
               <h3 className="mt-2 font-semibold text-slate-950">{frame.name}</h3>
               <p className="mt-1 text-sm leading-6 text-slate-700">{frame.reason}</p>
