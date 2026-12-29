@@ -184,6 +184,7 @@ export function StoreShopperExperience({
   const [merchant, setMerchant] = useState<MerchantProfile | null>(initialPublicMerchant)
   const showBrief = Boolean(stylist && !kioskMode && !experienceSlug && locale === 'en'
     && merchantSlug === 'visutry-demo-optical' && merchant?.isCanonicalVisuTryDemo)
+  const [loadingSample, setLoadingSample] = useState(false)
   const [filters, setFilters] = useState<StylistFilters | null>(null)
   const [privacyAccepted, setPrivacyAccepted] = useState(false)
   const [session, setSession] = useState<SessionState | null>(null)
@@ -738,6 +739,25 @@ export function StoreShopperExperience({
     }
   }
 
+  // Approved synthetic asset, served unchanged so prepared results match the profile.
+  const handleDemoShopper = async () => {
+    if (!showBrief || !filters?.preparedOnly || loadingSample || photoUploading || recommending) return
+    const sample = '/assets/demo/visutry-demo-shopper-v1.png'
+    setLoadingSample(true)
+    setErrorMessage(null)
+    try {
+      const response = await fetch(sample)
+      if (!response.ok) throw new Error('Missing sample')
+      const blob = await response.blob()
+      if (blob.type !== 'image/png' || blob.size !== 2116057) throw new Error('Unexpected sample')
+      await handleImageSelect(new File([blob], 'visutry-demo-shopper-v1.png', { type: 'image/png' }), sample)
+    } catch {
+      setErrorMessage('The demo portrait could not be loaded. Please retry.')
+    } finally {
+      setLoadingSample(false)
+    }
+  }
+
   const handleImageRemove = () => {
     if (showBrief) {
       setFilters(null)
@@ -1054,7 +1074,7 @@ export function StoreShopperExperience({
                 {showBrief && session && !photoPreview && catalogFramesError && (
                   <button type="button" className="text-sm text-blue-700" onClick={() => void loadCatalogFrames()}>Retry loading catalog filters</button>
                 )}
-                {showBrief && session && !photoPreview && (
+                {showBrief && session && !photoPreview && !loadingSample && (
                   <DemoStylistBrief
                     merchantSessionId={session.merchantSessionId}
                     merchantSlug={merchantSlug}
@@ -1064,9 +1084,18 @@ export function StoreShopperExperience({
                 )}
                 {showBrief && photoPreview && <p className="rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
                   Demo samples only. Previews are prepared images, not generated from this photo.
-                  Removing the photo clears your selection and lets you start again.
+                  Restart to change your filters.
                 </p>}
-                {(!showBrief || filters?.preparedOnly) && <section className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white p-5 shadow-[0_22px_70px_rgba(15,23,42,0.07)] sm:p-7">
+                {showBrief && filters?.preparedOnly && <div className="rounded-2xl bg-white p-5">
+                  <p className="mb-3 text-sm text-slate-700">Continue with the VisuTry sample portrait. No personal photo is required.</p>
+                  <button type="button" disabled={loadingSample || photoUploading || recommending}
+                    onClick={photoPreview ? handleImageRemove : handleDemoShopper}
+                    className="min-h-12 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white disabled:opacity-60">
+                    {loadingSample || photoUploading || recommending ? 'Preparing your shortlist…' : photoPreview ? 'Restart Stylist' : 'Use demo portrait'}
+                  </button>
+                  {errorMessage && <p role="alert" className="mt-3 text-sm text-red-700">{errorMessage}</p>}
+                </div>}
+                {!showBrief && <section className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white p-5 shadow-[0_22px_70px_rgba(15,23,42,0.07)] sm:p-7">
                   <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                     <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">Step {journeyStageNumber('FACE_ANALYSIS')}</p>

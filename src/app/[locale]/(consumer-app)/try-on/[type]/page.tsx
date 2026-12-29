@@ -1,3 +1,4 @@
+import { GlassesMerchantDemo } from '@/components/business/BuyerGuideDemoLink'
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
 import { notFound } from "next/navigation"
 import { TryOnGate } from "@/components/try-on/TryOnGate"
@@ -360,6 +361,7 @@ async function PublicTryOnLanding({
           ))}
         </div>
       </section>
+      <GlassesMerchantDemo locale={locale} type={type} />
       </div>
     </main>
   )

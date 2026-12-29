@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { permanentRedirect } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
+import { BuyerGuideDemoLink } from '@/components/business/BuyerGuideDemoLink'
 import { buyerSoftwareGuide } from '@/config/business-resources'
 
 const canonicalPath = `/en${buyerSoftwareGuide.path}`
@@ -61,7 +62,7 @@ export default function BuyerSoftwareGuide({ params }: { params: { locale: strin
             <strong>Hosted catalog.</strong> Shoppers open a separate link from your website, an appointment email
             or a showroom QR code. Choose this route when staff need a shareable collection. Try a frame and follow
             the return link all the way to the matching color on your own product page.
-            {' '}<Link href="/en/store/visutry-demo-optical" prefetch={false} className={linkStyle}>Open VisuTry Demo Optical</Link>
+            {' '}<BuyerGuideDemoLink className={linkStyle} />
             {' '}and compare VT Rowan with VT Lane. Can you tell the round frame from the rectangular one at a glance?
           </p>
           <p className="mt-3 leading-7 text-slate-700">

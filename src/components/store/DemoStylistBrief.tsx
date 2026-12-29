@@ -109,7 +109,7 @@ export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onA
             </li>
           })}
         </ul>
-        <p className="mt-4 text-sm text-slate-700">{preparedOnly ? 'Add a sample photo below to refine this selection and continue to prepared previews.' : 'For a prepared comparison, enable the preview filter and search again.'}</p>
+        <p className="mt-4 text-sm text-slate-700">{preparedOnly ? 'Use the demo portrait below to refine this selection and continue to prepared previews.' : 'For a prepared comparison, enable the preview filter and search again.'}</p>
       </>}
     </section>
   )
