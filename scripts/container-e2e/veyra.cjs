@@ -166,7 +166,7 @@ async function journey(browser, mobile, rows, merchantId) {
     assert.match(await panel.getByRole('alert').innerText(), /optician/i)
     assert.equal(modelCalls.length, 0)
     stage = label + ' authorized L0 L1 L2 must stay local'
-    const local = ['I prefer a round frame for dinner', '去晚宴，想戴一副圆框眼镜', 'I want to put people at ease']
+    const local = ['I prefer a round frame for dinner', '去晚宴，想戴一副圆框眼镜', 'I want to put people at ease', '我希望来店里的客人觉得我好接近']
     for (const text of local) {
       await typeQuestion(text)
       await panel.waitFor({ state: 'hidden' })

@@ -180,10 +180,10 @@ function describe(brief: Brief, pick: Frame, memory: AdvisorMemory): Advice {
 // Questions about a fact outside these two previews cannot be treated as a vote for the named frame.
 function constraint(text: string) {
   if (/\b(price|costs?|cheaper|cheap|expensive|afford|budget|buy|stock|discount|how much|purchase|sale|available|dollars?|euros?|pounds?|usd|eur|gbp)\b|[$£¥€]|钱|价格|价位|购买|预算|便宜|库存|\d\s*(?:块|元)/.test(text)) return 'price'
-  if (/\b(fit\w*|width|sizes?|narrow|wide|wider|nose|bridge|discomfort|comfort\w*|prescriptions?|progressive|bifocal|lenses|lens|astigmatism|vision|strength|diopters?|hurt\w*|pain\w*|pressure|tight\w*|weigh\w*|lightweight|lighter|heavy|mm|face|pd|slip\w*|slid\w*|stay put|pinch\w*|temples?|material|allerg\w*)\b|\d\s*mm|鼻|尺寸|大小|脸型|脸宽|度数|重量|多重|重吗|轻一点|舒适|舒服|材质|过敏|宽度|合脸|圆脸|方脸|镜腿|夹头|太阳穴|压迫|疼|难受|渐进|镜片|近视|散光|下滑|往下掉|压耳/.test(text)) return 'fit'
-  if (/\b(amber|navy|burgundy|gold|silver|tortoise\w*|white|red|blue|pink|purple|green|brown|translucent|transparent|clear|too dark|oval|aviator|cat.eye|rimless|metal|titanium|sunglasses|other colou?rs?)\b|\b(?:no|avoid|not|hate|don't want|don't like|no more) black\b|[金银白红蓝绿棕粉紫茶灰](?:色|框)|透明|无框|猫眼|椭圆|太阳镜|(?:不想要|不要|不喜欢|不戴|别选)黑|太暗|换个颜色/.test(text)) return 'unavailable'
+  if (/\b(fit\w*|width|sizes?|narrow|wide|wider|nose|bridge|discomfort|comfort\w*|prescriptions?|progressive|bifocal|lenses|lens|astigmatism|vision|eyesight|eye strain|eye disease|glaucoma|cataracts?|migraine|headache|strength|diopters?|hurt\w*|pain\w*|pressure|tight\w*|weigh\w*|lightweight|lighter|heavy|mm|face|pd|slip\w*|slid\w*|stay put|pinch\w*|temples?|material|allerg\w*)\b|\d\s*mm|鼻|尺寸|大小|脸型|脸宽|度数|重量|多重|重吗|轻一点|舒适|舒服|材质|过敏|宽度|合脸|圆脸|方脸|镜腿|夹头|太阳穴|压迫|疼|难受|渐进|镜片|近视|远视|散光|视力|青光眼|白内障|眼睛|下滑|往下掉|压耳/.test(text)) return 'fit'
+  if (/\b(amber|navy|burgundy|gold|silver|tortoise\w*|white|red|blue|pink|purple|green|brown|translucent|transparent|clear|too dark|oval|aviator|cat.eye|rimless|metal|titanium|sunglasses|(?:other|different|another) colou?rs?)\b|\b(?:no|avoid|not|hate|don't want|don't like|no more) black\b|[金银白红蓝绿棕粉紫茶灰](?:色|框)|透明|无框|猫眼|椭圆|太阳镜|(?:不想要|不要|不喜欢|不戴|别选)黑|太暗|换个颜色/.test(text)) return 'unavailable'
   if (/\bneither\b|don't (?:want|like) either|\bboth\b.*\b(?:wrong|bad|awful|don't work)\b|都不要|都不想要|都不喜欢|都不合适/.test(text)) return 'neither'
-  if (/\b(?:browse|see|show|view|open)\b.*\b(?:collection|catalog\w*|more (?:options|frames)|other frames|all (?:ten|10)(?: frames)?|all frames)\b|看看别的|看看其他|全部镜框|浏览商品/.test(text)) return 'browse'
+  if (/\b(?:browse|see|show|view|open)\b.*\b(?:collection|catalog\w*|more (?:options|frames)|other frames|all (?:ten|10)(?: frames)?|all frames|(?:ten|10) frames)\b|看看别的|看看其他|全部镜框|浏览商品/.test(text)) return 'browse'
   return null
 }
 
@@ -192,6 +192,7 @@ function normalize(input: string, first: Frame) {
     .replace(/\b\w+ (?=(?:shirts?|suits?|blazers?|sweaters?|dresses|dress|outfits?)\b)/g, word =>
       /^(?:blue|white|red|green|pink|purple|brown|navy|grey|gray|gold|silver|amber|burgundy) $/.test(word) ? '' : word)
     .replace(/[金银白红蓝绿棕粉紫茶灰]色?(?=衬衫|西装|裙子|衣服)/g, '')
+    .replace(/(?:平时|每天|日常)(?=上班|工作|开会|见客户)/g, '')
     .replace(/\bnot only\b|不仅|不但/g, '')
     .replace(/\bnot too\b|\bnot so\b|不要太|不太|别太/g, ' not ')
     .replace(/\bprefer (.+?) (?:to|over) /g, 'prefer $1 rather than ')
@@ -314,6 +315,10 @@ export function advise(brief: Brief, text = '', previous?: Frame, memory: Adviso
   }
 
   const { settings, styles, avoided, excluded, shapes, declinedSetting } = readCues(normalized)
+  // Deictic refusals refer to the active pick, regardless of the card order.
+  if (/\b(?:not|don'?t (?:like|want)|do not (?:like|want)|dislike|hate) (?:this|the current) (?:one|pair|frame)\b|(?:不想戴|不喜欢|不要|不考虑)(?:这|当前这)(?:一)?(?:副|款|个)/.test(normalized)) {
+    excluded.add(current)
+  }
   const exclusions = new Set([...(memory.excluded ?? []), ...Array.from(excluded)])
   const nextMemory: AdvisorMemory = exclusions.size ? { ...memory, excluded: Array.from(exclusions) } : memory
   const clarify = (clarification: string, needsModel = false): Advice =>

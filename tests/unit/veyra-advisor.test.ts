@@ -398,3 +398,26 @@ describe('AI-ES restricts paid interpretation to unresolved style goals', () => 
     ]) expect(parseAdvisorIntent(input)).toBeNull()
   })
 })
+
+describe('Local actions when the shopper refers to the current selection', () => {
+  it.each(['我不想戴这一副了', 'I don’t want this one', 'I do not like the current pair'])('remembers a refusal of the active pick for %s', text => {
+    const reply = advise(initial, text, 'Lane', { first: 'Rowan' })
+    expect(reply.memory.excluded).toEqual(['Lane'])
+    expect(reply.pick).toBe('Rowan')
+    expect(reply.needsModel).toBeFalsy()
+    expect(advise(reply.brief, 'Not this one', reply.pick, reply.memory).memory.excluded).toHaveLength(2)
+  })
+  it('resolves catalog and everyday work wording locally', () => {
+    expect(advise(initial, 'Can I see 10 frames?').openCatalog).toBe(true)
+    expect(advise(initial, 'Do you have a different colour?').browse).toBe(true)
+    expect(advise(initial, '我平时上班穿西装，希望显得专业一些')).toMatchObject({
+      brief: { occasion: 'work', impression: 'polished' }, needsModel: false,
+    })
+  })
+  it.each(['At the reception, something elegant, I have trouble with my eyesight',
+    '想在画展上有高级感，但我视力不太好'])('keeps mixed vision and style requests local for %s', text => {
+    const reply = advise(initial, text)
+    expect(reply.needsModel).toBeFalsy()
+    expect(reply.clarification).toContain('optician')
+  })
+})
