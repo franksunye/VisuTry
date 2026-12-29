@@ -65,6 +65,7 @@ type StoreTryOnComparePanelProps = {
   onTryOnTasksChange?: (tasks: MerchantRuntimeTryOnTaskRef[]) => void
   onCompareStarted?: (started: boolean) => void
   stylist?: boolean
+  stylistVisible?: boolean
   stylistIntent?: Parameters<typeof stylistVerdict>[1]
   onStylistBusy?: (busy: boolean) => void
   decisionResultHref?: string | null
@@ -108,6 +109,142 @@ function formatPrice(price: number | null, currency: string | null): string | nu
   return formatPublicStorePrice(price, currency)
 }
 
+// Keep the original image elements mounted while switching views. A failed
+// asset is retried independently of the already accepted try-on request.
+function PreparedPortrait({ tile, onReady }: { tile: TryOnTile; onReady: () => void }) {
+  const [attempt, setAttempt] = useState(0)
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
+  const src = tile.resultImageUrl
+  useEffect(() => {
+    if (!src || state !== 'loading') return
+    const timer = setTimeout(() => setState('error'), 15000)
+    return () => clearTimeout(timer)
+  }, [attempt, src, state])
+
+  const label = tile.disclosure === 'LOCAL_QA_FIXTURE' ? 'QA fixture' : 'prepared demo result'
+  return (
+    <figure className="relative h-full overflow-hidden rounded-2xl bg-[#ebeae5]">
+      {src && state !== 'error' && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={attempt} src={src} alt={`${tile.frame.name} — ${label}`}
+          data-testid={`store-tryon-result-${tile.merchantFrameId}`}
+          className={`h-full w-full object-cover object-[50%_35%] ${state === 'ready' ? '' : 'opacity-0'}`}
+          onLoad={() => { setState('ready'); onReady() }}
+          onError={() => setState('error')} />
+      )}
+      {state !== 'ready' && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-2 text-center text-sm" role="status">
+          {state === 'error' ? (
+            <>
+              <span>Image unavailable.</span>
+              <button type="button" aria-label={`Reload ${tile.frame.name}`}
+                className="min-h-11 font-semibold underline underline-offset-4"
+                onClick={() => { setAttempt(n => n + 1); setState('loading') }}>Reload</button>
+            </>
+          ) : tile.status === 'failed' ? 'Preview unavailable.' : (
+            <><Loader2 className="mb-2 h-5 w-5 motion-safe:animate-spin" />Loading…</>
+          )}
+        </div>
+      )}
+      <figcaption className="absolute bottom-2 left-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#162e2b] sm:bottom-3 sm:left-3">
+        {tile.frame.name}
+      </figcaption>
+    </figure>
+  )
+}
+
+function StylistMirror({
+  tiles, selectedFrames, stylistIntent, decisionResultHref, dispatching, compareEnabled,
+  compareStarted, unavailable, retryPreviews, compare, stylistVisible,
+}: Pick<StoreTryOnComparePanelProps, 'selectedFrames' | 'stylistIntent' | 'decisionResultHref'> & {
+  tiles: TryOnTile[]
+  dispatching: boolean
+  compareEnabled: boolean
+  compareStarted: boolean
+  stylistVisible: boolean
+  unavailable: boolean
+  retryPreviews: () => void
+  compare: () => Promise<boolean>
+}) {
+  const [loaded, setLoaded] = useState<Record<string, string>>({})
+  const [focus, setFocus] = useState<string | null>(null)
+  const [saveFailed, setSaveFailed] = useState(false)
+  const attempted = useRef(false)
+  const pair = selectedFrames.length > 1
+  const ready = !dispatching && !unavailable && selectedFrames.length > 0 && selectedFrames.every(frame =>
+    tiles.some(tile => tile.merchantFrameId === frame.id && tile.status === 'completed'
+      && tile.source === 'PREPARED_DEMO' && tile.resultImageUrl && loaded[frame.id] === tile.resultImageUrl),
+  )
+  const needsCompare = pair && compareEnabled && !compareStarted
+  const failed = tiles.some(tile => tile.status === 'failed' || (tile.status === 'completed' && !tile.resultImageUrl))
+  // The shopper already chose to try both frames. Record the impression once,
+  // only after both portraits are visible. A failed save needs explicit retry.
+  useEffect(() => {
+    if (!stylistVisible || !ready || !needsCompare || attempted.current) return
+    attempted.current = true
+    void compare().then(ok => setSaveFailed(!ok))
+  }, [ready, needsCompare, compare, stylistVisible])
+
+  return (
+    <section aria-label="Prepared previews"
+      className="grid items-center gap-5 text-[#162e2b] md:grid-cols-[1.55fr_1fr] md:gap-8">
+      <div className="min-w-0">
+        <div className={`mx-auto grid gap-2 sm:gap-3 ${pair && !focus ? 'grid-cols-2' : 'max-w-[320px]'}`}>
+          {tiles.map(tile => (
+            <div key={tile.merchantFrameId} hidden={Boolean(focus && focus !== tile.merchantFrameId)}
+              className={`aspect-[4/5] min-h-40 w-full min-w-0 ${focus ? 'max-h-[54svh]' : 'max-h-[46svh]'}`}>
+              <PreparedPortrait key={tile.resultImageUrl} tile={tile} onReady={() => {
+                if (tile.resultImageUrl) setLoaded(previous => ({ ...previous, [tile.merchantFrameId]: tile.resultImageUrl! }))
+              }} />
+            </div>
+          ))}
+        </div>
+        {pair && ready && (
+          <div role="group" aria-label="Preview size" className="mx-auto mt-3 flex w-fit max-w-full rounded-full bg-[#eceee9] p-1">
+            {[null, ...selectedFrames].map(frame => {
+              const id = frame?.id ?? null
+              return (
+                <button key={id ?? 'pair'} type="button" aria-pressed={focus === id}
+                  aria-label={frame ? `Enlarge ${frame.name}` : 'Side by side'}
+                  onClick={() => setFocus(id)}
+                  className="min-h-11 rounded-full px-3 text-xs font-semibold aria-pressed:bg-white aria-pressed:shadow-sm sm:px-5 sm:text-sm">
+                  {frame?.name ?? 'Both'}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+      <div className="space-y-4">
+        {unavailable ? <p role="alert">Previews are unavailable for this session. Edit your preferences to review your options.</p>
+          : failed && !dispatching ? (
+            <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={retryPreviews}>Retry missing previews</button>
+          ) : ready ? (
+            <div role="status">
+              <h3 className="mb-2 font-serif text-2xl font-normal italic">My recommendation</h3>
+              <p className="text-[15px] leading-6 sm:text-base">{stylistVerdict(selectedFrames, stylistIntent)}</p>
+            </div>
+          ) : null}
+        <p className="text-xs leading-5 text-[#526660]">
+          {tiles.some(tile => tile.disclosure === 'LOCAL_QA_FIXTURE') ? 'QA fixture · not a Try-On image' : 'Prepared demo portrait. Preview style only, not physical fit.'}
+        </p>
+        {ready && needsCompare && (saveFailed ? (
+          <button type="button" className="min-h-11 font-semibold underline" onClick={() => {
+            setSaveFailed(false)
+            void compare().then(ok => setSaveFailed(!ok))
+          }}>Retry saving comparison</button>
+        ) : <p role="status" className="text-sm">Saving comparison…</p>)}
+        {ready && !needsCompare && decisionResultHref && (
+          <Link data-testid="store-decision-result-continuation" href={decisionResultHref}
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#153f38] px-5 py-3 text-sm font-semibold text-white hover:bg-[#162e2b]">
+            View your result
+          </Link>
+        )}
+      </div>
+    </section>
+  )
+}
+
 export function StoreTryOnComparePanel({
   merchantSlug,
   experienceType,
@@ -127,6 +264,7 @@ export function StoreTryOnComparePanel({
   onTryOnTasksChange,
   onCompareStarted,
   stylist = false,
+  stylistVisible = true,
   stylistIntent,
   onStylistBusy,
   decisionResultHref,
@@ -250,6 +388,7 @@ export function StoreTryOnComparePanel({
       const frame = framesToSubmit[i]
       try {
         const res = await fetch('/api/store/sessions/try-on', {
+          ...(stylist && typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? { signal: AbortSignal.timeout(20000) } : {}),
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -264,6 +403,9 @@ export function StoreTryOnComparePanel({
           }),
         })
         const json = await res.json()
+        if (stylist && res.ok && json.success && (json.data.source !== 'PREPARED_DEMO' || !json.data.imageUrl || !json.data.sourceRef)) {
+          throw new Error('Prepared preview unavailable')
+        }
         if (!res.ok || !json.success) {
           if (json.code === 'AI_SESSION_LIMIT_REACHED') {
             setSessionLimitReached(true)
@@ -656,17 +798,18 @@ export function StoreTryOnComparePanel({
   }, [dispatching, openingCompare, onStylistBusy])
 
   const openCompare = async () => {
-    if (openingCompare) return
+    if (openingCompare) return false
     setOpeningCompare(true)
     onError('')
     try {
       const res = await fetch('/api/store/sessions/compare', {
+        ...(stylist && typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? { signal: AbortSignal.timeout(20000) } : {}),
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           merchantSlug,
           merchantSessionId,
-          clientActionId: `compare:${merchantSessionId}:${Date.now()}`,
+          clientActionId: `compare:${merchantSessionId}:${stylist && batchId ? batchId : Date.now()}`,
           frameIds: completed.map((tile) => tile.merchantFrameId),
           locale,
           deviceType: deviceTypeLabel(),
@@ -678,55 +821,21 @@ export function StoreTryOnComparePanel({
       }
       setCompareStarted(true)
       onCompareStarted?.(true)
+      return true
     } catch (error) {
-      onError(error instanceof Error ? error.message : t('errors.intent'))
+      if (!stylist) onError(error instanceof Error ? error.message : t('errors.intent'))
+      return false
     } finally {
       setOpeningCompare(false)
     }
   }
 
   if (stylist) {
-    const ready = completed.length === selectedFrames.length && completed.length > 0
-    const canCompare = experiencePolicy.compareEnabled && completed.length > 1
-    const unavailable = sessionLimitReached || continuationState || sessionNotice
     return (
-      <section className="space-y-4" aria-label="Prepared previews">
-        {ready && (showCompare || !canCompare) && (
-          <div className="rounded-2xl bg-teal-50 p-4 text-teal-950" role="status">
-            <h3 className="font-semibold">My recommendation</h3>
-            <p className="mt-1 text-sm leading-6 sm:text-base">{stylistVerdict(selectedFrames, stylistIntent)}</p>
-          </div>
-        )}
-        <div className={`mx-auto grid gap-3 ${selectedFrames.length > 1 ? 'grid-cols-2' : 'max-w-sm'}`}>
-          {tiles.map(tile => (
-            <div key={tile.merchantFrameId} className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              {tile.status === 'completed' && tile.resultImageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={tile.resultImageUrl} alt={`${tile.frame.name} — prepared demo result`}
-                  data-testid={`store-tryon-result-${tile.merchantFrameId}`}
-                  className="aspect-[4/5] max-h-[40vh] w-full bg-slate-50 object-contain" />
-              ) : <p className="grid min-h-32 place-content-center p-3 text-center text-sm" role="status">{tile.errorMessage || 'Loading preview…'}</p>}
-              <h3 className="p-3 text-center text-sm font-semibold">{tile.frame.name}</h3>
-            </div>
-          ))}
-        </div>
-        <p className="text-sm leading-5 text-slate-600">Prepared examples on the same sample portrait. These images illustrate style, not physical fit.</p>
-        {unavailable ? <p role="alert">Previews are unavailable for this session. You can still review the shortlist.</p> :
-          !dispatching && !ready && framesNeedingSubmit.length > 0 && (
-            <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={() => void startTryOn()}>Retry missing previews</button>
-          )}
-        {ready && canCompare && !showCompare && (
-          <button type="button" data-testid="store-tryon-open-compare" disabled={openingCompare}
-            className="min-h-12 w-full rounded-xl bg-teal-900 px-5 py-3 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto"
-            onClick={openCompare}>{openingCompare ? 'Comparing…' : `Compare ${completed.length} results`}</button>
-        )}
-        {decisionResultHref && (showCompare || !canCompare || !ready) && !dispatching && (
-          <Link data-testid="store-decision-result-continuation" href={decisionResultHref}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-teal-900 px-5 py-3 text-sm font-semibold text-white sm:w-auto">
-            View your result
-          </Link>
-        )}
-      </section>
+      <StylistMirror stylistVisible={stylistVisible} selectedFrames={selectedFrames} tiles={tiles} stylistIntent={stylistIntent}
+        decisionResultHref={decisionResultHref} dispatching={dispatching} compareEnabled={experiencePolicy.compareEnabled}
+        compareStarted={compareStarted} unavailable={Boolean(sessionLimitReached || continuationState || sessionNotice)}
+        retryPreviews={() => void startTryOn()} compare={openCompare} />
     )
   }
   const tryOnStepNumber = decisionJourneyStages.indexOf('TRY_ON') + 1

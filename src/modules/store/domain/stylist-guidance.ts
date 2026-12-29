@@ -23,7 +23,7 @@ function profileOf(frame: Features) {
   return Object.prototype.hasOwnProperty.call(profiles, shape) ? profiles[shape as keyof typeof profiles] : undefined
 }
 
-const settings = { work: 'For work', everyday: 'For everyday wear', social: 'For a night out' }
+const settings = { work: 'For work', everyday: 'For everyday wear', social: 'For going out' }
 const goals = { polished: 'polished', approachable: 'approachable', expressive: 'expressive' }
 
 function impressionScore(frame: Features, intent: Intent) {
@@ -46,7 +46,7 @@ export function stylistPreferenceScore(frame: Features, intent: Intent): number 
     approachable: tag('classic'),
     expressive: tag('creative'),
   }[intent.impression] : 0
-  return setting + impressionScore(frame, intent) + goal
+  return setting + 5 * impressionScore(frame, intent) + goal
 }
 
 function detail(frame: Features) {
@@ -61,25 +61,55 @@ function detail(frame: Features) {
   return ''
 }
 
+// The shopper can compare a specific feature in the portraits. These cues concern
+// visual style only, and never claim to measure where a frame sits on their face.
+const lookCloser = {
+  work: {
+    rectangle: 'For video calls, notice how the straight top edge draws attention to the eyes.',
+    round: 'Look at the curve below the eyes. It softens a tailored work look.',
+  },
+  everyday: {
+    rectangle: 'Picture it with a plain tee. The clean corners add structure on their own.',
+    round: 'Picture it with a plain tee. The curved outline keeps the look relaxed.',
+  },
+  social: {
+    rectangle: 'With a bold outfit, the clean lines keep the focus on your eyes.',
+    round: 'With a simple outfit, the circular outline becomes the focal point.',
+  },
+} as const
+
+function occasionCue(frame: Features, intent: Intent): string {
+  const shape = normalize(frame.shape)
+  return intent.occasion && (shape === 'round' || shape === 'rectangle')
+    ? lookCloser[intent.occasion][shape]
+    : ''
+}
+
 export function stylistReason(frame: Features, intent: Intent, index: number, signals?: ShopperAnalysisSignals): string {
   const profile = profileOf(frame)
-  const setting = intent.occasion ? settings[intent.occasion] : 'For a first look'
-  const goal = intent.impression && impressionScore(frame, intent) >= 3 ? goals[intent.impression] : ''
-  const phrase = goal === 'polished' ? 'a polished look' : 'an ' + goal + ' look'
-  const lead = goal ? 'For ' + phrase + (intent.occasion ? { work: ' at work', everyday: ' every day', social: ' on a night out' }[intent.occasion] : '') : setting
   if (!profile) return detail(frame) || 'Compare the outline with a pair you already like.'
-  const color = detail(frame)
-  const face = normalize(signals?.faceShape)
-  const faceCue = face === 'oval' && normalize(frame.shape) === 'rectangle'
-    ? 'The corners contrast with the soft curves of the oval demo face.'
-    : face === 'oval' && normalize(frame.shape) === 'round'
-      ? 'The rims echo the curves of the oval demo face.'
+  const goal = intent.impression && impressionScore(frame, intent) >= 3 ? goals[intent.impression] : ''
+  const setting = intent.occasion ? settings[intent.occasion] : 'For a first look'
+  const when = intent.occasion ? { work: ' at work', everyday: ' every day', social: ' when going out' }[intent.occasion] : ''
+  const lead = goal ? 'For ' + (goal === 'polished' ? 'a ' : 'an ') + goal + ' look' + when : setting
+  const shape = normalize(frame.shape)
+  const oval = normalize(signals?.faceShape) === 'oval'
+  const faceCue = oval && shape === 'rectangle'
+    ? 'The corners stand out against the oval demo face.'
+    : oval && shape === 'round'
+      ? 'The lower rims follow the curve of the oval demo face.'
       : ''
+  const color = detail(frame)
   const conflict = intent.impression && !goal
-    ? 'This is a partial match for the ' + goals[intent.impression] + ' style you chose.'
+    ? 'Choose this for ' + profile[1] + '. ' + {
+        polished: 'It takes a more relaxed direction.',
+        approachable: 'It adds a little more structure.',
+        expressive: 'It keeps the look understated.',
+      }[intent.impression]
     : ''
   const reason = index === 0 ? lead + ', ' + profile[0] + '.' : 'Choose this for ' + profile[1] + '.'
-  return [reason, faceCue || color, conflict || (index === 0 ? 'Skip it if you prefer ' + profile[2] + '.' : '')].filter(Boolean).join(' ')
+  if (conflict) return faceCue ? reason + ' ' + faceCue : conflict
+  return [reason, faceCue || occasionCue(frame, intent) || color].filter(Boolean).join(' ')
 }
 
 /** Expects selected frames in original recommendation order, never click order. */
@@ -89,11 +119,21 @@ export function stylistVerdict(frames: readonly DescribedFrame[], intent: Intent
   const pick = profileOf(first)
   const alternative = next && profileOf(next)
   const context = intent.occasion ? settings[intent.occasion] + ', ' : ''
-  const benefit = intent.impression && ((intent.impression === "polished" && first.shape === "rectangle") || (intent.impression !== "polished" && first.shape === "round"))
-    ? { polished: 'the straight lines give a crisp, polished impression', approachable: 'the curves give a softer, more approachable impression', expressive: 'the rounded silhouette adds character' }[intent.impression]
-    : ''
-  const recommendation = context + 'I’d start with ' + first.name + (benefit ? '. ' + benefit.charAt(0).toUpperCase() + benefit.slice(1) : pick ? ' for ' + pick[1] : '') + '.'
-  if (!next) return first.name + (pick ? ' gives you ' + pick[1] + '. Look for another shape if you want ' + pick[2] : ' is your selected frame') + '.'
-  if (alternative && alternative !== pick) return recommendation + ' Switch to ' + next.name + ' if you prefer ' + alternative[1] + '.'
-  return recommendation + ' Compare the finish with ' + next.name + '.'
+  const goal = intent.impression && impressionScore(first, intent) >= 3 ? intent.impression : ''
+  const benefit = goal ? ' for ' + (goal === 'polished' ? 'a ' : 'an ') + goal + ' look' : pick ? ' for ' + pick[1] : ''
+  const opening = context + (next ? 'I’d start with ' : 'you chose ') + first.name + benefit + '.'
+  const cue = occasionCue(first, intent)
+  let tradeoff = ''
+  if (!goal && intent.impression && pick) {
+    tradeoff = 'For a more ' + intent.impression + ' look, try ' + {
+      polished: 'a straighter top edge',
+      approachable: 'a softer curve',
+      expressive: 'a more distinctive outline',
+    }[intent.impression] + '.'
+  } else if (next && alternative && alternative !== pick) {
+    tradeoff = 'Choose ' + next.name + ' for ' + alternative[1] + '.'
+  } else if (next) {
+    tradeoff = 'Compare the finish with ' + next.name + '.'
+  }
+  return [opening.charAt(0).toUpperCase() + opening.slice(1), cue, tradeoff].filter(Boolean).join(' ')
 }

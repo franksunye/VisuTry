@@ -27,3 +27,18 @@ test('the comparison keeps the requested occasion and impression', () => {
   expect(stylistVerdict([pick, second], {occasion:'work',impression:'polished'})).toMatch(/For work.*Lane.*polished.*Rowan/)
   expect(stylistVerdict([second, pick], {occasion:'work',impression:'approachable'})).toMatch(/For work.*Rowan.*approachable.*Lane/)
 })
+
+test('a social outing changes the comparison cue even when the same frame wins', () => {
+  const work = stylistVerdict([rowan, lane], {occasion:'work',impression:'approachable'})
+  const social = stylistVerdict([rowan, lane], {occasion:'social',impression:'approachable'})
+  expect(work).toMatch(/tailored work look/)
+  expect(social).toMatch(/simple outfit/)
+  expect(stylistVerdict([rowan], {occasion:'work', impression:'polished'})).toMatch(/you chose VT Rowan.*polished.*straighter/)
+})
+
+test('the requested impression outranks even a strongly tagged occasion match', () => {
+  const preference = { occasion:'work', impression:'polished' } as const
+  const straight = { shape:'rectangle' }
+  const softer = { shape:'oval', styleTags:['classic', 'professional'] }
+  expect(stylistPreferenceScore(straight, preference)).toBeGreaterThan(stylistPreferenceScore(softer, preference))
+})

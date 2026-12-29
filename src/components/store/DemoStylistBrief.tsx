@@ -13,6 +13,7 @@ type Props = {
   catalog: PublicMerchantCatalogFrame[]
   onApply: (filters: StylistFilters | null) => void
   initialFilters?: StylistFilters | null
+  compactPrepared?: boolean
   onCancel?: () => void
 }
 
@@ -45,7 +46,7 @@ function noMatch(filters: StylistFilters, catalog: PublicMerchantCatalogFrame[])
   }
 }
 
-export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onApply, initialFilters, onCancel }: Props) {
+export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onApply, initialFilters, onCancel, compactPrepared }: Props) {
   const [draft, setDraft] = useState<StylistFilters>(() => ({ preparedOnly: true, ...initialFilters }))
   const [frames, setFrames] = useState<Frame[]>([])
   const [feedback, setFeedback] = useState<Feedback | null>(null)
@@ -100,13 +101,17 @@ export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onA
 
   const recovery = feedback?.recovery
   return (
-    <section aria-label="AI Eyewear Stylist" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
-      <h2 className="font-serif text-2xl font-semibold text-slate-950">What’s your look?</h2>
-      <p className="mt-1 text-sm leading-6 text-slate-600">Pick a direction or skip either question. You can change your mind.</p>
-      <form onSubmit={event => { event.preventDefault(); void search(draft) }}>
+    <section aria-label="AI Eyewear Stylist" className="min-w-0">
+      <div className="grid items-stretch md:grid-cols-[40%_1fr] md:gap-10">
+      <div className="relative hidden overflow-hidden rounded-xl bg-[#eae8e1] md:block">
+        <Image src="/assets/demo/visutry-demo-shopper-v1.png" alt="Demo portrait" fill unoptimized className="object-cover" />
+      </div>
+      <form className="min-w-0 py-2" onSubmit={event => { event.preventDefault(); void search(draft) }}>
+        <h2 className="font-serif text-[1.9rem] font-normal leading-tight tracking-tight sm:text-[2.5rem]">What feels <em>like you?</em></h2>
+        <p className="mt-2 text-sm leading-5 text-[#49675e]">Pick one of each, or leave either open.</p>
         <fieldset disabled={busy} className="min-w-0">
           {questions.map(({ key, prompt, choices }) => (
-            <fieldset key={key} className="mt-5 min-w-0">
+            <fieldset key={key} className="mt-4 min-w-0">
               <legend className="text-sm font-semibold text-slate-900">{prompt}</legend>
               <div className="mt-2 flex flex-wrap gap-2">
                 {choices.map(([value, label]) => {
@@ -114,8 +119,8 @@ export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onA
                   return (
                     <button type="button" key={value} aria-pressed={active}
                       onClick={() => edit({ ...draft, [key]: active ? undefined : value })}
-                      className={'min-h-11 rounded-full border px-3 text-sm font-medium focus-visible:outline-offset-2 sm:px-5 ' +
-                        (active ? 'border-teal-900 bg-teal-900 text-white' : 'border-slate-300 bg-white text-slate-800 hover:border-teal-700')}>
+                      className={'min-h-11 rounded-full border px-3 text-sm font-medium focus-visible:outline-offset-2 sm:px-4 ' +
+                        (active ? 'border-[#153f38] bg-[#153f38] text-white' : 'border-slate-300 bg-white text-slate-800 hover:border-teal-700')}>
                       {label}
                     </button>
                   )
@@ -145,24 +150,24 @@ export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onA
               </div>}
             </div>
           )}
-          <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
+          <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-slate-800">
             <input type="checkbox" className="h-4 w-4 shrink-0 accent-teal-900" checked={Boolean(draft.preparedOnly)} onChange={event => edit({ ...draft, preparedOnly: event.target.checked })} />
             Only show frames with prepared previews
           </label>
-          <p className="text-sm leading-5 text-slate-600">Rowan and Lane have sample try-ons. Uncheck to browse the full collection. Demo frames are not for sale.</p>
+          <p className="text-sm leading-5 text-slate-600">Try Lane and Rowan on the demo portrait, or uncheck to explore all ten. Samples are not for sale.</p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <button type="submit" className="min-h-12 w-full rounded-xl bg-teal-900 px-6 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50 sm:w-auto">
+            <button type="submit" className="min-h-12 w-full rounded-full bg-[#153f38] px-6 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50">
               {busy ? 'Finding frames…' : 'Find frames'}
             </button>
             {onCancel && <button type="button" onClick={onCancel} className="min-h-11 px-3 text-sm font-semibold text-teal-800">Keep my current picks</button>}
           </div>
         </fieldset>
-      </form>
+      </form></div>
       {feedback && <div ref={notice} role="status" className="mt-4 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-950">
         <p>{feedback.text}</p>
         {recovery && <button type="button" onClick={() => void search(recovery.filters)} className="min-h-11 font-semibold underline underline-offset-4">{recovery.label}</button>}
       </div>}
-      {frames.length > 0 && <>
+      {frames.length > 0 && !(compactPrepared && draft.preparedOnly) && <>
         <ul aria-label="Stylist shortlist" aria-live="polite" className={'mt-5 grid scroll-mt-4 gap-3 ' + (frames.length === 3 ? 'lg:grid-cols-3' : frames.length === 2 ? 'sm:grid-cols-2' : '')}>
           {frames.map((frame, index) => {
             const src = publicMerchantImageUrl(frame.imageUrl)
