@@ -15,16 +15,24 @@ export function DetectorResultExample({ asset }: { asset: VisualSeoAsset }) {
       <h2 id="detector-example-title" className="text-2xl font-bold tracking-tight text-slate-950 md:text-3xl">
         {asset.heading}
       </h2>
-      <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-center">
+      <div className="mt-4 grid gap-5 xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)] lg:items-center">
         <figure className="min-w-0">
-          <StaticContentImage
-            src={asset.publicPath}
-            alt={asset.alt}
-            width={asset.width}
-            height={asset.height}
-            className="h-auto w-full rounded-lg border border-slate-200"
-          />
-          <figcaption className="mt-2 text-xs leading-5 text-slate-500">
+          <picture>
+            <source
+              media="(max-width: 639px)"
+              srcSet="/images/seo/core/detector-mobile-20261230.webp"
+              width={708}
+              height={1246}
+            />
+            <StaticContentImage
+              src={asset.publicPath}
+              alt={asset.alt}
+              width={asset.width}
+              height={asset.height}
+              className="mx-auto h-auto w-full max-w-[390px] rounded-2xl sm:max-w-none"
+            />
+          </picture>
+          <figcaption className="mt-3 text-sm leading-5 text-slate-600">
             Actual on-device result from a synthetic demo photo.
             Photo quality is not an accuracy score.
           </figcaption>
@@ -37,7 +45,7 @@ export function DetectorResultExample({ asset }: { asset: VisualSeoAsset }) {
             and Top Picks are available in the optional paid Advisor report.
           </p>
           {asset.link ? (
-            <Link href={asset.link.href} className="mt-3 inline-flex text-sm font-semibold leading-6 text-blue-700 underline decoration-blue-200 underline-offset-4 hover:text-blue-900">
+            <Link href={asset.link.href} className="mt-3 inline-flex min-h-11 items-center text-base font-semibold leading-6 text-blue-700 underline decoration-blue-200 underline-offset-4 hover:text-blue-900">
               {asset.link.label} <span aria-hidden="true" className="ml-1">→</span>
             </Link>
           ) : null}

@@ -103,7 +103,7 @@ export const SITE_CONFIG = {
   title: 'VisuTry - Free Face Shape Detector & Virtual Glasses Try-On',
   description: VISUTRY_POSITIONING.organization,
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.visutry.com',
-  ogImage: '/blog-covers/visutry-social.jpg',
+  ogImage: '/blog-covers/visutry-consumer15.jpg',
   logo: '/assets/marketing/visutry-new-logo.png',
   keywords: ALL_KEYWORDS,
   author: 'VisuTry Team',
