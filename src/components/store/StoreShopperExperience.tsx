@@ -1,7 +1,5 @@
 'use client'
 
-import { DemoMerchantPreview } from './DemoMerchantPreview'
-
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -16,7 +14,7 @@ import {
   Store,
 } from 'lucide-react'
 import type { StylistFilters } from '@/modules/store/contracts/requests'
-import { DemoStylistBrief } from './DemoStylistBrief'
+import { DemoStylistJourney } from './DemoStylistJourney'
 import { ImageUpload } from '@/components/upload/ImageUpload'
 import { StoreTryOnComparePanel } from '@/components/store/StoreTryOnComparePanel'
 import { ExperiencePresentationShell, type ExperiencePresentationCopy } from '@/components/store/ExperiencePresentationShell'
@@ -165,7 +163,7 @@ function JourneyStep({
       >
         {complete ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : number}
       </span>
-      <span className={`min-w-0 flex-1 break-words text-xs font-semibold leading-4 sm:text-sm ${active || complete ? 'text-slate-900' : 'text-slate-400'}`}>
+      <span className={`min-w-0 flex-1 break-normal text-xs font-semibold leading-4 sm:text-sm ${active || complete ? 'text-slate-900' : 'text-slate-400'}`}>
         {label}
       </span>
     </div>
@@ -188,6 +186,9 @@ export function StoreShopperExperience({
     && merchantSlug === 'visutry-demo-optical' && merchant?.isCanonicalVisuTryDemo)
   const [loadingSample, setLoadingSample] = useState(false)
   const [filters, setFilters] = useState<StylistFilters | null>(null)
+  const [editingBrief, setEditingBrief] = useState(false)
+  const [activeFilters, setActiveFilters] = useState<StylistFilters | null>(null)
+  const [profileShape, setProfileShape] = useState<string | null>(null)
   const [privacyAccepted, setPrivacyAccepted] = useState(false)
   const [session, setSession] = useState<SessionState | null>(null)
   const [sessionStarting, setSessionStarting] = useState(false)
@@ -583,14 +584,17 @@ export function StoreShopperExperience({
     async (activeSession: SessionState, file: File) => {
       setRecommending(true)
       setErrorMessage(null)
-      setRecommendations([])
-      setCatalogFrames([])
-      setCatalogFramesLoaded(false)
-      setCatalogFramesError(null)
-      setCatalogExpanded(false)
-      setDecisionResultToken(null)
-      setSelectedIds([])
-      setSelectionSaved(false)
+      // Keep the previous comparison mounted until an explicit replacement succeeds.
+      if (!showBrief) {
+        setRecommendations([])
+        setCatalogFrames([])
+        setCatalogFramesLoaded(false)
+        setCatalogFramesError(null)
+        setCatalogExpanded(false)
+        setDecisionResultToken(null)
+        setSelectedIds([])
+        setSelectionSaved(false)
+      }
 
       let measuredShape: string | undefined
       let faceAspectRatio: number | undefined
@@ -640,7 +644,7 @@ export function StoreShopperExperience({
           body: JSON.stringify({
             merchantSlug,
             merchantSessionId: activeSession.merchantSessionId,
-            ...(showBrief && filters ? { stylist: filters } : {}),
+            ...(showBrief && filters ? { stylist: { ...filters, previewOnly: false } } : {}),
             measuredShape,
             faceAspectRatio,
             geometryAnalysis,
@@ -655,12 +659,23 @@ export function StoreShopperExperience({
           return
         }
         if (showBrief && (json.data.stylistStatus !== 'MATCH' || !json.data.frames?.length)) {
-          setErrorMessage('No eligible frames returned. Remove the photo and try again.')
+          setErrorMessage('No frames matched. Adjust your preferences and try again.')
           return
         }
+        if (showBrief) {
+          setActiveFilters(filters)
+          setProfileShape(json.data.signalsUsed?.faceShape || null)
+          setSelectedIds([])
+          setSelectionSaved(false)
+          setResumeBatchId(null)
+          setResumeTryOnTasks([])
+          setCompareStarted(false)
+          setEditingBrief(false)
+        } else {
+          setCatalogFrames([])
+          setCatalogFramesLoaded(false)
+        }
         setRecommendations(json.data.frames || [])
-        setCatalogFrames([])
-        setCatalogFramesLoaded(false)
         setCatalogFramesError(null)
         setCatalogExpanded(false)
         setDecisionResultToken(typeof json.data.decisionResult?.token === 'string' ? json.data.decisionResult.token : null)
@@ -687,24 +702,22 @@ export function StoreShopperExperience({
   }, [])
 
   const handleImageSelect = async (file: File, preview: string) => {
-    if (showBrief) {
-      setCompareStarted(false)
-      setResumeTryOnTasks([])
+    if (!showBrief) {
+      clearRuntimeContinuation()
+      setResumeBatchId(null)
+      setPhotoPreview(preview)
+      setPhotoReady(false)
+      setRecommendations([])
+      setCatalogFrames([])
+      setCatalogFramesLoaded(false)
+      setCatalogFramesError(null)
+      setCatalogExpanded(false)
+      setDecisionResultToken(null)
+      setSelectedIds([])
+      setSelectionSaved(false)
+      setFaceGeometry(null)
+      setFaceDetection(null)
     }
-    clearRuntimeContinuation()
-    setResumeBatchId(null)
-    setPhotoPreview(preview)
-    setPhotoReady(false)
-    setRecommendations([])
-    setCatalogFrames([])
-    setCatalogFramesLoaded(false)
-    setCatalogFramesError(null)
-    setCatalogExpanded(false)
-    setDecisionResultToken(null)
-    setSelectedIds([])
-    setSelectionSaved(false)
-    setFaceGeometry(null)
-    setFaceDetection(null)
     setErrorMessage(null)
 
     const activeSession = await ensureSession()
@@ -752,7 +765,9 @@ export function StoreShopperExperience({
       if (!response.ok) throw new Error('Missing sample')
       const blob = await response.blob()
       if (blob.type !== 'image/png' || blob.size !== 2116057) throw new Error('Unexpected sample')
-      await handleImageSelect(new File([blob], 'visutry-demo-shopper-v1.png', { type: 'image/png' }), sample)
+      const file = new File([blob], 'visutry-demo-shopper-v1.png', { type: 'image/png' })
+      if (photoReady && session) await runRecommendations(session, file)
+      else await handleImageSelect(file, sample)
     } catch {
       setErrorMessage('The demo portrait could not be loaded. Please retry.')
     } finally {
@@ -761,13 +776,6 @@ export function StoreShopperExperience({
   }
 
   const handleImageRemove = () => {
-    if (showBrief) {
-      setFilters(null)
-      setErrorMessage(null)
-      setResumeTryOnTasks([])
-      setCompareStarted(false)
-      void loadCatalogFrames()
-    }
     clearRuntimeContinuation()
     setResumeBatchId(null)
     setPhotoPreview(undefined)
@@ -996,6 +1004,28 @@ export function StoreShopperExperience({
   const decisionResultHref = decisionResultToken
     ? `/${locale}/result/${encodeURIComponent(decisionResultToken)}${kioskMode ? '?deliveryProfile=kiosk' : ''}`
     : null
+  if (showBrief) {
+    return (
+      <DemoStylistJourney
+        merchant={merchant} sessionId={privacyAccepted ? session?.merchantSessionId : undefined}
+        starting={sessionStarting} onStart={handleAcceptPrivacy} error={errorMessage}
+        catalog={catalogFrames} catalogBusy={catalogFramesLoading} catalogError={catalogFramesError}
+        onRetryCatalog={loadCatalogFrames} filters={filters} activeFilters={activeFilters}
+        onApply={value => { setFilters(value); setErrorMessage(null) }}
+        editing={editingBrief} onEdit={editing => {
+          setErrorMessage(null)
+          setFilters(editing ? null : activeFilters)
+          setEditingBrief(editing)
+        }}
+        preparing={loadingSample} onPrepare={handleDemoShopper} profileShape={profileShape}
+        recommendations={recommendations} selectedIds={selectedIds} onToggle={toggleFrame}
+        limit={maxSelectableFrames} saving={selectionSaving} saved={selectionSaved}
+        onSave={handleConfirmSelection} decisionResultToken={decisionResultToken}
+        decisionResultHref={decisionResultHref} onError={setErrorMessage}
+      />
+    )
+  }
+
   const presentationAcquisition = captureStoreAcquisition()
   const presentationMode = resolvePresentationMode({
     experienceType: merchant.experience?.type || 'STORE',
@@ -1064,45 +1094,16 @@ export function StoreShopperExperience({
           />
         ) : (
           <main className="py-7 sm:py-10">
-            <section aria-label="Shopper journey progress" className="mx-auto mb-7 grid max-w-4xl grid-cols-2 items-center gap-2 rounded-2xl border border-white bg-white/80 p-3 shadow-sm backdrop-blur sm:gap-3 sm:px-5 lg:flex lg:gap-6">
+            <section aria-label="Shopper journey progress" className="mx-auto mb-7 grid max-w-4xl grid-cols-2 items-center gap-2 rounded-2xl border border-white bg-white/80 p-3 shadow-sm backdrop-blur sm:gap-3 sm:px-5 lg:flex lg:gap-2">
               {journeyProgress.map((step, index) => <span key={step.stage} className="contents">
-                {index > 0 ? <div className="hidden h-px flex-1 bg-slate-200 lg:block" /> : null}
+                {index > 0 ? <div className="hidden h-px w-4 shrink-0 bg-slate-200 lg:block" /> : null}
                 <JourneyStep number={index + 1} label={journeyLabels[step.stage]} active={step.active} complete={step.complete} accent={accent} />
               </span>)}
             </section>
 
             <div className={`grid gap-6 ${recommendations.length > 0 ? 'xl:grid-cols-[minmax(0,1fr)_340px]' : ''}`}>
               <div className="space-y-6">
-                {showBrief && session && !photoPreview && catalogFramesError && (
-                  <button type="button" className="text-sm text-blue-700" onClick={() => void loadCatalogFrames()}>Retry loading catalog filters</button>
-                )}
-                {showBrief && session && !photoPreview && !loadingSample && (
-                  <DemoStylistBrief
-                    merchantSessionId={session.merchantSessionId}
-                    merchantSlug={merchantSlug}
-                    catalog={catalogFrames}
-                    onApply={setFilters}
-                  />
-                )}
-                {showBrief && photoPreview && <p className="rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
-                  Demo samples only. Previews are prepared images, not generated from this photo.
-                  Change filters in a new tab to keep this selection open.
-                </p>}
-                {showBrief && filters?.preparedOnly && <div className="rounded-2xl bg-white p-5">
-                  <p className="mb-3 text-sm text-slate-700">Continue with the VisuTry sample portrait. No personal photo is required.</p>
-                  {photoPreview && !loadingSample ? (
-                    <a href="/en/store/visutry-demo-optical?stylist=1" target="_blank" rel="noopener noreferrer"
-                      className="inline-flex min-h-12 items-center font-semibold text-blue-700 underline">
-                      Change filters in a new tab
-                    </a>
-                  ) : <button type="button" disabled={loadingSample || photoUploading || recommending}
-                    onClick={handleDemoShopper}
-                    className="min-h-12 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white disabled:opacity-60">
-                    {loadingSample || photoUploading || recommending ? 'Preparing your shortlist…' : 'Use demo portrait'}
-                  </button>}
-                  {errorMessage && <p role="alert" className="mt-3 text-sm text-red-700">{errorMessage}</p>}
-                </div>}
-                {!showBrief && <section className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white p-5 shadow-[0_22px_70px_rgba(15,23,42,0.07)] sm:p-7">
+                <section className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white p-5 shadow-[0_22px_70px_rgba(15,23,42,0.07)] sm:p-7">
                   <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                     <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-600">Step {journeyStageNumber('FACE_ANALYSIS')}</p>
@@ -1124,7 +1125,7 @@ export function StoreShopperExperience({
                     onImageRemove={handleImageRemove}
                   />
                   {errorMessage ? <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{errorMessage}</p> : null}
-                </section>}
+                </section>
 
                 {enabledJourneyStages.includes('FIT_PROFILE') && photoReady && (recommending || recommendations.length > 0) ? (
                   <StoreFitProfile
@@ -1192,7 +1193,7 @@ export function StoreShopperExperience({
                   </section>
                 ) : null}
 
-                {photoReady && !recommending && recommendations.length > 0 && canExploreCatalog && !showBrief ? (
+                {photoReady && !recommending && recommendations.length > 0 && canExploreCatalog ? (
                   <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-label={moreFramesTitle}>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
@@ -1297,7 +1298,6 @@ export function StoreShopperExperience({
                     />
                   ) : null}
                 </div>
-                {showBrief && selectionSaved && compareStarted && <DemoMerchantPreview />}
               </div>
 
               {recommendations.length > 0 ? (
@@ -1359,3 +1359,4 @@ export function StoreShopperExperience({
     </div>
   )
 }
+

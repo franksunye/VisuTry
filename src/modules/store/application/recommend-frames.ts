@@ -28,6 +28,7 @@ import type { StoreUsageRepository } from './ports/repositories'
 
 import { isExplicitVisuTryDemoMerchant } from '../domain/merchant-commercial-state'
 import type { StylistFilters } from '../contracts/requests'
+import { stylistPreferenceScore, stylistReason } from '../domain/stylist-guidance'
 import { rankStylistFrames } from '../domain/stylist-ranking'
 import { VISUTRY_DEMO_MERCHANT_SLUG } from '../domain/visutry-demo-identity'
 
@@ -164,8 +165,9 @@ export async function recommendMerchantFrames(
     )
   }
 
-  const shortlist = input.stylist && rankStylistFrames(
-    input.stylist.preparedOnly
+  const brief = input.stylist
+  const shortlist = brief && rankStylistFrames(
+    brief.preparedOnly
       ? recommendationFrames.filter(frame => preparedSkus.has(frame.sku ?? ''))
       : recommendationFrames,
     {
@@ -173,14 +175,15 @@ export async function recommendMerchantFrames(
       allowedFrameIds: experience?.frameIds,
       signals,
       required: {
-        maxPrice: input.stylist.maxPrice,
-        currency: input.stylist.currency,
-        widthClass: input.stylist.widthClass,
-        shape: input.stylist.shape,
-        color: input.stylist.color,
-        material: input.stylist.material,
+        maxPrice: brief.maxPrice,
+        currency: brief.currency,
+        widthClass: brief.widthClass,
+        shape: brief.shape,
+        color: brief.color,
+        material: brief.material,
       },
-      preferred: { style: input.stylist.style },
+      preferred: { style: brief.style },
+      preferencePoints: frame => stylistPreferenceScore(frame, brief),
     },
   )
   const ranking = shortlist ?? rankMerchantFrames(
@@ -190,7 +193,7 @@ export async function recommendMerchantFrames(
   )
 
   const byId = new Map(recommendationFrames.map((frame) => [frame.id, frame]))
-  const frames: RecommendedFrameDto[] = ranking.frames.flatMap((ranked) => {
+  const frames: RecommendedFrameDto[] = ranking.frames.flatMap((ranked, index) => {
     const frame = byId.get(ranked.frameId)
     if (!frame) return []
     return [
@@ -208,9 +211,9 @@ export async function recommendMerchantFrames(
         widthClass: frame.widthClass,
         styleTags: frame.styleTags,
         productBrand: productBrandForFrame(frame),
-        // Strip the optional +101 style bonus. It influences order, never displayed match percentages.
+        // Intent bonuses change order, not the underlying geometry score.
         score: shortlist ? ranked.score % 101 : ranked.score,
-        reason: ranked.reason,
+        reason: brief ? stylistReason(frame, brief, index, signals) : ranked.reason,
       },
     ]
   })
@@ -245,7 +248,7 @@ export async function recommendMerchantFrames(
       preferredWidthClass: signals.preferredWidthClass ?? null,
       geometryQualityBand: geometryQualityBand(signals),
       signalCount: shopperSignalCount(signals),
-      ...(shortlist ? { stylistStatus: shortlist.status } : {
+      ...(shortlist ? { stylistStatus: shortlist.status, previewOnly: Boolean(brief?.previewOnly) } : {
         usedAlternativeShape: (ranking.frames[0] as { usedAlternativeShape?: boolean } | undefined)?.usedAlternativeShape ?? false,
       }),
     },
@@ -253,8 +256,8 @@ export async function recommendMerchantFrames(
 
   await input.sessions.touch(merchant.id, input.merchantSessionId, new Date())
 
-  // Unsuccessful refinement must not replace a saved selection with an empty result.
-  const decisionResult = frames.length > 0 && input.decisionResults && commercialCapability.decisions.DECISION_RESULT.allowed
+  // A draft, including a successful one, must not reset Compare or revoke a saved private link.
+  const decisionResult = !brief?.previewOnly && frames.length > 0 && input.decisionResults && commercialCapability.decisions.DECISION_RESULT.allowed
     ? await input.decisionResults.upsertRecommendation({
         merchantId: merchant.id,
         experienceId: session.experienceId,

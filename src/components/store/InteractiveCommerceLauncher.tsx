@@ -115,7 +115,7 @@ export function InteractiveCommerceLauncher({
       )
     }
     return (
-      <div className="fixed inset-0 z-50 bg-slate-950/45 p-3 backdrop-blur-[2px] sm:p-6">
+      <div className={`fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-[2px] sm:p-6 ${stylist ? '' : 'p-3'}`}>
         <section
           role="dialog"
           aria-modal="true"
@@ -123,13 +123,15 @@ export function InteractiveCommerceLauncher({
           onKeyDown={(event) => {
             if (event.key === 'Escape') setStarted(false)
           }}
-          className="mx-auto flex h-[calc(100vh-1.5rem)] max-h-[60rem] w-full max-w-7xl flex-col overflow-hidden rounded-[2rem] bg-[#f7f8fb] shadow-2xl sm:h-[calc(100vh-3rem)]"
+          className={`mx-auto flex w-full flex-col overflow-hidden bg-[#f7f8fb] shadow-2xl ${stylist
+            ? 'h-[100svh] max-w-5xl sm:h-[calc(100svh-3rem)] sm:max-h-[60rem] sm:rounded-3xl'
+            : 'h-[calc(100vh-1.5rem)] max-h-[60rem] max-w-7xl rounded-[2rem] sm:h-[calc(100vh-3rem)]'}`}
         >
           <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-5 py-4 sm:px-7">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">VisuTry</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">{stylist ? initialPublicMerchant?.name : 'VisuTry'}</p>
               <h2 id="interactive-shopping-dialog-title" className="mt-1 text-sm font-semibold text-slate-950 sm:text-base">
-                {stylist ? 'AI Eyewear Stylist · Sample frames / prepared previews' : 'Try-on workspace'}
+                {stylist ? 'AI Eyewear Stylist' : 'Try-on workspace'}
               </h2>
             </div>
             <button
@@ -144,7 +146,7 @@ export function InteractiveCommerceLauncher({
             </button>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <section aria-label="Interactive shopping experience" className="border-slate-200/80 bg-[#f7f8fb] px-4 py-8 sm:px-6 lg:px-8">
+            <section aria-label="Interactive shopping experience" className={stylist ? 'px-4 py-4 sm:px-8 sm:py-6' : 'border-slate-200/80 bg-[#f7f8fb] px-4 py-8 sm:px-6 lg:px-8'}>
               <LazyStoreShopperExperience
                 merchantSlug={merchantSlug}
                 experienceSlug={experienceSlug}
@@ -170,10 +172,10 @@ export function InteractiveCommerceLauncher({
       <div className="mx-auto flex max-w-4xl flex-wrap flex-col items-start justify-between gap-6 rounded-[2rem] border border-slate-200 bg-[#f8fafc] p-6 sm:flex-row sm:items-center sm:p-8">
         <div>
           <h2 id="interactive-shopping" className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">
-            Try these frames on your photo
+            {demoEligible ? 'Explore two looks with the demo stylist' : 'Try these frames on your photo'}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-            Get a private shortlist and virtual try-on when you are ready.
+            {demoEligible ? 'See sample frames on a prepared portrait. No photo needed.' : 'Get a private shortlist and virtual try-on when you are ready.'}
           </p>
         </div>
         {demoEligible && (

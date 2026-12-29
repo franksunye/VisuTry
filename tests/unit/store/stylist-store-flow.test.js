@@ -11,7 +11,7 @@ test('Store demo validates requests, ranks frames, saves the pair and rejects in
 const basic = { merchantSlug:slug, merchantSessionId:'session',clientActionId:'run-1' }
 assert.ok(parse(basic).ok)
 assert.ok(parse({...basic,stylist:{}}).ok)
-for(const stylist of [null,[],{allowedFrameIds:[]},{maxPrice:-1},{maxPrice:1.5},{currency:'eur'},{preparedOnly:1},{shape:' '},{style:'invalid'}]) {
+for(const stylist of [null,[],{allowedFrameIds:[]},{maxPrice:-1},{maxPrice:1.5},{currency:'eur'},{preparedOnly:1},{shape:' '},{style:'invalid'},{previewOnly:'yes'},{occasion:'unexpected'},{impression:'other'}]) {
   assert.equal(parse({...basic,stylist}).ok,false)
 }
 assert.equal(parse({...basic,clientActionId:'',stylist:{}}).ok,false)
@@ -39,6 +39,16 @@ const args={
   slug,merchantSessionId:'session',capabilityToken:cap.token,signals:{},clientActionId:'run-1',
 }
 const call=stylist=>recommend({...args,stylist})
+const draft={preparedOnly:true,occasion:'work',impression:'approachable',previewOnly:true}
+assert.deepEqual(parse({...basic,stylist:draft}).data.stylist,draft)
+const soft=await call(draft)
+const sharp=await call({...draft,impression:'polished'})
+assert.equal(soft.rankingVersion,'stylist-v2')
+assert.equal(soft.frames[0].shape,'round')
+assert.equal(sharp.frames[0].shape,'rectangle')
+assert.ok(soft.frames[0].reason.includes('approachable'))
+assert.equal(soft.decisionResult,undefined)
+assert.equal(writes,0)
 const pair=await call({preparedOnly:true,style:'office'})
 assert.deepEqual(pair.frames.map(f=>f.sku),['VT-DEMO-001','VT-DEMO-002'])
 assert.equal(pair.stylistStatus,'MATCH')
@@ -48,6 +58,8 @@ assert.ok([...events.values()].every(e=>e.experienceId==='store'))
 assert.equal(writes,1)
 assert.equal((await call({maxPrice:15000,currency:'usd'})).stylistStatus,'NO_MATCH')
 assert.equal((await call({maxPrice:15000})).stylistStatus,'CLARIFY')
+assert.equal(writes,1)
+await call(draft)
 assert.equal(writes,1)
 const refined=await recommend({...args,stylist:{preparedOnly:true},signals:{measuredShape:'round'},clientActionId:'refine'})
 const frameIds=refined.frames.map(f=>f.id)
