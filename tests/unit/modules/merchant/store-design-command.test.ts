@@ -1,4 +1,4 @@
-import { baseDesign } from '@/modules/merchant/domain/store-design'
+import { baseDesign, designPreviewFrames } from '@/modules/merchant/domain/store-design'
 import { assertFreshDesign, parseDesignAction } from '@/modules/merchant/domain/store-design-command'
 
 const save = {
@@ -33,4 +33,11 @@ describe('Design Studio command contract', () => {
     expect(() => assertFreshDesign(save, { draftVersion: 1, publishedVersion: null })).toThrow('DESIGN_CONFLICT')
     expect(() => assertFreshDesign(save, { draftVersion: 0, publishedVersion: 1 })).toThrow('DESIGN_CONFLICT')
   })
+})
+
+it('previews only display-eligible frames in store order, including pending recommendations', () => {
+  const frames = ['c', 'a', 'b'].map(id => ({ id, name: id, imageUrl: '/frame.jpg', shape: '' }))
+  const readiness = { blockingIssues: [{ frameId: 'a', issues: ['MISSING_STABLE_IDENTITY'] }] }
+  expect(designPreviewFrames({ frames, readiness })).toEqual([frames[0], frames[2]])
+  expect(designPreviewFrames({ frames, readiness: { blockingIssues: frames.map(f => ({ frameId: f.id })) } })).toEqual([])
 })

@@ -157,3 +157,15 @@ export function parseDesign(input: unknown): Design {
     body: d.body,
   }
 }
+
+// Store readiness already checks product identity, image and destination safety.
+// Preserve the Store order. Recommendation-only issues do not affect visibility.
+export function designPreviewFrames(preview: {
+  frames: Array<Omit<DesignFrame, 'imageUrl'> & { imageUrl: string | null }>
+  readiness: { blockingIssues: Array<{ frameId: string }> }
+}): DesignFrame[] {
+  const blocked = new Set(preview.readiness.blockingIssues.map(issue => issue.frameId))
+  return preview.frames
+    .filter(frame => !blocked.has(frame.id))
+    .map(({ id, name, shape, imageUrl }) => ({ id, name, shape, imageUrl: imageUrl || '' }))
+}

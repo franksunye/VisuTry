@@ -1,3 +1,4 @@
+import { designPreviewFrames } from '@/modules/merchant/domain/store-design'
 import Link from 'next/link'
 import { requireMerchantWorkspaceContext } from '@/modules/merchant/application/merchant-workspace-context'
 import { merchantWorkspaceHref } from '@/modules/merchant/application/merchant-workspace-routes'
@@ -58,12 +59,7 @@ export default async function StoreDesignPage({
       key={merchantId + ':' + store.id}
       endpoint={`/api/merchant/${encodeURIComponent(merchantId)}/store/${encodeURIComponent(store.id)}/design`}
       initial={initial}
-      frames={preview.frames.map(({ id, name, imageUrl, shape }) => ({
-        id,
-        name,
-        imageUrl: imageUrl || '',
-        shape,
-      }))}
+      frames={designPreviewFrames(preview)}
       canEdit={merchant.role === 'OWNER'}
       active={store.status === 'ACTIVE'}
       backHref={backHref}

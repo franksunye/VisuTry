@@ -1,5 +1,6 @@
 "use client";
 
+import { designPreviewFrames } from "@/modules/merchant/domain/store-design";
 import { useRef } from "react";
 import { ThemeStore } from "@/components/design/ThemeStore";
 import { ExperiencePresentationShell, type ExperiencePresentationCopy, type PresentationMerchant } from "@/components/store/ExperiencePresentationShell";
@@ -102,7 +103,7 @@ export function MerchantStorePrivatePreview({
             embedded
             design={preview.publishedDesign}
             storeName={preview.store.name}
-            frames={preview.frames.map(({ id, name, shape, imageUrl }) => ({ id, name, shape, imageUrl: imageUrl ?? "" }))}
+            frames={designPreviewFrames(preview)}
           />
           <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-600">
             Published theme · Preview only. No shopper session starts here.
