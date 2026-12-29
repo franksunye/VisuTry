@@ -1,3 +1,7 @@
+jest.mock('@/modules/merchant/application/store-design', () => ({
+  getPublishedDesign: jest.fn().mockResolvedValue(null),
+}))
+
 jest.mock('next/navigation', () => ({
   notFound: jest.fn(() => { throw new Error('NEXT_NOT_FOUND') }),
 }))
@@ -45,6 +49,7 @@ jest.mock('@/components/store/StorePresentationDisclosure', () => ({
   StorePresentationDisclosure: () => null,
 }))
 
+import { getPublishedDesign } from '@/modules/merchant/application/store-design'
 import { notFound } from 'next/navigation'
 import {
   getPublicExperienceDiscoveryContentForRoute,
@@ -121,6 +126,7 @@ describe('public Store/Campaign route admission boundary', () => {
     expect(metadata.title).toBe('Store not found | VisuTry')
     await expect(storePage.default({ params })).rejects.toThrow('NEXT_NOT_FOUND')
     expect(isPublicStoreRouteAdmitted).toHaveBeenCalledTimes(2)
+    expect(getPublishedDesign).not.toHaveBeenCalled()
     expect(getPublicExperienceDiscoveryForRoute).not.toHaveBeenCalled()
     expect(getPublicExperienceDiscoveryContentForRoute).not.toHaveBeenCalled()
   })
@@ -132,6 +138,7 @@ describe('public Store/Campaign route admission boundary', () => {
     expect(metadata.title).toBe('Campaign not found | VisuTry')
     await expect(campaignPage.default({ params })).rejects.toThrow('NEXT_NOT_FOUND')
     expect(isPublicCampaignRouteAdmitted).toHaveBeenCalledTimes(2)
+    expect(getPublishedDesign).not.toHaveBeenCalled()
     expect(getPublicExperienceDiscoveryForRoute).not.toHaveBeenCalled()
     expect(getPublicExperienceDiscoveryContentForRoute).not.toHaveBeenCalled()
   })
@@ -147,6 +154,9 @@ describe('public Store/Campaign route admission boundary', () => {
     await storePage.default({ params: storeParams })
     await campaignPage.generateMetadata({ params: campaignParams })
     await campaignPage.default({ params: campaignParams })
+
+    expect(getPublishedDesign).toHaveBeenCalledTimes(1)
+    expect(getPublishedDesign).toHaveBeenCalledWith('merchant-a', 'experience-store')
 
     // SEO metadata must read ISR-cached content without executing the live
     // quota / merchant capability overlay. Only the page needs that overlay.
