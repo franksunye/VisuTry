@@ -57,6 +57,21 @@ export function InteractiveCommerceLauncher({
   const [stylist, setStylist] = useState(false)
   const demoEligible = !initialKioskMode && locale === 'en' && !experienceSlug && merchantSlug === 'visutry-demo-optical'
     && initialPublicMerchant?.isCanonicalVisuTryDemo === true && generativeTryOnAvailable
+  const opener = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (!demoEligible || started) return
+    function launch(e: MouseEvent) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.altKey || e.ctrlKey || e.shiftKey) return
+      const link = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[data-demo-stylist]')
+      if (!link) return
+      e.preventDefault()
+      opener.current = link
+      setStylist(true)
+      setStarted(true)
+    }
+    document.addEventListener('click', launch)
+    return () => document.removeEventListener('click', launch)
+  }, [demoEligible, started])
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const tryOnUnavailableCopy = generativeTryOnUnavailableReason === 'COMMERCIAL_INACTIVE'
     ? 'Virtual Try-On is unavailable because this plan period has ended.'
@@ -92,10 +107,15 @@ export function InteractiveCommerceLauncher({
 
     const previousOverflow = document.body.style.overflow
     if (!kioskMode) document.body.style.overflow = 'hidden'
-    if (!kioskMode) closeButtonRef.current?.focus()
+    if (!kioskMode) {
+      if (!opener.current && document.activeElement instanceof HTMLElement) opener.current = document.activeElement
+      closeButtonRef.current?.focus({ preventScroll: true })
+    }
 
     return () => {
       document.body.style.overflow = previousOverflow
+      opener.current?.focus({ preventScroll: true })
+      opener.current = null
     }
   }, [kioskMode, started])
 
@@ -115,19 +135,30 @@ export function InteractiveCommerceLauncher({
       )
     }
     return (
-      <div className={`fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-[2px] sm:p-6 ${stylist ? '' : 'p-3'}`}>
+      <div className={`fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-[2px] sm:p-6 ${stylist ? 'grid place-items-center' : 'p-3'}`}>
         <section
           role="dialog"
           aria-modal="true"
           aria-labelledby="interactive-shopping-dialog-title"
           onKeyDown={(event) => {
             if (event.key === 'Escape') setStarted(false)
+            if (stylist && event.key === 'Tab') {
+              const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+                'a[href],button:enabled,input:enabled,select:enabled,[tabindex="0"]',
+              )).filter(el => el.getClientRects().length > 0)
+              const first = items[0]
+              const last = items[items.length - 1]
+              if (first && last && document.activeElement === (event.shiftKey ? first : last)) {
+                event.preventDefault()
+                ;(event.shiftKey ? last : first).focus()
+              }
+            }
           }}
-          className={`mx-auto flex w-full flex-col overflow-hidden bg-[#f7f8fb] shadow-2xl ${stylist
-            ? 'h-[100svh] max-w-5xl sm:h-[calc(100svh-3rem)] sm:max-h-[60rem] sm:rounded-3xl'
-            : 'h-[calc(100vh-1.5rem)] max-h-[60rem] max-w-7xl rounded-[2rem] sm:h-[calc(100vh-3rem)]'}`}
+          className={`mx-auto flex w-full flex-col overflow-hidden shadow-2xl ${stylist
+            ? 'bg-[#faf9f6] h-[100dvh] max-w-5xl sm:h-[calc(100dvh-3rem)] sm:max-h-[44rem] sm:rounded-2xl'
+            : 'bg-[#f7f8fb] h-[calc(100vh-1.5rem)] max-h-[60rem] max-w-7xl rounded-[2rem] sm:h-[calc(100vh-3rem)]'}`}
         >
-          <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-5 py-4 sm:px-7">
+          <header className={stylist ? 'flex shrink-0 items-center justify-between border-b border-[#162e2b]/10 px-5 py-2 sm:px-8' : 'flex shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-5 py-4 sm:px-7'}>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">{stylist ? initialPublicMerchant?.name : 'VisuTry'}</p>
               <h2 id="interactive-shopping-dialog-title" className="mt-1 text-sm font-semibold text-slate-950 sm:text-base">
@@ -138,15 +169,15 @@ export function InteractiveCommerceLauncher({
               ref={closeButtonRef}
               type="button"
               onClick={() => setStarted(false)}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
               aria-label="Close try-on workspace"
             >
               <span className="hidden sm:inline">Close</span>
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            <section aria-label="Interactive shopping experience" className={stylist ? 'px-4 py-4 sm:px-8 sm:py-6' : 'border-slate-200/80 bg-[#f7f8fb] px-4 py-8 sm:px-6 lg:px-8'}>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <section aria-label="Interactive shopping experience" className={stylist ? 'text-[#162e2b]' : 'border-slate-200/80 bg-[#f7f8fb] px-4 py-8 sm:px-6 lg:px-8'}>
               <LazyStoreShopperExperience
                 merchantSlug={merchantSlug}
                 experienceSlug={experienceSlug}
@@ -189,7 +220,7 @@ export function InteractiveCommerceLauncher({
           onClick={generativeTryOnAvailable ? () => { setStylist(false); setStarted(true) } : undefined}
           disabled={!generativeTryOnAvailable}
           aria-disabled={!generativeTryOnAvailable}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600 disabled:hover:bg-slate-200"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600 disabled:hover:bg-slate-200"
         >
           {generativeTryOnAvailable ? 'Try on your photo' : tryOnUnavailableCopy}
           {generativeTryOnAvailable ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}

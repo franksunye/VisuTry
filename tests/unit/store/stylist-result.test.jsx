@@ -42,3 +42,17 @@ test('a recommendation alone must not expose a photo or analysis',()=>{
   expect(screen.queryByText(/Demo face shape/)).toBeNull()
   expect(screen.queryByText(/Frames you compared/)).toBeNull()
 })
+
+test('a single runner-up stays selected and provides a useful fitting brief', () => {
+  render(<DecisionResultPageClient locale="en" token="test" result={{
+    ...result,
+    selectedFrameIds:['l'],
+    recommendation:{...result.recommendation, frames:[frames[0], {...frames[1], sku:'VT-DEMO-002'}]},
+    compare:null,
+  }}/>)
+  expect(screen.getByRole('heading', {name:'You chose Lane'})).toBeVisible()
+  expect(screen.queryByText('Top pick')).toBeNull()
+  expect(screen.getAllByRole('article')).toHaveLength(1)
+  expect(screen.getByText(/black rectangular frames/)).toBeVisible()
+  expect(screen.getByRole('link',{name:'Back to the collection'})).toHaveAttribute('href','/en/store/visutry-demo-optical#featured-frames')
+})

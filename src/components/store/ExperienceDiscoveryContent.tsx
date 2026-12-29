@@ -1,3 +1,4 @@
+import { canShowDemoOpticalHero, DemoOpticalHero } from './DemoOpticalHero'
 import Image from 'next/image'
 import type { Locale } from '@/i18n'
 import { ExternalLink, Glasses, Store } from 'lucide-react'
@@ -118,6 +119,7 @@ export function ExperienceDiscoveryContent({
     })),
   }
   const { merchant, experience, frames } = safeDiscovery
+  const demo = canShowDemoOpticalHero(safeDiscovery, locale)
   const editorial = locale === 'en' ? getMerchantDiscoveryEditorial(safeDiscovery) : null
   const brandAccent = brandAccentForDisplay(merchant.accentColor)
   const title = editorial?.headline || experience.headline?.trim() || (experience.type === 'STORE'
@@ -137,18 +139,18 @@ export function ExperienceDiscoveryContent({
       data-store-discovery="true"
       data-archived-campaign={isArchivedCampaign ? 'true' : undefined}
       data-presentation-mode={presentationMode}
-      className="relative min-h-screen overflow-hidden bg-[#f7f8fb] text-slate-950"
+      className={demo ? "relative min-h-screen bg-[#faf9f6] text-[#162e2b]" : "relative min-h-screen overflow-hidden bg-[#f7f8fb] text-slate-950"}
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[540px] bg-[radial-gradient(circle_at_78%_18%,rgba(191,219,254,0.42),transparent_33%),radial-gradient(circle_at_16%_8%,rgba(254,243,199,0.42),transparent_30%)]" />
-      <div className="relative mx-auto max-w-[1440px] px-5 pb-10 pt-5 sm:px-8 lg:px-10">
-        <header className="relative z-40 flex items-center justify-between gap-3 rounded-3xl border border-white/80 bg-white/75 px-5 py-4 shadow-[0_18px_60px_rgba(15,23,42,0.06)] backdrop-blur-xl sm:px-7">
+      <div className={demo ? "hidden" : "pointer-events-none absolute inset-x-0 top-0 h-[540px] bg-[radial-gradient(circle_at_78%_18%,rgba(191,219,254,0.42),transparent_33%),radial-gradient(circle_at_16%_8%,rgba(254,243,199,0.42),transparent_30%)]"} />
+      <div className={demo ? "mx-auto max-w-[1400px] px-5 pb-8 sm:px-10 lg:px-16" : "relative mx-auto max-w-[1440px] px-5 pb-10 pt-5 sm:px-8 lg:px-10"}>
+        <header className={demo ? "relative z-40 flex items-center justify-between gap-3 border-b border-[#daddd5] py-4 sm:py-5" : "relative z-40 flex items-center justify-between gap-3 rounded-3xl border border-white/80 bg-white/75 px-5 py-4 shadow-[0_18px_60px_rgba(15,23,42,0.06)] backdrop-blur-xl sm:px-7"}>
           <div className="flex items-center gap-3">
-            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+            <div className={demo ? "hidden" : "relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200"}>
               {merchant.logoUrl ? (
                 <Image src={merchant.logoUrl} alt="" fill sizes="48px" className="object-contain p-1.5" unoptimized={shouldBypassMerchantImageOptimization(merchant.logoUrl)} />
               ) : (
@@ -169,55 +171,56 @@ export function ExperienceDiscoveryContent({
           ) : null}
         </header>
 
-        <section className={`mt-8 rounded-[2.25rem] border border-white bg-white/90 p-5 shadow-[0_35px_100px_rgba(30,64,175,0.12)] sm:p-8 ${isCampaign ? 'lg:p-10' : ''}`}>
-          <div className={`grid items-center gap-8 ${isCampaign ? 'lg:grid-cols-[0.88fr_1.12fr]' : 'lg:grid-cols-[0.78fr_1.22fr]'}`}>
-            <div>
-              <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-slate-950 sm:text-5xl lg:text-6xl">{title}</h1>
-              {description ? <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">{description}</p> : null}
-              {isArchivedCampaign && archivedCampaignCopy ? (
-                <div role="status" aria-live="polite" className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5">
-                  <p className="font-semibold text-slate-900">{archivedCampaignCopy.title}</p>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">{archivedCampaignCopy.body}</p>
-                </div>
-              ) : null}
-              {!isArchivedCampaign ? <a href="#featured-frames" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-2xl px-5 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-90"
-                style={{ backgroundColor: brandAccent }}>
-                Explore the collection
-              </a> : null}
-              {!isArchivedCampaign && (experience.primaryHandoff || experience.secondaryHandoff) ? (
-                <div className="mt-3 flex flex-wrap gap-3">
-                  {[experience.primaryHandoff, experience.secondaryHandoff].filter((handoff) => handoff !== null).map((handoff, index) => handoff ? (
-                    <MerchantHandoffLink
-                      key={`${handoff.action}-${index}`}
-                      handoff={handoff}
-                      merchantSlug={merchant.slug}
-                      experienceSlug={experience.slug}
-                      experienceType={experience.type}
-                      surface="DISCOVERY"
-                      locale={locale}
-                      className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-slate-500"
-                    />
-                  ) : null)}
-                </div>
-              ) : null}
+        <section className={demo ? undefined : `mt-8 rounded-[2.25rem] border border-white bg-white/90 p-5 shadow-[0_35px_100px_rgba(30,64,175,0.12)] sm:p-8 ${isCampaign ? 'lg:p-10' : ''}`}>
+          {demo ? <DemoOpticalHero frames={frames} /> : (
+            <div className={`grid items-center gap-8 ${isCampaign ? 'lg:grid-cols-[0.88fr_1.12fr]' : 'lg:grid-cols-[0.78fr_1.22fr]'}`}>
+              <div>
+                <h1 className="mt-5 font-serif text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-slate-950 sm:text-5xl lg:text-6xl">{title}</h1>
+                {description ? <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">{description}</p> : null}
+                {isArchivedCampaign && archivedCampaignCopy ? (
+                  <div role="status" aria-live="polite" className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3.5">
+                    <p className="font-semibold text-slate-900">{archivedCampaignCopy.title}</p>
+                    <p className="mt-1 text-sm leading-6 text-slate-600">{archivedCampaignCopy.body}</p>
+                  </div>
+                ) : null}
+                {!isArchivedCampaign ? <a href="#featured-frames" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-2xl px-5 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:brightness-90"
+                  style={{ backgroundColor: brandAccent }}>
+                  Explore the collection
+                </a> : null}
+                {!isArchivedCampaign && (experience.primaryHandoff || experience.secondaryHandoff) ? (
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    {[experience.primaryHandoff, experience.secondaryHandoff].filter((handoff) => handoff !== null).map((handoff, index) => handoff ? (
+                      <MerchantHandoffLink
+                        key={`${handoff.action}-${index}`}
+                        handoff={handoff}
+                        merchantSlug={merchant.slug}
+                        experienceSlug={experience.slug}
+                        experienceType={experience.type}
+                        surface="DISCOVERY"
+                        locale={locale}
+                        className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white/90 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-slate-500"
+                      />
+                    ) : null)}
+                  </div>
+                ) : null}
+              </div>
+              <div>
+                <ExperienceHeroVisual
+                  title={editorial?.headline || (isCampaign ? experience.name : title)}
+                  description={description}
+                  merchantName={merchant.name}
+                  heroImage={heroImage}
+                  mode={presentationMode}
+                />
+              </div>
             </div>
-            <div>
-              <ExperienceHeroVisual
-                title={editorial?.headline || (isCampaign ? experience.name : title)}
-                description={description}
-                merchantName={merchant.name}
-                heroImage={heroImage}
-                mode={presentationMode}
-              />
-            </div>
-          </div>
-
-          <section className="mt-8 border-t border-slate-200/80 pt-7" aria-labelledby="featured-frames">
+          )}
+          <section className={demo ? "border-t border-[#daddd5] pt-7" : "mt-8 border-t border-slate-200/80 pt-7"} aria-labelledby="featured-frames">
             <div className="mb-4">
               <h2 id="featured-frames" className="font-serif text-2xl font-semibold text-slate-950 sm:text-3xl">{isCampaign ? 'Selected frames' : 'Explore the collection'}</h2>
             </div>
 
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className={demo ? "grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" : "grid gap-5 sm:grid-cols-2 lg:grid-cols-4"}>
               {frames.map((frame) => {
                 const price = formatPrice(frame.price, frame.currency)
                 const facts = [
@@ -231,9 +234,9 @@ export function ExperienceDiscoveryContent({
                   <li key={frame.id}>
                     <article
                       id={editorial?.comparison.find((item) => item.frameId === frame.id)?.anchorId}
-                      className="flex h-full scroll-mt-6 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_16px_40px_-30px_rgba(15,23,42,0.6)]"
+                      className={demo ? "flex h-full min-w-0 scroll-mt-6 flex-col" : "flex h-full scroll-mt-6 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_16px_40px_-30px_rgba(15,23,42,0.6)]"}
                     >
-                      <div className="relative aspect-[4/3] bg-slate-50">
+                      <div className={demo ? "relative aspect-[4/3] overflow-hidden rounded-xl bg-white" : "relative aspect-[4/3] bg-slate-50"}>
                         {frame.imageUrl ? (
                           <Image
                             src={frame.imageUrl}
@@ -247,10 +250,21 @@ export function ExperienceDiscoveryContent({
                           <Glasses className="absolute inset-0 m-auto h-10 w-10 text-slate-300" aria-label={`${frame.name} image unavailable`} />
                         )}
                       </div>
-                      <div className="flex flex-1 flex-col p-4">
+                      <div className={demo ? "pt-3" : "flex flex-1 flex-col p-4"}>
                         <h3 className="font-semibold text-slate-950">{frame.name}</h3>
-                        <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-slate-500">{frame.brand || merchant.name}</p>
-                        {facts.length > 0 ? (
+                        {demo ? (
+                          <details className="text-sm text-[#536863]">
+                            <summary className="min-h-11 cursor-pointer py-2 capitalize">
+                              {[frame.shape, frame.color?.replace(/ appearance$/, '')].filter(Boolean).join(' · ') || 'Frame details'}
+                            </summary>
+                            <p>{frame.brand || merchant.name}</p>
+                            {frame.material && <p>Material: {frame.material}</p>}
+                            {frame.widthClass && <p>Width: {frame.widthClass}</p>}
+                          </details>
+                        ) : (
+                          <p className="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-slate-500">{frame.brand || merchant.name}</p>
+                        )}
+                        {!demo && facts.length > 0 ? (
                           <ul className="mt-4 space-y-1.5 text-xs text-slate-600">
                             {facts.map(([label, value]) => <li key={label}><span className="font-semibold text-slate-800">{label}:</span> {value}</li>)}
                           </ul>
