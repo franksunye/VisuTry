@@ -1,10 +1,22 @@
-import { parseAdvisorIntent, type AdvisorIntent, type AdvisorMemory, type Brief, type Frame } from '@/modules/store/domain/veyra-advisor'
+import { advise, parseAdvisorIntent, stylistTurnKey, type AdvisorIntent, type AdvisorMemory, type Brief, type Frame } from '@/modules/store/domain/veyra-advisor'
 
 const endpoint = '/api/store/sessions/stylist-intent'
-type Query = { sessionId: string; brief: Brief; previous: Frame; memory: AdvisorMemory; text: string }
-// A short, in-memory cache keyed by the conversation state and the message
+type Query = {
+  sessionId: string
+  brief: Brief
+  previous: Frame
+  memory: AdvisorMemory
+  text: string
+  typed: boolean
+  consent: boolean
+}
+// A short, in-memory cache keyed by the current session and the message
 // digest. No raw text or provider payload survives a page reload.
 const cache = new Map<string, { intent: AdvisorIntent; until: number }>()
+
+export function clearStylistIntentCache() {
+  cache.clear()
+}
 
 async function query(signal: AbortSignal, body?: string) {
   if (signal.aborted) return null
@@ -31,19 +43,24 @@ export async function stylistAvailable(signal: AbortSignal): Promise<boolean> {
   return (await query(signal))?.available === true
 }
 
-// Called only for a consented, typed, non-trivial request. No automatic retries.
-export async function requestStylistIntent(input: Query, signal: AbortSignal): Promise<AdvisorIntent | null> {
+// Check the same routing policy before even accessing a previous interpretation.
+// A new caller must not turn a button or a locally resolved brief into a model call.
+export async function requestStylistIntent(input: Query, signal: AbortSignal) {
   try {
-    const body = JSON.stringify({ ...input, text: input.text.trim(), consent: true })
-    const key = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body))).join('.')
+    const { sessionId, brief, previous, memory, typed, consent } = input
+    if (signal.aborted || typed !== true || consent !== true || !sessionId) return null
+    const text = input.text.trim()
+    if (!advise(brief, text, previous, memory).needsModel) return null
+    const body = JSON.stringify({ sessionId, brief, previous, memory, text, consent })
+    const key = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(stylistTurnKey(sessionId, text)))).join('.')
     if (signal.aborted) return null
     const hit = cache.get(key)
-    if (hit && hit.until > Date.now()) return hit.intent
+    if (hit && hit.until > Date.now()) return { intent: hit.intent, cached: true }
     const intent = parseAdvisorIntent((await query(signal, body))?.intent)
     if (signal.aborted || !intent) return null
     if (cache.size >= 16) cache.clear()
     cache.set(key, { intent, until: Date.now() + 5 * 60_000 })
-    return intent
+    return { intent, cached: false }
   } catch {
     return null
   }

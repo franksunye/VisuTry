@@ -6,7 +6,7 @@ import { ArrowRight, ChevronLeft, Sparkles, X } from 'lucide-react'
 import { publicMerchantImageUrl, shouldBypassMerchantImageOptimization } from '@/lib/is-loopback-image-url'
 import { advise, type Advice, type Brief } from '@/modules/store/domain/veyra-advisor'
 import type { DemoJourneyProps } from './DemoStylistJourney'
-import { requestStylistIntent } from './veyra-client'
+import { clearStylistIntentCache, requestStylistIntent } from './veyra-client'
 import s from './VeyraJourney.module.css'
 
 type DialogProps = Pick<DemoJourneyProps, 'catalog' | 'catalogBusy' | 'onRetryCatalog' | 'sessionId'> & {
@@ -76,13 +76,14 @@ export function VeyraAdviceDialog({
       const active = new AbortController()
       request.current = active
       setWaiting(true)
-      const intent = await requestStylistIntent({ sessionId, brief, previous, memory, text }, active.signal)
+      const reply = await requestStylistIntent({ sessionId, brief, previous, memory, text, typed, consent }, active.signal)
       if (active.signal.aborted || request.current !== active) return
       request.current = null
       setWaiting(false)
-      if (intent) {
-        result = advise(brief, text, previous, memory, intent)
-        responseSource = 'AI-assisted interpretation · Kie.ai'
+      if (reply) {
+        result = advise(brief, text, previous, memory, reply.intent)
+        responseSource = reply.intent.action === 'clarify' ? 'Kie.ai needs more detail.' : 'AI-assisted interpretation · Kie.ai'
+        if (reply.cached) responseSource += ' (cached)'
       } else responseSource = 'Online help unavailable. I used on-device guidance.'
     }
     if (!result.explanation && !result.clarification && !result.blocked) {
@@ -148,10 +149,13 @@ export function VeyraAdviceDialog({
           maxLength={400} value={prompt} readOnly={waiting} onChange={event => setPrompt(event.target.value)} />
         {available && sessionId ? <label className={s.consent}>
           <input type="checkbox" aria-label="Use Kie.ai" aria-describedby={consentDescription} checked={consent} onChange={event => {
-            if (!event.target.checked) stop()
+            if (!event.target.checked) {
+              stop()
+              clearStylistIntentCache()
+            }
             onConsent(event.target.checked)
           }} />
-          <span id={consentDescription}>For this visit, I agree to share complex messages and style preferences with Kie.ai, a third-party AI provider. No photos. Leave out personal details.</span>
+          <span id={consentDescription}>For this visit, let Kie.ai (third-party AI) read only my current message if this device can’t interpret my style or occasion. No photos. Omit personal details.</span>
         </label> : <small>Your messages stay on this device.</small>}
         <button type="submit" disabled={waiting || !prompt.trim()} className={s.cta}>
           {waiting ? 'Looking at your request…' : 'Update my style'} {!waiting && <ArrowRight size={19}/>}
