@@ -10,6 +10,7 @@ type Props = {
   change: (brief: Brief) => void
   next: (step: number) => void
   advice: ReturnType<typeof advise>
+  source: string
   busy: boolean
   error: string
   ask: () => void
@@ -58,7 +59,7 @@ function Glasses({ name }: { name: keyof typeof frames }) {
     width={1024} height={682} className={css.spec} alt="" />
 }
 
-export function VeyraIntro({ step, brief, change, next, advice, busy, error, ask }: Props) {
+export function VeyraIntro({ step, brief, change, next, advice, source, busy, error, ask }: Props) {
   const action = (target: number, label: string) => (
     <button type="button" className={css.cta} disabled={busy} onClick={() => next(target)}>
       {busy ? 'One moment…' : label} <Arrow />
@@ -115,6 +116,7 @@ export function VeyraIntro({ step, brief, change, next, advice, busy, error, ask
             : <>Where will you <Accent>wear them most?</Accent></>}
           </h1>
           <p>{isStyle ? setting + ', think about the first impression you want to make.' : 'Pick the setting that comes to mind first.'}</p>
+          {isStyle && source && <div role="status" className={css.fine}>{source}</div>}
         </div>
         <fieldset key={key} disabled={busy} aria-labelledby="veyra-question" className={css.tiles}>
           {options.map(([value, label, sub]) => {
@@ -147,6 +149,7 @@ export function VeyraIntro({ step, brief, change, next, advice, busy, error, ask
         <div className={css.flag}><Sparkle />{setting} · {impressions.find(([value]) => value === brief.impression)?.[1]}</div>
         <h1>I’d start with <Accent>{advice.pick + '.'}</Accent></h1>
         <p>Both frames are black. The shape makes the difference.</p>
+        {source && <div role="status" className={css.fine}>{source}</div>}
       </div>
       <div className={css.duo}>
         {ordered.map((name, index) => (

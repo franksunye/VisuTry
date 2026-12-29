@@ -1,14 +1,14 @@
 /**
  * Local, bounded style advice for the two approved Veyra previews only.
- * Interpret feedback against the current brief. Raw text never leaves the
- * device or becomes product copy. This is not a fit or inventory service.
+ * Local and consented remote interpretations share the same decision rules.
+ * Only enumerated signals reach product copy, never free-form model output.
  */
 export type Brief = {
   occasion: 'work' | 'everyday' | 'social'
   impression: 'polished' | 'approachable' | 'expressive'
 }
 
-type Frame = 'Rowan' | 'Lane'
+export type Frame = 'Rowan' | 'Lane'
 type Choice = Brief['impression']
 type Cue = Choice | Frame | Brief['occasion']
 export type Advice = {
@@ -17,6 +17,11 @@ export type Advice = {
   reason: string
   clarification?: string
   explanation?: string
+  memory: AdvisorMemory
+  browse?: boolean
+  openCatalog?: boolean
+  blocked?: boolean
+  needsModel?: boolean
   rowan: string
   lane: string
 }
@@ -129,34 +134,91 @@ const inferImpression = train<'impression'>({
     'make a splash', 'eye catching', '引人注意', '回头率高', '与众不同', '让人记住我', '时髦抢眼'],
 })
 
-function interpret(input: string, brief: Brief, current: Frame): Brief | string {
-  const text = input.normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'")
+export type AdvisorMemory = {
+  /** First visible card in this view. Ordinal references follow layout, not rank. */
+  first?: Frame
+  excluded?: Frame[]
+  pending?: Brief & { shape: Frame }
+}
+
+const actions = [
+  'refine', 'explain', 'fit', 'price', 'unavailable', 'browse', 'neither',
+  'clarify', 'prioritize_shape', 'prioritize_impression',
+] as const
+export type AdvisorIntent = Partial<Brief> & {
+  action: typeof actions[number]
+  shape?: Frame
+  excluded?: Frame[]
+}
+const isFrame = (v: unknown): v is Frame => v === 'Rowan' || v === 'Lane'
+const opposite = (f: Frame): Frame => f === 'Rowan' ? 'Lane' : 'Rowan'
+const pickFor = (style: Choice): Frame => style === 'polished' ? 'Lane' : 'Rowan'
+const styleFor = (f: Frame): Choice => f === 'Rowan' ? 'approachable' : 'polished'
+
+/** Reject the whole suggestion rather than silently dropping unknown claims. */
+export function parseAdvisorIntent(value: unknown): AdvisorIntent | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const fields = Object.keys(value)
+  if (!fields.includes('action') || fields.some(k => !['action', 'occasion', 'impression', 'shape', 'excluded'].includes(k))) return null
+  const { action, occasion, impression, shape, excluded } = value as AdvisorIntent
+  if (!actions.includes(action) ||
+    (occasion !== undefined && !['work', 'everyday', 'social'].includes(occasion)) ||
+    (impression !== undefined && !['polished', 'approachable', 'expressive'].includes(impression)) ||
+    (shape !== undefined && !isFrame(shape)) ||
+    (excluded !== undefined && (!Array.isArray(excluded) || excluded.length > 2 ||
+      !excluded.every(isFrame) || new Set(excluded).size !== excluded.length || (shape && excluded.includes(shape))))) return null
+  if (action === 'refine' && !occasion && !impression && !shape && !excluded?.length) return null
+  return { action, ...(occasion && { occasion }), ...(impression && { impression }),
+    ...(shape && { shape }), ...(excluded?.length && { excluded: [...excluded] }) }
+}
+
+function describe(brief: Brief, pick: Frame, memory: AdvisorMemory): Advice {
+  const { intro, rowan, lane } = setting[brief.occasion]
+  const contrast = pick === 'Lane'
+    ? 'Lane’s straight brow line draws attention to the eyes for a polished look. Rowan’s curved rims feel more relaxed.'
+    : brief.impression === 'expressive'
+      ? 'Rowan’s round black rims make a bold focal point. Lane’s straight edges give a more restrained look.'
+      : 'Rowan’s curved rims soften the outline around the eyes for an approachable look. Lane looks more formal.'
+  return { brief, pick, reason: intro + ', ' + contrast, rowan, lane, memory }
+}
+
+// Questions about a fact outside these two previews cannot be treated as a vote for the named frame.
+function constraint(text: string) {
+  if (/\b(price|costs?|cheaper|cheap|expensive|afford|budget|buy|stock|discount|how much|purchase|sale|available|dollars?|euros?|pounds?|usd|eur|gbp)\b|[$£¥€]|钱|价格|价位|购买|预算|便宜|库存|\d\s*(?:块|元)/.test(text)) return 'price'
+  if (/\b(fit\w*|width|sizes?|narrow|wide|wider|nose|bridge|comfort\w*|prescription|weigh\w*|lightweight|lighter|heavy|mm|face|pd|slip\w*|slid\w*|stay put|pinch\w*|temples?|material|allerg\w*)\b|\d\s*mm|鼻|尺寸|大小|脸型|脸宽|度数|重量|多重|重吗|轻一点|舒适|舒服|材质|过敏|宽度|合脸|圆脸|方脸|镜腿|夹头|下滑|往下掉|压耳/.test(text)) return 'fit'
+  if (/\b(amber|navy|burgundy|gold|silver|tortoise\w*|white|red|blue|pink|purple|green|brown|translucent|transparent|clear|too dark|oval|aviator|cat.eye|rimless|metal|titanium|sunglasses|other colou?rs?)\b|\b(?:no|avoid|not|hate|don't want|don't like|no more) black\b|[金银白红蓝绿棕粉紫茶灰](?:色|框)|透明|无框|猫眼|椭圆|太阳镜|(?:不想要|不要|不喜欢|不戴|别选)黑|太暗|换个颜色/.test(text)) return 'unavailable'
+  if (/\bneither\b|don't (?:want|like) either|都不要|都不想要|都不喜欢|都不合适/.test(text)) return 'neither'
+  if (/\b(?:browse|see|show|view|open)\b.*\b(?:collection|catalog\w*|more (?:options|frames)|other frames|all (?:ten|10)(?: frames)?|all frames)\b|看看别的|看看其他|全部镜框|浏览商品/.test(text)) return 'browse'
+  return null
+}
+
+function normalize(input: string, first: Frame) {
+  return input.normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'")
+    .replace(/\b\w+ (?=(?:shirts?|suits?|blazers?|sweaters?|dresses|dress|outfits?)\b)/g, word =>
+      /^(?:blue|white|red|green|pink|purple|brown|navy|grey|gray|gold|silver|amber|burgundy) $/.test(word) ? '' : word)
+    .replace(/[金银白红蓝绿棕粉紫茶灰]色?(?=衬衫|西装|裙子|衣服)/g, '')
     .replace(/\bnot only\b|不仅|不但/g, '')
     .replace(/\bnot too\b|\bnot so\b|不要太|不太|别太/g, ' not ')
     .replace(/\bprefer (.+?) (?:to|over) /g, 'prefer $1 rather than ')
-    .replace(/(\b\w+er) than (lane|rowan)\b/g, '$1')
+    // Comparison targets are references, not requested shapes.
+    .replace(/\bthan (?:the )?(?:lane|rowan|rectangle|rectangular frame|round frame|square frame)\b|比(?:起)?(?:lane|rowan)/g, '')
+    .replace(/\b(?:first|left) (?:one|frame|pair)\b|第一(?:个|款|副)|左边/g, ' ' + first.toLowerCase() + ' ')
+    .replace(/\b(?:second|right) (?:one|frame|pair)\b|第二(?:个|款|副)|右边/g, ' ' + opposite(first).toLowerCase() + ' ')
     .replace(/\b(the other|different) (?:one|frame|pair)\b/g, 'the other')
     .replace(/\bcreative office\b/g, 'office')
-    .replace(/\bmy (?:current|old) (?:round|square|rectangular) (?:pair|frames?|glasses)\b/g, '')
-    .replace(/\b(?:already|usually|currently) wear (?:round|square|rectangular)\b/g, '')
     .replace(/\b([a-z]+) (?:looks|feels|is) too\b/g, '$1 too')
     .replace(/\b(rowan|lane) too\b/g, 'too')
     .replace(/(?:rowan|lane|圆框|方框)(?:有点)?太/g, '太')
     .replace(/太([圆方])(?=了|啦|，|。|$)/g, '太$1框')
-  if (/\b(price|cost|cheaper|cheap|expensive|afford|budget|buy|stock|discount|how much|purchase|sale|available)\b|[$£¥€]|钱|价格|价位|购买|预算|便宜|库存/.test(text)) {
-    return 'These are demo frames only. There are no prices or stock details. Which shape would you like to compare?'
-  }
-  if (/\b(fit|fits|width|sizes?|narrow|wide|wider|nose|bridge|comfort\w*|prescription|weight|lightweight|lighter|heavy|mm|face|pd|slip\w*|temples?|material|allerg\w*)\b|\d\s*mm|鼻|尺寸|大小|脸型|脸宽|度数|重量|轻一点|舒适|舒服|材质|过敏|宽度|合脸|圆脸|方脸/.test(text)) {
-    return 'These model previews show style only. An optician can check the frame and fit in person. Which outline do you prefer?'
-  }
-  if (/\b(gold|silver|tortoise|red|blue|pink|purple|green|brown|transparent|clear frames?|oval|aviator|cat.eye|rimless|metal|titanium|sunglasses|other colou?rs?)\b|\b(?:no|avoid|not|hate|don't want|don't like|no more) black\b|金色|银色|透明|无框|猫眼|椭圆|太阳镜|不要黑|不喜欢黑/.test(text)) {
-    return 'Only black Rowan and Lane have prepared previews. Would you like to compare their shapes or browse the collection?'
-  }
+}
 
-  // A question about the alternative isn't a change of preference.
-  if (/^why (?:not )?(?:lane|rowan)\b|^what makes .* better than |^为什么.*(lane|rowan)/.test(text)) return brief
-  if (/^(?:compare (?:rowan|lane)|对比|区别)|有什么区别|有何不同/i.test(text)) return brief
-  const hits = cues.flatMap(([cue, pattern]) => Array.from(text.matchAll(pattern),
+function readCues(text: string) {
+  const wantsChange = /\b(different|change|switch|swap|opposite)\b|换|改变|不一样/.test(text)
+  // Distinguish what the shopper already owns from the request.
+  const request = text
+    .replace(/\b(?:my (?:current|old)|(?:already|usually|currently) (?:wear|have|own)(?: a pair of)?) (round|square|rectangular)\b/g, wantsChange ? 'avoid $1' : '')
+    .replace(/(?:已经有|已有|平时戴|现在戴)(?:一副)?(圆框|方框|圆形|方形)/g, wantsChange ? '不要$1' : '')
+  const hits = cues.flatMap(([cue, pattern]) => Array.from(request.matchAll(pattern),
     match => ({ cue, index: match.index, end: match.index + match[0].length })))
     .sort((a, b) => a.index - b.index)
   const settings = new Set<Brief['occasion']>()
@@ -168,76 +230,126 @@ function interpret(input: string, brief: Brief, current: Frame): Brief | string 
   let last = 0
   for (const { cue, index, end } of hits) {
     if (index < last) continue
-    const prefix = text.slice(last, index).replace('anything but', 'except')
+    const prefix = request.slice(last, index).replace('anything but', 'except')
       .split(/[,;.!?，。；！、？]|\b(?:but|actually|and|instead i)\b|但是|但|还是|改成|换成/).pop() || ''
     const negated = rejection.test(prefix) ||
-      /^(?:\s+(?:is|feels|looks)?\s*(?:too much|isn't for me|doesn't work for me)|不喜欢|不好看|不要了)/.test(text.slice(end))
+      /^(?:\s+(?:is|feels|looks)?\s*(?:too much|isn't for me|doesn't work for me)|(?:也|都)?(?:不喜欢|不好看|不要|不想要|不考虑|不行))/.test(request.slice(end))
     last = end
     if (cue === 'work' || cue === 'everyday' || cue === 'social') {
       if (negated) declinedSetting = true
       else settings.add(cue)
-    } else if (cue === 'Rowan' || cue === 'Lane') {
+    } else if (isFrame(cue)) {
       if (negated || (excluded.size && /^\s*(or|nor|或者|和)\s*$/.test(prefix))) excluded.add(cue)
       else shapes.add(cue)
     } else if (!negated) styles.add(cue)
     else avoided.add(cue)
   }
-  if (settings.size > 1 || (declinedSetting && !settings.size)) {
-    return 'Where will you wear them most often — work, everyday errands or going out?'
-  }
-  if (excluded.size === 2 || /\bneither\b|don't like either|都不要|都不想要|都不喜欢/.test(text)) {
-    return 'Neither of these two? You can browse all ten sample frames, but only these two have model previews.'
-  }
-  if (shapes.size > 1 || Array.from(shapes).some(f => excluded.has(f))) return sharpOrSoft
-  const query = features(text)
-  const inferredSetting = settings.size ? undefined : inferOccasion(query)
-  const occasion = Array.from(settings)[0] ?? inferredSetting ?? brief.occasion
-  const other = /\b(the other|another one|switch|swap|different one|opposite)\b|另一|换一副|换一个|换一款/.test(text)
-  let shape = Array.from(shapes)[0]
-  if (excluded.size) shape = excluded.has('Rowan') ? 'Lane' : 'Rowan'
-  const style = Array.from(styles)[0]
-  if (other && !shape && !style) shape = current === 'Rowan' ? 'Lane' : 'Rowan'
-  if (!shape && styles.has('polished') && avoided.has('polished')) {
-    // Professional without the severity of a straight brow.
-    return { occasion, impression: 'approachable' }
-  }
-  if (styles.size > 1 && !shape && styles.has('polished')) return sharpOrSoft
-  if (shape && ((style === 'polished' && shape === 'Rowan') ||
-    (style === 'approachable' && shape === 'Lane'))) {
-    return 'Rowan gives the softer look and Lane the sharper one. Should I prioritize the frame shape or the impression you want?'
-  }
-  if (shape === 'Lane') return { occasion, impression: 'polished' }
-  if (shape === 'Rowan') return { occasion, impression: style === 'expressive' ? 'expressive' : 'approachable' }
-  if (style) return { occasion, impression: style }
-  if (avoided.size > 1) return sharpOrSoft
-  if (avoided.size) return { occasion, impression: avoided.has('polished') ? 'approachable' : 'polished' }
-  const inferredStyle = inferImpression(query)
-  if (inferredStyle) return { occasion, impression: inferredStyle }
-  if (settings.size || inferredSetting || /\b(why|explain|difference|compare|keep|same)\b|为什么|解释|区别|不变/.test(text)) return { ...brief, occasion }
-  return 'Try describing your occasion or style. For example, “softer for work” or “more polished for dinner”.'
+  return { settings, styles, avoided, excluded, shapes, declinedSetting }
 }
 
-export function advise(brief: Brief, text = '', previous?: Frame): Advice {
-  const choice = (b: Brief): Frame => b.impression === 'polished' ? 'Lane' : 'Rowan'
-  const current = previous ?? choice(brief)
+const neither = 'Neither of these two? Browse all ten sample frames or reset your exclusions to reconsider them.'
+const unknownRequest = 'Try describing your occasion or style. For example, “softer for work” or “more polished for dinner”.'
+const priority = 'Rowan gives the softer look and Lane the sharper one. Should I prioritize the frame shape or the impression you want?'
+
+/** A clarification never commits a new pick. Only the short, structured memory is carried to the next turn. */
+export function advise(brief: Brief, text = '', previous?: Frame, memory: AdvisorMemory = {}, intent?: unknown): Advice {
+  const current = previous ?? pickFor(brief.impression)
+  const kept = describe(brief, current, memory)
   const input = text.trim()
-  const interpreted = !input ? brief : input.length > 400
-    ? 'Could you sum that up in a short sentence about when you wear them and the look you want?'
-    : interpret(input, brief, current)
-  const clarification = typeof interpreted === 'string' ? interpreted : undefined
-  const next = typeof interpreted === 'string' ? brief : interpreted
-  const pick = clarification ? current : choice(next)
-  const { intro, rowan, lane } = setting[next.occasion]
-  const contrast = pick === 'Lane'
-    ? 'Lane’s straight brow line draws attention to the eyes for a polished look. Rowan’s curved rims feel more relaxed.'
-    : next.impression === 'expressive'
-      ? 'Rowan’s round black rims make a bold focal point. Lane’s straight edges give a more restrained look.'
-      : 'Rowan’s curved rims soften the outline around the eyes for an approachable look. Lane looks more formal.'
-  const reason = intro + ', ' + contrast
-  const question = /^(?:why\b|what makes|what.s the difference|how (?:do|would) (?:they|you) compare|explain\b|compare (?:rowan|lane)|为什么|为何|区别|对比|怎么选)|有什么区别|有何不同/i.test(input)
-  if (question && !clarification) {
-    const kept = advise(brief)
-    return { ...kept, explanation: 'I’d choose ' + kept.pick + '. ' + kept.reason }
+  const conflict = 'That frame is on your excluded list. Reset your exclusions to reconsider it, or browse the collection.'
+  if (!input) {
+    return memory.excluded?.includes(current)
+      ? { ...kept, clarification: memory.excluded.length === 2 ? neither : conflict, blocked: true, browse: true }
+      : kept
   }
-  return { brief: next, pick, reason, rowan, lane, ...(clarification ? { clarification } : {}) }
+  if (input.length > 400) return { ...kept, clarification: 'Could you sum that up in a short sentence about when you wear them and the look you want?' }
+  const normalized = normalize(input, memory.first ?? 'Rowan')
+  const model = parseAdvisorIntent(intent)
+  const action = constraint(normalized) ?? model?.action
+  const block = (clarification: string, browse = false): Advice => ({ ...kept, clarification, blocked: true, browse })
+  if (action === 'price') return block('These are demo frames only. There are no prices or stock details. Which shape would you like to compare?')
+  if (action === 'fit') return block('These model previews show style only. An optician can check the frame and fit in person. Which outline do you prefer?')
+  if (action === 'unavailable') return block('Only black Rowan and Lane have prepared previews. You can browse all ten sample frames.', true)
+  if (action === 'browse') return { ...block('You can browse all ten sample frames and return to your comparison.', true), openCatalog: true }
+  if (action === 'neither' || memory.excluded?.length === 2) {
+    return { ...block(neither, true), memory: { ...memory, excluded: ['Rowan', 'Lane'] } }
+  }
+  const question = /\b(?:why|what makes|what.s the difference|how (?:do|would|is|does)|explain|compare|which (?:one|frame|pair))\b|为什么|为何|区别|对比|怎么选|有何不同|哪款更|哪副更/i.test(normalized)
+  if (question) {
+    if (memory.excluded?.includes(current)) return block(conflict, true)
+    // Answer the comparison on the shopper's criterion without changing their pick.
+    if (/\bwhich (?:one|frame|pair)\b|哪款更|哪副更/.test(normalized)) {
+      const { styles, avoided } = readCues(normalized)
+      if (styles.size === 1 && !avoided.size) {
+        const impression = Array.from(styles)[0]
+        const best = pickFor(impression)
+        const comparison = describe({ ...brief, impression }, best, memory)
+        const caveat = memory.excluded?.includes(best) ? ' You ruled that one out, so I’ve kept your pick.' : ''
+        return { ...kept, explanation: comparison.reason + caveat }
+      }
+    }
+    return { ...kept, explanation: 'I’d choose ' + current + '. ' + kept.reason }
+  }
+
+  const { settings, styles, avoided, excluded, shapes, declinedSetting } = readCues(normalized)
+  const exclusions = new Set([...(memory.excluded ?? []), ...Array.from(excluded), ...(model?.excluded ?? [])])
+  const nextMemory: AdvisorMemory = exclusions.size ? { ...memory, excluded: Array.from(exclusions) } : memory
+  const clarify = (clarification: string, needsModel = false): Advice =>
+    ({ ...kept, memory: nextMemory, clarification, needsModel: !model && needsModel })
+  const blocked = () => ({ ...block(exclusions.size === 2 ? neither : conflict, true), memory: nextMemory })
+  if (exclusions.size === 2) return blocked()
+  if (action === 'explain' && !excluded.size) {
+    if (exclusions.has(current)) return blocked()
+    return { ...kept, explanation: 'I’d choose ' + current + '. ' + kept.reason }
+  }
+  if (settings.size > 1 || (declinedSetting && !settings.size)) {
+    return clarify('Where will you wear them most often — work, everyday errands or going out?')
+  }
+  if (shapes.size > 1 || Array.from(shapes).some(f => excluded.has(f))) return clarify(sharpOrSoft)
+  const pending = memory.pending
+  const byShape = pending && (action === 'prioritize_shape' || /\b(?:shape|outline|frame shape)\b|框型|框形|形状/.test(normalized))
+  const byStyle = pending && (action === 'prioritize_impression' || /\b(?:impression|mood|vibe)\b|印象|气质/.test(normalized))
+  const done = (occasion: Brief['occasion'], impression: Choice, needsModel = false) => {
+    const pick = pickFor(impression)
+    if (exclusions.has(pick)) return blocked()
+    const resolved = { ...nextMemory }
+    delete resolved.pending
+    return { ...describe({ occasion, impression }, pick, resolved), needsModel: !model && needsModel }
+  }
+  if (pending && byShape !== byStyle) {
+    return done(pending.occasion, byShape ? styleFor(pending.shape) : pending.impression)
+  }
+  const other = /\b(the other|another one|switch|swap|different one|opposite)\b|另一|换一副|换一个|换一款/.test(normalized)
+  const query = features(normalized)
+  const inferredSetting = !settings.size && !shapes.size && !pending ? inferOccasion(query) : undefined
+  const occasion = Array.from(settings)[0] ?? model?.occasion ?? inferredSetting ?? pending?.occasion ?? brief.occasion
+  const explicitShape = Array.from(shapes)[0] as Frame | undefined
+  let shape = explicitShape ?? model?.shape
+  let style = Array.from(styles)[0] as Choice | undefined
+  if (!shape && exclusions.size && (excluded.size || model?.excluded?.length)) {
+    shape = exclusions.has('Rowan') ? 'Lane' : 'Rowan'
+  }
+  if (!shape && !style && other) shape = opposite(current)
+  if (!shape && styles.has('polished') && avoided.has('polished')) {
+    // Professional without the severity of a straight brow.
+    return done(occasion, 'approachable')
+  }
+  if ((styles.size > 1 && !shape && styles.has('polished')) || avoided.size > 1) return clarify(sharpOrSoft)
+  if (!style && avoided.size) style = avoided.has('polished') ? 'approachable' : 'polished'
+  if (!style) style = model?.impression
+  if (shape && exclusions.has(shape)) return blocked()
+  if (shape && style && pickFor(style) !== shape) {
+    return { ...clarify(priority), memory: { ...nextMemory, pending: { occasion, impression: style, shape } } }
+  }
+  // For longer natural descriptions a remote interpretation can supply an
+  // implied goal even when the shopper has already named an occasion.
+  const complex = !pending && !excluded.size && !other && (input.length >= 24 || /[\u3400-\u9fff]{8}/.test(input))
+  if (action === 'clarify' && !excluded.size) return clarify(unknownRequest)
+  if (shape) return done(occasion, style ?? styleFor(shape), complex)
+  if (style) return done(occasion, style, complex)
+  const inferred = inferImpression(query)
+  if (inferred) return done(occasion, inferred, true)
+  if (settings.size || inferredSetting || model?.occasion) return done(occasion, brief.impression, true)
+  if (/\b(keep|same)\b|不变/.test(normalized)) return done(occasion, brief.impression)
+  return clarify(unknownRequest, true)
 }

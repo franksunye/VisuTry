@@ -44,7 +44,7 @@
 .flag, .mini { color: var(--blue); font-size: 16px; font-weight: 700; gap: 8px; }
 .mini { font-size: 13px; letter-spacing: 1.6px; }
 .fine { color: #546981; font-size: 13px; text-align: center; margin-top: 11px; line-height: 1.4; }
-.alert { margin-block: 10px; color: #8c2d25; font-size: 15px; }
+.alert { margin: 0 auto 12px; padding: 10px 12px; border-radius: 12px; color: #8c2d25; background: #fff3ec; font-size: 15px; line-height: 1.4; scroll-margin-bottom: 76px; }
 .spec { display: block; height: auto; mix-blend-mode: multiply; }
 
 /* The two halves of the campaign portrait, presented as a pair of prints. */
