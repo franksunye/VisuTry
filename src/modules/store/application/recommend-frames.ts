@@ -26,7 +26,16 @@ import { resolveMerchantCommercialCapability } from '../domain/merchant-commerci
 import { resolvePublicDecisionJourney } from '../domain/experience-policy'
 import type { StoreUsageRepository } from './ports/repositories'
 
+import { isExplicitVisuTryDemoMerchant } from '../domain/merchant-commercial-state'
+import type { StylistFilters } from '../contracts/requests'
+import { rankStylistFrames } from '../domain/stylist-ranking'
+import { VISUTRY_DEMO_MERCHANT_SLUG } from '../domain/visutry-demo-identity'
+
+// Approved source SKUs only. The existing prepared-result service still authorizes and verifies assets.
+const preparedSkus = new Set(['VT-DEMO-001', 'VT-DEMO-002'])
+
 export type RecommendFramesInput = {
+  stylist?: StylistFilters
   merchants: MerchantRepository
   frames: MerchantFrameRepository
   sessions: MerchantSessionRepository
@@ -63,6 +72,7 @@ export type RecommendedFrameDto = {
 }
 
 export type RecommendFramesResult = {
+  stylistStatus?: ReturnType<typeof rankStylistFrames>['status']
   rankingVersion: string
   signalsUsed: ShopperAnalysisSignals
   frames: RecommendedFrameDto[]
@@ -75,6 +85,9 @@ export async function recommendMerchantFrames(
   const merchant = await input.merchants.findBySlug(input.slug)
   if (!merchant) throw merchantNotFound()
   if (merchant.status !== 'ACTIVE') throw merchantInactive()
+  if (input.stylist && (merchant.slug !== VISUTRY_DEMO_MERCHANT_SLUG || !isExplicitVisuTryDemoMerchant(merchant))) {
+    throw new StoreDomainError('CAPABILITY_DISABLED', 'Stylist is only available in the demo store.', 409)
+  }
   const commercialCapability = resolveMerchantCommercialCapability(merchant)
 
   const session = await requireOperableStoreSession({
@@ -114,6 +127,10 @@ export async function recommendMerchantFrames(
     ? await input.experiences.findByMerchantAndId(merchant.id, session.experienceId)
     : null
 
+  if (input.stylist && session.experienceId && (!experience || experience.merchantId !== merchant.id || experience.status !== 'ACTIVE')) {
+    throw new StoreDomainError('CAPABILITY_DISABLED', 'This experience is unavailable.', 409)
+  }
+
   const actionId = input.clientActionId ?? `recommend:${input.merchantSessionId}`
 
   await input.events.appendIdempotent({
@@ -139,7 +156,7 @@ export async function recommendMerchantFrames(
 
   const recommendationFrames = activeFrames.filter(isMerchantFrameRecommendationReady)
 
-  if (recommendationFrames.length === 0) {
+  if (!input.stylist && recommendationFrames.length === 0) {
     throw new StoreDomainError(
       'FRAME_INACTIVE',
       'No recommendation-ready frames are available in this store yet.',
@@ -147,7 +164,26 @@ export async function recommendMerchantFrames(
     )
   }
 
-  const ranking = rankMerchantFrames(
+  const shortlist = input.stylist && rankStylistFrames(
+    input.stylist.preparedOnly
+      ? recommendationFrames.filter(frame => preparedSkus.has(frame.sku ?? ''))
+      : recommendationFrames,
+    {
+      merchantId: merchant.id,
+      allowedFrameIds: experience?.frameIds,
+      signals,
+      required: {
+        maxPrice: input.stylist.maxPrice,
+        currency: input.stylist.currency,
+        widthClass: input.stylist.widthClass,
+        shape: input.stylist.shape,
+        color: input.stylist.color,
+        material: input.stylist.material,
+      },
+      preferred: { style: input.stylist.style },
+    },
+  )
+  const ranking = shortlist ?? rankMerchantFrames(
     recommendationFrames.map(toRankable),
     signals,
     { merchantId: merchant.id, limit: input.limit ?? 6 },
@@ -172,7 +208,8 @@ export async function recommendMerchantFrames(
         widthClass: frame.widthClass,
         styleTags: frame.styleTags,
         productBrand: productBrandForFrame(frame),
-        score: ranked.score,
+        // Strip the optional +101 style bonus. It influences order, never displayed match percentages.
+        score: shortlist ? ranked.score % 101 : ranked.score,
         reason: ranked.reason,
       },
     ]
@@ -187,6 +224,7 @@ export async function recommendMerchantFrames(
     }),
     type: 'merchant_recommendation_completed',
     merchantId: merchant.id,
+    experienceId: session.experienceId,
     merchantSessionId: input.merchantSessionId,
     source: 'SERVER',
     locale: input.locale ?? null,
@@ -207,13 +245,16 @@ export async function recommendMerchantFrames(
       preferredWidthClass: signals.preferredWidthClass ?? null,
       geometryQualityBand: geometryQualityBand(signals),
       signalCount: shopperSignalCount(signals),
-      usedAlternativeShape: ranking.frames[0]?.usedAlternativeShape ?? false,
+      ...(shortlist ? { stylistStatus: shortlist.status } : {
+        usedAlternativeShape: (ranking.frames[0] as { usedAlternativeShape?: boolean } | undefined)?.usedAlternativeShape ?? false,
+      }),
     },
   })
 
   await input.sessions.touch(merchant.id, input.merchantSessionId, new Date())
 
-  const decisionResult = input.decisionResults && commercialCapability.decisions.DECISION_RESULT.allowed
+  // Unsuccessful refinement must not replace a saved selection with an empty result.
+  const decisionResult = frames.length > 0 && input.decisionResults && commercialCapability.decisions.DECISION_RESULT.allowed
     ? await input.decisionResults.upsertRecommendation({
         merchantId: merchant.id,
         experienceId: session.experienceId,
@@ -249,6 +290,7 @@ export async function recommendMerchantFrames(
   return {
     rankingVersion: ranking.rankingVersion,
     signalsUsed: signals,
+    ...(shortlist ? { stylistStatus: shortlist.status } : {}),
     frames,
     ...(decisionResult ? { decisionResult: { token: decisionResult.shareToken, expiresAt: decisionResult.expiresAt.toISOString() } } : {}),
   }

@@ -1,5 +1,7 @@
 'use client'
 
+import { DemoMerchantPreview } from './DemoMerchantPreview'
+
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Loader2, LockKeyhole, X } from 'lucide-react'
@@ -52,6 +54,9 @@ export function InteractiveCommerceLauncher({
 }: InteractiveCommerceLauncherProps) {
   const [started, setStarted] = useState(initialKioskMode)
   const [kioskMode, setKioskMode] = useState(initialKioskMode)
+  const [stylist, setStylist] = useState(false)
+  const demoEligible = !initialKioskMode && locale === 'en' && !experienceSlug && merchantSlug === 'visutry-demo-optical'
+    && initialPublicMerchant?.isCanonicalVisuTryDemo === true && generativeTryOnAvailable
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const tryOnUnavailableCopy = generativeTryOnUnavailableReason === 'COMMERCIAL_INACTIVE'
     ? 'Virtual Try-On is unavailable because this plan period has ended.'
@@ -64,7 +69,13 @@ export function InteractiveCommerceLauncher({
   useEffect(() => {
     if (typeof window === 'undefined') return
     const params = new URLSearchParams(window.location.search)
-    if (!params.has(MERCHANT_CONTINUATION_PARAM)) return
+    if (!params.has(MERCHANT_CONTINUATION_PARAM)) {
+      if (demoEligible && params.get('stylist') === '1') {
+        setStylist(true)
+        setStarted(true)
+      }
+      return
+    }
 
     const expected = createMerchantContinuation({
       locale,
@@ -74,7 +85,7 @@ export function InteractiveCommerceLauncher({
     })
     const current = getMerchantContinuationFromUrl(`${window.location.pathname}${window.location.search}`)
     if (expected && current?.canonicalReturnPath === expected.canonicalReturnPath) setStarted(true)
-  }, [experienceSlug, locale, merchantSlug])
+  }, [experienceSlug, locale, merchantSlug, demoEligible])
 
   useEffect(() => {
     if (!started) return
@@ -118,7 +129,7 @@ export function InteractiveCommerceLauncher({
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">VisuTry</p>
               <h2 id="interactive-shopping-dialog-title" className="mt-1 text-sm font-semibold text-slate-950 sm:text-base">
-                Try-on workspace
+                {stylist ? 'AI Eyewear Stylist · Sample frames / prepared previews' : 'Try-on workspace'}
               </h2>
             </div>
             <button
@@ -141,6 +152,7 @@ export function InteractiveCommerceLauncher({
                 publicPocStorage={publicPocStorage}
                 initialPublicMerchant={initialPublicMerchant}
                 kioskMode={false}
+                stylist={stylist && demoEligible}
               />
             </section>
           </div>
@@ -155,7 +167,7 @@ export function InteractiveCommerceLauncher({
       data-presentation-cta="shopping-interest"
       className="border-t border-slate-200/80 bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
     >
-      <div className="mx-auto flex max-w-4xl flex-col items-start justify-between gap-6 rounded-[2rem] border border-slate-200 bg-[#f8fafc] p-6 sm:flex-row sm:items-center sm:p-8">
+      <div className="mx-auto flex max-w-4xl flex-wrap flex-col items-start justify-between gap-6 rounded-[2rem] border border-slate-200 bg-[#f8fafc] p-6 sm:flex-row sm:items-center sm:p-8">
         <div>
           <h2 id="interactive-shopping" className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">
             Try these frames on your photo
@@ -164,9 +176,15 @@ export function InteractiveCommerceLauncher({
             Get a private shortlist and virtual try-on when you are ready.
           </p>
         </div>
+        {demoEligible && (
+          <button type="button" onClick={() => { setStylist(true); setStarted(true) }}
+            className="shrink-0 rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-800">
+            AI Eyewear Stylist
+          </button>
+        )}
         <button
           type="button"
-          onClick={generativeTryOnAvailable ? () => setStarted(true) : undefined}
+          onClick={generativeTryOnAvailable ? () => { setStylist(false); setStarted(true) } : undefined}
           disabled={!generativeTryOnAvailable}
           aria-disabled={!generativeTryOnAvailable}
           className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600 disabled:hover:bg-slate-200"
@@ -175,6 +193,7 @@ export function InteractiveCommerceLauncher({
           {generativeTryOnAvailable ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
         </button>
       </div>
+      {demoEligible && <DemoMerchantPreview />}
     </section>
   )
 }

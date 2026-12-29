@@ -1,0 +1,52 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VisuTry · Atelier 选镜实验室</title>
+<style>
+*{box-sizing:border-box}body{max-width:1120px;margin:auto;padding:0 4vw 60px;background:#f8f7f2;color:#193632;font:15px/1.65 system-ui,sans-serif}header,section,form,.line{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}header{padding:18px 0;border-bottom:1px solid #ccd6ce}strong,em{font:26px Georgia}strong{font-weight:bold}h1{font-size:clamp(26px,4vw,44px);margin:30px 0 4px}h2{font-size:20px}p,small,footer{color:#52665f}p{margin:6px 0 16px}button,input,select{font:inherit;padding:10px 14px;border:1px solid #b6c8bd;border-radius:10px;background:white;color:inherit;cursor:pointer}button:hover,.on{background:#17493f;color:white}nav button{border:none;background:transparent}input,select{display:block;width:100%;margin-top:5px}label{flex:1;min-width:110px;font-size:14px}form{padding:20px;background:#e4ede7;border-radius:16px;align-items:end}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article,aside{background:white;border:1px solid #dbe0da;padding:18px;border-radius:16px;margin:5px 0}article{display:flex;flex-direction:column}article button{margin-top:auto}article p{font-size:14px}svg{width:100%;padding:24px 3px;background:linear-gradient(145deg,#faf9f4,#ebeae3);border-radius:12px;margin-bottom:15px}svg g{filter:drop-shadow(2px 4px 3px #0002)}summary{cursor:pointer;padding:10px 0}#tray{background:#193632;color:white}#tray button{color:#193632}#tray button:hover{color:white}#tray section div{flex:1;min-width:130px}#tray svg{max-width:230px;display:block}footer{margin-top:22px;font-size:13px}[hidden]{display:none!important}@media(max-width:750px){#cards{grid-template-columns:1fr}svg{max-width:260px;padding:6px;align-self:center}label{flex-basis:40%}form button{width:100%}form{padding:12px}}
+</style>
+<header><strong>VisuTry <small> / ATELIER</small></strong><nav><button id=shop class=on>选镜体验</button><button id=qa>50 例对照</button></nav></header>
+<main id=show><h1>从你的条件开始选镜</h1><p>Atelier 示范店 · 先筛选，再选两款比较。价格以美元计。</p>
+<form id=form><label>预算上限 ($)<input type=number id=budget min=0 max=5000 required value=150></label>
+<label>框宽<select id=widthSel><option value=narrow>窄版</option><option value="">不限</option><option value=medium>中等</option><option value=wide>宽版</option></select></label>
+<label>风格<select id=styleSel><option value=office>办公</option><option value="">不限</option><option value=casual>休闲</option><option value=bold>个性</option></select></label>
+<label>重量<select id=weight><option value=20>≤ 20 克</option><option value="">不限</option><option value=15>≤ 15 克</option></select></label>
+<button class=on>更新推荐 →</button></form>
+<section><h2 id=count aria-live=polite></h2><button id=reset>恢复示例条件</button></section><div id=cards></div><aside id=tray hidden></aside>
+<footer>离线交互样例 · 合成商品，镜框为款式示意。使用固定圆脸与窄版偏好信号，不做实际尺寸承诺。没有连接真人试戴、实时库存、支付或商家消息系统。</footer></main>
+<div id=checks hidden><h1>同一组需求，两个版本</h1><p>36 条合成记录 · 40 例有解，10 例无解或需要澄清。原版按原有输入排序并取前三。核对允许商品、数量、偏好与状态，不代表真人盲评结果。</p><aside id=metrics></aside><select aria-label="选取评测案例" id=caseSel></select><div id=caseDetail></div></div>
+<script>/*__RANKER__*/</script><script>
+const report=/*__REPORT__*/null;
+const el=id=>document.getElementById(id),frame=id=>window.catalog.find(f=>f.id===id),money=f=>f.price==null?'缺价':(f.currency==='usd'?'$':'€')+f.price/100;
+function art(f){
+ const color={black:'#292828',gold:'#a77a34',blue:'#304a77',silver:'#717c82',red:'#913337',brown:'#663826'}[f.color]
+ const path={round:'M21 50a38 38 0 1 0 76 0a38 38 0 1 0 -76 0',oval:'M12 50a45 31 0 1 0 90 0a45 31 0 1 0 -90 0',rectangle:'M13 29Q15 24 26 24L91 25Q104 25 102 39L99 66Q98 78 84 78L30 78Q17 78 15 64Z',square:'M14 24Q17 15 30 16L89 18Q104 19 102 32L99 70Q97 86 79 86L37 86Q20 85 18 71Z',aviator:'M14 31Q18 17 58 18T100 39Q97 66 67 82Q33 99 19 73Q10 58 14 31Z','cat-eye':'M9 15Q49 21 90 31Q110 37 96 62Q84 87 50 81Q25 77 9 15Z'}[f.shape]
+ const lens='<path d="'+path+'" fill="#fafffe" fill-opacity=".5"/><path d="M17 32L6 30L65 24" fill="none"/>'
+ return '<svg viewBox="0 0 230 104" aria-label="'+f.name+'"><g stroke="'+color+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+(f.material==='acetate'?6:3.4)+'">'+lens+'<g transform="translate(230 0) scale(-1 1)">'+lens+'</g><path d="M97 45Q115 31 133 45" fill="none"/></g></svg>'
+}
+let picks=[],results=[]
+function draw(){
+ el('count').textContent=results.length?'符合条件的推荐 · '+results.length+' 款':'没有完全匹配的镜框'
+ el('cards').innerHTML=results.length?results.map((f,i)=>'<article>'+art(f)+'<div class=line><em>'+f.modelId+'</em><b>'+money(f)+'</b></div><p>'+f.sku+' · '+f.color+' · '+f.material+'<br>'+(f.frameWidthMm??'—')+' mm / '+(f.weightGrams??'—')+' g · '+f.styleTags[0]+'</p><details><summary>推荐依据</summary><p>'+f.reason+'</p></details><button data-i="'+i+'" class="'+(picks.includes(i)?'on':'')+'" '+(picks.length===2&&!picks.includes(i)?'disabled':'')+'>'+(picks.includes(i)?'✓ 已选 · 移除':'＋ 加入比较')+'</button></article>').join(''):'<aside style="grid-column:1/-1">可以调整预算或放宽一项条件。系统不会自动推荐超出预算的款式。</aside>'
+ const d=el('tray');d.hidden=!picks.length
+ if(picks.length){d.innerHTML='<h2>'+ (picks.length===1?'已选一款，可再选一款对比':'比较你选中的两款')+'</h2><section>'+picks.map(i=>{let f=results[i];return '<div>'+art(f)+'<b>'+f.name+' · '+money(f)+'</b><div>框宽 '+(f.frameWidthMm??'—')+' mm · 重量 '+(f.weightGrams??'—')+' g</div></div>'}).join('')+'</section><br><button id=ask>预览到店咨询内容</button><div id=note></div>';el('ask').onclick=()=>el('note').textContent='你好，我想试戴 '+picks.map(i=>results[i].name+' ('+results[i].sku+')').join('、')+'。请帮我确认到店试戴时间。〔仅预览，未发送〕'}
+}
+el('cards').onclick=e=>{if(e.target.dataset.i===undefined)return;let i=+e.target.dataset.i;picks=picks.includes(i)?picks.filter(n=>n!==i):picks.concat(i);draw()}
+function run(){
+ const required={maxPrice:100*Number(el('budget').value),currency:'usd'}
+ if(el('widthSel').value)required.widthClass=el('widthSel').value
+ if(el('styleSel').value)required.style=el('styleSel').value
+ if(el('weight').value)required.maxWeightGrams=+el('weight').value
+ results=window.rankStylistFrames(window.catalog,{merchantId:'atelier',required,signals:{faceShape:'round',preferredWidthClass:'narrow',geometryQualityScore:90}}).frames.map(r=>({...frame(r.frameId),reason:r.reason}))
+ picks=[];draw()
+}
+el('form').onsubmit=e=>{e.preventDefault();if(!picks.length||confirm('重新选款将清空当前比较，继续吗？'))run()}
+el('reset').onclick=()=>{if(!picks.length||confirm('将清空当前比较，继续吗？')){el('form').reset();run()}}
+function view(q){el('show').hidden=q;el('checks').hidden=!q;el('shop').classList.toggle('on',!q);el('qa').classList.toggle('on',q)}
+el('shop').onclick=()=>view(false);el('qa').onclick=()=>view(true)
+run()
+el('metrics').innerHTML=['baseline','candidate'].map((k,i)=>'<div class=line><b>'+(i?'Stylist 候选':'原版 v2')+'</b><span>有解 '+report[k].match+'/40　 例外 '+report[k].exceptions+'/10</span></div>').join('')
+el('caseSel').innerHTML=report.rows.map(r=>'<option>'+r.id+' · '+r.prompt+'</option>').join('')
+function showCase(){
+ const r=report.rows[el('caseSel').selectedIndex]
+ el('caseDetail').innerHTML='<p>预期 '+r.status+' · '+r.expectedCount+' 款 · 允许 '+(r.allowed.join(', ')||'无')+'</p>'+['baseline','candidate'].map((k,i)=>'<h2>'+(i?'Stylist 候选':'原版 v2')+' · '+(r[k].errors.length?'未通过':'通过')+'</h2><p>'+r[k].status+'　'+r[k].errors.join(' / ')+'</p>'+r[k].frames.slice(0,3).map(m=>{const f=frame(m.frameId);return '<aside><b>'+f.sku+' · '+f.name+' · '+money(f)+'</b><br>'+m.reason+'</aside>'}).join('')).join('<br>')
+}
+el('caseSel').onchange=showCase;showCase()
+</script></html>

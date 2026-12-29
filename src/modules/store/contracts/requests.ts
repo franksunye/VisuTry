@@ -184,7 +184,32 @@ export type RecommendGeometryAnalysis = {
   }
 }
 
+export type StylistFilters = {
+  maxPrice?: number
+  currency?: 'usd'
+  widthClass?: 'narrow' | 'medium' | 'wide'
+  shape?: string
+  color?: string
+  material?: string
+  preparedOnly?: boolean
+  style?: 'office' | 'casual' | 'bold'
+}
+
+// Browsers cannot specify a tenant, campaign scope, verified facts or eligibility.
+function validStylistFilters(value: unknown): value is StylistFilters {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
+  const input = value as Record<string, unknown>
+  return Object.keys(input).every(k => ['maxPrice','currency','widthClass','shape','color','material','preparedOnly','style'].includes(k))
+    && (input.maxPrice === undefined || (typeof input.maxPrice === 'number' && Number.isSafeInteger(input.maxPrice) && input.maxPrice >= 0))
+    && (input.currency === undefined || input.currency === 'usd')
+    && (input.preparedOnly === undefined || typeof input.preparedOnly === 'boolean')
+    && [input.shape,input.color,input.material].every(v=>v === undefined || (typeof v === 'string' && v.trim().length > 0 && v.length <= 64))
+    && (input.style === undefined || input.style === 'office' || input.style === 'casual' || input.style === 'bold')
+    && (input.widthClass === undefined || input.widthClass === 'narrow' || input.widthClass === 'medium' || input.widthClass === 'wide')
+}
+
 export type RecommendFramesRequest = {
+  stylist?: StylistFilters
   merchantSlug: string
   merchantSessionId: string
   measuredShape?: string
@@ -217,6 +242,13 @@ export function parseRecommendFramesRequest(
     issues.push({ path: 'faceAspectRatio', message: 'faceAspectRatio must be a number' })
   }
 
+  if (record.stylist !== undefined) {
+    if (!validStylistFilters(record.stylist)) {
+      issues.push({ path: 'stylist', message: 'Invalid shopping filters' })
+    }
+    const actionIssue = requireString(record.clientActionId, 'clientActionId', 120)
+    if (actionIssue) issues.push(actionIssue)
+  }
   const geometryAnalysis = parseRecommendGeometryAnalysis(record.geometryAnalysis, issues)
 
   if (record.styleHints !== undefined && !Array.isArray(record.styleHints)) {
@@ -242,6 +274,7 @@ export function parseRecommendFramesRequest(
     faceAspectRatio:
       typeof record.faceAspectRatio === 'number' ? record.faceAspectRatio : undefined,
     styleHints,
+    ...(validStylistFilters(record.stylist) ? { stylist: record.stylist } : {}),
     geometryAnalysis,
     locale: typeof record.locale === 'string' ? record.locale : undefined,
     deviceType: typeof record.deviceType === 'string' ? record.deviceType : undefined,
