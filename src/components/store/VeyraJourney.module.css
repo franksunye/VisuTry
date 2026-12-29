@@ -208,3 +208,5 @@
 }
 .root .description {display:block;color:var(--secondary);font-size:16px;margin:3px 16px 16px;font-weight:400}
 @media(max-width:767px) {.root .description {margin:2px 10px 11px;font-size:14px}}
+.ask [role=status] {padding:14px 16px;background:#eaf6ff;border-radius:12px;color:#0a2853}
+.ask .link {min-height:44px}

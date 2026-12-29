@@ -115,8 +115,19 @@ async function journey(browser, mobile) {
     await preview(7, 'Lane')
     await button('Compare side by side').click()
     await screen(8)
+    await button('Enlarge Rowan').click()
+    await screen(6)
+    await button('Back').click()
+    await screen(8)
     if (mobile) {
       await button('I want a sharper look').click()
+      await screen(11)
+      await button('Ask the stylist').click()
+      const dialog = page.getByRole('dialog', { name: 'Ask the stylist' })
+      await dialog.getByRole('textbox').fill('Why not Rowan? briefcheck')
+      await button('Update my style').click()
+      assert.match(await dialog.getByRole('status').innerText(), /Lane.*work.*Rowan/)
+      await button('Back to my picks').click()
       await screen(11)
     }
     const choice = mobile ? 'Lane' : 'Rowan'

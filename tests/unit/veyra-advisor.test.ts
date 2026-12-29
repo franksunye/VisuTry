@@ -53,6 +53,8 @@ describe('Veyra local stylist for prepared sample frames', () => {
     ['不是上班，想约会时戴得有个性', 'social', 'Rowan'],
     ['每天都戴，不喜欢圆框', 'everyday', 'Lane'],
     ['这个太圆了', 'work', 'Lane'],
+    ['I want to look professional, but not too formal.', 'work', 'Rowan'],
+    ['去见客户，想显得专业，但不要太正式', 'work', 'Rowan'],
     ['Why not Lane?', 'work', 'Rowan'],
   ])('interprets %s', (words, occasion, pick) => {
     const answer = advise(initial, words)
@@ -86,6 +88,13 @@ describe('Veyra local stylist for prepared sample frames', () => {
     expect(answer.brief).toEqual(previous.brief)
     expect(answer.reason).toEqual(previous.reason)
     expect(answer.pick).toBe('Lane')
+  })
+
+  it.each(['Why not Rowan?', 'Compare Rowan and Lane', '两款有什么区别？'])('answers %s without changing my choice', words => {
+    const prior = advise(initial, 'sharper for dinner')
+    const answer = advise(prior.brief, words, prior.pick)
+    expect(answer.explanation).toMatch(/Lane.*going out.*Rowan/)
+    expect(answer.brief).toEqual(prior.brief)
   })
 
   it('bounds the text passed to the intent model', () => {

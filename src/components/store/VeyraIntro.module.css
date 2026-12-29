@@ -225,3 +225,6 @@
   .links button { font-size: 14px; }
   .plate .spec { width: 158px; transform: translate(17px, 12px); }
 }
+@media (min-width: 768px) and (max-height: 840px) {
+  .quiz { min-height: 580px; gap: 20px; padding-block: 10px; }
+}

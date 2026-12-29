@@ -16,6 +16,7 @@ export type Advice = {
   brief: Brief
   reason: string
   clarification?: string
+  explanation?: string
   rowan: string
   lane: string
 }
@@ -154,6 +155,7 @@ function interpret(input: string, brief: Brief, current: Frame): Brief | string 
 
   // A question about the alternative isn't a change of preference.
   if (/^why (?:not )?(?:lane|rowan)\b|^what makes .* better than |^为什么.*(lane|rowan)/.test(text)) return brief
+  if (/^(?:compare (?:rowan|lane)|对比|区别)|有什么区别|有何不同/i.test(text)) return brief
   const hits = cues.flatMap(([cue, pattern]) => Array.from(text.matchAll(pattern),
     match => ({ cue, index: match.index, end: match.index + match[0].length })))
     .sort((a, b) => a.index - b.index)
@@ -195,6 +197,10 @@ function interpret(input: string, brief: Brief, current: Frame): Brief | string 
   if (excluded.size) shape = excluded.has('Rowan') ? 'Lane' : 'Rowan'
   const style = Array.from(styles)[0]
   if (other && !shape && !style) shape = current === 'Rowan' ? 'Lane' : 'Rowan'
+  if (!shape && styles.has('polished') && avoided.has('polished')) {
+    // Professional without the severity of a straight brow.
+    return { occasion, impression: 'approachable' }
+  }
   if (styles.size > 1 && !shape && styles.has('polished')) return sharpOrSoft
   if (shape && ((style === 'polished' && shape === 'Rowan') ||
     (style === 'approachable' && shape === 'Lane'))) {
@@ -227,5 +233,11 @@ export function advise(brief: Brief, text = '', previous?: Frame): Advice {
     : next.impression === 'expressive'
       ? 'Rowan’s round black rims make a bold focal point. Lane’s straight edges give a more restrained look.'
       : 'Rowan’s curved rims soften the outline around the eyes for an approachable look. Lane looks more formal.'
-  return { brief: next, pick, reason: intro + ', ' + contrast, rowan, lane, ...(clarification ? { clarification } : {}) }
+  const reason = intro + ', ' + contrast
+  const question = /^(?:why\b|what makes|what.s the difference|how (?:do|would) (?:they|you) compare|explain\b|compare (?:rowan|lane)|为什么|为何|区别|对比|怎么选)|有什么区别|有何不同/i.test(input)
+  if (question && !clarification) {
+    const kept = advise(brief)
+    return { ...kept, explanation: 'I’d choose ' + kept.pick + '. ' + kept.reason }
+  }
+  return { brief: next, pick, reason, rowan, lane, ...(clarification ? { clarification } : {}) }
 }

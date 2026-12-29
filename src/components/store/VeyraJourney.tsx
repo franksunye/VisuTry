@@ -44,6 +44,8 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
   const [error, setError] = useState('')
   const [prompt, setPrompt] = useState('')
   const [reply, setReply] = useState('')
+  const [explanation, setExplanation] = useState('')
+  const trail = useRef<number[]>([])
   const [updated, setUpdated] = useState(false)
   const [downloaded, setDownloaded] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -93,7 +95,7 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
         return fail('Both model previews are required. Please try again later or browse the collection.')
       }
       pending.current = null
-      batch.current = crypto.randomUUID()
+      batch.current = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
       setAdvice(advise(brief))
       setUpdated(false)
       setLooks(null)
@@ -112,6 +114,7 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
       const images = await prepareLooks(props.merchant.slug, sessionId, decisionResultToken,
         batch.current, recommendations, controller.signal)
       if (!controller.signal.aborted) {
+        trail.current = [5]
         setLooks(images)
         setStep(target)
       }
@@ -149,11 +152,28 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
     }
     if (target === 4 && step === 5) setBrief(advice.brief)
     if ((target === 6 || target === 7) && !looks) return void openLooks(target)
+    if (target === 5) trail.current = []
+    if (stage === 2 || (stage === 3 && (target === 6 || target === 7)) || (step === 5 && target > 5)) {
+      if (target !== step && target !== 5) trail.current = [...trail.current.slice(-19), step]
+    }
     setStep(target)
+  }
+
+  function goBack() {
+    if (waiting) return
+    if (stage === 2 || stage === 3) {
+      const prior = trail.current.pop() ?? 5
+      setStep(prior === 8 || prior === 11 ? compare : prior)
+      return
+    }
+    next(step === 9 || step === 12 ? compare : step - 1)
   }
 
   function refine(text:string) {
     const result = advise(brief, text, step === 4 ? undefined : pick)
+    setExplanation('')
+    setReply('')
+    if (result.explanation) return setExplanation(result.explanation)
     if (result.clarification) return setReply(result.clarification)
     setBrief(result.brief)
     setAdvice(result)
@@ -162,6 +182,7 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
     dialog.current?.close()
   }
   function ask() {
+    setExplanation('')
     setReply('')
     setPrompt('')
     dialog.current?.showModal()
@@ -178,7 +199,6 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
     } finally { setBusy(false) }
   }
 
-  const back = step === 9 || step === 12 ? compare : stage === 3 ? 7 : step === 7 ? 6 : step - 1
   const action = (to:number, text:string) => <button className={s.cta} onClick={() => next(to)}>{text}<ArrowRight size={22}/></button>
   const link = (to:number, text:string) => <button className={s.link} onClick={() => next(to)}>{text}</button>
   const photo = (n:Frame) => looks && <Image unoptimized className={s.model} width={1122} height={1402}
@@ -191,7 +211,7 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
   return <div className={s.root} ref={root} data-veyra-step={step}>
     <div className={s.band}>Demo store &nbsp; · &nbsp; Not for sale &nbsp; · &nbsp; Pre-made try-ons</div>
     <header>
-      <button disabled={waiting} aria-label="Back" onClick={() => next(back)}><ChevronLeft size={22}/><span>Back</span></button>
+      <button disabled={waiting} aria-label="Back" onClick={goBack}><ChevronLeft size={22}/><span>Back</span></button>
       <Logo />
       <button aria-label="Close stylist" onClick={close}><span>Close</span><X size={22}/></button>
     </header>
@@ -258,10 +278,11 @@ export function VeyraJourney(props: DemoJourneyProps & {close:()=>void; advanced
         <label htmlFor="style-request">What matters to you?</label>
         <p>Tell me about the occasion, shape or mood. I can compare Rowan and Lane. Your words stay on this device.</p>
         <textarea id="style-request" placeholder="I want to look professional, but not too formal." maxLength={400} value={prompt}
-          onChange={e=>setPrompt(e.target.value)} />
+          onChange={e=>{setPrompt(e.target.value);setReply('');setExplanation('')}} />
+        {explanation && <p role="status">{explanation}</p>}
         {reply && <p role="alert">{reply}</p>}
         <button type="submit" disabled={!prompt.trim()} className={s.cta}>Update my style</button>
-        <button type="button" className={s.link} onClick={()=>dialog.current?.close()}>Cancel</button>
+        <button type="button" className={s.link} onClick={()=>dialog.current?.close()}>{explanation ? 'Back to my picks' : 'Cancel'}</button>
       </form>
     </dialog>
   </div>
