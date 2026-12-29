@@ -78,7 +78,7 @@
 .blank p { margin: 12px 0; }
 .filters { gap: 9px; margin: 20px 0; }
 .filters a { padding: 12px 18px; border: 1px solid #d1dce9; background: #f4f7fb; border-radius: 40px; font-weight: 575; font-size: 15px; }
-.filters a[aria-current], .filters a:hover { background: #113eaf; color: white; }
+.filters a[aria-current] { background: #113eaf; color: white; }
 .account .note { display: flex; gap: 8px; align-items: flex-start; margin: 24px 0; font-size: 15px; }
 .note svg { color: #154fe4; margin-top: 2px; }
 .look { border-radius: 20px; background: #f2f6fd; overflow: hidden; }
@@ -156,3 +156,4 @@
   .tile strong { font-size: 24px; }
   .account .note { font-size: 12px; }
 }
+@media (hover:hover) { .filters a:not([aria-current]):hover { background:#e4eeff; color:#113eaf; } }
