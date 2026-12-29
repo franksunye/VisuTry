@@ -82,7 +82,7 @@ export function DemoStylistJourney({
   }, [filters, editing, choosing, preparing, onPrepare])
 
   if (!sessionId) return (
-    <section className="grid md:min-h-[min(calc(100dvh-7rem),48rem)] md:grid-cols-[46%_1fr]">
+    <section className="grid md:min-h-[min(calc(100dvh-7rem),40rem)] md:grid-cols-[46%_1fr]">
       <div className="relative h-[clamp(12rem,32svh,21rem)] bg-stone-100 md:h-auto md:min-h-[28rem]">
         <Image src={portrait} alt="The demonstration portrait" fill unoptimized className="object-cover object-[center_40%]" />
         <div className="absolute inset-x-[8%] bottom-6 hidden justify-evenly rounded-xl bg-[#faf9f6]/95 p-3 md:flex">

@@ -134,16 +134,19 @@ export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onA
                 className="min-h-11 text-left text-sm font-semibold text-teal-800">
                 {expanded ? '−' : '+'} Frame filters{fields.some(key => draft[key]) ? ' · ' + fields.map(key => draft[key]).filter(Boolean).join(', ') : ''}
               </button>
-              {expanded && <div className="mb-3 grid min-w-0 gap-3 text-sm font-medium text-slate-700 sm:grid-cols-3">
+              {expanded && <div className="mb-3 grid min-w-0 gap-3 text-sm font-medium text-slate-700 sm:grid-cols-2">
                 {fields.map(key => {
                   const options = Array.from(new Set(catalog.map(f => f[key]?.trim().toLowerCase()).filter((v): v is string => Boolean(v)))).sort()
                   return options.length ? (
-                    <label key={key} className="min-w-0 capitalize">{key}
+                    <label key={key} className={key === 'material' ? 'min-w-0 capitalize sm:col-span-2' : 'min-w-0 capitalize'}>{key}
+                      <span className="relative mt-1 block">
                       <select value={draft[key] ?? ''} onChange={e => edit({ ...draft, [key]: e.target.value || undefined })}
-                        className="mt-1 block min-h-11 w-full rounded-xl border border-slate-300 bg-white px-2 text-base font-normal capitalize text-slate-900" name={key}>
+                        className="block h-12 w-full appearance-none rounded-lg border border-[#bfcac4] bg-white pl-3 pr-8 text-base font-normal capitalize leading-6 text-[#162e2b]" name={key}>
                         <option value="">Any {key}</option>
                         {options.map(value => <option key={value} value={value}>{value}</option>)}
                       </select>
+                      <span aria-hidden="true" className="pointer-events-none absolute right-4 top-[18px] h-2 w-2 rotate-45 border-b-2 border-r-2 border-[#49675e]" />
+                      </span>
                     </label>
                   ) : null
                 })}
@@ -168,6 +171,7 @@ export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onA
         {recovery && <button type="button" onClick={() => void search(recovery.filters)} className="min-h-11 font-semibold underline underline-offset-4">{recovery.label}</button>}
       </div>}
       {frames.length > 0 && !(compactPrepared && draft.preparedOnly) && <>
+        {!draft.preparedOnly && <p className="mt-5 text-sm text-[#49675e]">Catalog matches only. Switching to demo try-ons keeps your style and clears frame filters.</p>}
         <ul aria-label="Stylist shortlist" aria-live="polite" className={'mt-5 grid scroll-mt-4 gap-3 ' + (frames.length === 3 ? 'lg:grid-cols-3' : frames.length === 2 ? 'sm:grid-cols-2' : '')}>
           {frames.map((frame, index) => {
             const src = publicMerchantImageUrl(frame.imageUrl)
@@ -179,9 +183,9 @@ export function DemoStylistBrief({ merchantSessionId, merchantSlug, catalog, onA
             </li>
           })}
         </ul>
-        {!draft.preparedOnly && <button type="button" className="mt-3 min-h-11 text-left text-sm font-semibold text-teal-800 underline underline-offset-4"
+        {!draft.preparedOnly && <button type="button" className="mt-3 min-h-12 rounded-full bg-[#153f38] px-5 py-3 text-sm font-semibold text-white"
           onClick={() => void search({ occasion: draft.occasion, impression: draft.impression, preparedOnly: true })}>
-          Keep my style and show demo try-ons without frame filters
+          Keep my style and try the two demo frames
         </button>}
       </>}
     </section>

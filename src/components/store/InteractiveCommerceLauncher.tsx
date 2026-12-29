@@ -155,7 +155,7 @@ export function InteractiveCommerceLauncher({
             }
           }}
           className={`mx-auto flex w-full flex-col overflow-hidden shadow-2xl ${stylist
-            ? 'bg-[#faf9f6] h-[100dvh] max-w-5xl sm:h-[calc(100dvh-3rem)] sm:max-h-[52rem] sm:rounded-2xl'
+            ? 'bg-[#faf9f6] h-[100dvh] max-w-5xl sm:h-[calc(100dvh-3rem)] sm:max-h-[44rem] sm:rounded-2xl'
             : 'bg-[#f7f8fb] h-[calc(100vh-1.5rem)] max-h-[60rem] max-w-7xl rounded-[2rem] sm:h-[calc(100vh-3rem)]'}`}
         >
           <header className={stylist ? 'flex shrink-0 items-center justify-between border-b border-[#162e2b]/10 px-5 py-2 sm:px-8' : 'flex shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-5 py-4 sm:px-7'}>
