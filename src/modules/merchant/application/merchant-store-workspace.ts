@@ -1,3 +1,4 @@
+import type { Design } from '../domain/store-design'
 import type { MerchantFrameReadiness } from '../domain/merchant-frame-readiness'
 import type { MerchantFrameStoreReadiness } from '../domain/merchant-frame-store-readiness'
 import type { DecisionJourneyPolicy } from '@/modules/store/domain/decision-journey'
@@ -33,6 +34,7 @@ export type MerchantStorePreviewFrame = {
 }
 
 export type MerchantStorePreview = {
+  publishedDesign?: Design
   store: {
     id: string
     name: string
@@ -77,3 +79,4 @@ export type MerchantStoreWorkspace = {
   capabilities: { tryOnEnabled: boolean; compareEnabled: boolean; kioskDeliveryEnabled: boolean; sessionTryOnLimitsEnabled?: boolean }
   catalog: MerchantStoreWorkspaceFrame[]
 }
+

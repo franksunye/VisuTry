@@ -29,6 +29,7 @@ describe('MerchantWorkspaceShell', () => {
     )
     expect(screen.getByText('catalog content')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/en/merchant?merchantId=merchant-a')
+    expect(screen.getByRole('link', { name: 'Design Studio' })).toHaveAttribute('href', '/en/merchant/design?merchantId=merchant-a')
     expect(screen.getByRole('link', { name: 'Catalog' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('navigation', { name: 'Merchant primary navigation' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Merchant utility navigation' })).toBeInTheDocument()

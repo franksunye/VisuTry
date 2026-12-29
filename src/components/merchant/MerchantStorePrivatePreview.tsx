@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { ThemeStore } from "@/components/design/ThemeStore";
 import { ExperiencePresentationShell, type ExperiencePresentationCopy, type PresentationMerchant } from "@/components/store/ExperiencePresentationShell";
 import type { MerchantStorePreview } from "@/modules/merchant/application/merchant-store-workspace";
 
@@ -94,25 +95,41 @@ export function MerchantStorePrivatePreview({
         <span className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${live ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>{live ? "LIVE · saved state" : "DRAFT · not public"}</span>
       </div>
       {live && hasUnsavedChanges ? <p role="status" className="border-b border-amber-100 bg-amber-50/70 px-4 py-2 text-xs text-amber-900">This preview shows the saved Store only. Unsaved changes are not shown.</p> : null}
-      <div className="px-4 sm:px-6">
-        <ExperiencePresentationShell
-          mode="PRODUCT_FIRST"
-          merchant={merchant}
-          accent="#1d4ed8"
-          featuredFrames={preview.frames}
-          copy={live ? LIVE_PREVIEW_COPY : PREVIEW_COPY}
-          publicPocStorage={false}
-          sessionStarting={false}
-          errorMessage={null}
-          onStartRuntime={() => undefined}
-          onShoppingCta={() => featuredFramesRef.current?.scrollIntoView({ behavior: "smooth" })}
-          featuredFramesRef={featuredFramesRef}
-          showRuntimeCta={false}
-          featuredFrameLimit={live ? 4 : null}
-          compact={compact}
-          heroHeadingLevel={2}
-        />
-      </div>
+      {preview.publishedDesign ? (
+        <div className="bg-white">
+          <ThemeStore
+            key={preview.store.id}
+            embedded
+            design={preview.publishedDesign}
+            storeName={preview.store.name}
+            frames={preview.frames.map(({ id, name, shape, imageUrl }) => ({ id, name, shape, imageUrl: imageUrl ?? "" }))}
+          />
+          <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-600">
+            Published theme · Preview only. No shopper session starts here.
+          </p>
+        </div>
+      ) : (
+        <div className="px-4 sm:px-6">
+          <ExperiencePresentationShell
+            mode="PRODUCT_FIRST"
+            merchant={merchant}
+            accent="#1d4ed8"
+            featuredFrames={preview.frames}
+            copy={live ? LIVE_PREVIEW_COPY : PREVIEW_COPY}
+            publicPocStorage={false}
+            sessionStarting={false}
+            errorMessage={null}
+            onStartRuntime={() => undefined}
+            onShoppingCta={() => featuredFramesRef.current?.scrollIntoView({ behavior: "smooth" })}
+            featuredFramesRef={featuredFramesRef}
+            showRuntimeCta={false}
+            featuredFrameLimit={live ? 4 : null}
+            compact={compact}
+            heroHeadingLevel={2}
+          />
+        </div>
+      )}
     </section>
   );
 }
+

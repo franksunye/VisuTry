@@ -2,6 +2,7 @@ export type MerchantWorkspaceSection =
   | 'home'
   | 'catalog'
   | 'store'
+  | 'design'
   | 'campaigns'
   | 'analytics'
   | 'integrations'
@@ -23,6 +24,7 @@ const sectionPaths: Record<MerchantWorkspaceSection, string> = {
   home: '/merchant',
   catalog: '/merchant/catalog',
   store: '/merchant/store',
+  design: '/merchant/design',
   campaigns: '/merchant/campaigns',
   analytics: '/merchant/analytics',
   integrations: '/merchant/integrations',
@@ -34,3 +36,4 @@ export function merchantCampaignHref(input: { locale: string; merchantId: string
   const query = new URLSearchParams({ merchantId: input.merchantId })
   return `/${input.locale}/merchant/campaigns/${encodeURIComponent(input.campaignId)}?${query.toString()}`
 }
+

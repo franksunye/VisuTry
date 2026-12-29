@@ -1,3 +1,4 @@
+import { getPublishedDesign } from '@/modules/merchant/application/store-design'
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
@@ -69,10 +70,13 @@ export default async function MerchantStorePage({ params }: MerchantStorePagePro
   const discovery = await getPublicExperienceDiscoveryForRoute(params.merchantSlug, null, locale)
   if (!discovery) notFound()
   const assetPolicy = resolveStoreAssetAccessPolicy()
+  const design = discovery.merchant.isCanonicalVisuTryDemo || discovery.experience.status !== 'ACTIVE'
+    ? null : await getPublishedDesign(discovery.merchant.id, discovery.experience.id)
 
   return <div>
     <ExperienceDiscoveryContent
       discovery={discovery}
+      design={design}
       locale={locale}
       pathname={`/${locale}/store/${params.merchantSlug}`}
     />
@@ -93,3 +97,4 @@ export default async function MerchantStorePage({ params }: MerchantStorePagePro
     </div>
   </div>
 }
+

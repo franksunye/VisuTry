@@ -233,6 +233,7 @@ export function InteractiveCommerceLauncher({
         )}
         <button
           type="button"
+          data-store-tryon=""
           onClick={generativeTryOnAvailable ? () => { setStylist(false); setStarted(true) } : undefined}
           disabled={!generativeTryOnAvailable}
           aria-disabled={!generativeTryOnAvailable}
@@ -246,3 +247,4 @@ export function InteractiveCommerceLauncher({
     </section>
   )
 }
+

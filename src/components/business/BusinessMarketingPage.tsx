@@ -1,3 +1,4 @@
+import { BrandPreview } from './BrandPreview'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ArrowRight, ExternalLink, Sparkles } from 'lucide-react'
@@ -282,7 +283,7 @@ export function BusinessMarketingPage({ locale, pageKey, pilotIntent = 'pilot_re
 
   return (
     <main className="bg-[#f8fafc] text-slate-950">
-      <Hero locale={locale} pageKey={pageKey} />
+      {pageKey === "overview" ? <BrandPreview /> : <Hero locale={locale} pageKey={pageKey} />}
 
       {pageKey === 'pilot' ? <BusinessResourceStrip locale={locale} placement="pilot" /> : null}
       {pageKey === 'pilot' ? <BusinessPilotLeadForm locale={locale} initialIntent={pilotIntent} /> : null}

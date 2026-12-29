@@ -2,7 +2,7 @@ import { Prisma, type MerchantFrame } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
 import { getMerchantProfile } from './get-merchant-profile'
-import { MerchantAccessError } from './merchant-access'
+import { MerchantAccessError, type MerchantAuthorization } from './merchant-access'
 import { recordMerchantAgentOperation } from './merchant-agent-credentials'
 import { isAgentMerchantActor, requireAgentScope, type MerchantActorContext } from '../domain/actor'
 import {
@@ -806,7 +806,11 @@ export async function setMerchantStoreFrames(input: { actor: MerchantActorContex
   return { storeId: store.id, frameIds, frameCount: frameIds.length }
 }
 
-export async function previewMerchantStore(input: { actor: MerchantActorContext; storeId: string }) {
+export async function previewMerchantStore(input: {
+  actor: MerchantActorContext
+  storeId: string
+  previewMembership?: MerchantAuthorization
+}) {
   requireAgentScope(input.actor, 'experience:read')
   const store = await findStore(input.actor.merchantId, input.storeId)
   if (!store) throw new MerchantAccessError()
@@ -823,7 +827,15 @@ export async function previewMerchantStore(input: { actor: MerchantActorContext;
     color: frame.color,
     productBrand: frame.brand || merchant.name,
   }))
+  // Only the authenticated merchant UI requests a saved theme. Agent previews keep their existing contract.
+  const member = input.previewMembership
+  const publishedDesign = member && input.actor.actorType === 'HUMAN' &&
+    member.userId === input.actor.actorId && member.merchantId === input.actor.merchantId &&
+    member.membershipId === input.actor.membershipId
+    ? await (await import('./store-design')).getMerchantPreviewDesign(member, store.id)
+    : null
   return {
+    ...(publishedDesign ? { publishedDesign } : {}),
     store: {
       id: store.id,
       name: store.name,

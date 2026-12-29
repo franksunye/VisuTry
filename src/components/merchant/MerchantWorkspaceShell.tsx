@@ -11,6 +11,7 @@ import {
   Menu,
   Megaphone,
   Plug,
+  Palette,
   Settings2,
   Sparkles,
   Store,
@@ -30,6 +31,7 @@ const primary: NavigationItem[] = [
   { section: 'home', label: 'Home', icon: Home },
   { section: 'catalog', label: 'Catalog', icon: Boxes },
   { section: 'store', label: 'Store', icon: Store },
+  { section: 'design', label: 'Design Studio', icon: Palette },
   { section: 'campaigns', label: 'Campaigns', icon: Megaphone },
   { section: 'analytics', label: 'Analytics', icon: BarChart3 },
 ]
@@ -228,3 +230,4 @@ export function MerchantWorkspaceShell({
     </Dialog>
   )
 }
+

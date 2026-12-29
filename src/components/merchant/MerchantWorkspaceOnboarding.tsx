@@ -17,11 +17,13 @@ export function MerchantWorkspaceOnboarding({ locale, commercialIntent }: Props)
   const [name, setName] = useState('')
   const [websiteUrl, setWebsiteUrl] = useState('')
   const [busy, setBusy] = useState(false)
+  const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const onboardingStarted = useRef(false)
   const submitInFlight = useRef(false)
 
   useEffect(() => {
+    setReady(true)
     if (onboardingStarted.current) return
     onboardingStarted.current = true
     const { signupCorrelationId } = getMerchantActivationContext()
@@ -111,19 +113,19 @@ export function MerchantWorkspaceOnboarding({ locale, commercialIntent }: Props)
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-4xl">Create your merchant workspace</h1>
         <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">Start with your business name. Next, add one eyewear product and preview your Store privately before you decide whether to publish.</p>
 
-        <form className="mt-8 space-y-5" onSubmit={submit}>
+        <form method="post" className="mt-8 space-y-5" onSubmit={submit}>
           <div className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-2">
             <div>
               <label className="text-xs font-semibold text-slate-700" htmlFor="merchant-name">Business, brand, or store name <span aria-hidden="true">*</span></label>
-              <input id="merchant-name" name="name" required minLength={2} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" placeholder="e.g. North Star Eyewear" />
+              <input disabled={!ready} id="merchant-name" name="name" required minLength={2} maxLength={120} value={name} onChange={(event) => setName(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" placeholder="e.g. North Star Eyewear" />
             </div>
             <div>
               <label className="text-xs font-semibold text-slate-700" htmlFor="merchant-website">Website <span className="font-normal text-slate-400">(optional)</span></label>
-              <input id="merchant-website" name="websiteUrl" type="url" maxLength={2000} value={websiteUrl} onChange={(event) => setWebsiteUrl(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" placeholder="https://your-store.example" />
+              <input disabled={!ready} id="merchant-website" name="websiteUrl" type="url" maxLength={2000} value={websiteUrl} onChange={(event) => setWebsiteUrl(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200" placeholder="https://your-store.example" />
             </div>
           </div>
           {error ? <p className="text-sm text-red-700" role="alert">{error}</p> : null}
-          <button type="submit" aria-label="Create Merchant Workspace" disabled={busy} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="submit" aria-label="Create Merchant Workspace" disabled={!ready || busy} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">
             {busy ? 'Creating workspace…' : 'Create Merchant Workspace'}
             {!busy ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : null}
           </button>
