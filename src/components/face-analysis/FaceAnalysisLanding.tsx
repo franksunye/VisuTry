@@ -1,4 +1,5 @@
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
+import ui from './FaceStudio.module.css'
 import Link from 'next/link'
 import { ArrowRight, CheckCircle2, Glasses, ScanFace, Shield, Sparkles, Upload } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
@@ -124,13 +125,13 @@ export async function FaceAnalysisLanding({ locale }: FaceAnalysisLandingProps) 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
       />
 
-      <div className="bg-gradient-to-b from-blue-50 via-white to-white">
+      <div className={locale === 'en' ? ui.landing : 'bg-gradient-to-b from-blue-50 via-white to-white'}>
         <section className="mx-auto grid max-w-6xl gap-7 px-4 py-7 sm:gap-9 sm:py-9 md:py-12 lg:min-h-[620px] lg:grid-cols-[0.78fr_1.22fr] lg:items-center lg:gap-10 lg:py-12">
           <div className="max-w-xl">
-            <p className="mb-3 inline-flex items-center rounded-lg border border-blue-200 bg-white px-3 py-1 text-sm font-semibold text-blue-700 shadow-sm sm:mb-4">
+            <p className={locale === 'en' ? ui.eyebrow : 'mb-3 inline-flex items-center rounded-lg border border-blue-200 bg-white px-3 py-1 text-sm font-semibold text-blue-700 shadow-sm sm:mb-4'}>
               {tm('badge')}
             </p>
-            <h1 className="mb-4 text-3xl font-bold leading-tight text-gray-950 sm:text-4xl md:mb-5 md:text-5xl">
+            <h1 className={locale === 'en' ? ui.heading : 'mb-4 text-3xl font-bold leading-tight text-gray-950 sm:text-4xl md:mb-5 md:text-5xl'}>
               {heroTitle}
             </h1>
             <p className="mb-5 text-base leading-7 text-gray-600 sm:mb-7 sm:text-lg sm:leading-8">
@@ -144,9 +145,9 @@ export async function FaceAnalysisLanding({ locale }: FaceAnalysisLandingProps) 
                 </div>
               ))}
             </div>
-            <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
+            <div className={locale === 'en' ? ui.actions : 'flex flex-col gap-2.5 sm:flex-row sm:gap-3'}>
               <LoginButton
-                className="justify-center px-5 py-3"
+                className={locale === 'en' ? ui.primary : 'justify-center px-5 py-3'}
                 preserveCurrentUrl
                 eventName="face_analysis_signin_click"
                 eventParameters={{ source: 'face_analysis_landing' }}
@@ -154,7 +155,7 @@ export async function FaceAnalysisLanding({ locale }: FaceAnalysisLandingProps) 
               />
               <Link
                 href={`/${locale}/face-shape-detector`}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-3 text-gray-700 hover:bg-gray-50"
+                className={locale === 'en' ? ui.secondary : 'inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-3 text-gray-700 hover:bg-gray-50'}
               >
                 {tm('useFreeDetector')}
                 <ArrowRight className="h-4 w-4" />

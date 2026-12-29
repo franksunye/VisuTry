@@ -28,6 +28,7 @@ export type ConsumerTryOnHistoryPage = {
     updatedAt: Date
     metadata: unknown
   }>
+  counts: { total: number; pending: number; completed: number; processing: number; failed: number }
   total: number
 }
 
@@ -56,11 +57,26 @@ export async function getConsumerTryOnHistory(input: {
         ORDER BY "createdAt" DESC
         OFFSET ${offset} LIMIT ${input.limit}
       `
-  const countRows = input.status
-    ? await sql`SELECT count(*)::int AS "count" FROM "TryOnTask" WHERE "userId" = ${input.userId} AND "status" = ${input.status}`
-    : await sql`SELECT count(*)::int AS "count" FROM "TryOnTask" WHERE "userId" = ${input.userId}`
+  // Keep account totals independent of the selected filter and page.
+  const countRows = await sql`
+    SELECT count(*) FILTER (WHERE ${input.status ?? null}::text IS NULL OR "status" = ${input.status ?? null})::int AS "count",
+      count(*)::int AS "total",
+      count(*) FILTER (WHERE "status" = 'PENDING')::int AS "pending",
+      count(*) FILTER (WHERE "status" = 'COMPLETED')::int AS "completed",
+      count(*) FILTER (WHERE "status" = 'PROCESSING')::int AS "processing",
+      count(*) FILTER (WHERE "status" = 'FAILED')::int AS "failed"
+    FROM "TryOnTask" WHERE "userId" = ${input.userId}
+  `
+  const aggregate = countRows[0]
 
   return {
+    counts: {
+      total: Number(aggregate?.total ?? 0),
+      pending: Number(aggregate?.pending ?? 0),
+      completed: Number(aggregate?.completed ?? 0),
+      processing: Number(aggregate?.processing ?? 0),
+      failed: Number(aggregate?.failed ?? 0),
+    },
     tasks: rows.map((row) => ({
       id: String(row.id),
       type: String(row.type),

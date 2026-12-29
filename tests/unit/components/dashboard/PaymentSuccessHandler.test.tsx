@@ -32,6 +32,24 @@ describe('Premium checkout Dashboard return', () => {
     mockSearchParams.delete('checkout_product')
   })
 
+  it.each([
+    ['pending', 'cs_target', 'CREDITS_PACK', 'Confirming payment'],
+    ['failed', 'cs_target', 'CREDITS_PACK', 'Confirming payment'],
+    ['completed', 'cs_other', 'CREDITS_PACK', 'Confirming payment'],
+    ['completed', 'cs_target', 'PREMIUM_YEARLY', 'Confirming payment'],
+    ['completed', 'cs_target', 'CREDITS_PACK', 'Payment received'],
+    ['completed', 'cs_target', 'CREDITS_PACK_PROMO_60', 'Payment received'],
+  ])('checks %s receipt %s for %s before announcing payment', async (status, transactionId, productType, message) => {
+    mockSearchParams.set('checkout_product', 'CREDITS_PACK')
+    mockSearchParams.set('session_id', 'cs_target')
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true, json: async () => ({ status, data: { transactionId, productType } }),
+    })
+    render(<PaymentSuccessHandler />)
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    if (message !== 'Payment received') expect(screen.queryByText('Payment received')).toBeNull()
+  })
+
   it('accepts an authoritative Premium balance without waiting for Credits to increment', async () => {
     const onBalanceReady = jest.fn()
     const balance = {

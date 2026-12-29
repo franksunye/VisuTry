@@ -1,3 +1,4 @@
+import { ConsumerShell } from '@/components/consumer/ConsumerShell'
 import { PublicHeader } from '@/components/layout/PublicHeader'
 import { Footer } from '@/components/layout/Footer'
 import { HomeStructuredData } from '@/components/seo/HomeStructuredData'
@@ -10,11 +11,11 @@ export default function PublicLayout({
   return (
     <>
       <HomeStructuredData />
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col">
+      <ConsumerShell>
         <PublicHeader />
         <div className="flex-grow">{children}</div>
         <Footer />
-      </div>
+      </ConsumerShell>
     </>
   )
 }

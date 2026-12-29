@@ -9,6 +9,10 @@ import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import {
   Camera,
+  ArrowRight,
+  CheckCircle2,
+  Info,
+  ArrowUpRight,
   Check,
   Grid2X2,
   Loader2,
@@ -16,6 +20,11 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react'
+import { CompareLooks } from './CompareLooks'
+import c from './CompareStudio.module.css'
+import s from '@/components/try-on/Studio.module.css'
+import { StudioBar, StudioPortrait } from '@/components/try-on/Studio'
+import { downloadTryOn } from '@/components/try-on/ResultDisplay'
 import { ImageUpload } from '@/components/upload/ImageUpload'
 import {
   DEFAULT_TOP_PICK_PRESET_IDS,
@@ -63,6 +72,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   const hasNoCredits = remainingCredits <= 0
   const [userImage, setUserImage] = useState<UploadedImage | null>(null)
   const [selectedIds, setSelectedIds] = useState<string[]>(DEFAULT_TOP_PICK_PRESET_IDS)
+  const [preparingPhoto, setPreparingPhoto] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isRetryingFailed, setIsRetryingFailed] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -71,6 +81,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   const [now, setNow] = useState(() => Date.now())
   const trackedCompleteBatchIdRef = useRef<string | null>(null)
   const compareStartedAtRef = useRef<number | null>(null)
+  const dismissedBatch = useRef<string | null>(null)
   const sawActiveBatchRef = useRef(false)
 
   const selectedPresets = useMemo(
@@ -96,7 +107,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
       ].filter(Boolean).join(' · ')
     : 'Ready for side-by-side comparison'
   const canSubmit = Boolean(
-    userImage?.file &&
+    userImage?.file && !preparingPhoto &&
     !batchResult &&
     selectedIds.length > 0 &&
     !isSubmitting &&
@@ -105,7 +116,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
     hasEnoughCredits,
   )
   const canRetryFailed = Boolean(
-    userImage?.file &&
+    userImage?.file && !preparingPhoto &&
     failedCount > 0 &&
     !isSubmitting &&
     !isRetryingFailed &&
@@ -250,6 +261,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
           })),
         } as BatchResult<FramePreset>
 
+        if (recoveredBatch.batchId === dismissedBatch.current) return
         setBatchResult(recoveredBatch)
         setSelectedIds(recoveredBatch.tasks.map((task) => task.preset.id).filter(Boolean))
 
@@ -278,6 +290,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
       if (current.includes(presetId)) {
         return current.filter((id) => id !== presetId)
       }
+      if (locale === 'en' && selectionLimit === 1) return [presetId]
       if (current.length >= selectionLimit) {
         return current
       }
@@ -286,7 +299,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   }
 
   const handleSubmit = async () => {
-    if (!userImage?.file || selectedIds.length === 0) return
+    if (!userImage?.file || selectedIds.length === 0 || isSubmitting || isBatchProcessing || isRetryingFailed || batchResult) return
     if (!hasEnoughCredits) {
       setError(
         `You have ${remainingCredits} ${pluralizeCredit(remainingCredits)}. Select fewer frames or get credits for the full comparison.`,
@@ -454,9 +467,195 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   }
 
   const resetResults = () => {
+    if (batchResult) dismissedBatch.current = batchResult.batchId
     setBatchResult(null)
     setError(null)
     setBatchStartedAt(null)
+  }
+
+  const photoInput = (
+    <ImageUpload
+              selectedFile={userImage?.file} onPreparing={setPreparingPhoto}
+              compact={locale === 'en'} inputId="compare-photo"
+              currentImage={userImage?.preview}
+              loading={isSubmitting || isBatchProcessing || isRetryingFailed}
+              onImageSelect={(file, preview) => {
+                setUserImage({ file, preview })
+                resetResults()
+              }}
+              onImageRemove={() => {
+                setUserImage(null)
+                resetResults()
+              }}
+              label="Your photo"
+              description="Clear front-facing photo"
+              height="h-[300px]"
+              iconType="user"
+            />
+  )
+  const messages = (
+    <>
+          {showLongProcessingNotice && (
+            <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+              <p className="font-semibold">Still generating</p>
+              <p className="mt-1 text-blue-700">
+                Some frames can take a few minutes. You can keep this page open, or check completed results later in{' '}
+                <Link href={`/${locale}/dashboard/history`} className="font-bold underline">
+                  Dashboard History
+                </Link>
+                .
+              </p>
+            </div>
+          )}
+
+          {batchResult?.recovered && !userImage?.file && (
+            <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+              Recovered your comparison after refresh. Results will keep updating here; upload the photo
+              again if you want to retry failed frames or start a new comparison.
+            </div>
+          )}
+
+          {error && (
+            <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <XCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+              <div>
+                <p className="font-semibold">{error}</p>
+                {(!hasEnoughCredits || (failedCount > 0 && remainingCredits < failedCount)) && (
+                  <Link href={`/${locale}/pricing`} className="mt-1 inline-block font-bold text-red-800 underline">
+                    Get credits
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+
+    </>
+  )
+
+  if (locale === 'en') {
+    const choosePhoto = () => document.getElementById('compare-photo')?.click()
+    const busy = isBatchProcessing || isSubmitting || isRetryingFailed
+    const count = selectedIds.length
+    // Only the full grid carries the image alt + selected class used by
+    // checkout restoration. Quick choices must not count a frame twice.
+    const showFrame = (preset: typeof TOP_PICK_GLASSES_PRESETS[number], compact = false) => {
+      const selected = selectedIds.includes(preset.id)
+      const locked = !selected && count >= selectionLimit && selectionLimit !== 1
+      return (
+        <button key={preset.id} type="button" aria-pressed={selected}
+          className={cn(c.frame, selected && 'border-blue-500')}
+          disabled={busy || locked} onClick={() => togglePreset(preset.id)}>
+          <img src={`/${preset.assetPath}`} alt={compact ? "" : `${preset.name} glasses`} aria-hidden="true" />
+          {selected && <CheckCircle2 size={18} />}
+          {preset.name}
+        </button>
+      )
+    }
+    // Keep the four quick choices in a fixed order while toggling selections.
+    const featured = DEFAULT_TOP_PICK_PRESET_IDS.flatMap(id => TOP_PICK_GLASSES_PRESETS.filter(p => p.id === id))
+    const available = `${remainingCredits} ${pluralizeCredit(remainingCredits)} available`
+    const submit = hasNoCredits ? (
+      <Link href="/en/pricing" data-required-credits={1} className={s.button}>Get Credits <ArrowRight size={18} /></Link>
+    ) : !userImage?.file ? (
+      <button type="button" onClick={choosePhoto} className={s.button}>Choose my photo <ArrowRight size={18} /></button>
+    ) : (
+      <button type="button" disabled={!canSubmit} className={s.button} onClick={handleSubmit}>
+        {isSubmitting ? 'Generating…' : count ? tryButtonCopy : 'Select a frame'}
+        {count > 0 && !busy && <span>· {count} {pluralizeCredit(count)}</span>}
+        <ArrowRight size={18} />
+      </button>
+    )
+    const finished = batchResult?.tasks.filter(t => t.status === 'completed' && t.resultImageUrl) || []
+    return (
+      <main className={s.workspace} data-preview-active={Boolean(batchResult || busy) || undefined}>
+        <StudioBar back="/en/try-on/glasses" help="Upload a clear portrait without glasses. You can compare up to four frames. Select a highlighted frame to remove it. Each successful preview uses one credit." />
+        {batchResult ? (
+          <>
+            <section className={cn(s.stage, c.cover)}>
+              <div className={s.copy}>
+                <p className={s.kicker}>Frame comparison</p>
+                <h1 className={s.title}>{busy ? 'Creating your looks…' : !finished.length ? 'Review your frames.' :
+                  finished.length === 1 ? 'Here’s your look.' : 'Which look feels right?'}</h1>
+                <p className={s.lead} role="status">{resultSummary}</p>
+                {messages}
+                {finished.length > 0 && (
+                  <>
+                    <p className={s.lead}>Check the outer edges and the line above your eyes. Tap a preview to see it up close.</p>
+                    <button type="button" className={s.button} onClick={async () => {
+                      for (const task of finished) {
+                        if (task.resultImageUrl) await downloadTryOn(task.resultImageUrl, task.taskId)
+                      }
+                    }}>
+                      {finished.length === 1 ? 'Download look' : finished.length === 2 ? 'Download both' : 'Download all'}
+                    </button>
+                    <p className={s.note}><Info size={16} />Viewing these results again costs nothing.</p>
+                  </>
+                )}
+                {!busy && (
+                  <>
+                    {failedCount > 0 && (
+                      <>
+                        {remainingCredits < failedCount && <Link className={s.link} data-required-credits={failedCount} href="/en/pricing">Get credits for another try</Link>}
+                        {!userImage?.file && photoInput}
+                        <button type="button" className={s.secondary} onClick={handleRetryFailed} disabled={!canRetryFailed}>
+                          Retry Failed ({failedCount}) · {failedCount} {pluralizeCredit(failedCount)}
+                        </button>
+                      </>
+                    )}
+                    <div className={s.actions}>
+                      <button type="button" className={s.secondary} onClick={resetResults}>Compare Again</button>
+                      <Link href="/en/dashboard/history" className={s.link}>Dashboard History</Link>
+                    </div>
+                  </>
+                )}
+              </div>
+              <CompareLooks tasks={batchResult.tasks} />
+            </section>
+            {!busy && <div className={s.inner}><ContextualExperienceHandoff locale={locale} placement="compare" /></div>}
+          </>
+        ) : (
+          <>
+            <section className={s.stage}>
+              <div className={s.copy}>
+                <p className={s.kicker}>Compare frames</p>
+                <h1 className={s.title}>{selectionLimit === 1 ? 'Try one to start.' : 'Compare your picks.'}</h1>
+                {messages}
+                <div hidden={Boolean(userImage?.file && !preparingPhoto)}>{photoInput}</div>
+                <div className={c.featured}>{featured.map(p => showFrame(p, true))}</div>
+                <div className={c.between} aria-live="polite">
+                  <span>{count} of {MAX_SELECTED_FRAMES} selected</span><strong>{available}</strong>
+                </div>
+                {selectedPresets.some(p => !DEFAULT_TOP_PICK_PRESET_IDS.includes(p.id)) && (
+                  <p className={c.summary}>{selectedPresets.map(p => <span key={p.id}>{p.name}</span>)}</p>
+                )}
+                <a className={s.link} href="#all-frames">See all {TOP_PICK_GLASSES_PRESETS.length} built-in frames <ArrowUpRight size={17} /></a>
+                {submit}
+                <p className={s.note}><Info size={16} />Each successful preview uses 1 credit.</p>
+              </div>
+              <StudioPortrait photo={userImage?.preview} change={choosePhoto}
+                remove={busy || preparingPhoto ? undefined : () => {
+                  const input = document.getElementById('compare-photo') as HTMLInputElement | null
+                  if (input) input.value = ''
+                  setUserImage(null)
+                  setError(null)
+                }} />
+            </section>
+            <section id="all-frames" className={cn(s.inner, 'mb-16 scroll-mt-24')}>
+              <div className={c.between}>
+                <h2 className={s.subtitle}>All {TOP_PICK_GLASSES_PRESETS.length} <em>frames.</em></h2>
+                <button type="button" className={s.link} disabled={busy} onClick={() => setSelectedIds([])}>Clear</button>
+              </div>
+              <p className={cn(s.note, 'mt-4')}>{presetSelectionCopy}. {selectedCountLabel}. Each successful preview uses 1 credit.</p>
+              <div className={c.grid}>{TOP_PICK_GLASSES_PRESETS.map(p => showFrame(p))}</div>
+              <div className={s.actions}>
+                {submit}
+                {!hasNoCredits && <Link className={s.secondary} data-required-credits={MAX_SELECTED_FRAMES} href="/en/pricing">Add credits</Link>}
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+    )
   }
 
   return (
@@ -486,22 +685,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
               </span>
               <h2 className="text-base font-bold text-gray-950">Your Photo</h2>
             </div>
-            <ImageUpload
-              currentImage={userImage?.preview}
-              loading={isBatchProcessing || isRetryingFailed}
-              onImageSelect={(file, preview) => {
-                setUserImage({ file, preview })
-                resetResults()
-              }}
-              onImageRemove={() => {
-                setUserImage(null)
-                resetResults()
-              }}
-              label="Your photo"
-              description="Clear front-facing photo"
-              height="h-[300px]"
-              iconType="user"
-            />
+            {photoInput}
           </div>
 
           <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
@@ -628,40 +812,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
             </button>
           </div>
 
-          {showLongProcessingNotice && (
-            <div className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
-              <p className="font-semibold">Still generating</p>
-              <p className="mt-1 text-blue-700">
-                Some frames can take a few minutes. You can keep this page open, or check completed results later in{' '}
-                <Link href={`/${locale}/dashboard/history`} className="font-bold underline">
-                  Dashboard History
-                </Link>
-                .
-              </p>
-            </div>
-          )}
-
-          {batchResult?.recovered && !userImage?.file && (
-            <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
-              Recovered an in-progress comparison after refresh. Results will keep updating here; upload the photo
-              again if you want to retry failed frames or start a new comparison.
-            </div>
-          )}
-
-          {error && (
-            <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              <XCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
-              <div>
-                <p className="font-semibold">{error}</p>
-                {(!hasEnoughCredits || (failedCount > 0 && remainingCredits < failedCount)) && (
-                  <Link href={`/${locale}/pricing`} className="mt-1 inline-block font-bold text-red-800 underline">
-                    Get credits
-                  </Link>
-                )}
-              </div>
-            </div>
-          )}
-
+          {messages}
           {!batchResult ? (
             <div className="grid min-h-[560px] gap-4 sm:grid-cols-2">
               {(selectedPresets.length ? selectedPresets : TOP_PICK_GLASSES_PRESETS.slice(0, 4)).map((preset) => (

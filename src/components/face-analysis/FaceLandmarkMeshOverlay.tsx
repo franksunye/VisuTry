@@ -21,6 +21,7 @@ interface FaceLandmarkMeshOverlayProps {
   variant?: FaceLandmarkOverlayVariant
   testId?: string
   showStatus?: boolean
+  light?: boolean
 }
 
 export function FaceLandmarkMeshOverlay({
@@ -31,6 +32,7 @@ export function FaceLandmarkMeshOverlay({
   variant = 'full',
   testId,
   showStatus = true,
+  light = false,
 }: FaceLandmarkMeshOverlayProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -75,7 +77,7 @@ export function FaceLandmarkMeshOverlay({
     return () => {
       cancelled = true
     }
-  }, [imageUrl, onStatusChange, precomputedDetection, variant])
+  }, [imageUrl, onStatusChange, precomputedDetection, variant, light])
 
   useEffect(() => {
     const container = containerRef.current
@@ -142,16 +144,16 @@ export function FaceLandmarkMeshOverlay({
     const overlayConnections = selectFaceLandmarkOverlayConnections(detection.connections, variant)
 
     drawConnections(ctx, detection.landmarks, overlayConnections.tesselation, mapper, {
-      color: isCompact ? 'rgba(56, 189, 248, 0.28)' : 'rgba(56, 189, 248, 0.34)',
+      color: light ? 'rgba(255,255,255,.28)' : isCompact ? 'rgba(56, 189, 248, 0.28)' : 'rgba(56, 189, 248, 0.34)',
       width: isCompact ? 0.55 : 0.65,
       step: isCompact ? 2 : 1,
     })
     drawConnections(ctx, detection.landmarks, overlayConnections.contours, mapper, {
-      color: 'rgba(37, 99, 235, 0.9)',
+      color: light ? 'rgba(255,255,255,.60)' : 'rgba(37, 99, 235, 0.9)',
       width: isCompact ? 1.05 : 1.2,
     })
     drawConnections(ctx, detection.landmarks, overlayConnections.irises, mapper, {
-      color: 'rgba(124, 58, 237, 0.72)',
+      color: light ? 'rgba(255,255,255,.62)' : 'rgba(124, 58, 237, 0.72)',
       width: isCompact ? 0.9 : 1,
     })
     drawHighlightPoints(ctx, detection.landmarks, mapper, isCompact)

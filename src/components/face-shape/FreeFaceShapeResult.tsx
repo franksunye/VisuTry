@@ -1,5 +1,8 @@
 'use client'
 
+import { FaceMeasurements } from '../face-analysis/FaceMeasurements'
+import ui from '../face-analysis/FaceStudio.module.css'
+import { ScanFace } from 'lucide-react'
 import Image from 'next/image'
 import Link from '@/components/layout/PublicLink'
 import { useRouter } from 'next/navigation'
@@ -86,6 +89,94 @@ export function FreeFaceShapeResult({
   const continueToTryOn = () => continueTo('virtual_try_on', 'try-on/glasses', 'result_next_step')
   const continueToFaceAnalysisMobile = () => continueTo('face_analysis', 'face-analysis', 'result_summary_mobile')
   const continueToTryOnMobile = () => continueTo('virtual_try_on', 'try-on/glasses', 'result_summary_mobile')
+
+  if (locale === 'en') {
+    return (
+      <div className={ui.result} aria-live="polite">
+        <div className={`${ui.hero} ${ui.free}`}>
+          <section data-testid="face-shape-result-summary" className={`order-1 lg:order-2 ${ui.summary}`}>
+            <p className={ui.eyebrow}><ScanFace size={17} /> Your free face shape result</p>
+            <h2 className={ui.title} aria-label={guide.name}>Likely <em>{guide.name.toLowerCase()}.</em></h2>
+            <div className={ui.pills}>
+              <span>{matchLabel}</span><span>{geometry.qualityScore}% photo quality</span>
+            </div>
+            <p className={ui.body}>
+              {guide.shortDefinition}
+              {closestAlternative && <> <span className="capitalize">{closestAlternative}</span> is the closest alternative.</>}
+            </p>
+            <dl className={ui.facts}>
+              {summaryMetrics.map(metric => (
+                <div key={metric.id}><dt>{metric.label}</dt><dd>{metric.value}</dd></div>
+              ))}
+            </dl>
+          </section>
+          <section data-testid="face-shape-result-next-step" className={`order-2 lg:order-3 lg:col-span-2 ${ui.quick}`}>
+            <div className={`lg:hidden ${ui.actions}`} aria-label="Continue with your result">
+              <button type="button" disabled={isContinuing} aria-busy={isContinuing}
+                aria-label="See frames that suit my face" className={ui.primary}
+                onClick={() => window.matchMedia?.('(min-width: 1024px)').matches ? continueToFaceAnalysis() : continueToFaceAnalysisMobile()}>
+                {isContinuing ? 'Preparing…' : 'See frames for me'} <ArrowRight />
+              </button>
+              <button type="button" disabled={isContinuing} aria-busy={isContinuing}
+                aria-label="Try on frames now" className={ui.secondary}
+                onClick={() => window.matchMedia?.('(min-width: 1024px)').matches ? continueToTryOn() : continueToTryOnMobile()}>
+                Try on my photo
+              </button>
+            </div>
+            <p className={ui.note}><ShieldCheck size={16} /> Processed on this device. No credits used.</p>
+          </section>
+          <section data-testid="face-shape-result-photo" className={`order-3 lg:order-1 ${ui.portrait}`}>
+            <Image src={imageUrl} alt="Photo measured for the free face-shape result" fill unoptimized className="object-cover" />
+            <FaceLandmarkMeshOverlay imageUrl={imageUrl} detection={detection} light showStatus={false}
+              className="pointer-events-none absolute inset-0 h-full w-full" />
+            <span className={ui.tag}>On this device</span>
+          </section>
+        </div>
+        <section className={ui.signals}>
+          <h3 className={ui.subheading}>Why this result?</h3>
+          <ul>
+            {geometry.signals.slice(0, 4).map(signal => (
+              <li key={signal}><CheckCircle2 />{signal}</li>
+            ))}
+          </ul>
+          <Link href={`/${locale}/face-shapes/${guide.slug}`}
+            onClick={() => analytics.trackFaceShapeDetectorCta(guide.slug, 'face_shape_guide', 'result_face_shape_guide')}>
+            {guide.name} face guide <ArrowRight className="inline" />
+          </Link>
+        </section>
+        <section className={ui.block}>
+          <span className="sr-only">Measured face details</span>
+          <FaceMeasurements metrics={metrics} landmarkOnly renderVisual={metric => (
+            <FaceLandmarkMetricVisual metric={metric} landmarks={detection.landmarks} />
+          )} />
+          {geometry.warnings.length > 0 && <p className="mt-4 rounded-lg bg-amber-50 p-4 text-amber-800">{geometry.warnings.join(' ')}</p>}
+          <details className={ui.help}>
+            <summary>What each measurement means</summary>
+            <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+              {metrics.map(metric => (
+                <div key={metric.id}><dt className="font-semibold">{metric.label}</dt><dd>{metric.detail}</dd></div>
+              ))}
+            </dl>
+          </details>
+          <p className={ui.note}><Info size={16} /> Angle, expression, hair and lighting can affect the estimate. Raw landmarks stay in your browser.</p>
+        </section>
+        <section className={ui.next}>
+          <p className={ui.eyebrow}>Your next step</p>
+          <h3 className={ui.heading}>Put your result <em>to work.</em></h3>
+          <p className={ui.body}>Get personalized frame directions with Glasses Advisor, or try a frame you already like.</p>
+          <div className={ui.actions}>
+            <button type="button" className={ui.primary} onClick={continueToFaceAnalysis} disabled={isContinuing}
+              aria-label="Get personalized frame recommendations">
+              {isContinuing ? 'Preparing your photo…' : 'Get frame advice'} <ArrowRight />
+            </button>
+            <button type="button" className={ui.secondary} onClick={continueToTryOn} disabled={isContinuing}
+              aria-label="Try on your photo">Try on my photo</button>
+          </div>
+          <p className={ui.note}><ShieldCheck size={16} /> When you continue, a compressed copy is kept temporarily in this browser. You decide when to upload.</p>
+        </section>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-y-5" aria-live="polite">

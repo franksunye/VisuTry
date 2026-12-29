@@ -12,6 +12,7 @@ jest.mock('@/lib/localized-path', () => ({
   localizedPath: (locale: string, path: string) => path === '/' ? `/${locale}` : `/${locale}${path}`,
 }))
 jest.mock('@/lib/commerce-handoff/merchant-continuation', () => ({
+  getMerchantContinuationFromUrl: (value: string | null) => value?.startsWith('/en/store/') ? {} : null,
   getSafeShopperAuthCallbackUrl: (value: string | undefined, locale: string) => (
     value === `/${locale}/try-on` || value?.startsWith(`/${locale}/store`)
   ) ? value : null,

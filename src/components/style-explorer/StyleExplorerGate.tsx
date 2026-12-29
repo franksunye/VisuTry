@@ -1,6 +1,6 @@
 'use client'
 
-import { useSession } from 'next-auth/react'
+import { useWorkspaceSession } from '@/components/try-on/useWorkspaceSession'
 import { AutoRefreshWrapper } from '@/components/payments/AutoRefreshWrapper'
 import { ConversionPaywallBoundary } from '@/components/payments/ConversionPaywallBoundary'
 import { CreditExhaustedSurface } from '@/components/payments/CreditExhaustedBar'
@@ -21,12 +21,9 @@ interface StyleExplorerGateProps {
  * which fetches /api/auth/session on mount.
  */
 export function StyleExplorerGate({ locale, signInHref, faceAnalysisTaskId }: StyleExplorerGateProps) {
-  const { data: session, status } = useSession()
+  const session = useWorkspaceSession()
 
-  // While session is loading, render marketing to avoid layout shift for
-  // the majority (unauthenticated) visitors. Authenticated users will see a
-  // brief flash of marketing before the interface hydrates.
-  if (status === 'loading' || !session) {
+  if (!session) {
     return <StyleExplorerMarketing locale={locale} signInHref={signInHref} />
   }
 

@@ -1,5 +1,8 @@
 'use client'
 
+import { ConsumerNav, isConsumerPage } from '@/components/consumer/ConsumerShell'
+import { User } from 'lucide-react'
+
 import { useCallback, useMemo, useState } from 'react'
 import { Glasses, Menu, Shield, Sparkles, X } from 'lucide-react'
 import Link from '@/components/layout/PublicLink'
@@ -35,6 +38,8 @@ export function PublicHeader() {
     { href: `/${locale}/try-on/glasses/compare`, label: t('compareShort') },
     { href: `/${locale}/style-explorer`, label: t('explorerShort') },
   ], [locale, t, translateNav])
+
+  if (isConsumerPage(pathname)) return <ConsumerNav key={pathname} account={<Link className="vt-sign" href={signInHref}><User size={17}/> Sign in</Link>}/>
 
   return (
     <header className="border-b border-gray-200 sticky top-0 z-50 transition-all bg-white/80 backdrop-blur-sm">

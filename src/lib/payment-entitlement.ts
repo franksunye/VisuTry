@@ -25,3 +25,14 @@ export function isPremiumCheckoutReady(
 ): boolean {
   return balance.isPremiumActive && balance.currentSubscriptionType === expectedPlan
 }
+
+/** Read-only. Never grants a credit or unlocks a report. */
+export async function confirmCreditReceipt(id: string): Promise<boolean> {
+  if (!id.startsWith('cs_')) return false
+  const response = await fetch(`/api/payment/conversion?session_id=${encodeURIComponent(id)}`, { cache: 'no-store' })
+  if (!response.ok) return false
+  const receipt = await response.json()
+  const product = receipt?.data?.productType
+  return receipt?.status === 'completed' && receipt.data?.transactionId === id
+    && (product === 'CREDITS_PACK' || product === 'CREDITS_PACK_PROMO_60')
+}

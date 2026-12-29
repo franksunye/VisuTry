@@ -1,5 +1,8 @@
 'use client'
 
+import ui from './FaceStudio.module.css'
+import { FaceMeasurements } from './FaceMeasurements'
+import { ArrowRight } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -28,7 +31,7 @@ import {
   FaceLandmarkDetectionResult,
 } from '@/lib/face-landmark-client'
 import { FaceLandmarkMeshOverlay } from './FaceLandmarkMeshOverlay'
-import { UnlockCreditsBanner } from './UnlockCreditsBanner'
+import { ReportBenefits, UnlockCreditsBanner } from './UnlockCreditsBanner'
 import { FrameSearchSuggestions } from './FrameSearchSuggestions'
 import { cn } from '@/utils/cn'
 import { analytics } from '@/lib/analytics'
@@ -75,6 +78,8 @@ export function FaceAnalysisResult({
   const styleTips = full?.styleTips ?? []
   const tryOnStyles = full?.tryOnGuidance?.topStyles ?? recommended.slice(0, 4).map((item) => item.displayName)
 
+  const studio = locale === 'en'
+  const [meshVisible, setMeshVisible] = useState(false)
   if (!basic) return null
 
   const geometry = full?.geometry ?? basic.geometry
@@ -83,9 +88,103 @@ export function FaceAnalysisResult({
   const showPreview = locale === 'en' && task.status === 'completed' &&
     !task.reportUnlocked && basic.analysisSource === 'ai-assisted'
   const previewBestFrames = showPreview ? teaserLabels(teaser?.bestFrames, 2) : []
+  const summaryFacts = metrics.length > 1 ? metrics.slice(1, 5) : fallbackMetricSummary(basic.keyFeatures ?? [])
+  const heroFrames = isUnlocked ? recommended.slice(0, 4).map(item => item.displayName || item.type) : previewBestFrames
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className={studio ? ui.result : 'space-y-4 sm:space-y-5'}>
+      {studio ? (
+        <>
+          <section id="overview" className={cn(ui.hero, isUnlocked && ui.full, 'scroll-mt-28')}>
+            <div className={cn(ui.summary, 'flex flex-col')}>
+              <h1 className={ui.eyebrow}>
+                {isUnlocked ? <CheckCircle2 size={16} /> : <Lock size={16} />}
+                {isAlgorithmOnly ? 'Your Face Shape Report' : 'Your AI Face Shape Report'}
+              </h1>
+              <h2 className={ui.title}>{isUnlocked ? <>Your <em>report.</em></> : <>Frame <em>preview.</em></>}</h2>
+              {!isUnlocked && (
+                <div className="order-last" data-testid="face-analysis-primary-unlock">
+                  <UnlockCreditsBanner onUnlock={onUnlock} isLoading={isUnlocking} faceShape={basic.faceShape}
+                    previewBestFrames={previewBestFrames} />
+                </div>
+              )}
+              <div className={cn(ui.pills, '!mt-0')}>
+                <span className="sr-only">Your Face Shape</span>
+                <span className="capitalize">{basic.faceShapeDisplayName?.replace(' Face', '') || basic.faceShape}
+                  {confidencePercent !== null && <> · <span className="normal-case !p-0">{confidencePercent}% confidence</span></>}
+                </span>
+                {hasMeasuredGeometry && <span>{geometry.qualityScore}% photo quality</span>}
+                {isAlgorithmOnly && <span>Landmark-only result</span>}
+              </div>
+              <p className={ui.body}>{full?.overview?.summary || basic.summary}</p>
+              {isAlgorithmOnly && <p className={ui.detail}>AI analysis was unavailable. This result uses on-device landmarks. Styling tips are general guidance.</p>}
+              {metrics.length > 1 && (
+                <dl className={ui.facts}>
+                  {metrics.slice(1,5).map(metric => <div key={metric.id}><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}
+                </dl>
+              )}
+              {heroFrames.length > 0 && (
+                <div className={isUnlocked ? ui.strip : ui.teasers}>
+                  {heroFrames.map((name, index) => (
+                    <figure key={index}>
+                      {hasPresetImage(name) && <FramePresetProductImage preset={getTopPickPresetForStyle(name)} alt={name} />}
+                      <figcaption className={isUnlocked && hasPresetImage(name) ? 'sr-only' : undefined}>{name}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+              {isUnlocked && (
+                <>
+                  <div className={ui.actions}>
+                    <a className={ui.primary} href="#recommendations">{heroFrames.length === 4 ? 'See my four picks' : 'See my picks'} <ArrowRight /></a>
+                    <Link className={ui.secondary} href="/en/try-on/glasses?source=face-analysis"
+                      onClick={() => analytics.trackCustomEvent('face_analysis_direct_frame_try_on_click', {
+                        source: 'report_overview', face_shape: basic.faceShape, product_path: 'virtual_try_on',
+                      })}>Try my frame</Link>
+                  </div>
+                  <p className={ui.note}><CheckCircle2 size={16} /> Unlocked · View again from your dashboard</p>
+                </>
+              )}
+            </div>
+            <div className={ui.portrait}>
+              {task.userImageUrl ? (
+                <>
+                  <Image src={task.userImageUrl} alt={t('yourPhoto')} unoptimized fill sizes="(max-width: 760px) 100vw, 45vw" />
+                  {(!isUnlocked || meshVisible) && (
+                    <FaceLandmarkMeshOverlay imageUrl={task.userImageUrl} light
+                      className="pointer-events-none absolute inset-0 h-full w-full" />
+                  )}
+                  {isUnlocked ? (
+                    <button type="button" className={ui.tag} aria-pressed={meshVisible}
+                      title={hasMeasuredGeometry ? 'Live landmark mesh overlay' : t('wireframeCaption')}
+                      onClick={() => setMeshVisible(value => !value)}>{meshVisible ? 'Hide' : 'Show'} landmark mesh</button>
+                  ) : <span className={ui.tag}>Your photo</span>}
+                </>
+              ) : (
+                <p className="flex h-full items-center justify-center p-6 text-center">Photo unavailable.</p>
+              )}
+            </div>
+          </section>
+          <section className={ui.signals}>
+            <h2 className={ui.subheading}>{t('keyFeatures')}</h2>
+            <ul>
+              {metrics.length === 0 ? summaryFacts.map(fact => (
+                <li key={fact.label}><CheckCircle2 /><span><strong>{fact.label}</strong> · {fact.value}</span></li>
+              )) : null}
+              {(metrics.length > 0 || full?.overview?.strengths?.length ?
+                (full?.overview?.strengths ?? basic.keyFeatures ?? []).slice(0,5) :
+                (basic.keyFeatures ?? []).slice(4,5)).map(feature => (
+                <li key={feature}><CheckCircle2 /> {feature}</li>
+              ))}
+            </ul>
+          </section>
+          {!isUnlocked && <p className={ui.detail}>
+            {hasMeasuredGeometry && !isAlgorithmOnly && 'Landmark-assisted proportions with AI styling guidance. '}
+            Style guidance for frame selection. Not medical or biometric advice.
+          </p>}
+        </>
+      ) : (
+      <>
       <div
         id="overview"
         className="scroll-mt-28 flex flex-col gap-3 border-b border-gray-100 pb-4 sm:flex-row sm:items-start sm:justify-between"
@@ -206,10 +305,14 @@ export function FaceAnalysisResult({
         </div>
       </div>
 
+      </>
+      )}
+
       {isUnlocked ? (
         <>
-          <div id="recommendations" className="scroll-mt-28 grid items-start gap-5 xl:grid-cols-2">
+          <div id="recommendations" className={studio ? cn(ui.block, 'scroll-mt-28') : 'scroll-mt-28 grid items-start gap-5 xl:grid-cols-2'}>
             <FrameRecommendationPanel
+              studio={studio}
               title="Frames to Wear"
               subtitle="Best frame shapes that complement your face shape."
               badge="Top picks"
@@ -217,6 +320,7 @@ export function FaceAnalysisResult({
               recommendations={recommended}
             />
             <FrameRecommendationPanel
+              studio={studio}
               title="Frames to Avoid"
               subtitle="Frame shapes that may not flatter your proportions."
               badge="Avoid"
@@ -237,6 +341,7 @@ export function FaceAnalysisResult({
 
           {metrics.length > 0 && (
             <MetricsSection
+              studio={studio}
               metrics={metrics}
               geometry={geometry}
               imageUrl={task.userImageUrl}
@@ -244,10 +349,10 @@ export function FaceAnalysisResult({
           )}
 
           <div id="style-guide" className="scroll-mt-28">
-            <StyleGuidePanel tips={styleTips} />
+            <StyleGuidePanel tips={styleTips} studio={studio} />
           </div>
 
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+          <div className={studio ? ui.note : "rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900"}>
             <AlertTriangle className="mr-2 inline h-4 w-4 align-text-bottom" />
             {full?.overview?.disclaimer ||
               'AI-estimated style guidance based on the uploaded photo. Results are not medical or biometric measurements.'}
@@ -265,6 +370,7 @@ export function FaceAnalysisResult({
         />
       )}
 
+      {studio && !isUnlocked && !showPreview && <ReportBenefits />}
       <FrameSearchSuggestions
         faceShape={basic.faceShape}
         catalogStyles={searchStyles}
@@ -278,16 +384,34 @@ export function FaceAnalysisResult({
 }
 
 function MetricsSection({
+  studio,
   metrics,
   geometry,
   imageUrl,
 }: {
+  studio: boolean
   metrics: FaceAnalysisMetric[]
   geometry?: FaceGeometryAnalysis
   imageUrl: string
 }) {
   const isMeasured = geometry?.status === 'measured'
   const landmarkDetection = useMetricLandmarkDetection(imageUrl, isMeasured && Boolean(imageUrl))
+
+  if (studio) {
+    return (
+      <section id="face-analysis-details" className={cn(ui.block, 'scroll-mt-28')}>
+        <span className="sr-only">{isMeasured ? 'Measured Face Analysis Details' : 'Face Analysis Details'}</span>
+        <FaceMeasurements metrics={metrics} landmarkOnly={false}
+          renderVisual={metric => <MetricVisual metric={metric} landmarkDetection={landmarkDetection} />} />
+        <p className={ui.detail}>{isMeasured
+          ? 'On-device landmarks estimate proportions. Angle, lighting and pose can affect the result.'
+          : 'These measurements are estimated by AI and may not be 100% accurate.'}</p>
+        {isMeasured && geometry.warnings.length > 0 && (
+          <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{geometry.warnings.join(' ')}</p>
+        )}
+      </section>
+    )
+  }
 
   return (
     <section id="face-analysis-details" className={cn(FACE_ANALYSIS_LAYOUT.card, 'scroll-mt-28 p-4 sm:p-5')}>
@@ -336,7 +460,14 @@ function MetricsSection({
   )
 }
 
+// The old preset resolver defaults to rectangle. Never show that fallback for
+// an unrecognized label in the preview or report.
+function hasPresetImage(name: string) {
+  return /rectangle|rectangular|square|round|brow|clubmaster|geometric|hexagon|wayfarer|oval|cat[- ]?eye|aviator|rimless|oversized|top[- ](accent|heavy)|bottom[- ](weighted|heavy)/i.test(name)
+}
+
 function FrameRecommendationPanel({
+  studio,
   title,
   subtitle,
   badge,
@@ -344,6 +475,7 @@ function FrameRecommendationPanel({
   recommendations,
   isAvoid = false,
 }: {
+  studio: boolean
   title: string
   subtitle: string
   badge: string
@@ -351,6 +483,35 @@ function FrameRecommendationPanel({
   recommendations: FrameRecommendation[]
   isAvoid?: boolean
 }) {
+  if (studio) {
+    if (!recommendations.length) return null
+    return (
+      <section className={isAvoid ? ui.avoid : undefined}>
+        <h3 className={ui.eyebrow}>{!isAvoid && <>01 / </>}<span>{title}</span></h3>
+        {!isAvoid && <p className={ui.heading}>{recommendations.length >= 4 ? 'Four ways' : 'Ways'} to <em>frame your face.</em></p>}
+        <div className={isAvoid ? undefined : ui.choices}>
+          {recommendations.slice(0, isAvoid ? 3 : 4).map((item, i) => (
+            <article key={item.type}>
+              <h4>
+                {isAvoid && hasPresetImage(item.displayName || item.type) && (
+                  <FramePresetThumbnail preset={getTopPickPresetForStyle(item.displayName || item.type)}
+                    alt={`${item.displayName} glasses`} isAvoid />
+                )}
+                {!isAvoid && `${i+1}. `}{item.displayName}
+                <span>{item.score}% match</span>
+              </h4>
+              {!isAvoid && hasPresetImage(item.displayName || item.type) && (
+                <FramePresetProductImage preset={getTopPickPresetForStyle(item.displayName || item.type)} alt={`${item.displayName} glasses`} />
+              )}
+              <p>{item.reason}</p>
+              {item.stylingNote && <p className={ui.detail}>{item.stylingNote}</p>}
+            </article>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className={cn(FACE_ANALYSIS_LAYOUT.card, 'p-4 sm:p-5')}>
       <div className="mb-4 flex items-start justify-between gap-3">
@@ -412,7 +573,25 @@ function FrameRecommendationPanel({
   )
 }
 
-function StyleGuidePanel({ tips }: { tips: StyleTip[] }) {
+function StyleGuidePanel({ tips, studio }: { tips: StyleTip[]; studio: boolean }) {
+  if (studio) {
+    if (!tips.length) return null
+    return (
+      <section className={ui.block}>
+        <p className={ui.eyebrow}>03 / <span>Personal Style Guide</span></p>
+        <h3 className={ui.heading}>Take this <em>shopping.</em></h3>
+        <div className={ui.tips}>
+          {tips.map(tip => (
+            <article key={tip.title}>
+              <h4 className="font-bold">{tip.title}</h4>
+              <p className={ui.detail}>{tip.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className={cn(FACE_ANALYSIS_LAYOUT.card, 'p-4 sm:p-5')}>
       <h3 className="text-base font-semibold text-gray-950">Personal Style Guide</h3>
@@ -671,7 +850,7 @@ function TryOnTopPicksPanel({
       : `${completedCount}/${expectedCount} ready`
 
   return (
-    <section className={cn(
+    <section className={locale === 'en' ? cn(ui.block, ui.picks) : cn(
       FACE_ANALYSIS_LAYOUT.card,
       'scroll-mt-28 p-5',
       isComplete && 'border-blue-200 bg-blue-50/30',
@@ -679,14 +858,15 @@ function TryOnTopPicksPanel({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-semibold text-gray-950">{heading}</h3>
+            <h3 className={locale === 'en' ? ui.eyebrow : 'text-base font-semibold text-gray-950'}>{heading}</h3>
             {isComplete && (
               <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">
                 4 ready
               </span>
             )}
           </div>
-          <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-500">{supportingCopy}</p>
+          {locale === 'en' && !isComplete && !isPartial && <p className={ui.heading}>See all four <em>on you.</em></p>}
+          <p className={locale === 'en' ? 'mt-2 text-blue-100' : 'mt-1 max-w-2xl text-sm leading-6 text-gray-500'}>{supportingCopy}</p>
         </div>
         {!isComplete && !isRecovering && generatedTasks.length === 0 && (
           <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
@@ -695,7 +875,17 @@ function TryOnTopPicksPanel({
         )}
       </div>
 
-      {generatedTasks.length === 0 && (
+      {generatedTasks.length === 0 && locale === 'en' && (
+        <div className={ui.directions}>
+          {directionPresets.map(preset => (
+            <figure key={preset.id}>
+              <FramePresetThumbnail preset={preset} alt={`${preset.style} glasses`} />
+              <figcaption>{preset.style}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+      {generatedTasks.length === 0 && locale !== 'en' && (
         <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {directionPresets.map((preset) => (
             <div key={preset.id} className="rounded-xl border border-gray-200 bg-white p-4">
@@ -921,15 +1111,12 @@ function AdvisorPreview({
   return (
     <section
       data-testid="advisor-trustworthy-preview"
-      className={cn(FACE_ANALYSIS_LAYOUT.card, 'overflow-hidden p-4 sm:p-5')}
+      className={cn(ui.block, ui.preview)}
     >
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-          <Lock className="h-5 w-5" aria-hidden="true" />
-        </span>
+      <div>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">Frame preview</p>
-          <h3 className="mt-1 text-lg font-semibold text-gray-950">Unlock your complete report</h3>
+          <p className={ui.eyebrow}>Frame preview</p>
+          <h3>Unlock your complete report</h3>
           <p className="mt-1 text-sm leading-6 text-gray-600">
             Face shape is the starting point. The complete report explains which frames
             to try first, which to reconsider, and why they work with your features.
@@ -952,11 +1139,7 @@ function AdvisorPreview({
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 text-xs text-gray-600">
-        <span className="rounded-full bg-blue-50 px-2.5 py-1">Detailed frame-fit reasons</span>
-        <span className="rounded-full bg-blue-50 px-2.5 py-1">Personal styling guidance</span>
-        <span className="rounded-full bg-blue-50 px-2.5 py-1">Four try-on directions using credits</span>
-      </div>
+      <ReportBenefits />
     </section>
   )
 }

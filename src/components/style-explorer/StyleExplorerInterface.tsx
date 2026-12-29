@@ -20,6 +20,9 @@ import {
   XCircle,
 } from 'lucide-react'
 import OptimizedImage from '@/components/OptimizedImage'
+import { StudioBar } from '@/components/try-on/Studio'
+import studio from '@/components/try-on/Studio.module.css'
+import styles from './Explorer.module.css'
 import { ImageUpload } from '@/components/upload/ImageUpload'
 import {
   STYLE_EXPLORER_GLASSES_PRESETS,
@@ -91,6 +94,7 @@ export function StyleExplorerInterface({
 }: StyleExplorerInterfaceProps) {
   const params = useParams()
   const locale = (params.locale as string) || 'en'
+  const isStudio = locale === 'en'
   const { data: session, update } = useSession()
   const remainingCredits = session?.user?.remainingTrials ?? initialRemainingCredits
   const [userImage, setUserImage] = useState<UploadedImage | null>(null)
@@ -102,6 +106,7 @@ export function StyleExplorerInterface({
       .map((item) => item.presetId),
   )
   const [batch, setBatch] = useState<BatchResult<FramePreset> | null>(null)
+  const [preparingPhoto, setPreparingPhoto] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isRetrying, setIsRetrying] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -112,6 +117,7 @@ export function StyleExplorerInterface({
   const [sourcePhotoStatus, setSourcePhotoStatus] = useState<SourcePhotoStatus>(
     faceAnalysisTaskId ? 'waiting' : 'idle',
   )
+  const dismissedBatch = useRef<string | null>(null)
   const sourcePhotoAttemptRef = useRef<string | null>(null)
   const sourcePreviewUrlRef = useRef<string | null>(null)
 
@@ -123,7 +129,7 @@ export function StyleExplorerInterface({
   const failedTasks = batch?.tasks.filter((task) => task.status === 'failed') ?? []
   const activeCount = batch?.tasks.filter((task) => task.status === 'queued' || task.status === 'processing').length ?? 0
   const isLocked = isSubmitting || isRetrying || activeCount > 0
-  const canGenerate = Boolean(userImage?.file && !batch && recommendationIds.length === 4 && remainingCredits >= 4 && !isLocked)
+  const canGenerate = Boolean(userImage?.file && !preparingPhoto && !batch && recommendationIds.length === 4 && remainingCredits >= 4 && !isLocked)
   const isSourcePhotoLoading = sourcePhotoStatus === 'waiting' || sourcePhotoStatus === 'loading'
 
   const releaseSourcePreview = useCallback(() => {
@@ -238,6 +244,7 @@ export function StyleExplorerInterface({
           ...payload.data,
           tasks: payload.data.tasks.map((task: BatchTask<FramePreset>) => ({ ...task, status: normalizeTryOnStatus(task.status) })),
         } as BatchResult<FramePreset>
+        if (dismissedBatch.current === recovered.batchId) return
         setBatch(recovered)
         setRecommendationIds(recovered.tasks.map((task) => task.preset.id))
         if (recovered.userImageUrl) setUserImage({ preview: recovered.userImageUrl })
@@ -374,7 +381,7 @@ export function StyleExplorerInterface({
   }
 
   const handleGenerate = async () => {
-    if (!userImage?.file || recommendationIds.length !== 4) return
+    if (isLocked || batch || !userImage?.file || recommendationIds.length !== 4) return
     if (remainingCredits < 4) {
       setError('Style Explorer needs 4 credits to create four distinct looks.')
       return
@@ -458,6 +465,7 @@ export function StyleExplorerInterface({
   }
 
   const reset = () => {
+    if (batch) dismissedBatch.current = batch.batchId
     setBatch(null)
     setError(null)
     setDetailTask(null)
@@ -469,7 +477,18 @@ export function StyleExplorerInterface({
   ))
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+    <main data-preview-active={isStudio && Boolean(batch || isLocked) || undefined} className={isStudio ? studio.workspace : "mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8"}>
+      {isStudio ? (
+        <>
+          <StudioBar back="/en/try-on/glasses" help="Choose a portrait, then set your style and occasion. Tap a suggested frame to swap it, or refresh the group. Generating four looks requires four credits." />
+          <div className={studio.inner}>
+            <div className={styles.intro}>
+              <p className={studio.kicker}>Style Explorer</p>
+              <h1 className={studio.title}>{batch ? <>Your four <em>looks.</em></> : <>Find a <em>different mood.</em></>}</h1>
+            </div>
+          </div>
+        </>
+      ) : (
       <div className="mb-6 flex flex-col gap-4 border-b border-gray-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
@@ -484,11 +503,14 @@ export function StyleExplorerInterface({
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[390px_minmax(0,1fr)]">
-        <aside className="space-y-4">
-          <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-            <StepHeading number="1" title="Your Photo" />
-            <ImageUpload
+      )}
+      <div className={isStudio ? studio.inner : undefined}>
+      <div className={isStudio ? styles.layout : "grid gap-5 lg:grid-cols-[390px_minmax(0,1fr)]"}>
+        <aside className={isStudio ? 'space-y-8' : 'space-y-4'}>
+          <section className={isStudio ? undefined : "rounded-lg border border-gray-200 bg-white p-4 shadow-sm"}>
+            {!isStudio && <StepHeading number="1" title="Your Photo" />}
+            <ImageUpload compact={isStudio} className={isStudio ? styles.input : undefined}
+              selectedFile={userImage?.file} onPreparing={setPreparingPhoto}
               currentImage={userImage?.preview}
               loading={isLocked || isSourcePhotoLoading}
               loadingText={isSourcePhotoLoading ? 'Loading your Face Analysis photo…' : undefined}
@@ -508,7 +530,7 @@ export function StyleExplorerInterface({
                 setError(null)
               }}
               label="Your photo"
-              description="Clear front-facing photo"
+              description={isStudio ? 'Click or drag to upload' : 'Clear front-facing photo'}
               height="h-[210px]"
               iconType="user"
             />
@@ -528,9 +550,9 @@ export function StyleExplorerInterface({
             )}
           </section>
 
-          <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-            <StepHeading number="2" title="Define Your Style" />
-            <ControlGroup label="Style Intent">
+          <section className={isStudio ? undefined : "rounded-lg border border-gray-200 bg-white p-4 shadow-sm"}>
+            {!isStudio && <StepHeading number="2" title="Define Your Style" />}
+            <ControlGroup studio={isStudio} label="Style Intent">
               <div className="grid grid-cols-3 gap-2">
                 {STYLE_OPTIONS.map((option) => (
                   <ChoiceButton
@@ -549,7 +571,7 @@ export function StyleExplorerInterface({
                 ))}
               </div>
             </ControlGroup>
-            <ControlGroup label="Frame Category">
+            <ControlGroup studio={isStudio} label="Frame Category">
               <div className="grid grid-cols-3 gap-2">
                 {CATEGORY_OPTIONS.map((option) => (
                   <ChoiceButton
@@ -568,7 +590,7 @@ export function StyleExplorerInterface({
                 ))}
               </div>
             </ControlGroup>
-            <ControlGroup label="Occasion (Optional)">
+            <ControlGroup studio={isStudio} label="Occasion (Optional)">
               <div className="grid grid-cols-4 gap-2">
                 {OCCASION_OPTIONS.map((option) => (
                   <ChoiceButton
@@ -588,7 +610,7 @@ export function StyleExplorerInterface({
               </div>
             </ControlGroup>
 
-            <div className="mt-4 flex items-center justify-between">
+            <div className={isStudio ? styles.heading : "mt-4 flex items-center justify-between"}>
               <h3 className="text-xs font-bold uppercase tracking-wide text-gray-600">Recommended Frames</h3>
               <button
                 type="button"
@@ -602,16 +624,26 @@ export function StyleExplorerInterface({
                 <RefreshCw className="h-3.5 w-3.5" /> Refresh
               </button>
             </div>
-            <div className="mt-2 grid grid-cols-4 gap-2">
+            <div className={isStudio ? styles.frames : "mt-2 grid grid-cols-4 gap-2"}>
               {recommendedPresets.map((preset, index) => (
                 <button
                   key={preset.id}
                   type="button"
                   disabled={isLocked}
                   onClick={() => setReplaceIndex(index)}
-                  className="rounded-md border border-gray-200 p-1.5 text-center hover:border-blue-400 disabled:cursor-not-allowed"
+                  className={isStudio ? 'disabled:cursor-not-allowed' : "rounded-md border border-gray-200 p-1.5 text-center hover:border-blue-400 disabled:cursor-not-allowed"}
                   title={`Replace ${preset.name}`}
                 >
+                  {isStudio ? (
+                    <>
+                      <span className={styles.cover}>
+                        <OptimizedImage src={`/${preset.assetPath}`} alt="" width={420} height={254} className="object-contain" />
+                      </span>
+                      {preset.name}
+                      <small>Tap to replace</small>
+                    </>
+                  ) : (
+                  <>
                   <OptimizedImage
                     src={`/${preset.assetPath}`}
                     alt={preset.name}
@@ -620,6 +652,8 @@ export function StyleExplorerInterface({
                     className="aspect-square w-full object-contain"
                   />
                   <span className="mt-1 block truncate text-[10px] font-semibold text-gray-700">{preset.name}</span>
+                  </>
+                  )}
                 </button>
               ))}
             </div>
@@ -634,16 +668,22 @@ export function StyleExplorerInterface({
               type="button"
               onClick={handleGenerate}
               disabled={!canGenerate}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+              className={isStudio ? cn(studio.button, 'w-full') : "mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"}
             >
               {isLocked ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
               {isLocked ? 'Exploring Looks...' : 'Explore 4 Looks'}
+              {isStudio && <span aria-hidden="true">· 4 credits</span>}
             </button>
-            <p className="mt-2 text-center text-xs text-gray-500">Uses 4 credits</p>
+            {isStudio ? (
+              <p className={cn(studio.note, 'mt-3')}><Info size={16} />
+                {remainingCredits} credits available. {userImage?.file ? 'Review your photo before starting.' : 'Choose your photo before starting.'}
+              </p>
+            ) : <p className="mt-2 text-center text-xs text-gray-500">Uses 4 credits</p>}
           </section>
         </aside>
 
-        <section className="min-h-[680px] rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+        <section className={isStudio ? (batch ? styles.results : styles.details) : "min-h-[680px] rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5"}>
+          {(!isStudio || batch) && (
           <div className="mb-4 flex flex-col gap-3 border-b border-gray-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <StepHeading number="3" title={batch ? 'Your Looks' : 'Explore Your Looks'} />
             {batch && activeCount === 0 && (
@@ -662,8 +702,9 @@ export function StyleExplorerInterface({
             )}
           </div>
 
+          )}
           {error && (
-            <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div role="alert" className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               <XCircle className="mt-0.5 h-4 w-4" />
               <span>{error}</span>
             </div>
@@ -674,10 +715,16 @@ export function StyleExplorerInterface({
             </div>
           )}
 
-          {!userImage && !batch ? (
-            <EmptyWorkspace presets={recommendedPresets} />
-          ) : !batch ? (
-            <PreviewGrid presets={recommendedPresets} styleIntent={styleIntent} occasion={occasion} />
+          {!batch ? (
+            isStudio ? (
+              <details className="text-slate-800">
+                <summary>{userImage ? 'Why these frames?' : 'About Style Explorer'}</summary>
+                {userImage ? <PreviewGrid presets={recommendedPresets} styleIntent={styleIntent} occasion={occasion} /> :
+                  <EmptyWorkspace presets={recommendedPresets} />}
+              </details>
+            ) : userImage ? (
+              <PreviewGrid presets={recommendedPresets} styleIntent={styleIntent} occasion={occasion} />
+            ) : <EmptyWorkspace presets={recommendedPresets} />
           ) : (
             <>
               {activeCount > 0 && (
@@ -725,6 +772,8 @@ export function StyleExplorerInterface({
             </>
           )}
         </section>
+      </div>
+
       </div>
 
       {replaceIndex !== null && (
@@ -794,9 +843,9 @@ function StepHeading({ number, title }: { number: string; title: string }) {
   )
 }
 
-function ControlGroup({ label, children }: { label: string; children: React.ReactNode }) {
+function ControlGroup({ label, children, studio }: { label: string; children: React.ReactNode; studio: boolean }) {
   return (
-    <div className="mt-4">
+    <div className={studio ? styles.group : "mt-4"}>
       <p className="mb-2 text-xs font-semibold text-gray-600">{label}</p>
       {children}
     </div>
@@ -813,6 +862,7 @@ function ChoiceButton({ active, disabled, onClick, children }: {
     <button
       type="button"
       disabled={disabled}
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
         'rounded-md border px-2 py-2 text-[11px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60',
@@ -896,7 +946,7 @@ function ResultCard({ task, look, onDetail, onDownload, onShare }: {
 }) {
   return (
     <article className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-      <button type="button" onClick={onDetail} className="relative block aspect-[4/3] w-full bg-gray-50 text-left">
+      <button type="button" onClick={onDetail} disabled={task.status !== 'completed'} className="relative block aspect-[4/3] w-full bg-gray-50 text-left">
         {task.status === 'completed' && task.resultImageUrl ? (
           <OptimizedImage
             src={task.resultImageUrl}

@@ -14,7 +14,7 @@ import {
 } from '@/lib/commerce-handoff/merchant-continuation'
 
 // Payment processing status
-type PaymentStatus = 'checking' | 'updating' | 'success' | 'redirecting' | 'error'
+type PaymentStatus = 'checking' | 'updating' | 'success' | 'redirecting' | 'error' | 'pending'
 
 function SuccessContent() {
   const searchParams = useSearchParams()
@@ -89,19 +89,9 @@ function SuccessContent() {
             }, 2000)
 
           } else if (attempts >= maxAttempts) {
-            // Max attempts reached, still refresh session and continue
-            console.warn('⚠️ Max attempts reached, refreshing session anyway...')
-            setStatusMessage('Updating your account...')
-            setPaymentStatus('updating')
-
-            await update()
-
-            setStatusMessage('Account updated! Redirecting...')
-            setPaymentStatus('success')
-
-            setTimeout(() => {
-              setPaymentStatus('redirecting')
-            }, 2000)
+            // A session refresh alone is not proof of payment.
+            setPaymentStatus('pending')
+            void update().catch(() => undefined)
 
           } else {
             // Continue polling
@@ -112,21 +102,8 @@ function SuccessContent() {
           console.error('❌ Error checking balance:', error)
 
           if (attempts >= maxAttempts) {
-            // Try to refresh session even if error occurred
-            setStatusMessage('Updating your account...')
-            setPaymentStatus('updating')
-
-            try {
-              await update()
-              setPaymentStatus('success')
-              setTimeout(() => {
-                setPaymentStatus('redirecting')
-              }, 2000)
-            } catch (updateError) {
-              console.error('❌ Failed to refresh session:', updateError)
-              setPaymentStatus('error')
-              setStatusMessage('Update failed, please refresh the page')
-            }
+            setPaymentStatus('pending')
+            void update().catch(() => undefined)
           } else {
             // Continue trying
             setTimeout(checkBalanceUpdate, 2000)
@@ -159,6 +136,24 @@ function SuccessContent() {
           <p className="mt-4 text-gray-600">Loading...</p>
         </div>
       </div>
+    )
+  }
+
+  if (paymentStatus === 'pending' || (locale === 'en' && !merchantContinuation && paymentStatus === 'checking')) {
+    return (
+      <main className="vt-feature vt-stage">
+        <div>
+          <span className="vt-k">Payment status</span>
+          <h1>{paymentStatus === 'pending' ? 'Waiting for confirmation.' : 'Checking your payment.'}</h1>
+          <p role="status">You can check payment history before trying again. If you’ve already paid, please don’t purchase again.</p>
+          <div className="vt-ctas">
+            <Link className="vt-pill" href={localizedPath(locale, '/payments')}>Check payment history</Link>
+            <Link className="vt-text" href={merchantReturnHref || localizedPath(locale, '/dashboard')}>{merchantReturnHref ? 'Return to store' : 'Dashboard'}</Link>
+          </div>
+          <small>Need help? <a href="mailto:support@visutry.com">support@visutry.com</a></small>
+        </div>
+        <div className="vt-portrait" />
+      </main>
     )
   }
 

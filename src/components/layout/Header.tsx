@@ -1,5 +1,7 @@
 'use client'
 
+import { ConsumerNav, isConsumerPage } from '@/components/consumer/ConsumerShell'
+
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { usePathname, useParams } from 'next/navigation'
@@ -41,6 +43,8 @@ export function Header({ transparent = false }: HeaderProps) {
     { href: `/${locale}/style-explorer`, label: t('explorerShort') },
   ], [locale, t, translateNav])
   
+  if (isConsumerPage(pathname)) return <ConsumerNav key={pathname} account={sessionLoading ? <div className="w-16"/> : isAuthenticated ? <UserMenu /> : <LoginButton variant="ghost" label="Sign in" />}/>
+
   return (
     <header className={cn(
       "border-b border-gray-200 sticky top-0 z-50 transition-all",

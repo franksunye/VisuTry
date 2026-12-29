@@ -6,6 +6,29 @@ import { TryOnResultImage } from "@/components/OptimizedImage"
 import { logger } from "@/lib/logger"
 import { getTryOnDownloadFilename } from "@/lib/tryon-download"
 
+export async function downloadTryOn(resultImageUrl: string, taskId: string) {
+  try {
+    const response = await fetch(resultImageUrl)
+    if (response.ok === false) throw new Error("Download unavailable")
+    const blob = await response.blob()
+    const url = window.URL.createObjectURL(blob)
+
+    const link = document.createElement("a")
+    link.href = url
+    link.download = getTryOnDownloadFilename(taskId, blob.type)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    window.URL.revokeObjectURL(url)
+  } catch (error) {
+    const err = error instanceof Error ? error : new Error(String(error))
+    console.error("Download failed:", error)
+    logger.error('general', 'Download failed', err)
+    alert("Download failed, please try again")
+  }
+}
+
 interface ResultDisplayProps {
   resultImageUrl: string
   taskId: string
@@ -19,27 +42,7 @@ export function ResultDisplay({
   onTryAgain,
   className
 }: ResultDisplayProps) {
-  const handleDownload = async () => {
-    try {
-      const response = await fetch(resultImageUrl)
-      const blob = await response.blob()
-      const url = window.URL.createObjectURL(blob)
-
-      const link = document.createElement("a")
-      link.href = url
-      link.download = getTryOnDownloadFilename(taskId, blob.type)
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-
-      window.URL.revokeObjectURL(url)
-    } catch (error) {
-      const err = error instanceof Error ? error : new Error(String(error))
-      console.error("Download failed:", error)
-      logger.error('general', 'Download failed', err)
-      alert("Download failed, please try again")
-    }
-  }
+  const handleDownload = () => downloadTryOn(resultImageUrl, taskId)
 
   return (
     <div className={cn("w-full h-full min-h-0 flex flex-col", className)}>

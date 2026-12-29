@@ -121,7 +121,7 @@ export function CreditExhaustedBar({
     >
       <div className="mx-auto flex max-w-md items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-slate-950">{copy.title[kind]}</p>
+          <p className="truncate text-sm font-bold text-slate-950">{locale === 'en' && kind === 'frame_compare' && requiredCredits === 1 ? 'Try a frame' : copy.title[kind]}</p>
           <p className="mt-0.5 text-xs leading-4 text-slate-500">
             {copy.needed(shortfall, requiredCredits, available)}
           </p>
@@ -167,11 +167,15 @@ export function CreditExhaustedSurface({
       )}
       <style jsx global>{`
         @media (max-width: 767px) {
+          [data-credit-exhausted-surface]:has([data-preview-active]) {
+            padding-bottom: 0;
+          }
+          [data-credit-exhausted-surface]:has([data-preview-active]) > [aria-label="Credits required"],
           [data-credit-exhausted-surface="try_on"] .sticky.bottom-0 {
             display: none !important;
           }
-          [data-credit-exhausted-surface="style_explorer"] a[href*="/pricing"]:not([data-credit-exhausted-cta]),
-          [data-credit-exhausted-surface="frame_compare"] a[href*="/pricing"]:not([data-credit-exhausted-cta]) {
+          [data-credit-exhausted-surface="style_explorer"]:not(:has([data-preview-active])) a[href*="/pricing"]:not([data-credit-exhausted-cta]),
+          [data-credit-exhausted-surface="frame_compare"]:not(:has([data-preview-active])) a[href*="/pricing"]:not([data-credit-exhausted-cta]) {
             display: none !important;
           }
           [data-credit-exhausted-surface="style_explorer"] .border-amber-200.bg-amber-50,
