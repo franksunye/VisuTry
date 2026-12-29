@@ -13,6 +13,8 @@ export type StylistRequest = {
   allowedFrameIds?: readonly string[]
   signals?: ShopperAnalysisSignals
   preferred?: Preference
+  /** Calculated on the server after hard eligibility checks and before the top-three cut. */
+  preferencePoints?: (frame: StylistVariant) => number
   required?: Preference & {
     shape?: string
     widthClass?: string
@@ -25,7 +27,7 @@ export type StylistRequest = {
 }
 type StylistChoice = { frameId: string; score: number; reason: string }
 type StylistResult = {
-  rankingVersion: 'stylist-v1'
+  rankingVersion: 'stylist-v1' | 'stylist-v2'
   status: 'MATCH' | 'NO_MATCH' | 'CLARIFY' | 'CATALOG_UNAVAILABLE'
   frames: StylistChoice[]
 }
@@ -36,7 +38,7 @@ const positive = (n?: number | null): n is number => n != null && Number.isFinit
 /** Isolated scorer for validated inputs. Authorization, billing and retries remain with the application. */
 export function rankStylistFrames(catalog: readonly StylistVariant[], request: StylistRequest): StylistResult {
   const result = (status: StylistResult['status'], frames: StylistChoice[] = []): StylistResult =>
-    ({ rankingVersion: 'stylist-v1', status, frames })
+    ({ rankingVersion: request.preferencePoints ? 'stylist-v2' : 'stylist-v1', status, frames })
   const { merchantId, allowedFrameIds: frameIds, required: hard = {}, preferred: soft = {}, signals = {} } = request
   const { maxPrice, minWidthMm, maxWidthMm, maxWeightGrams } = hard
   const currency = clean(hard.currency)
@@ -69,7 +71,8 @@ export function rankStylistFrames(catalog: readonly StylistVariant[], request: S
       soft.material && clean(frame.material) === clean(soft.material),
       soft.style && tags.includes(clean(soft.style)),
     ].filter(Boolean).length
-    const score = hits * 101 + base.score
+    const preferencePoints = request.preferencePoints?.(frame) ?? 0
+    const score = (hits + preferencePoints) * 101 + base.score
     const evidence = [frame.color, frame.material, frame.shape, frame.widthClass, ...frame.styleTags]
     if (positive(frame.frameWidthMm)) evidence.push(frame.frameWidthMm + ' mm')
     if (positive(frame.weightGrams)) evidence.push(frame.weightGrams + ' g')

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
+import { stylistVerdict } from '@/modules/store/domain/stylist-guidance'
 import { Heart, Loader2, RefreshCw, Sparkles } from 'lucide-react'
 import { FRAME_DISPATCH_STAGGER_MS, sleep } from '@/lib/try-on/batch-types'
 import { isUnknownPollFailure, type StoreTryOnPollFailReason } from '@/lib/store-tryon-poll-policy'
@@ -63,6 +64,9 @@ type StoreTryOnComparePanelProps = {
   onContinuationBatchId?: (batchId: string) => void
   onTryOnTasksChange?: (tasks: MerchantRuntimeTryOnTaskRef[]) => void
   onCompareStarted?: (started: boolean) => void
+  stylist?: boolean
+  stylistIntent?: Parameters<typeof stylistVerdict>[1]
+  onStylistBusy?: (busy: boolean) => void
   decisionResultHref?: string | null
 }
 
@@ -122,6 +126,9 @@ export function StoreTryOnComparePanel({
   onContinuationBatchId,
   onTryOnTasksChange,
   onCompareStarted,
+  stylist = false,
+  stylistIntent,
+  onStylistBusy,
   decisionResultHref,
 }: StoreTryOnComparePanelProps) {
   const t = useTranslations('storeShopper')
@@ -635,6 +642,93 @@ export function StoreTryOnComparePanel({
   const framesNeedingSubmit = selectedFrames.filter(
     (frame) => !tiles.some((tile) => tile.merchantFrameId === frame.id && (Boolean(tile.taskId) || Boolean(tile.sourceRef))),
   )
+  // A Stylist selection is already an explicit request for prepared previews.
+  // Keep the normal Store start button unchanged and guard effect replays.
+  const startedFromSelection = useRef(false)
+  const [openingCompare, setOpeningCompare] = useState(false)
+  useEffect(() => {
+    if (!stylist || startedFromSelection.current) return
+    startedFromSelection.current = true
+    void startTryOn()
+  }, [stylist, startTryOn])
+  useEffect(() => {
+    onStylistBusy?.(dispatching || openingCompare)
+  }, [dispatching, openingCompare, onStylistBusy])
+
+  const openCompare = async () => {
+    if (openingCompare) return
+    setOpeningCompare(true)
+    onError('')
+    try {
+      const res = await fetch('/api/store/sessions/compare', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          merchantSlug,
+          merchantSessionId,
+          clientActionId: `compare:${merchantSessionId}:${Date.now()}`,
+          frameIds: completed.map((tile) => tile.merchantFrameId),
+          locale,
+          deviceType: deviceTypeLabel(),
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success) {
+        throw new Error(json.error || t('errors.intent'))
+      }
+      setCompareStarted(true)
+      onCompareStarted?.(true)
+    } catch (error) {
+      onError(error instanceof Error ? error.message : t('errors.intent'))
+    } finally {
+      setOpeningCompare(false)
+    }
+  }
+
+  if (stylist) {
+    const ready = completed.length === selectedFrames.length && completed.length > 0
+    const canCompare = experiencePolicy.compareEnabled && completed.length > 1
+    const unavailable = sessionLimitReached || continuationState || sessionNotice
+    return (
+      <section className="space-y-4" aria-label="Prepared previews">
+        {ready && (showCompare || !canCompare) && (
+          <div className="rounded-2xl bg-teal-50 p-4 text-teal-950" role="status">
+            <h3 className="font-semibold">My recommendation</h3>
+            <p className="mt-1 text-sm leading-6 sm:text-base">{stylistVerdict(selectedFrames, stylistIntent)}</p>
+          </div>
+        )}
+        <div className={`mx-auto grid gap-3 ${selectedFrames.length > 1 ? 'grid-cols-2' : 'max-w-sm'}`}>
+          {tiles.map(tile => (
+            <div key={tile.merchantFrameId} className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              {tile.status === 'completed' && tile.resultImageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={tile.resultImageUrl} alt={`${tile.frame.name} — prepared demo result`}
+                  data-testid={`store-tryon-result-${tile.merchantFrameId}`}
+                  className="aspect-[4/5] max-h-[40vh] w-full bg-slate-50 object-contain" />
+              ) : <p className="grid min-h-32 place-content-center p-3 text-center text-sm" role="status">{tile.errorMessage || 'Loading preview…'}</p>}
+              <h3 className="p-3 text-center text-sm font-semibold">{tile.frame.name}</h3>
+            </div>
+          ))}
+        </div>
+        <p className="text-sm leading-5 text-slate-600">Prepared examples on the same sample portrait. These images illustrate style, not physical fit.</p>
+        {unavailable ? <p role="alert">Previews are unavailable for this session. You can still review the shortlist.</p> :
+          !dispatching && !ready && framesNeedingSubmit.length > 0 && (
+            <button type="button" className="min-h-11 text-sm font-semibold underline" onClick={() => void startTryOn()}>Retry missing previews</button>
+          )}
+        {ready && canCompare && !showCompare && (
+          <button type="button" data-testid="store-tryon-open-compare" disabled={openingCompare}
+            className="min-h-12 w-full rounded-xl bg-teal-900 px-5 py-3 text-sm font-semibold text-white disabled:opacity-60 sm:w-auto"
+            onClick={openCompare}>{openingCompare ? 'Comparing…' : `Compare ${completed.length} results`}</button>
+        )}
+        {decisionResultHref && (showCompare || !canCompare || !ready) && !dispatching && (
+          <Link data-testid="store-decision-result-continuation" href={decisionResultHref}
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-teal-900 px-5 py-3 text-sm font-semibold text-white sm:w-auto">
+            View your result
+          </Link>
+        )}
+      </section>
+    )
+  }
   const tryOnStepNumber = decisionJourneyStages.indexOf('TRY_ON') + 1
 
   return (
@@ -955,30 +1049,8 @@ export function StoreTryOnComparePanel({
             <button
               type="button"
               data-testid="store-tryon-open-compare"
-              onClick={async () => {
-                try {
-                  const res = await fetch('/api/store/sessions/compare', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                      merchantSlug,
-                      merchantSessionId,
-                      clientActionId: `compare:${merchantSessionId}:${Date.now()}`,
-                      frameIds: completed.map((tile) => tile.merchantFrameId),
-                      locale,
-                      deviceType: deviceTypeLabel(),
-                    }),
-                  })
-                  const json = await res.json()
-                  if (!res.ok || !json.success) {
-                    throw new Error(json.error || t('errors.intent'))
-                  }
-                  setCompareStarted(true)
-                  onCompareStarted?.(true)
-                } catch (error) {
-                  onError(error instanceof Error ? error.message : t('errors.intent'))
-                }
-              }}
+              onClick={openCompare}
+              disabled={openingCompare}
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white px-4 py-3.5 text-sm font-semibold text-slate-900 transition hover:border-slate-400 hover:bg-slate-50"
             >
               {t('tryOn.openCompare', { count: completed.length })}
@@ -1061,3 +1133,4 @@ export function StoreTryOnComparePanel({
     </section>
   )
 }
+

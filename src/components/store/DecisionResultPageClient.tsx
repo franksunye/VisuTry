@@ -80,6 +80,12 @@ export function DecisionResultPageClient({ locale, token, result, kioskMode = fa
     : `/${locale}/store/${encodeURIComponent(result.merchant.slug)}`
   const canShowTryOn = hasStage('TRY_ON') && result.tryOnResults.length > 0
   const canShowCompare = hasStage('COMPARE') && result.compare !== null && result.compare.frameIds.length >= 2
+  // Only the guided English sample Store has this presentation. A private result uses its
+  // saved recommendation order, even if the user submitted the second frame first.
+  const guided = !kioskMode && locale === 'en' && result.merchant.slug === 'visutry-demo-optical'
+    && result.journey.experienceType === 'STORE' && hasStage('RECOMMENDATION')
+    && result.recommendation?.rankingVersion === 'stylist-v2' && result.recommendation.frames.length > 0
+  const guidedFrames = guided ? result.recommendation?.frames : undefined
   const fitFields = result.faceFit ? [
     result.faceFit.faceShape ? { label: 'Face shape', value: result.faceFit.faceShape } : null,
     result.faceFit.preferredWidthClass ? { label: 'Frame width', value: result.faceFit.preferredWidthClass } : null,
@@ -200,8 +206,9 @@ export function DecisionResultPageClient({ locale, token, result, kioskMode = fa
                 {result.journey.experienceType === 'CAMPAIGN' ? 'Your campaign shortlist' : 'Your eyewear shortlist'}
               </h1>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
-                {experienceLabel ? `Selected for ${experienceLabel}.` : 'A considered set of frames for your next step.'}
-                {result.merchant.referenceData ? ' Reference demonstration.' : ''}
+                {guidedFrames ? 'Sample frames only. Any try-on images show the demo portrait.' :
+                  experienceLabel ? `Selected for ${experienceLabel}.` : 'A considered set of frames for your next step.'}
+                {!guided && result.merchant.referenceData ? ' Reference demonstration.' : ''}
               </p>
               </div>
             </div>
@@ -220,6 +227,51 @@ export function DecisionResultPageClient({ locale, token, result, kioskMode = fa
         {resetError ? <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">{resetError}</p> : null}
 
         <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-6">
+          {guidedFrames ? (
+            <section aria-labelledby="stylist-result-heading" className="min-w-0 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-800">Stylist’s pick</p>
+              <h2 id="stylist-result-heading" className="mt-2 break-words font-serif text-2xl font-semibold sm:text-3xl">
+                Start with {guidedFrames[0].name}
+              </h2>
+              {canShowCompare && guidedFrames.every(f => result.compare?.frameIds.includes(f.frameId)) && <p className="mt-2 text-sm text-slate-600">Frames you compared, in recommendation order.</p>}
+              <div className={guidedFrames.length > 1 ? 'mt-5 grid gap-4 sm:grid-cols-2' : 'mt-5'}>
+                {guidedFrames.map((frame, index) => {
+                  const look = canShowTryOn && result.tryOnResults.find(item =>
+                    item.frameId === frame.frameId && item.source === 'PREPARED_DEMO' && item.disclosure === 'PREPARED_DEMO')
+                  return (
+                    <article key={frame.frameId} className="min-w-0 overflow-hidden rounded-2xl border border-slate-200">
+                      {look ? (
+                        <figure>
+                          <div className="relative aspect-square max-h-80 bg-slate-50 mx-auto">
+                            <Image src={look.imageUrl} alt={frame.name + ' on the demo portrait'} fill unoptimized className="object-contain" />
+                          </div>
+                          <figcaption className="bg-slate-50 px-4 pb-2 pt-1 text-xs text-slate-600">Prepared demonstration result</figcaption>
+                        </figure>
+                      ) : null}
+                      <div className="p-4">
+                        <div className="flex items-center gap-3">
+                          {!look && <DecisionResultFrameThumbnail imageUrl={frame.imageUrl} name={frame.name} />}
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-teal-800">{index === 0 ? 'Top pick' : 'Alternative'}</p>
+                            <h3 className="mt-1 break-words text-lg font-semibold">{frame.name}</h3>
+                          </div>
+                          {result.favoriteFrameIds.includes(frame.frameId) && <Heart className="ml-auto h-5 w-5 shrink-0 fill-current text-rose-600" aria-label="Saved" />}
+                        </div>
+                        <p className="mt-2 text-sm leading-6 text-slate-700">{frame.reason}</p>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+              <p className="mt-4 text-sm leading-6 text-slate-600">
+                {hasStage('FIT_PROFILE') && result.faceFit?.faceShape ? `Demo face shape · ${result.faceFit.faceShape}. ` : ''}
+                A photo cannot confirm physical fit. Check the frame measurements against a pair you wear comfortably.
+              </p>
+              <a href={publicExperiencePath + '?stylist=1'} rel="noreferrer" target="_blank" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-teal-800 underline underline-offset-4">
+                Start a new shortlist <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </section>
+          ) : (
           <div className="space-y-5 sm:space-y-6">
             {hasStage('FIT_PROFILE') && result.faceFit ? (
               <section aria-labelledby="result-fit-heading" className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-6">
@@ -299,6 +351,7 @@ export function DecisionResultPageClient({ locale, token, result, kioskMode = fa
               </section>
             ) : null}
           </div>
+          )}
 
           <aside className="space-y-5 sm:space-y-6">
             <section aria-labelledby="result-share-heading" className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm sm:rounded-[2rem]">
@@ -340,7 +393,7 @@ export function DecisionResultPageClient({ locale, token, result, kioskMode = fa
               </section>
             ) : null}
 
-            <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm leading-5 text-emerald-900"><CheckCircle2 className="mb-2 h-5 w-5" aria-hidden="true" />This private result is from {result.merchant.name} and expires automatically.</div>
+            {!guided && <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm leading-5 text-emerald-900"><CheckCircle2 className="mb-2 h-5 w-5" aria-hidden="true" />This private result is from {result.merchant.name} and expires automatically.</div>}
           </aside>
         </section>
       </div>

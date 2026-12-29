@@ -185,6 +185,10 @@ export type RecommendGeometryAnalysis = {
 }
 
 export type StylistFilters = {
+  /** Browsing must not replace the current selection or revoke its share link. */
+  previewOnly?: boolean
+  occasion?: 'work' | 'everyday' | 'social'
+  impression?: 'polished' | 'approachable' | 'expressive'
   maxPrice?: number
   currency?: 'usd'
   widthClass?: 'narrow' | 'medium' | 'wide'
@@ -199,7 +203,10 @@ export type StylistFilters = {
 function validStylistFilters(value: unknown): value is StylistFilters {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const input = value as Record<string, unknown>
-  return Object.keys(input).every(k => ['maxPrice','currency','widthClass','shape','color','material','preparedOnly','style'].includes(k))
+  return Object.keys(input).every(k => ['maxPrice','currency','widthClass','shape','color','material','preparedOnly','style','previewOnly','occasion','impression'].includes(k))
+    && (input.previewOnly === undefined || typeof input.previewOnly === 'boolean')
+    && (input.occasion === undefined || input.occasion === 'work' || input.occasion === 'everyday' || input.occasion === 'social')
+    && (input.impression === undefined || input.impression === 'polished' || input.impression === 'approachable' || input.impression === 'expressive')
     && (input.maxPrice === undefined || (typeof input.maxPrice === 'number' && Number.isSafeInteger(input.maxPrice) && input.maxPrice >= 0))
     && (input.currency === undefined || input.currency === 'usd')
     && (input.preparedOnly === undefined || typeof input.preparedOnly === 'boolean')

@@ -34,6 +34,7 @@ module.exports = {
   Download: createIcon('download'),
   Clock: createIcon('clock'),
   ArrowRight: createIcon('arrow-right'),
+  ArrowUpRight: createIcon('arrow-up-right'),
   ArrowLeft: createIcon('arrow-left'),
   Compass: createIcon('compass'),
   ChevronLeft: createIcon('chevron-left'),
