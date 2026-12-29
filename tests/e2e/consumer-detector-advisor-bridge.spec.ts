@@ -138,3 +138,33 @@ test('@consumer-bridge: ES and malformed source never receive English-only conti
     await expect(page.getByTestId('detector-advisor-continuation')).toHaveCount(0)
   }
 })
+
+// Hold scripts until the server-rendered sample is on screen. A fast click
+// must not be offered before React can actually change the visible result.
+for (const { path, name, pressed } of [
+  { path: 'face-analysis', name: 'Full report', pressed: false },
+  { path: 'try-on/glasses', name: 'Rose', pressed: false },
+  { path: 'try-on/glasses/compare', name: 'Fine metal', pressed: true },
+  { path: 'style-explorer', name: 'Vacation sun', pressed: false },
+]) {
+  test(`@consumer-bridge ${path} enables the sample only when the first click can work`, async ({ page }) => {
+    await page.route('**/api/auth/session', route => route.fulfill({ json: {} }))
+    let releaseScripts!: () => void
+    const scriptsReady = new Promise<void>(resolve => { releaseScripts = resolve })
+    await page.route('**/*', async route => {
+      if (route.request().resourceType() === 'script') await scriptsReady
+      await route.fallback()
+    })
+    const sample = page.getByRole('button', { name, exact: true })
+    try {
+      await page.goto('/en/' + path, { waitUntil: 'commit' })
+      await expect(sample).toBeVisible()
+      await expect(sample).toBeDisabled()
+      await expect(sample).toHaveAttribute('aria-pressed', String(pressed))
+    } finally {
+      releaseScripts()
+    }
+    await sample.click()
+    await expect(sample).toHaveAttribute('aria-pressed', String(!pressed))
+  })
+}
