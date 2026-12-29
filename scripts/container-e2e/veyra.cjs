@@ -14,7 +14,7 @@ const approved = {
 }
 let stage = 'isolation'
 
-async function journey(browser, mobile) {
+async function journey(browser, mobile, rows, merchantId) {
   const viewport = mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 }
   const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' })
   const page = await context.newPage()
@@ -162,7 +162,12 @@ async function journey(browser, mobile) {
     assert.equal(modelCalls.length, 0)
     if (mobile) {
       stage = label + ' fixture-backed consent'
+      const fixture = page.waitForResponse(r => r.url() === origin + '/api/store/sessions/stylist-intent' && r.request().method() === 'POST')
       await typeQuestion('An art opening with an understated dress code')
+      const reply = await fixture
+      stage = label + ' fixture HTTP ' + reply.status()
+      assert.equal(reply.status(), 200)
+      assert.equal((await reply.json()).intent?.action, 'refine')
       await panel.waitFor({ state: 'hidden' })
       await page.locator('[data-veyra-step]').getByText(/AI-assisted interpretation/).waitFor()
       assert.equal(modelCalls.length, 1)
@@ -171,6 +176,7 @@ async function journey(browser, mobile) {
       const url = origin + '/api/store/sessions/stylist-intent'
       const post = async (overrides, client = context.request, from = origin) => {
         const r = await client.post(url, { headers: { origin: from }, data: { ...input, ...overrides } })
+        console.log('Isolated intent response status', r.status())
         return r.status()
       }
       stage = label + ' model authorization'
@@ -187,6 +193,19 @@ async function journey(browser, mobile) {
       assert.equal(await post({}), 429)
       const race = await Promise.all([1,2,3].map(() => post({text: 'a gallery opening under natural light'})))
       assert.deepEqual(race.sort(), [200,429,429])
+      // Seed the two merchant limits in the disposable database only.
+      for (const [bucket, limit, unit] of [['veyra:minute', 8, 'minute'], ['veyra:day', 50, 'day']]) {
+        stage = 'merchant limit ' + unit
+        const seed = await rows(`INSERT INTO "StoreAbuseCounter" (id, "merchantId", bucket, "windowStart", count, "updatedAt")
+          SELECT $1 || i::text, $2, $3, date_trunc($4::text, now() AT TIME ZONE 'UTC') + i * ('1 ' || $4::text)::interval, $5
+          FROM generate_series(0,1) i ON CONFLICT ("merchantId", bucket, "windowStart") DO UPDATE SET count=EXCLUDED.count
+          RETURNING id`, ['test-' + unit, merchantId, bucket, unit, limit])
+        assert.equal(seed.length, 2)
+        assert.equal(await post({text: 'Something that suits a gallery opening in early spring'}), 429)
+        await rows('DELETE FROM "StoreAbuseCounter" WHERE id IN ($1, $2)', ['test-' + unit + '0', 'test-' + unit + '1'])
+        await rows('UPDATE "StoreAbuseCounter" SET count=2 WHERE "merchantId"=$1 AND bucket=$2 AND count=$3', [merchantId, bucket, limit])
+      }
+      stage = 'session limit'
       const burst = await Promise.all([1,2,3,4].map(i => post({text: 'a quiet gallery opening with subdued lines '+i})))
       assert.deepEqual(burst.sort(), [200,200,429,429])
       await button('Ask the stylist').click()
@@ -252,10 +271,10 @@ async function main() {
     stage = 'launch'
     browser = await chromium.launch()
     await journey(browser, false)
-    await journey(browser, true)
+    await journey(browser, true, rows, id)
     stage = 'database'
     const counters = await rows('SELECT bucket, count FROM "StoreAbuseCounter" WHERE "merchantId"=$1 AND bucket LIKE $2', [id, 'veyra:%'])
-    assert.equal(counters.find(c => c.bucket === 'veyra:day')?.count, 4)
+    assert.equal(counters.filter(c => c.bucket === 'veyra:day').reduce((n, c) => n + c.count, 0), 4)
     assert.equal(counters.filter(c => c.bucket.startsWith('veyra:turn:')).length, 4)
     assert.ok(counters.every(c => !c.bucket.includes('gallery')))
     const results = await rows(`

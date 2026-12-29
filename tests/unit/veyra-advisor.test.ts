@@ -272,3 +272,23 @@ describe('bilingual shopper feedback on Veyra', () => {
     }
   })
 })
+
+describe('Comparison targets and context', () => {
+  const brief: Brief = { occasion: 'work', impression: 'polished' }
+  it('distinguishes outfit color from the requested frame color', () => {
+    expect(advise(brief, 'I like round, but I wear blue shirts')).toMatchObject({ pick: 'Rowan' })
+    expect(advise(brief, 'Which one comes in amber?').clarification).toContain('Only black')
+    expect(advise(brief, 'I want a blue frame with white shirts').clarification).toContain('Only black')
+  })
+  it('keeps reference frames distinct from desired frames', () => {
+    expect(advise(brief, 'I prefer something gentler than the rectangle')).toMatchObject({ pick: 'Rowan' })
+    expect(advise(brief, 'I want the left one', 'Lane', { first: 'Rowan' }).pick).toBe('Rowan')
+    expect(advise(brief, 'Can I see all ten instead?').openCatalog).toBe(true)
+  })
+  it('compares against the goal without changing the selected pair', () => {
+    const result = advise(brief, 'Which one looks more approachable?')
+    expect(result.explanation).toMatch(/Rowan.*approachable.*Lane/)
+    expect(result.pick).toBe('Lane')
+    expect(result.brief).toEqual(brief)
+  })
+})

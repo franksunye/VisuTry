@@ -72,8 +72,9 @@ export async function POST(request: NextRequest) {
   try {
     const mock = isolated()
     if (!mock && !isStylistModelConfigured()) return fallback(503)
+    // NextURL normalizes 127.0.0.1 to localhost. Match the isolated runner's exact origin.
     const origin = request.headers.get('origin')
-    if (!origin || (mock ? origin !== request.nextUrl.origin :
+    if (!origin || (mock ? origin !== 'http://127.0.0.1:3002' || origin !== process.env.NEXTAUTH_URL :
       !['https://visutry.com', 'https://www.visutry.com'].includes(origin)) ||
       (request.headers.has('sec-fetch-site') && request.headers.get('sec-fetch-site') !== 'same-origin') ||
       request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return fallback(403)

@@ -186,21 +186,24 @@ function describe(brief: Brief, pick: Frame, memory: AdvisorMemory): Advice {
 function constraint(text: string) {
   if (/\b(price|costs?|cheaper|cheap|expensive|afford|budget|buy|stock|discount|how much|purchase|sale|available|dollars?|euros?|pounds?|usd|eur|gbp)\b|[$£¥€]|钱|价格|价位|购买|预算|便宜|库存|\d\s*(?:块|元)/.test(text)) return 'price'
   if (/\b(fit\w*|width|sizes?|narrow|wide|wider|nose|bridge|comfort\w*|prescription|weigh\w*|lightweight|lighter|heavy|mm|face|pd|slip\w*|slid\w*|stay put|pinch\w*|temples?|material|allerg\w*)\b|\d\s*mm|鼻|尺寸|大小|脸型|脸宽|度数|重量|多重|重吗|轻一点|舒适|舒服|材质|过敏|宽度|合脸|圆脸|方脸|镜腿|夹头|下滑|往下掉|压耳/.test(text)) return 'fit'
-  if (/\b(gold|silver|tortoise\w*|white|red|blue|pink|purple|green|brown|translucent|transparent|clear|too dark|oval|aviator|cat.eye|rimless|metal|titanium|sunglasses|other colou?rs?)\b|\b(?:no|avoid|not|hate|don't want|don't like|no more) black\b|[金银白红蓝绿棕粉紫茶灰](?:色|框)|透明|无框|猫眼|椭圆|太阳镜|(?:不想要|不要|不喜欢|不戴|别选)黑|太暗|换个颜色/.test(text)) return 'unavailable'
+  if (/\b(amber|navy|burgundy|gold|silver|tortoise\w*|white|red|blue|pink|purple|green|brown|translucent|transparent|clear|too dark|oval|aviator|cat.eye|rimless|metal|titanium|sunglasses|other colou?rs?)\b|\b(?:no|avoid|not|hate|don't want|don't like|no more) black\b|[金银白红蓝绿棕粉紫茶灰](?:色|框)|透明|无框|猫眼|椭圆|太阳镜|(?:不想要|不要|不喜欢|不戴|别选)黑|太暗|换个颜色/.test(text)) return 'unavailable'
   if (/\bneither\b|don't (?:want|like) either|都不要|都不想要|都不喜欢|都不合适/.test(text)) return 'neither'
-  if (/\b(?:browse|see|show|view|open)\b.*\b(?:collection|catalog\w*|more (?:options|frames)|other frames|all (?:ten |10 )?frames)\b|看看别的|看看其他|全部镜框|浏览商品/.test(text)) return 'browse'
+  if (/\b(?:browse|see|show|view|open)\b.*\b(?:collection|catalog\w*|more (?:options|frames)|other frames|all (?:ten|10)(?: frames)?|all frames)\b|看看别的|看看其他|全部镜框|浏览商品/.test(text)) return 'browse'
   return null
 }
 
 function normalize(input: string, first: Frame) {
   return input.normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'")
+    .replace(/\b\w+ (?=(?:shirts?|suits?|blazers?|sweaters?|dresses|dress|outfits?)\b)/g, word =>
+      /^(?:blue|white|red|green|pink|purple|brown|navy|grey|gray|gold|silver|amber|burgundy) $/.test(word) ? '' : word)
+    .replace(/[金银白红蓝绿棕粉紫茶灰]色?(?=衬衫|西装|裙子|衣服)/g, '')
     .replace(/\bnot only\b|不仅|不但/g, '')
     .replace(/\bnot too\b|\bnot so\b|不要太|不太|别太/g, ' not ')
     .replace(/\bprefer (.+?) (?:to|over) /g, 'prefer $1 rather than ')
     // Comparison targets are references, not requested shapes.
-    .replace(/\bthan (?:the )?(?:lane|rowan)\b|比(?:起)?(?:lane|rowan)/g, '')
-    .replace(/\bfirst (?:one|frame|pair)\b|第一(?:个|款|副)|左边/g, ' ' + first.toLowerCase() + ' ')
-    .replace(/\bsecond (?:one|frame|pair)\b|第二(?:个|款|副)|右边/g, ' ' + opposite(first).toLowerCase() + ' ')
+    .replace(/\bthan (?:the )?(?:lane|rowan|rectangle|rectangular frame|round frame|square frame)\b|比(?:起)?(?:lane|rowan)/g, '')
+    .replace(/\b(?:first|left) (?:one|frame|pair)\b|第一(?:个|款|副)|左边/g, ' ' + first.toLowerCase() + ' ')
+    .replace(/\b(?:second|right) (?:one|frame|pair)\b|第二(?:个|款|副)|右边/g, ' ' + opposite(first).toLowerCase() + ' ')
     .replace(/\b(the other|different) (?:one|frame|pair)\b/g, 'the other')
     .replace(/\bcreative office\b/g, 'office')
     .replace(/\b([a-z]+) (?:looks|feels|is) too\b/g, '$1 too')
@@ -274,6 +277,17 @@ export function advise(brief: Brief, text = '', previous?: Frame, memory: Adviso
   const question = /\b(?:why|what makes|what.s the difference|how (?:do|would|is|does)|explain|compare|which (?:one|frame|pair))\b|为什么|为何|区别|对比|怎么选|有何不同|哪款更|哪副更/i.test(normalized)
   if (question) {
     if (memory.excluded?.includes(current)) return block(conflict, true)
+    // Answer the comparison on the shopper's criterion without changing their pick.
+    if (/\bwhich (?:one|frame|pair)\b|哪款更|哪副更/.test(normalized)) {
+      const { styles, avoided } = readCues(normalized)
+      if (styles.size === 1 && !avoided.size) {
+        const impression = Array.from(styles)[0]
+        const best = pickFor(impression)
+        const comparison = describe({ ...brief, impression }, best, memory)
+        const caveat = memory.excluded?.includes(best) ? ' You ruled that one out, so I’ve kept your pick.' : ''
+        return { ...kept, explanation: comparison.reason + caveat }
+      }
+    }
     return { ...kept, explanation: 'I’d choose ' + current + '. ' + kept.reason }
   }
 
