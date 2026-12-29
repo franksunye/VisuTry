@@ -1,3 +1,4 @@
+import { getPublishedDesign } from '@/modules/merchant/application/store-design'
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
@@ -69,22 +70,25 @@ export default async function MerchantStorePage({ params }: MerchantStorePagePro
   const discovery = await getPublicExperienceDiscoveryForRoute(params.merchantSlug, null, locale)
   if (!discovery) notFound()
   const assetPolicy = resolveStoreAssetAccessPolicy()
+  const design = discovery.merchant.isCanonicalVisuTryDemo || discovery.experience.status !== 'ACTIVE'
+    ? null : await getPublishedDesign(discovery.merchant.id, discovery.experience.id)
 
   return <div>
     <ExperienceDiscoveryContent
       discovery={discovery}
+      design={design}
       locale={locale}
       pathname={`/${locale}/store/${params.merchantSlug}`}
     />
     <RouteMessagesProvider namespaces={['storeShopper']}>
-      <InteractiveCommerceLauncher
+      {(!design || discovery.merchant.generativeTryOnAvailable) && <InteractiveCommerceLauncher
           merchantSlug={params.merchantSlug}
           locale={locale}
           publicPocStorage={assetPolicy.publicPoc}
           generativeTryOnAvailable={discovery.merchant.generativeTryOnAvailable}
           generativeTryOnUnavailableReason={discovery.merchant.generativeTryOnUnavailableReason}
           initialPublicMerchant={publicMerchantFromDiscovery(discovery)}
-      />
+      />}
     </RouteMessagesProvider>
     <div className="bg-[#f7f8fb] px-5 pb-8 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-[1440px]">
@@ -93,3 +97,4 @@ export default async function MerchantStorePage({ params }: MerchantStorePagePro
     </div>
   </div>
 }
+

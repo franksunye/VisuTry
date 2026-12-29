@@ -1159,6 +1159,8 @@ model Experience {
   /// Delivery behavior is separate from journey stages; null means Web-only.
   deliveryPolicy    Json?
 
+  design StoreDesign?
+  designAssets StoreDesignAsset[]
   merchant Merchant         @relation(fields: [merchantId], references: [id], onDelete: Restrict)
   frames   ExperienceFrame[]
   sessions MerchantSession[]
@@ -1519,4 +1521,59 @@ model StoreAbuseCounter {
 
   @@unique([merchantId, bucket, windowStart])
   @@index([merchantId, bucket])
+}
+
+
+/// Isolated private overlay. A Store can be live while its next design is a draft.
+model StoreDesign {
+  merchantId        String
+  experienceId      String
+  draft             Json
+  draftVersion      Int
+  publishedVersion  Int?
+  syncPending       Boolean @default(false)
+  updatedBy         String
+  updatedAt         DateTime @updatedAt
+
+  experience Experience @relation(fields: [experienceId, merchantId], references: [id, merchantId], onDelete: Cascade)
+  revisions StoreDesignRevision[] @relation("DesignHistory")
+  published StoreDesignRevision? @relation("DesignPublished", fields: [experienceId, merchantId, publishedVersion], references: [experienceId, merchantId, version], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([experienceId, merchantId])
+}
+
+/// Published records are append-only. Only a tenant-local revision can become current.
+model StoreDesignRevision {
+  merchantId   String
+  experienceId String
+  version      Int
+  schemaVersion Int @default(1)
+  themeVersion  Int @default(1)
+  design       Json
+  requestId    String @db.Uuid
+  requestHash  String
+  publishedBy  String
+  publishedAt  DateTime @default(now())
+
+  store        StoreDesign @relation("DesignHistory", fields: [experienceId, merchantId], references: [experienceId, merchantId], onDelete: Cascade)
+  currentFor   StoreDesign[] @relation("DesignPublished")
+
+  @@id([experienceId, merchantId, version])
+  @@unique([experienceId, merchantId, requestId], map: "StoreDesignRevision_request_key")
+}
+
+/// Store-owned bytes. A draft URL never resolves to another tenant's asset.
+model StoreDesignAsset {
+  id           String @id @db.Uuid
+  merchantId   String
+  experienceId String
+  kind         String
+  mime         String
+  bytes        Bytes
+  size         Int
+  createdAt    DateTime @default(now())
+  publishedAt  DateTime?
+  experience   Experience @relation(fields: [experienceId, merchantId], references: [id, merchantId], onDelete: Cascade)
+
+  @@index([merchantId, experienceId, createdAt])
 }

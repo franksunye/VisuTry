@@ -1,3 +1,5 @@
+import type { Design } from '@/modules/merchant/domain/store-design'
+import { PublishedStore } from '@/components/design/PublishedStore'
 import { canShowDemoOpticalHero, DemoOpticalHero } from './DemoOpticalHero'
 import Image from 'next/image'
 import type { Locale } from '@/i18n'
@@ -95,10 +97,12 @@ export function ExperienceDiscoveryContent({
   locale,
   pathname,
   archivedCampaignCopy,
+  design,
 }: {
   discovery: PublicExperienceDiscovery
   locale: Locale
   pathname: string
+  design?: Design | null
   archivedCampaignCopy?: { title: string; body: string; storeLink: string }
 }) {
   const isCampaign = discovery.experience.type === 'CAMPAIGN'
@@ -147,6 +151,30 @@ export function ExperienceDiscoveryContent({
             Visit {merchant.name} <ExternalLink className="h-4 w-4" aria-hidden="true" />
           </a>
         )}
+      </main>
+    )
+  }
+
+  if (design && !isCampaign && experience.status === 'ACTIVE') {
+    return (
+      <main lang={locale} data-store-discovery="true" data-presentation-mode={presentationMode} className="mx-auto max-w-[1680px] bg-white">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+        <PublishedStore design={design} storeName={merchant.name} canTry={merchant.generativeTryOnAvailable}
+          frames={frames.map(frame=>({
+            id: frame.id, name: frame.name, shape: frame.shape, imageUrl: frame.imageUrl || '',
+            price: formatPrice(frame.price,frame.currency),
+            details: [frame.brand,frame.shape,frame.material,frame.color,frame.widthClass].filter(Boolean).join(' · '),
+            href: frame.productUrl ? externalLinkProps(frame.productUrl,'STORE',experience.slug,'product').href : undefined,
+          }))}/>
+        <div className="mx-[4%] flex flex-wrap items-center gap-4 py-6 text-sm">
+          {[experience.primaryHandoff,experience.secondaryHandoff].map((handoff,i)=>handoff ? (
+            <MerchantHandoffLink key={i} handoff={handoff} merchantSlug={merchant.slug} experienceSlug={experience.slug}
+              experienceType="STORE" surface="DISCOVERY" locale={locale} className="inline-flex min-h-11 items-center rounded-full border px-5 font-semibold"/>
+          ) : null)}
+          {merchant.websiteUrl && <a {...externalLinkProps(merchant.websiteUrl,'STORE',experience.slug,'merchant')} className="font-semibold underline">Visit {merchant.name}</a>}
+          <MerchantShopperAccountControlSlot merchantSlug={merchant.slug} experienceType="STORE" experienceSlug={undefined} locale={locale} />
+        </div>
+        {editorial && <ExperienceDiscoveryEditorial editorial={editorial}/>}
       </main>
     )
   }
@@ -315,3 +343,4 @@ export function ExperienceDiscoveryContent({
     </main>
   )
 }
+

@@ -1,0 +1,360 @@
+.section {
+  background: #fcfaf6;
+  color: #121b2a;
+  font-family: 'Veyra DM', Arial, sans-serif;
+}
+.wrap {
+  width: min(89%, 1280px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: 0.79fr 1fr;
+  gap: clamp(32px, 4vw, 70px);
+  padding: clamp(36px, 4vw, 62px) 0;
+  align-items: center;
+}
+.pitch {
+  min-width: 0;
+}
+.label {
+  color: #20469a;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.label:before {
+  content: '';
+  width: 34px;
+  height: 2px;
+  background: currentColor;
+}
+.pitch h1 {
+  font-size: clamp(48px, 5.35vw, 78px);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.071em;
+  margin: 22px 0;
+}
+.pitch em {
+  font:
+    italic 1.05em/1.04 Georgia,
+    serif;
+  color: #224bbb;
+  letter-spacing: -0.067em;
+}
+.pitch h1 + p {
+  font-size: clamp(17px, 1.41vw, 21px);
+  line-height: 1.5;
+  max-width: 24em;
+  color: #3d4757;
+}
+.actions,
+.pill,
+.actions button,
+.top a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.actions {
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  font-size: 15px;
+}
+.pitch .actions {
+  margin: 30px 0 15px;
+}
+.pill {
+  display: inline-flex;
+  min-height: 50px;
+  padding: 0 23px;
+  gap: 13px;
+  background: #1946ce;
+  color: white;
+  border-radius: 40px;
+  justify-content: center;
+}
+.actions button,
+.actions > a:not(.pill) {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  display: inline-flex;
+  align-items: center;
+}
+.section small,
+.foot p {
+  display: block;
+  color: #535e6d;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.card {
+  min-width: 0;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 18px 52px #25252511;
+  border: 1px solid #17171720;
+  border-radius: 20px;
+  container-type: inline-size;
+}
+.top {
+  padding: 15px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.top bdi {
+  overflow-wrap: anywhere;
+  font-size: clamp(24px, 4.7cqw, 33px);
+  letter-spacing: -0.06em;
+  font-weight: 700;
+  line-height: 1.07;
+}
+.top a {
+  font-size: 14px;
+  color: #193d94;
+  white-space: nowrap;
+}
+.photo {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 1.55;
+  background: #28324a;
+  color: white;
+  padding: 5%;
+}
+.photo img,
+.photo:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.photo:after {
+  content: '';
+  background: linear-gradient(transparent 44%, #060c1bad);
+  z-index: -1;
+}
+.photo h2 {
+  font-size: 7.6cqw;
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.065em;
+  margin-bottom: 0.33em;
+  text-wrap: balance;
+}
+.photo .pill {
+  background: white;
+  color: #102561;
+  font-size: 14px;
+  min-height: 44px;
+}
+.card .Serif {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+.top .Serif {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.card .Display {
+  text-transform: uppercase;
+  font-weight: 900;
+  font-family: Arial, sans-serif;
+}
+.card[data-brand-preview='A'] .photo a,
+.card[data-brand-preview='C'] .photo a {
+  border-radius: 2px;
+  color: #171717;
+}
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 10%;
+  padding: 18px 5% 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.tools label,
+.tools fieldset {
+  min-width: 0;
+}
+.tools span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd0d8;
+  margin-top: 7px;
+}
+.tools input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.tools input::placeholder {
+  color: #626a75;
+}
+.tools fieldset > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 7px;
+}
+.tools button {
+  background: #f6f6f6;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 6px;
+}
+.tools i {
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+}
+.tools button[aria-pressed='true'] {
+  background: white;
+  border-color: #121b2a;
+  box-shadow: 0 4px 15px #1111;
+}
+.card small {
+  padding: 14px 5% 19px;
+}
+.foot {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #1820312e;
+  padding-top: 30px;
+}
+.foot .pill {
+  background: #101a2b;
+}
+.foot h2 {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: bold;
+  letter-spacing: -0.04em;
+  margin-bottom: 5px;
+}
+.pill:hover {
+  filter: brightness(1.14);
+  text-decoration: underline;
+}
+@container (max-width:560px) {
+  .tools {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .tools span,
+  .tools fieldset > div {
+    margin-top: 4px;
+  }
+  .photo {
+    aspect-ratio: 1.42;
+  }
+  .top {
+    padding-block: 12px;
+  }
+  .top a,
+  .photo .pill {
+    font-size: 13px;
+  }
+  .photo .pill {
+    padding: 0 16px;
+  }
+  .card small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(90%, 600px);
+    gap: 24px;
+    padding: 28px 0;
+  }
+  .pitch h1 {
+    font-size: clamp(37px, 11vw, 66px);
+    margin: 12px 0;
+  }
+  .pitch h1 + p {
+    font-size: 16px;
+  }
+  .pitch .actions {
+    margin: 16px 0 9px;
+  }
+  .actions {
+    gap: 7px 16px;
+    font-size: 14px;
+  }
+  .pill {
+    font-size: 14px;
+    min-height: 45px;
+    gap: 7px;
+    padding: 0 16px;
+  }
+  .label {
+    font-size: 11px;
+  }
+  .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 21px;
+  }
+  .section small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .actions,
+  .pill,
+  .tools {
+    font-size: 12px;
+  }
+  .actions {
+    column-gap: 10px;
+  }
+  .pill {
+    padding-inline: 11px;
+  }
+  .tools button {
+    padding: 0 2px;
+  }
+  .tools i {
+    width: 7px;
+    height: 7px;
+  }
+}
+@container (max-width:420px) {
+  .top .Serif {
+    letter-spacing: 0.01em;
+  }
+  .top bdi {
+    max-width: 100%;
+  }
+  .top:has(bdi[style*='font-size']) {
+    flex-wrap: wrap;
+    gap: 7px 13px;
+  }
+}

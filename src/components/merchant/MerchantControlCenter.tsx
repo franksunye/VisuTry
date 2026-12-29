@@ -1460,6 +1460,7 @@ function MerchantControlCenterView({
       setupOrder: 3,
       operatingOrder: 8,
       content: <MerchantStoreSelfService
+        locale={locale}
         merchantId={control.merchant.id}
         initialCatalogCount={control.catalog.total}
         catalogAvailable={catalogState.hasAny}

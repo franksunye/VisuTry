@@ -10,6 +10,9 @@ function createIcon(name) {
 }
 
 module.exports = {
+  Palette: createIcon('palette'),
+  Pencil: createIcon('pencil'),
+  ArrowDown: createIcon('arrow-down'),
   Upload: createIcon('upload'),
   Activity: createIcon('activity'),
   X: createIcon('x'),

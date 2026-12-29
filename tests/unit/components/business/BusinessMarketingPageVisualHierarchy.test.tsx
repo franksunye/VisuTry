@@ -72,3 +72,23 @@ describe('BusinessMarketingPage visual hierarchy', () => {
     expect(analytics.trackBusinessCtaClicked).toHaveBeenNthCalledWith(2, { locale: 'en', ctaLocation: 'business_closing_cta', intentType: 'self_service_start' })
   })
 })
+
+it('keeps showroom edits local and opens the unmodified VEYRA demo', () => {
+  const { container } = render(<BusinessMarketingPage locale="en" pageKey="overview" />)
+  const card = container.querySelector('[data-brand-preview]') as HTMLElement
+  expect(card).toHaveAttribute('data-brand-preview', 'B')
+  const initialUrl = window.location.href
+  fireEvent.click(screen.getByRole('button', { name: 'Add your brand' }))
+  const input = screen.getByLabelText('Your store name')
+  expect(input).toHaveFocus()
+  fireEvent.change(input, { target: { value: 'My Private Shop' } })
+  for (const [name, code] of [['Luxe', 'A'], ['Studio', 'C'], ['Modern', 'B']]) {
+    fireEvent.click(within(card).getByRole('button', { name }))
+    expect(card).toHaveAttribute('data-brand-preview', code)
+    expect(card).toHaveTextContent('My Private Shop')
+  }
+  expect(window.location.href).toBe(initialUrl)
+  expect(screen.getByText('Try the stylist')).toHaveAttribute('href', '/en/store/visutry-demo-optical?stylist=1')
+  expect(screen.getByText('Visit demo store')).toHaveAttribute('href', '/en/store/visutry-demo-optical')
+  for (const a of container.querySelectorAll('a')) expect(a.href).not.toContain('Private')
+})

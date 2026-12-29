@@ -92,7 +92,7 @@ async function readResponse<T>(response: Response): Promise<T> {
   return body.data;
 }
 
-export function MerchantStoreSelfService({ merchantId, initialCatalogCount, catalogAvailable = false, onStoreChanged, onFirstValueAchieved }: { merchantId: string; initialCatalogCount: number; catalogAvailable?: boolean; onStoreChanged?: () => void; onFirstValueAchieved?: () => void }) {
+export function MerchantStoreSelfService({ locale="en", merchantId, initialCatalogCount, catalogAvailable = false, onStoreChanged, onFirstValueAchieved }: { locale?: string; merchantId: string; initialCatalogCount: number; catalogAvailable?: boolean; onStoreChanged?: () => void; onFirstValueAchieved?: () => void }) {
   const hasCatalog = initialCatalogCount > 0 || catalogAvailable;
   const apiBase = `/api/merchant/${encodeURIComponent(merchantId)}/store`;
   const [workspace, setWorkspace] = useState<StoreWorkspace | null>(null);
@@ -375,7 +375,8 @@ export function MerchantStoreSelfService({ merchantId, initialCatalogCount, cata
             <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"><div><h3 className="font-semibold text-slate-900">3. Preview your Store</h3><p className="mt-1 text-sm text-slate-600">Your preview is private. Publishing is the separate step that makes this Store public.</p></div><button type="button" onClick={previewStore} disabled={busy || selectedCount === 0 || hasUnsavedChanges} className={`${buttonClass} bg-slate-950 text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50`}><Eye className="h-4 w-4" aria-hidden="true" /> Preview your Store</button></div>
               {hasUnsavedChanges ? <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-800">Save your changes before previewing.</p> : null}
-              {preview ? <MerchantStorePrivatePreview preview={preview} /> : null}
+              {preview ? <MerchantStorePrivatePreview preview={preview} variant={preview.publishedDesign && preview.store.status === "ACTIVE" ? "LIVE" : "DRAFT"} /> : null}
+              {preview && <a className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 underline" href={`/${locale}/merchant/design?merchantId=${encodeURIComponent(merchantId)}`}>Customize in Design Studio</a>}
               {preview ? <div className="rounded-2xl border border-white bg-white p-4"><p className={`font-semibold ${preview.readiness.ready ? "text-emerald-700" : "text-amber-700"}`}>{preview.readiness.ready ? "Ready to publish" : "A few products need attention"}</p><p className="mt-1 text-sm text-slate-600">{preview.readiness.ready ? `${preview.frameCount} product${preview.frameCount === 1 ? "" : "s"} will appear in your Store.` : preview.readiness.blockingIssues.map((issue) => `${issue.frameId === "unknown" ? "Some products" : "A product"}: ${issue.issues.map(friendlyIssue).join(", ")}`).join(" · ")}</p>{preview.readiness.ready ? <><label className="mt-5 flex items-start gap-2 text-sm text-slate-700"><input aria-label="I confirm this Store is ready to publish publicly" type="checkbox" checked={publishApproved} onChange={(event) => setPublishApproved(event.target.checked)} className="mt-0.5 h-4 w-4 accent-blue-600" /> <span>I confirm this Store is ready to publish publicly.</span></label><button type="button" onClick={publishStore} disabled={busy || hasUnsavedChanges || !publishApproved} className={`${buttonClass} mt-4 bg-emerald-700 text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50`}>{busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ExternalLink className="h-4 w-4" aria-hidden="true" />} {workspace.store.status === "ACTIVE" ? "Keep Store live" : "Publish Store"}</button></> : null}</div> : null}
             </div>
           ) : null}
@@ -386,3 +387,4 @@ export function MerchantStoreSelfService({ merchantId, initialCatalogCount, cata
     </section>
   );
 }
+

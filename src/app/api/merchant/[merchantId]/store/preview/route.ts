@@ -18,7 +18,11 @@ export async function POST(request: NextRequest, { params }: { params: { merchan
     try { body = await request.json() } catch { return NextResponse.json({ success: false, error: 'INVALID_REQUEST' }, { status: 400 }) }
     const parsed = schema.safeParse(body)
     if (!parsed.success) return NextResponse.json({ success: false, error: 'INVALID_REQUEST' }, { status: 400 })
-    const data = await previewMerchantStore({ actor: { actorType: 'HUMAN', actorId: auth.userId, merchantId: params.merchantId, membershipId: membership.membershipId }, ...parsed.data })
+    const data = await previewMerchantStore({
+      actor: { actorType: 'HUMAN', actorId: auth.userId, merchantId: params.merchantId, membershipId: membership.membershipId },
+      ...parsed.data,
+      previewMembership: membership,
+    })
     return NextResponse.json({ success: true, data })
   } catch (error) {
     return storeErrorResponse(error)

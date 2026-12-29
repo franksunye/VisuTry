@@ -1,0 +1,206 @@
+/* Match the real storefront to the available canvas, including narrow desktop
+   inspector panes and phone previews. Never query the editor viewport. */
+.frame {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+.shop, .shop * { box-sizing: border-box }
+.shop {
+  --mark-size: 3.5cqw;
+  color: #0d2853;
+  font: 400 clamp(12px, 1.48cqw, 19px)/1.3 'Veyra DM', 'DM Sans', Arial, sans-serif;
+  background: #fff;
+}
+.shop :is(h1,h2,h3,p) { color: inherit; margin: 0; overflow-wrap: anywhere }
+.shop img { display: block; max-width: 100% }
+.shop :is(button,a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+.shop :is(button,a):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 6px #1d4ed8;
+}
+.shop svg { flex: none }
+.navbar, .actions, .listing, .word, .kicker {
+  display: flex;
+  align-items: center;
+}
+.navbar, .listing { justify-content: space-between }
+.navbar { padding: 0 4.25%; min-height: 8cqw; gap: 3% }
+.actions { gap: 2.5cqw; white-space: nowrap }
+.navbar .word {
+  min-width: 0;
+  font-size: var(--mark-size);
+  letter-spacing: -.075em;
+  gap: .15em;
+  line-height: 1.3;
+  color: var(--accent);
+  font-weight: 700;
+}
+.word bdi { overflow-wrap: anywhere }
+.word svg { width: 1.1em; height: 1.1em }
+.word .longword {
+  font-size: .65em;
+  letter-spacing: -.02em;
+  max-width: 24em;
+  padding: 6px 0;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.word img { max-height: 5.5cqw; max-width: 23cqw; object-fit: contain }
+.actions .ai { color: var(--accent); gap: .45em }
+.actions button { min-height: 44px }
+.hero { display: flex; overflow: hidden; min-height: 36cqw; margin: 0 2.2%; border-radius: 1.9cqw }
+.portrait { flex: 1; position: relative }
+.model { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--focal) 41% }
+.lead {
+  min-width: 0;
+  width: 45%;
+  padding: 4cqw 1.6cqw 4cqw 4.5cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.kicker {
+  gap: 6px;
+  font-weight: 700;
+  letter-spacing: .11em;
+  font-size: max(10px, 1.05cqw);
+  text-transform: uppercase;
+  margin-bottom: 1.45cqw;
+}
+.hero .headline {
+  font-size: 5.32cqw;
+  line-height: 1.005;
+  letter-spacing: -.062em;
+  text-wrap: balance;
+  max-width: 100%;
+  font-weight: 700;
+}
+.hero .long { font-size: 4.24cqw }
+.hero .Serif { font-family: Georgia, 'Times New Roman', serif; font-weight: 400 }
+.hero .Display { font-family: Arial, Helvetica, sans-serif; font-weight: 900 }
+.hero p {
+  font-size: max(13px, 1.55cqw);
+  line-height: 1.43;
+  max-width: 97%;
+  margin: 1.65cqw 0 2.25cqw;
+}
+.shop .cta {
+  max-width: 100%;
+  min-height: max(44px, 4.8cqw);
+  padding: .5em 2.15cqw;
+  font-size: max(13px, 1.53cqw);
+  gap: 1.2cqw;
+  border-radius: 44px;
+  background: var(--accent);
+  color: white;
+}
+.cta:hover { filter: brightness(.9) }
+.listing { margin: 3.1cqw 4cqw 2cqw; gap: 8px }
+.listing h2 { font-size: 2.85cqw; letter-spacing: -.05em; font-weight: 700 }
+.listing button { min-height: 44px; font-size: max(13px, 1.33cqw); color: var(--accent); flex: none }
+.listing button:hover, .actions :is(a,button):hover { text-decoration: underline; text-underline-offset: 4px }
+.products {
+  margin: 0 4cqw;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.4cqw;
+}
+.products article { background: #f4f6f9; position: relative; border-radius: 1.25cqw }
+.products .icon { position: absolute; right: 0; top: 0; z-index: 1 }
+.shop .icon { width: 44px; height: 44px; border-radius: 50% }
+.icon svg { width: clamp(17px,1.9cqw,24px); height: auto }
+.icon:hover { background: #0000000a }
+.icon[aria-pressed=true] svg { fill: currentColor; color: #bd324a }
+.shop .product {
+  display: block;
+  width: 100%;
+  padding: max(38px,3.25cqw) 1.35cqw 1.5cqw;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.product img { width: 100%; height: 10cqw; object-fit: contain; mix-blend-mode: multiply }
+.product:hover img { transform: scale(1.03) }
+.product > span { margin-top: 1.5cqw; display: flex; justify-content: space-between; align-items: baseline; gap: 5px; flex-wrap: wrap }
+.product small { text-transform: capitalize; font-weight: 400; font-size: max(11px, 1.17cqw); color: #566176 }
+.B .hero { background: var(--wash); color: var(--ink) }
+.B .portrait::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--wash), transparent 14%) }
+.A { background: #fcf8f1; color: #492023 }
+.A .word { font: normal calc(var(--mark-size) * .9) Georgia, serif; letter-spacing: .12em; text-transform: uppercase }
+.A .hero, .C .hero { margin: 0; border-radius: 0; min-height: 42cqw }
+.A .hero { background: var(--accent); color: #fff7e9 }
+.A .lead { padding-right: 3cqw }
+.A .cta { background: #fff6e8; border-radius: 1px; color: var(--accent) }
+.A .listing h2 { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.03em }
+.A .products article { border-radius: 0; background: #f2eade }
+.C { color: #131313 }
+.C .word { letter-spacing: -.08em; font-family: Arial, sans-serif; font-weight: 900; text-transform: uppercase }
+.C .hero { background: #fcfcfa; border-block: 1px solid; flex-direction: row-reverse }
+.C .lead { width: 49%; padding-inline: 3.6cqw }
+.C .kicker { font-family: monospace }
+.C .kicker::before { content: ''; height: .9em; width: .9em; background: #ff5733 }
+.C .headline { text-transform: uppercase; line-height: .94 }
+.C .cta { width: 100%; justify-content: space-between; border-radius: 0; text-transform: uppercase; letter-spacing: .01em }
+.C .products article { border-radius: 0 }
+.C .model { object-position: var(--focal) 37% }
+@container (max-width: 590px) {
+  .shop { --mark-size: 28px; font-size: 14px }
+  .navbar { min-height: 61px; padding: 0 5% }
+  .actions { gap: 8px }
+  .word img { max-height: 37px; max-width: 28cqw }
+  .word .longword { font-size: .56em }
+  .actions .eyeglasses { display: none }
+  .hero, .C .hero, .A .hero { flex-direction: column-reverse }
+  .B .hero { margin: 0 3.4%; border-radius: 14px }
+  .portrait { flex: none; height: 60cqw }
+  .B .portrait::after { background: linear-gradient(0deg, var(--wash), transparent 14%) }
+  .hero .lead, .C .lead, .A .lead { width: 100%; padding: 5.4cqw 6cqw 6.5cqw }
+  .hero .headline { font-size: 10cqw }
+  .hero .long { font-size: 8cqw }
+  .hero p { font-size: 14px; margin: 3cqw 0 4.4cqw }
+  .kicker { margin-bottom: 3cqw; font-size: 10px }
+  .shop .cta { min-height: 45px; font-size: 14px; gap: 14px; padding-inline: 22px }
+  .listing h2 { font-size: 5.6cqw }
+  .listing { margin: 6cqw 4cqw 4cqw }
+  .products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5cqw }
+  .products article { border-radius: 10px }
+  .shop .product { padding: max(38px,9cqw) 3cqw 4cqw }
+  .product img { height: 22cqw }
+  .product > span { margin-top: 4cqw }
+  .sample { padding: 21px 0 }
+  .C .portrait { height: 70cqw }
+}
+.shop .note { margin: 0 4cqw 2cqw; color: #566176; font-size: max(13px,1.3cqw) }
+.products { padding-bottom: 3.5cqw }
+.product .placeholder { height: 10cqw; width: 100%; color: #65728a }
+.lead:only-child { width: 100%; padding: 5cqw; max-width: 48em }
+.listing h2:focus { outline: none }
+.compact .navbar { min-height: 39px; justify-content: center }
+.compact .word { font-size: 20px }
+.compact .word img { max-height: 32px }
+.compact .hero { flex-direction: row; margin: 0; border-radius: 0; min-height: 48cqw }
+.compact.C .hero { flex-direction: row-reverse }
+.compact .hero .lead { width: 50%; padding: 2.6cqw }
+.compact .hero .lead:only-child { width: 100% }
+.compact .hero .portrait { height: auto; flex: 1 }
+.compact .hero .headline { font-size: 5cqw }
+.compact .hero .long { font-size: 4.1cqw }
+.compact .hero p { font-size: max(10px,2.6cqw); margin: 2.6cqw 0 }
+.compact .hero .cta { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; min-height: 27px; padding: 3px 9px }
+.compact.B .portrait::after { background: linear-gradient(90deg, var(--wash), transparent 14%) }

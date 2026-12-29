@@ -95,7 +95,8 @@ export function MerchantStoreWorkspace({ merchantId, locale }: { merchantId: str
   const [confirmConfigurationSave, setConfirmConfigurationSave] = useState(false);
   const [selectedFrameIds, setSelectedFrameIds] = useState<string[]>([]);
   const [search, setSearch] = useState("");
-  const [preview, setPreview] = useState<MerchantStorePreview | null>(null);
+  const [savedPreview, setPreview] = useState<MerchantStorePreview | null>(null);
+  const preview = loadedMerchantId === merchantId && savedPreview?.store.id === workspace?.store?.id ? savedPreview : null;
   const [livePreviewLoading, setLivePreviewLoading] = useState(false);
   const [livePreviewError, setLivePreviewError] = useState<string | null>(null);
   const [publishApproved, setPublishApproved] = useState(false);
@@ -355,6 +356,7 @@ export function MerchantStoreWorkspace({ merchantId, locale }: { merchantId: str
             <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ${live ? "bg-emerald-50 text-emerald-800" : store ? "bg-blue-50 text-blue-800" : "bg-slate-100 text-slate-600"}`}>{live ? "LIVE" : store ? "DRAFT" : "NOT CREATED"}</span>
           </div>
           <p className="mt-2 max-w-2xl text-sm leading-5 text-slate-600">{statusSummary}</p>
+          {store && <a className="mt-3 mr-4 inline-flex min-h-10 items-center rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-900" href={`/${locale}/merchant/design?merchantId=${encodeURIComponent(merchantId)}`}>Edit in Design Studio</a>}
           {live && publicPath ? <a href={publicPath} target="_blank" rel="noreferrer" className="mt-2 inline-flex max-w-full items-center gap-1.5 break-all text-sm font-medium text-blue-700 underline underline-offset-2">{publicPath}<ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /></a> : null}
         </div>
         {presentation.primaryAction === "VIEW_LIVE_STORE" && publicPath ? (
@@ -482,6 +484,7 @@ export function MerchantStoreWorkspace({ merchantId, locale }: { merchantId: str
       {store ? <details className="group rounded-2xl border border-slate-200 bg-white">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold text-slate-950 [&::-webkit-details-marker]:hidden"><span>Store details</span><span className="text-xs font-medium text-slate-500 group-open:hidden">Edit</span><span className="hidden text-xs font-medium text-slate-500 group-open:inline">Close</span></summary>
         <div className="border-t border-slate-100 p-5 sm:p-6">
+          {preview?.publishedDesign && <p className="mb-4 text-sm text-slate-600">These details don’t change the name, headline or description on your themed homepage. Edit that content in Design Studio.</p>}
           <div className="grid gap-4 md:grid-cols-2">
             <label className="text-sm font-medium text-slate-700">Store name<input value={name} onChange={(event) => { setName(event.target.value); clearPreview(); }} maxLength={120} className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" /></label>
             <label className="text-sm font-medium text-slate-700">Headline <span className="font-normal text-slate-500">(optional)</span><input value={headline} onChange={(event) => { setHeadline(event.target.value); clearPreview(); }} maxLength={240} className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" /></label>
@@ -496,10 +499,20 @@ export function MerchantStoreWorkspace({ merchantId, locale }: { merchantId: str
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-semibold text-slate-950 [&::-webkit-details-marker]:hidden"><span>Shopper experience</span><span className="text-xs font-medium text-slate-500 group-open:hidden">Configure</span><span className="hidden text-xs font-medium text-slate-500 group-open:inline">Close</span></summary>
         <div className="space-y-4 border-t border-slate-100 p-5 sm:p-6">
           {configurationDirty ? <p role="status" className="text-sm text-amber-800">Unsaved Experience settings</p> : null}
-          <MerchantExperienceHeroSettings merchantId={merchantId} experienceId={store.id} title={name.trim() || store.name} summary={description.trim() || null} />
+          {preview?.publishedDesign ? (
+            <p className="rounded-xl bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-950">
+              Your published theme sets the homepage layout, image and headline. Update them in{" "}
+              <a className="font-semibold underline" href={`/${locale}/merchant/design?merchantId=${encodeURIComponent(merchantId)}`}>Design Studio</a>.
+            </p>
+          ) : (
+            <>
+              {!preview && <p className="text-sm text-slate-600">If you’ve published a theme, its homepage replaces the default layout and hero below. Manage the theme in Design Studio.</p>}
+              <MerchantExperienceHeroSettings merchantId={merchantId} experienceId={store.id} title={name.trim() || store.name} summary={description.trim() || null} />
+            </>
+          )}
           <MerchantExperienceConfiguration
             experienceType="STORE"
-            shopperPreview={{
+            shopperPreview={preview?.publishedDesign ? undefined : {
               experienceType: 'STORE',
               merchantId,
               experienceId: store.id,
@@ -534,3 +547,4 @@ export function MerchantStoreWorkspace({ merchantId, locale }: { merchantId: str
     </div>
   );
 }
+
