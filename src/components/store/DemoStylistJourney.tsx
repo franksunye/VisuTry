@@ -1,7 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import { VeyraClose } from './VeyraClose'
+import { VeyraJourney } from './VeyraJourney'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import type { PublicMerchantCatalogFrame, PublicMerchantProfile } from '@/modules/store/application/get-public-merchant'
 import type { StylistFilters } from '@/modules/store/contracts/requests'
@@ -9,7 +11,7 @@ import { publicMerchantImageUrl, shouldBypassMerchantImageOptimization } from '@
 import { DemoStylistBrief } from './DemoStylistBrief'
 import { StoreTryOnComparePanel } from './StoreTryOnComparePanel'
 
-type Props = {
+export type DemoJourneyProps = {
   merchant: PublicMerchantProfile
   sessionId?: string
   starting: boolean
@@ -43,11 +45,25 @@ const primary = 'inline-flex min-h-12 items-center justify-center rounded-full b
 const secondary = 'min-h-11 text-sm font-semibold text-teal-900 underline underline-offset-4'
 const portrait = '/assets/demo/visutry-demo-shopper-v1.png'
 
-export function DemoStylistJourney({
+export function DemoStylistJourney(props: DemoJourneyProps) {
+  const close = useContext(VeyraClose)
+  const [advanced, setAdvanced] = useState(false)
+  if (!close) return <ClassicJourney {...props} />
+  if (advanced) return <>
+    <div className="flex justify-between px-6 py-3">
+      <button type="button" onClick={() => setAdvanced(false)}>Back to stylist</button>
+      <button type="button" onClick={close}>Close</button>
+    </div>
+    <ClassicJourney {...props} />
+  </>
+  return <VeyraJourney {...props} close={close} advanced={() => setAdvanced(true)} />
+}
+
+function ClassicJourney({
   merchant, sessionId, starting, onStart, error, catalog, catalogBusy, catalogError, onRetryCatalog,
   filters, activeFilters, onApply, editing, onEdit, preparing, onPrepare, profileShape, recommendations,
   selectedIds, onToggle, limit, saving, saved, onSave, decisionResultToken, decisionResultHref, onError,
-}: Props) {
+}: DemoJourneyProps) {
   const top = useRef<HTMLDivElement>(null)
   const brief = useRef<HTMLDivElement>(null)
   const [busy, setBusy] = useState(false)

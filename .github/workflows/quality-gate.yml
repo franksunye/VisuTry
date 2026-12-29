@@ -15,6 +15,37 @@ permissions:
   contents: read
 
 jobs:
+  veyra-store:
+    name: Veyra isolated Store journey
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Prepare locked dependencies and Chromium
+        env:
+          DATABASE_URL: postgresql://ci@127.0.0.1:55467/visutry_demo_e2e_veyra
+          DATABASE_URL_UNPOOLED: postgresql://ci@127.0.0.1:55467/visutry_demo_e2e_veyra
+        run: |
+          npm ci
+          node_modules/.bin/playwright install --with-deps chromium
+      - name: Exercise anonymous shoppers on the merge candidate without external networking
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          echo "base=$BASE_SHA head=$HEAD_SHA candidate=$(git rev-parse HEAD) tree=$(git rev-parse HEAD^{tree})"
+          sudo unshare --net -- bash -ceu '
+            ip link set lo up
+            exec runuser -u "$1" -- env -i HOME="$2" PATH="$3" bash scripts/container-e2e/run-veyra.sh
+          ' -- "$(id -un)" "$HOME" "$PATH"
+
   sponsored-postgres-contract:
     name: Sponsored PostgreSQL Contract
     runs-on: ubuntu-latest

@@ -1,5 +1,7 @@
 'use client'
 
+import { VeyraClose } from './VeyraClose'
+import './VeyraFont.module.css'
 import { DemoMerchantPreview } from './DemoMerchantPreview'
 
 import dynamic from 'next/dynamic'
@@ -119,6 +121,17 @@ export function InteractiveCommerceLauncher({
     }
   }, [kioskMode, started])
 
+  function closeWorkspace() {
+    if (stylist) {
+      const url = new URL(window.location.href)
+      if (url.searchParams.get('stylist') === '1') {
+        url.searchParams.delete('stylist')
+        window.history.replaceState(window.history.state, '', url)
+      }
+    }
+    setStarted(false)
+  }
+
   if (started) {
     if (kioskMode) {
       return (
@@ -135,16 +148,17 @@ export function InteractiveCommerceLauncher({
       )
     }
     return (
-      <div className={`fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-[2px] sm:p-6 ${stylist ? 'grid place-items-center' : 'p-3'}`}>
+      <div className={`fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-[2px] ${stylist ? 'grid place-items-center' : 'p-3 sm:p-6'}`}>
         <section
           role="dialog"
           aria-modal="true"
-          aria-labelledby="interactive-shopping-dialog-title"
+          aria-labelledby={stylist ? undefined : 'interactive-shopping-dialog-title'}
+          aria-label={stylist ? 'AI Eyewear Stylist' : undefined}
           onKeyDown={(event) => {
-            if (event.key === 'Escape') setStarted(false)
+            if (event.key === 'Escape') closeWorkspace()
             if (stylist && event.key === 'Tab') {
               const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
-                'a[href],button:enabled,input:enabled,select:enabled,[tabindex="0"]',
+                'a[href],button:enabled,input:enabled,textarea:enabled,select:enabled,[tabindex="0"]',
               )).filter(el => el.getClientRects().length > 0)
               const first = items[0]
               const last = items[items.length - 1]
@@ -155,14 +169,14 @@ export function InteractiveCommerceLauncher({
             }
           }}
           className={`mx-auto flex w-full flex-col overflow-hidden shadow-2xl ${stylist
-            ? 'bg-[#faf9f6] h-[100dvh] max-w-5xl sm:h-[calc(100dvh-3rem)] sm:max-h-[44rem] sm:rounded-2xl'
+            ? 'bg-white h-[100dvh]'
             : 'bg-[#f7f8fb] h-[calc(100vh-1.5rem)] max-h-[60rem] max-w-7xl rounded-[2rem] sm:h-[calc(100vh-3rem)]'}`}
         >
-          <header className={stylist ? 'flex shrink-0 items-center justify-between border-b border-[#162e2b]/10 px-5 py-2 sm:px-8' : 'flex shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-5 py-4 sm:px-7'}>
+          {!stylist && <header className="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-5 py-4 sm:px-7">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">{stylist ? initialPublicMerchant?.name : 'VisuTry'}</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-600">VisuTry</p>
               <h2 id="interactive-shopping-dialog-title" className="mt-1 text-sm font-semibold text-slate-950 sm:text-base">
-                {stylist ? 'AI Eyewear Stylist' : 'Try-on workspace'}
+                Try-on workspace
               </h2>
             </div>
             <button
@@ -175,8 +189,9 @@ export function InteractiveCommerceLauncher({
               <span className="hidden sm:inline">Close</span>
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
-          </header>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          </header>}
+          <div data-store-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <VeyraClose.Provider value={stylist && demoEligible ? closeWorkspace : null}>
             <section aria-label="Interactive shopping experience" className={stylist ? 'text-[#162e2b]' : 'border-slate-200/80 bg-[#f7f8fb] px-4 py-8 sm:px-6 lg:px-8'}>
               <LazyStoreShopperExperience
                 merchantSlug={merchantSlug}
@@ -188,6 +203,7 @@ export function InteractiveCommerceLauncher({
                 stylist={stylist && demoEligible}
               />
             </section>
+            </VeyraClose.Provider>
           </div>
         </section>
       </div>

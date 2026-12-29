@@ -611,7 +611,11 @@ export function StoreShopperExperience({
         }
       } | undefined
 
-      try {
+      // The prepared portrait is a model, never evidence about this shopper.
+      if (showBrief && filters?.preparedOnly) {
+        setFaceGeometry(null)
+        setFaceDetection(null)
+      } else try {
         const landmark = await analyzeFaceLandmarkFile(file)
         setFaceGeometry(landmark.geometry)
         setFaceDetection(landmark.detection)
@@ -1359,4 +1363,3 @@ export function StoreShopperExperience({
     </div>
   )
 }
-
