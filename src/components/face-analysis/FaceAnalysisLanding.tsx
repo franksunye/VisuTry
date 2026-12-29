@@ -1,7 +1,11 @@
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
+import Image from 'next/image'
+import { FACE_ANALYSIS_CREDIT_COST } from '@/config/face-analysis'
+import { AdvisorSample } from './AdvisorSample'
 import ui from './FaceStudio.module.css'
+import styles from './AdvisorGuest.module.css'
 import Link from 'next/link'
-import { ArrowRight, CheckCircle2, Glasses, ScanFace, Shield, Sparkles, Upload } from 'lucide-react'
+import { ArrowDown, ArrowRight, CheckCircle2, Glasses, ScanFace, Shield, Sparkles, Upload } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { LoginButton } from '@/components/auth/LoginButton'
 import { FaceAnalysisLandingSlides } from '@/components/marketing/FaceAnalysisLandingSlides'
@@ -110,7 +114,7 @@ export async function FaceAnalysisLanding({ locale }: FaceAnalysisLandingProps) 
     },
   ]
 
-  return (
+  const structuredData = (
     <>
       <script
         type="application/ld+json"
@@ -124,14 +128,100 @@ export async function FaceAnalysisLanding({ locale }: FaceAnalysisLandingProps) 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
       />
+    </>
+  )
 
-      <div className={locale === 'en' ? ui.landing : 'bg-gradient-to-b from-blue-50 via-white to-white'}>
+  if (locale === 'en') {
+    return (
+      <div className={`${ui.result} ${styles.guest}`}>
+        {structuredData}
+        <section className={styles.hero}>
+          <div>
+            <span className="vt-k">{tm('badge')}</span>
+            <h1>Which frames <em>suit you?</em></h1>
+            <p>{heroDescription}</p>
+            <div className={styles.actions}>
+              <LoginButton
+                className={ui.primary}
+                preserveCurrentUrl
+                eventName="face_analysis_signin_click"
+                eventParameters={{ source: 'face_analysis_landing' }}
+                label={tm('startFaceAnalysis')}
+              />
+              <a className={ui.secondary} href="#sample-report">
+                See sample report <ArrowDown size={17} />
+              </a>
+            </div>
+            <p className={styles.cost}>
+              Sign in · {FACE_ANALYSIS_CREDIT_COST} credit per analysis · Full report may require a paid unlock.
+            </p>
+            <Link href="/en/face-shape-detector" className={ui.link}>
+              {tm('useFreeDetector')} <ArrowRight size={16} />
+            </Link>
+          </div>
+          <figure className={ui.portrait}>
+            <Image src="/assets/consumer15/amber.webp" fill unoptimized priority
+              alt="Sample portrait wearing warm tortoiseshell frames with softly squared corners" />
+            <figcaption className={ui.tag}>Sample look · Soft square</figcaption>
+          </figure>
+        </section>
+
+        <div className={styles.content}>
+          <AdvisorSample />
+          <section className={styles.guide}>
+            <span className="vt-k">{tm('links.compareByShape')}</span>
+            <h2>{tm('table.title')}</h2>
+            <p>Start with a shape, then check the width and depth of the frame on your own face.</p>
+            <div className={styles.shapes}>
+              {faceShapeGuidance.map(item => (
+                <Link key={item.slug} href={`/en/style/${item.slug}`}>
+                  <h3>{item.shape} <ArrowRight size={19} /></h3>
+                  <strong>{item.frames}</strong>
+                  <p>{item.reason}</p>
+                </Link>
+              ))}
+            </div>
+            <div className="vt-ctas">
+              <Link href="/en/glasses-for-face-shape" className={ui.link}>
+                {tm('table.ctaGuide')} <ArrowRight size={16} />
+              </Link>
+              <Link href="/en/try-on/glasses" className={ui.link}>
+                {tm('table.ctaTry')} <ArrowRight size={16} />
+              </Link>
+            </div>
+          </section>
+          <div className={styles.faq}>
+            <div>
+              <h2>{tm('faqTitle')}</h2>
+              <GeoTaskFacts task="advisor" />
+              <Link href="/en/blog/ai-face-analysis-for-glasses-guide" className={ui.link}>
+                {tm('links.readGuide')} <ArrowRight size={16} />
+              </Link>
+            </div>
+            <section aria-label={tm('faqEyebrow')}>
+              {faceAnalysisFaqContent.map(item => (
+                <details key={item.question}>
+                  <summary>{item.question}</summary>
+                  <p>{item.answer}</p>
+                </details>
+              ))}
+            </section>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {structuredData}
+      <div className="bg-gradient-to-b from-blue-50 via-white to-white">
         <section className="mx-auto grid max-w-6xl gap-7 px-4 py-7 sm:gap-9 sm:py-9 md:py-12 lg:min-h-[620px] lg:grid-cols-[0.78fr_1.22fr] lg:items-center lg:gap-10 lg:py-12">
           <div className="max-w-xl">
-            <p className={locale === 'en' ? ui.eyebrow : 'mb-3 inline-flex items-center rounded-lg border border-blue-200 bg-white px-3 py-1 text-sm font-semibold text-blue-700 shadow-sm sm:mb-4'}>
+            <p className="mb-3 inline-flex items-center rounded-lg border border-blue-200 bg-white px-3 py-1 text-sm font-semibold text-blue-700 shadow-sm sm:mb-4">
               {tm('badge')}
             </p>
-            <h1 className={locale === 'en' ? ui.heading : 'mb-4 text-3xl font-bold leading-tight text-gray-950 sm:text-4xl md:mb-5 md:text-5xl'}>
+            <h1 className="mb-4 text-3xl font-bold leading-tight text-gray-950 sm:text-4xl md:mb-5 md:text-5xl">
               {heroTitle}
             </h1>
             <p className="mb-5 text-base leading-7 text-gray-600 sm:mb-7 sm:text-lg sm:leading-8">
@@ -145,9 +235,9 @@ export async function FaceAnalysisLanding({ locale }: FaceAnalysisLandingProps) 
                 </div>
               ))}
             </div>
-            <div className={locale === 'en' ? ui.actions : 'flex flex-col gap-2.5 sm:flex-row sm:gap-3'}>
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
               <LoginButton
-                className={locale === 'en' ? ui.primary : 'justify-center px-5 py-3'}
+                className="justify-center px-5 py-3"
                 preserveCurrentUrl
                 eventName="face_analysis_signin_click"
                 eventParameters={{ source: 'face_analysis_landing' }}
@@ -155,7 +245,7 @@ export async function FaceAnalysisLanding({ locale }: FaceAnalysisLandingProps) 
               />
               <Link
                 href={`/${locale}/face-shape-detector`}
-                className={locale === 'en' ? ui.secondary : 'inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-3 text-gray-700 hover:bg-gray-50'}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-3 text-gray-700 hover:bg-gray-50"
               >
                 {tm('useFreeDetector')}
                 <ArrowRight className="h-4 w-4" />
@@ -177,12 +267,6 @@ export async function FaceAnalysisLanding({ locale }: FaceAnalysisLandingProps) 
           </div>
         </section>
       </div>
-
-      {locale === 'en' && (
-        <div className="mx-auto max-w-6xl px-4">
-          <GeoTaskFacts task="advisor" />
-        </div>
-      )}
 
       <div className="mx-auto max-w-6xl px-4 py-8 md:py-12">
         <section className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">

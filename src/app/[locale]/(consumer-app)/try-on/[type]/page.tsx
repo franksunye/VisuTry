@@ -2,7 +2,10 @@ import { GlassesMerchantDemo } from '@/components/business/BuyerGuideDemoLink'
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
-import { StudioIntro } from "@/components/try-on/Studio"
+import { GlassesSample, GlassesHandoff } from '@/components/try-on/GlassesSample'
+import sample from '@/components/try-on/GlassesSample.module.css'
+import { PRICE_CONFIG, QUOTA_CONFIG } from '@/config/pricing'
+import { StudioIntro, StudioBar } from "@/components/try-on/Studio"
 import { TryOnGate } from "@/components/try-on/TryOnGate"
 import { generateStructuredData } from "@/lib/seo"
 import { Metadata } from 'next'
@@ -49,6 +52,9 @@ export async function generateMetadata({ params }: TryOnPageProps): Promise<Meta
         description: marketingT('ogDescription'),
         url: `https://www.visutry.com/${params.locale}/try-on/glasses`,
         type: "website",
+        ...(params.locale === 'en' && {
+          images: [{ url: 'https://www.visutry.com/assets/consumer15/wire.webp', width: 768, height: 768, alt: 'Sample virtual try-on with thin gold frames' }],
+        }),
       },
     }
   }
@@ -173,6 +179,15 @@ async function PublicTryOnLanding({
         },
       ]
 
+  const studio = isGlasses && locale === 'en'
+  const pack = `${QUOTA_CONFIG.CREDITS_PACK} credits for USD ${(PRICE_CONFIG.CREDITS_PACK / 100).toFixed(2)}`
+  if (studio) {
+    faqItems[8] = {
+      question: 'How can I get more try-ons?',
+      answer: `Choose the one-time Credits Pack for ${pack}. Credits do not expire and no subscription is required.`,
+    }
+  }
+
   const faqSchema = generateStructuredData("faqPage", {
     questions: faqItems,
   })
@@ -184,6 +199,62 @@ async function PublicTryOnLanding({
       : `Virtual ${config.name} try-on powered by AI.`,
     url: `https://www.visutry.com/${locale}/try-on/${type}`,
   })
+  const schemas = (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+    </>
+  )
+
+  if (studio) {
+    return (
+      <main>
+        {schemas}
+        <StudioBar />
+        <Suspense fallback={<GlassesSample />}>
+          <GlassesHandoff />
+        </Suspense>
+        <div className={sample.details}>
+          <div className={sample.guide}>
+            <div>
+              <p className="vt-k">How it works</p>
+              <h2>{t('srOnlyTitle')}</h2>
+              <p>Face the camera without glasses, in even light. For the frame, crop the picture to show both rims, including the outer corners.</p>
+              <p className="mt-4">{t('steps.s3Description')}</p>
+              {QUOTA_CONFIG.FREE_TRIAL > 0 && <p className="mt-4">New accounts start with {QUOTA_CONFIG.FREE_TRIAL} {QUOTA_CONFIG.FREE_TRIAL === 1 ? 'credit' : 'credits'}.</p>}
+              <Link href="/en/pricing" prefetch={false}>One-time pack · {pack} →</Link>
+            </div>
+            <GeoTaskFacts task="try-on" />
+          </div>
+          <section className={sample.faq} aria-label={t('faqTitle')}>
+            <div>
+              <p className="vt-k">{t('questionsEyebrow')}</p>
+              <h2>{t('faqTitle')}</h2>
+              <Link href="/en/blog/prescription-glasses-virtual-tryon-guide" prefetch={false}>{t('guideLink')} →</Link>
+              <br />
+              <Link href="/en/face-shape-detector" prefetch={false}>Check my face shape for free →</Link>
+            </div>
+            <div>
+              {faqItems.map(item => (
+                <details key={item.question}>
+                  <summary>{item.question}</summary>
+                  <p>{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+          <GlassesMerchantDemo locale={locale} type={type} />
+        </div>
+      </main>
+    )
+  }
+
   const valuePoints = isGlasses
     ? [
         t('valuePoints.p1'),
@@ -243,20 +314,8 @@ async function PublicTryOnLanding({
 
   return (
     <main>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-
-      {locale === 'en' && (
-        <Suspense fallback={null}>
-          <StudioIntro type={type} tryOnType={tryOnType} />
-        </Suspense>
-      )}
+      {schemas}
+      {locale === 'en' && <StudioIntro type={type} tryOnType={tryOnType} />}
       <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
         {isGlasses && <h1 className="sr-only">{t('srOnlyTitle')}</h1>}
         {isGlasses && (
@@ -338,8 +397,6 @@ async function PublicTryOnLanding({
           </p>
         </div>
       </section>
-
-      {isGlasses && locale === 'en' && <GeoTaskFacts task="try-on" />}
 
       <section className="mt-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">

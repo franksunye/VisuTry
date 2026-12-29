@@ -3,7 +3,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
 import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, ChevronRight, Download, HelpCircle, Image as ImageIcon, Info, X } from "lucide-react"
 import { TryOnResultImage } from "@/components/OptimizedImage"
 import { TOP_PICK_GLASSES_PRESETS } from "@/config/glasses-presets"
@@ -144,35 +143,31 @@ export const photoTips = {
 } satisfies Record<TryOnType, string>
 
 export function StudioIntro({ type, tryOnType }: { type: string; tryOnType: TryOnType }) {
-  const params = useSearchParams()
   const config = getTryOnConfig(tryOnType)
-  const glasses = tryOnType === "GLASSES"
-  const direct = glasses && params.get("source") === "free-face-shape-detector"
   return (
     <div className={s.workspace}>
-      <StudioBar help={glasses ? undefined : photoTips[tryOnType]} />
+      <StudioBar help={photoTips[tryOnType]} />
       <section className={s.stage}>
         <div className={s.copy}>
-          <p className={s.kicker}>{direct ? "From your free check" : "Virtual try-on"}</p>
-          <h2 className={s.title}>{glasses ? direct ? "Try your own pair." : "Bring your own frame." : config.displayName}</h2>
+          <p className={s.kicker}>Virtual try-on</p>
+          <h2 className={s.title}>{config.displayName}</h2>
           <p className={s.lead}>{photoTips[tryOnType]}</p>
           <div className={s.rows}>
             <div className={s.row}>
               <Camera />
-              <span>Your photo<small>{direct && params.has("photoHandoff") ? "Sign in to continue with your photo if it’s still on this device." : glasses ? "Face the camera without glasses." : "Use good lighting."}</small></span>
+              <span>Your photo<small>Use good lighting.</small></span>
             </div>
             <div className={s.row}>
               <ImageIcon />
-              <span>{config.name} image<small>{glasses ? "Upload a frame or explore presets." : config.itemImagePlaceholder}</small></span>
+              <span>{config.name} image<small>{config.itemImagePlaceholder}</small></span>
             </div>
           </div>
           <div className={s.actions}>
             <TryOnStartLink locale="en" type={type} label="Sign in to try on" className={s.button} prefetch={false} />
-            {glasses && <Link className={s.link} href={comparePath}>{direct ? "Compare presets" : "View styles"}</Link>}
           </div>
           <p className={s.note}><Info size={16} />Each successful preview uses 1 credit.</p>
         </div>
-        <StudioPortrait>{!glasses && <div className="text-center"><ImageIcon className="mx-auto mb-3" size={44} />{config.name} preview</div>}</StudioPortrait>
+        <StudioPortrait><div className="text-center"><ImageIcon className="mx-auto mb-3" size={44} />{config.name} preview</div></StudioPortrait>
       </section>
     </div>
   )

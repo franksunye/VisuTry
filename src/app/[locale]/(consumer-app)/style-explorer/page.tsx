@@ -25,12 +25,19 @@ export async function generateMetadata({ params }: StyleExplorerPageProps): Prom
       url: canonical,
       type: 'website',
       images: [
-        {
-          url: 'https://www.visutry.com/assets/marketing/style-explorer-female-results.jpg',
-          width: 1536,
-          height: 1024,
-          alt: t('ogImageAlt'),
-        },
+        params.locale === 'en'
+          ? {
+              url: 'https://www.visutry.com/assets/consumer15/rose.webp',
+              width: 768,
+              height: 768,
+              alt: 'Style Explorer sample portrait with pink cat-eye frames',
+            }
+          : {
+              url: 'https://www.visutry.com/assets/marketing/style-explorer-female-results.jpg',
+              width: 1536,
+              height: 1024,
+              alt: t('ogImageAlt'),
+            },
       ],
     },
   }
