@@ -5,7 +5,7 @@ import { Metadata } from 'next'
 import { generateI18nSEO } from '@/lib/seo'
 import { Locale } from '@/i18n'
 import { localizedPath } from '@/lib/localized-path'
-import { getSafeMerchantAuthCallbackUrl, getSafeShopperAuthCallbackUrl } from '@/lib/commerce-handoff/merchant-continuation'
+import { getMerchantContinuationFromUrl, getSafeMerchantAuthCallbackUrl, getSafeShopperAuthCallbackUrl } from '@/lib/commerce-handoff/merchant-continuation'
 import { LocalQaActions } from '@/components/auth/LocalQaActions'
 
 type Props = {
@@ -41,6 +41,22 @@ export default async function SignInPage(props: Props) {
   const isShopperContinuation = authMode === 'shopper'
   const isMerchantAcquisition = authMode === 'merchant'
   const showLocalQa = process.env.APP_ENV === 'local' && process.env.ENABLE_MOCKS === 'true' && !process.env.VERCEL_ENV
+
+  if (params.locale === 'en' && !isMerchantAcquisition && !getMerchantContinuationFromUrl(shopperCallback)) {
+    return (
+      <main className="vt-feature vt-stage vt-auth" data-auth-surface={authMode}>
+        <div>
+          <span className="vt-k">Shopper account</span>
+          <h1>Pick up where<br/>you left off.</h1>
+          <p>Sign in to keep your reports and try-ons together. {isShopperContinuation && 'We’ll bring you back after sign-in.'}</p>
+          <ShopperAuthActions callbackUrl={callbackUrl} />
+          {showLocalQa && <LocalQaActions callbackUrl={callbackUrl} />}
+          <small>By continuing, you agree to our <a href="/en/terms">Terms</a> and <a href="/en/privacy">Privacy Policy</a>.</small>
+        </div>
+        <div className="vt-portrait" />
+      </main>
+    )
+  }
 
   return (
     <main data-auth-surface={isShopperContinuation ? 'shopper' : isMerchantAcquisition ? 'merchant-admin' : 'consumer'} className="min-h-screen bg-[#f7f8fb] px-4 py-10 text-slate-950 sm:px-6 sm:py-16 lg:px-8">

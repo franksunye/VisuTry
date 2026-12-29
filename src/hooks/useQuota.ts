@@ -2,7 +2,8 @@
 
 import { useCallback, useMemo } from 'react'
 import { useOptionalSession } from '@/hooks/useOptionalSession'
-import { calculateRemainingQuota, getSubscriptionQuotaLabel, QUOTA_CONFIG, type ProductType } from '@/config/pricing'
+import { calculateRemainingQuota, getSubscriptionQuotaLabel, type ProductType } from '@/config/pricing'
+import type { ConsumerBalanceSnapshot } from '@/lib/payment-entitlement'
 import { getUserType, type UserType } from '@/lib/analytics'
 
 /**
@@ -39,13 +40,15 @@ export interface QuotaState {
   loading: boolean
 }
 
-export function useQuota(): QuotaState {
+export function useQuota(balance?: ConsumerBalanceSnapshot | null): QuotaState {
   const { data: session, status } = useOptionalSession()
 
-  const user = session?.user as Record<string, unknown> | undefined
+  const user = (balance ?? session?.user) as Record<string, unknown> | undefined
 
   const isPremiumActive = (user?.isPremiumActive as boolean) || false
-  const subscriptionType = (user?.subscriptionType as ProductType | string | null) || (user?.currentSubscriptionType as ProductType | string | null) || null
+  const subscriptionType = balance
+    ? balance.currentSubscriptionType
+    : (user?.subscriptionType as string | null) || (user?.currentSubscriptionType as string | null) || null
   const isYearlySubscription = String(subscriptionType).includes('YEARLY')
   const creditsPurchased = (user?.creditsPurchased as number) || 0
   const creditsUsed = (user?.creditsUsed as number) || 0
@@ -68,7 +71,7 @@ export function useQuota(): QuotaState {
     const { quota: quotaLabelCount, label: quotaLabel } = getSubscriptionQuotaLabel(
       isPremiumActive,
       subscriptionType,
-      freeTrialsUsed,
+      isPremiumActive && subscriptionType ? premiumUsageCount : freeTrialsUsed,
     )
 
     return {

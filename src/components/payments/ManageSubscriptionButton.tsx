@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 
-export function ManageSubscriptionButton() {
+export function ManageSubscriptionButton({ className }: { className?: string } = {}) {
   const [loading, setLoading] = useState(false)
 
   const handleManageSubscription = async () => {
@@ -37,9 +37,9 @@ export function ManageSubscriptionButton() {
       type="button"
       onClick={handleManageSubscription}
       disabled={loading}
-      className="px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 disabled:opacity-60 disabled:cursor-not-allowed"
+      className={className ?? "px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 disabled:opacity-60 disabled:cursor-not-allowed"}
     >
-      {loading ? "Opening..." : "Manage Subscription"}
+      {loading ? "Opening..." : "Manage subscription ↗"}
     </button>
   )
 }

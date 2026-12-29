@@ -43,6 +43,25 @@ function CancelContent() {
     )
   }
 
+  if (locale === 'en') {
+    return (
+      <main className="vt-feature vt-stage">
+        <div>
+          <span className="vt-k">Payment cancelled</span>
+          <h1>Your payment wasn’t completed.</h1>
+          <p>You can return to your account or try again when you’re ready.</p>
+          <div className="vt-ctas">
+            <Link href="/en/pricing" className="vt-pill">Return to pricing</Link>
+            <Link href="/en/try-on/glasses" className="vt-text">Try on glasses</Link>
+            <Link href={session ? '/en/dashboard' : '/en'} className="vt-text">{session ? 'Dashboard' : 'Home'}</Link>
+          </div>
+          <small>Returning to pricing in {countdown}s · <a href="mailto:support@visutry.com">Need help?</a></small>
+        </div>
+        <div className="vt-portrait" />
+      </main>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4">
       <div className="max-w-2xl w-full">

@@ -1,3 +1,4 @@
+import { ConsumerHome } from '@/components/consumer/ConsumerHome'
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
 import Link from '@/components/layout/PublicLink'
 import { Compass, Database, ScanFace, ArrowRight, Grid2X2, Glasses, LockKeyhole, Sparkles, Store } from 'lucide-react'
@@ -46,13 +47,14 @@ export default function Home({
   }
 
   return (
-    <main className="container px-4 py-8 mx-auto">
+    <main className={locale === 'en' ? 'vt-front' : 'container px-4 py-8 mx-auto'}>
       {/* FAQ Structured Data for SEO */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
       {/* Hero Header */}
+      {locale === 'en' ? <ConsumerHome stylist={process.env.CONSUMER_STYLIST_BETA === 'true'} /> : (
       <header className="mb-10 text-center">
         <h1 className="max-w-3xl mx-auto text-3xl md:text-4xl font-bold text-gray-900 mb-3">
           {t('heroTitle')}
@@ -77,7 +79,7 @@ export default function Home({
         <p className="mt-5 text-sm font-medium text-gray-500">
           {t('trustLine')}
         </p>
-      </header>
+      </header>)}
 
       {/* Compact product path */}
       <section className="mx-auto mb-16 max-w-5xl" aria-labelledby="tool-path-title">

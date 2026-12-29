@@ -1,6 +1,8 @@
 import { GlassesMerchantDemo } from '@/components/business/BuyerGuideDemoLink'
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
+import { StudioIntro } from "@/components/try-on/Studio"
 import { TryOnGate } from "@/components/try-on/TryOnGate"
 import { generateStructuredData } from "@/lib/seo"
 import { Metadata } from 'next'
@@ -250,6 +252,11 @@ async function PublicTryOnLanding({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
+      {locale === 'en' && (
+        <Suspense fallback={null}>
+          <StudioIntro type={type} tryOnType={tryOnType} />
+        </Suspense>
+      )}
       <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
         {isGlasses && <h1 className="sr-only">{t('srOnlyTitle')}</h1>}
         {isGlasses && (

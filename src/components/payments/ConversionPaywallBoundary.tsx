@@ -523,6 +523,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
   const locale = typeof params.locale === 'string' ? params.locale : 'en'
   const { data: session, update } = useSession()
   const boundaryRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLElement>(null)
   const primaryButtonRef = useRef<HTMLButtonElement>(null)
   const trackedPaywallKeysRef = useRef<Set<string>>(new Set())
   const returnHandledRef = useRef(false)
@@ -722,7 +723,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
   }, [currentCreditsBalance])
 
   const handleCheckout = useCallback(async () => {
-    if (checkoutLoading || typeof window === 'undefined') return
+    if (checkoutLoading || checkoutRequestRef.current || typeof window === 'undefined') return
     const context = activeContext ?? defaultContextForSource(source)
     if (!context) return
 
@@ -849,6 +850,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
   useEffect(() => {
     if (!open) return
 
+    const previousFocus = document.activeElement
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const boundary = boundaryRef.current as (HTMLDivElement & { inert?: boolean }) | null
@@ -857,13 +859,25 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') dismissPaywall()
+      if (event.key !== 'Tab') return
+      const items = dialogRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]')
+      if (!items?.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (!dialogRef.current?.contains(document.activeElement)
+        || (event.shiftKey ? document.activeElement === first : document.activeElement === last)) {
+        event.preventDefault()
+        ;(event.shiftKey ? last : first).focus()
+      }
     }
     document.addEventListener('keydown', onKeyDown)
-    window.setTimeout(() => primaryButtonRef.current?.focus(), 20)
+    const focusTimer = window.setTimeout(() => primaryButtonRef.current?.focus({ preventScroll: true }), 20)
 
     return () => {
       document.body.style.overflow = previousOverflow
       if (boundary) boundary.inert = hadInert
+      window.clearTimeout(focusTimer)
+      if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true })
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [dismissPaywall, open])
@@ -1099,6 +1113,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
           className="fixed inset-0 z-[80] h-[100dvh] min-h-[100dvh] bg-slate-950/45 backdrop-blur-[1px] sm:flex sm:items-center sm:justify-center sm:p-6"
         >
           <section
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby={`conversion-paywall-${effectiveContext}`}
@@ -1125,7 +1140,11 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
               <h2 id={`conversion-paywall-${effectiveContext}`} className="mt-2 text-[28px] font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-3xl">
                 {copy.title}
               </h2>
-              <p className="mt-3 text-sm leading-6 text-slate-600">{copy.description}</p>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                {locale === 'en' && effectiveContext === 'face_analysis_unlock'
+                  ? `Unlock the report you’re viewing, with personalized recommendations and ${creditsCount} non-expiring credits for try-ons.`
+                  : copy.description}
+              </p>
 
               {shortfallMessage && (
                 <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm leading-5 text-blue-950" data-testid="conversion-credit-shortfall">
@@ -1133,7 +1152,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
                 </div>
               )}
 
-              <div className="mt-5 rounded-2xl border border-blue-200 bg-white p-5 shadow-sm">
+              <div className="vt-order mt-5 rounded-2xl border border-blue-200 bg-white p-5 shadow-sm">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <h3 className="text-base font-bold text-slate-950">{copy.packTitle(creditsCount)}</h3>
@@ -1141,6 +1160,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
                   </div>
                   <div className="text-end">
                     <div className="text-3xl font-bold tracking-tight text-slate-950">{creditsPrice}</div>
+                    {locale === 'en' && <span className="text-xs font-semibold text-slate-600">USD today</span>}
                   </div>
                 </div>
 
@@ -1155,8 +1175,16 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
                   ))}
                 </ul>
 
+                {locale === 'en' && (
+                  <p className="vt-terms">
+                    {effectiveContext === 'face_analysis_unlock'
+                      ? 'This report is included. No subscription or renewal.'
+                      : 'Credits only. To unlock a report, start from its preview.'}
+                  </p>
+                )}
+
                 {checkoutError && (
-                  <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+                  <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
                     {checkoutError}
                   </div>
                 )}
@@ -1207,7 +1235,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
                 </div>
               </div>
 
-              <p className="mt-auto pt-6 text-center text-xs text-slate-400">{copy.secureCheckout}</p>
+              <p className="mt-auto pt-6 text-center text-xs text-slate-600">{copy.secureCheckout}</p>
             </div>
           </section>
         </div>

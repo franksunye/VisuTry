@@ -1,318 +1,155 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import {
-  Clock,
-  CheckCircle,
-  XCircle,
-  Loader2,
-  Download,
-  Trash2,
-  ExternalLink,
-  ChevronLeft,
-  ChevronRight
-} from "lucide-react"
-import Link from "next/link"
-import { useParams } from "next/navigation"
-import { formatDistanceToNow } from "date-fns"
-import { cn } from "@/utils/cn"
-import { TryOnThumbnail } from "@/components/OptimizedImage"
-import { getTryOnConfig, type TryOnType } from "@/config/try-on-types"
-import { localizedPath } from "@/lib/localized-path"
-import { getTryOnDownloadFilename } from "@/lib/tryon-download"
-
-interface TryOnTask {
-  id: string
-  type?: TryOnType
-  status: string
-  userImageUrl: string
-  itemImageUrl?: string | null
-  glassesImageUrl?: string | null
-  resultImageUrl?: string | null
-  errorMessage?: string | null
-  createdAt: Date
-  updatedAt: Date
-  metadata?: any
-}
+import { useRef, useState } from 'react'
+import { Check, ChevronLeft, ChevronRight, Download, ExternalLink, Info, Trash2 } from 'lucide-react'
+import Link from 'next/link'
+import { useParams, useRouter } from 'next/navigation'
+import { TryOnThumbnail } from '@/components/OptimizedImage'
+import { localizedPath } from '@/lib/localized-path'
+import { getTryOnDownloadFilename } from '@/lib/tryon-download'
+import { Action, displayDate, itemName, type TryOnRecord } from './AccountUI'
+import styles from './Account.module.css'
 
 interface TryOnHistoryListProps {
-  tasks: TryOnTask[]
+  tasks: TryOnRecord[]
   currentPage: number
   totalPages: number
   currentStatus: string
+  onDeleted: () => void
 }
 
-export function TryOnHistoryList({ 
-  tasks, 
-  currentPage, 
-  totalPages, 
-  currentStatus 
-}: TryOnHistoryListProps) {
-  const params = useParams()
-  const locale = params.locale as string | undefined
-  const [deletingId, setDeletingId] = useState<string | null>(null)
+export function TryOnHistoryList({ tasks, currentPage, totalPages, currentStatus, onDeleted }: TryOnHistoryListProps) {
+  const locale = useParams<{ locale: string }>().locale
+  const router = useRouter()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [selected, setSelected] = useState<TryOnRecord>()
+  const [deleting, setDeleting] = useState(false)
+  const [error, setError] = useState('')
+  const pageUrl = (page: number) => localizedPath(locale, `/dashboard/history?status=${currentStatus}&page=${page}`)
 
-  // History API returns lowercase statuses; Prisma used uppercase COMPLETED.
-  const normalizeStatus = (status: string) => status.toLowerCase()
-
-  const getStatusIcon = (status: string) => {
-    switch (normalizeStatus(status)) {
-      case "completed":
-        return <CheckCircle className="w-5 h-5 text-green-500" />
-      case "processing":
-        return <Loader2 className="w-5 h-5 text-blue-500 animate-spin" />
-      case "failed":
-        return <XCircle className="w-5 h-5 text-red-500" />
-      default:
-        return <Clock className="w-5 h-5 text-gray-500" />
-    }
-  }
-
-  const getStatusText = (status: string) => {
-    switch (normalizeStatus(status)) {
-      case "completed":
-        return "Completed"
-      case "processing":
-        return "Processing"
-      case "failed":
-        return "Failed"
-      default:
-        return "Unknown"
-    }
-  }
-
-  const getStatusColor = (status: string) => {
-    switch (normalizeStatus(status)) {
-      case "completed":
-        return "text-green-600 bg-green-50 border-green-200"
-      case "processing":
-        return "text-blue-600 bg-blue-50 border-blue-200"
-      case "failed":
-        return "text-red-600 bg-red-50 border-red-200"
-      default:
-        return "text-gray-600 bg-gray-50 border-gray-200"
-    }
-  }
-
-  const handleDelete = async (taskId: string) => {
-    if (!confirm("Are you sure you want to delete this try-on record? This action cannot be undone.")) {
-      return
-    }
-
-    setDeletingId(taskId)
-
+  async function handleDelete() {
+    if (!selected || deleting) return
+    setDeleting(true)
+    setError('')
     try {
-      const response = await fetch(`/api/try-on/${taskId}`, {
-        method: "DELETE"
-      })
-
-      if (response.ok) {
-        // Refresh page
-        window.location.reload()
-      } else {
-        throw new Error("Delete failed")
-      }
-    } catch (error) {
-      console.error("Delete failed:", error)
-      alert("Delete failed, please try again")
+      const response = await fetch(`/api/try-on/${selected.id}`, { method: 'DELETE' })
+      if (!response.ok) throw new Error()
+      dialog.current?.close()
+      if (tasks.length === 1 && currentPage > 1) router.replace(pageUrl(currentPage - 1))
+      else onDeleted()
+    } catch {
+      setError('Couldn’t delete this record. Please try again.')
     } finally {
-      setDeletingId(null)
+      setDeleting(false)
     }
   }
 
-  const handleDownload = async (imageUrl: string, taskId: string) => {
+  async function handleDownload(task: TryOnRecord) {
+    if (!task.resultImageUrl) return
+    setError('')
     try {
-      const response = await fetch(imageUrl)
+      const response = await fetch(task.resultImageUrl)
+      if (!response.ok) throw new Error()
       const blob = await response.blob()
-      const url = window.URL.createObjectURL(blob)
-      
-      const link = document.createElement("a")
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
       link.href = url
-      link.download = getTryOnDownloadFilename(taskId, blob.type)
+      link.download = getTryOnDownloadFilename(task.id, blob.type)
       document.body.appendChild(link)
       link.click()
-      document.body.removeChild(link)
-      
-      window.URL.revokeObjectURL(url)
-    } catch (error) {
-      console.error("Download failed:", error)
-      alert("Download failed, please try again")
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch {
+      setError('Couldn’t download this image. Please try again.')
     }
   }
 
-  if (tasks.length === 0) {
+  if (!tasks.length) {
+    const firstVisit = currentStatus === 'all' && currentPage === 1
     return (
-      <div className="bg-white rounded-lg shadow-sm border p-12 text-center">
-        <Clock className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">
-          {currentStatus === "all" ? "No try-on records yet" : `No ${getStatusText(currentStatus).toLowerCase()} records`}
-        </h3>
-        <p className="text-gray-500 mb-6">
-          Start your AI glasses try-on journey!
-        </p>
-        <Link
-          href={localizedPath(locale, '/try-on')}
-          className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          Start Try-On
-        </Link>
+      <div className={styles.blank}>
+        <h3>{currentPage > 1 ? 'No more try-ons.' : firstVisit ? 'No looks yet.' : `No ${currentStatus} try-ons.`}</h3>
+        <p>{firstVisit ? 'Bring a screenshot of a pair you like.' : 'Choose another filter to see your looks.'}</p>
+        {firstVisit ? <Action href={localizedPath(locale, '/try-on/glasses')}>Try on glasses</Action>
+          : <Action href={localizedPath(locale, '/dashboard/history')}>Show all</Action>}
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
-      {/* 任务网格 */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <>
+      {error && !selected && <p role="alert">{error}</p>}
+      <div className={styles.pair}>
         {tasks.map((task, index) => {
-          const isCompleted = normalizeStatus(task.status) === "completed"
-          const isFailed = normalizeStatus(task.status) === "failed"
-          const canOpenResult = isCompleted && !!task.resultImageUrl
-
+          const status = task.status.toLowerCase()
+          const canOpenResult = status === 'completed' && !!task.resultImageUrl
+          const share = localizedPath(locale, `/share/${task.id}`)
+          const name = itemName(task)
+          const date = displayDate(task.createdAt, locale)
+          const image = (
+            <TryOnThumbnail src={task.resultImageUrl || task.userImageUrl}
+              alt={`${name} · ${date}`} index={index} />
+          )
           return (
-          <div key={task.id} className="bg-white rounded-lg shadow-sm border overflow-hidden hover:shadow-md transition-shadow">
-            {/* 图片预览 - Optimized with Next.js Image */}
-            <div className="aspect-square bg-gray-100 relative">
-              <TryOnThumbnail
-                src={task.resultImageUrl || task.userImageUrl}
-                alt={isCompleted ? "Try-on result" : "User photo"}
-                index={index}
-                className={cn(
-                  "object-cover",
-                  !isCompleted && "opacity-50"
-                )}
-              />
-
-              {canOpenResult && (
-                <Link
-                  href={`/share/${task.id}`}
-                  className="absolute inset-0 z-[1]"
-                  title="View result"
-                  aria-label="View try-on result"
-                />
-              )}
-              
-              {/* 状态徽章和类型标签 */}
-              <div className="absolute top-3 left-3 z-10 flex flex-col gap-1 pointer-events-none">
-                <span className={cn(
-                  "inline-flex items-center px-2 py-1 rounded-full text-xs font-medium border",
-                  getStatusColor(task.status)
-                )}>
-                  {getStatusIcon(task.status)}
-                  <span className="ml-1">{getStatusText(task.status)}</span>
-                </span>
-                {task.type && task.type !== 'GLASSES' && (
-                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200">
-                    {getTryOnConfig(task.type).icon} {getTryOnConfig(task.type).name}
-                  </span>
-                )}
+            <article key={task.id} className={styles.look}>
+              <div className={styles.photo}>
+                {canOpenResult ? <Link href={share}>{image}</Link> : image}
+                <span>{status.charAt(0).toUpperCase() + status.slice(1)}</span>
               </div>
-
-              {/* 操作按钮 */}
-              <div className="absolute top-3 right-3 z-10 flex space-x-1">
-                {canOpenResult && (
-                  <>
-                    <button
-                      onClick={() => handleDownload(task.resultImageUrl!, task.id)}
-                      className="w-8 h-8 bg-white bg-opacity-80 hover:bg-opacity-100 rounded-full flex items-center justify-center transition-colors"
-                      title="Download image"
-                    >
-                      <Download className="w-4 h-4 text-gray-700" />
-                    </button>
-                    
-                    <Link
-                      href={`/share/${task.id}`}
-                      className="w-8 h-8 bg-white bg-opacity-80 hover:bg-opacity-100 rounded-full flex items-center justify-center transition-colors"
-                      title="View share page"
-                    >
-                      <ExternalLink className="w-4 h-4 text-gray-700" />
-                    </Link>
-                  </>
-                )}
-                
-                <button
-                  onClick={() => handleDelete(task.id)}
-                  disabled={deletingId === task.id}
-                  className="w-8 h-8 bg-white bg-opacity-80 hover:bg-opacity-100 rounded-full flex items-center justify-center transition-colors disabled:opacity-50"
-                  title="Delete record"
-                >
-                  {deletingId === task.id ? (
-                    <Loader2 className="w-4 h-4 text-gray-700 animate-spin" />
-                  ) : (
-                    <Trash2 className="w-4 h-4 text-red-600" />
+              <div className={styles.caption}>
+                <div><b>{name}</b><p>{date}</p></div>
+                <div className={styles.controls}>
+                  {canOpenResult && (
+                    <>
+                      <button aria-label="Download image" title="Download image" onClick={() => handleDownload(task)}>
+                        <Download size={19} />
+                      </button>
+                      <Link href={share} aria-label="Open share page" title="Open share page"><ExternalLink size={19} /></Link>
+                    </>
                   )}
-                </button>
+                  <button aria-label="Delete try-on" title="Delete try-on" onClick={() => {
+                    setSelected(task)
+                    setError('')
+                    dialog.current?.showModal()
+                  }}><Trash2 size={19} /></button>
+                </div>
               </div>
-            </div>
-            
-            {/* 信息区域 */}
-            <div className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-500">
-                  {formatDistanceToNow(new Date(task.createdAt), {
-                    addSuffix: true
-                  })}
-                </span>
-              </div>
-              
-              {isFailed && task.errorMessage && (
-                <p className="text-xs text-red-600 mt-2 line-clamp-2">
-                  {task.errorMessage}
-                </p>
-              )}
-            </div>
-          </div>
+              {status === 'failed' && task.errorMessage && <p className={styles.failure}>{task.errorMessage}</p>}
+            </article>
           )
         })}
       </div>
-
-      {/* 分页 */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-center space-x-2">
-          <Link
-            href={`/dashboard/history?status=${currentStatus}&page=${Math.max(1, currentPage - 1)}`}
-            className={cn(
-              "flex items-center px-3 py-2 rounded-lg transition-colors",
-              currentPage === 1
-                ? "text-gray-400 cursor-not-allowed"
-                : "text-gray-700 hover:bg-gray-100"
-            )}
-          >
-            <ChevronLeft className="w-4 h-4 mr-1" />
-            Previous
-          </Link>
-          
-          <div className="flex space-x-1">
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-              <Link
-                key={page}
-                href={`/dashboard/history?status=${currentStatus}&page=${page}`}
-                className={cn(
-                  "w-10 h-10 flex items-center justify-center rounded-lg transition-colors",
-                  page === currentPage
-                    ? "bg-blue-600 text-white"
-                    : "text-gray-700 hover:bg-gray-100"
-                )}
-              >
-                {page}
-              </Link>
-            ))}
-          </div>
-          
-          <Link
-            href={`/dashboard/history?status=${currentStatus}&page=${Math.min(totalPages, currentPage + 1)}`}
-            className={cn(
-              "flex items-center px-3 py-2 rounded-lg transition-colors",
-              currentPage === totalPages
-                ? "text-gray-400 cursor-not-allowed"
-                : "text-gray-700 hover:bg-gray-100"
-            )}
-          >
-            Next
-            <ChevronRight className="w-4 h-4 ml-1" />
-          </Link>
-        </div>
+        <nav className={styles.pages} aria-label="History pages">
+          {currentPage > 1 && <Link aria-label="Previous page" href={pageUrl(currentPage - 1)}><ChevronLeft /></Link>}
+          <span>Page {currentPage} of {totalPages}</span>
+          {currentPage < totalPages && <Link aria-label="Next page" href={pageUrl(currentPage + 1)}><ChevronRight /></Link>}
+        </nav>
       )}
-    </div>
+      <p className={styles.note}><Info size={18} aria-hidden />Download, open the share page or delete a record.</p>
+
+      <dialog className={styles.dialog} ref={dialog} aria-labelledby="delete-title"
+        onCancel={event => { if (deleting) event.preventDefault() }}
+        onClose={() => { setSelected(undefined); setError('') }}>
+        {selected && (
+          <div className={styles.photo}>
+            <TryOnThumbnail src={selected.resultImageUrl || selected.userImageUrl} />
+            <span>{displayDate(selected.createdAt, locale, false)} · {itemName(selected)}</span>
+          </div>
+        )}
+        <h2 id="delete-title">Delete this try-on?</h2>
+        <p>This removes the record from your history. This action can’t be undone.</p>
+        {error && <p role="alert">{error}</p>}
+        <div className={styles.choices}>
+          <button className={styles.action} disabled={deleting} onClick={() => dialog.current?.close()}>Keep it <Check size={18} /></button>
+          <button className={styles.link} disabled={deleting} onClick={handleDelete}>{deleting ? 'Deleting…' : 'Delete record'}</button>
+          {selected?.resultImageUrl && selected.status.toLowerCase() === 'completed' && (
+            <button className={styles.link} disabled={deleting} onClick={() => handleDownload(selected)}>
+              Download first <Download size={16} />
+            </button>
+          )}
+        </div>
+      </dialog>
+    </>
   )
 }

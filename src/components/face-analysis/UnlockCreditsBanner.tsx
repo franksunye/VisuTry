@@ -1,5 +1,6 @@
 'use client'
 
+import ui from './FaceStudio.module.css'
 import Link from 'next/link'
 import { useParams, useSearchParams } from 'next/navigation'
 import { Lock, Sparkles } from 'lucide-react'
@@ -58,6 +59,27 @@ export function UnlockCreditsBanner({
     </>
   )
 
+  if (locale === 'en') {
+    return (
+      <div className={ui.offer}>
+        {shapeName && !!previewBestFrames?.length && (
+          <p data-testid="advisor-personalized-unlock-preview" className={ui.detail}>
+            For your <strong>{shapeName} face</strong>, try <strong>{previewBestFrames.join(' · ')}</strong>. Unlock the report to see why.
+          </p>
+        )}
+        <div className={ui.actions}>
+          {paywallHref ? (
+            <Link href={paywallHref} onClick={trackClick} className={ui.primary}>{buttonContent}</Link>
+          ) : (
+            <button type="button" onClick={handleFallbackClick} disabled={isLoading} className={ui.primary}>{buttonContent}</button>
+          )}
+        </div>
+        <p className={ui.note}><Lock size={15} /> One time · Includes {QUOTA_CONFIG.CREDITS_PACK} credits · No subscription</p>
+
+      </div>
+    )
+  }
+
   return (
     <div className="rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 p-4 sm:p-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -100,5 +122,24 @@ export function UnlockCreditsBanner({
         </div>
       </div>
     </div>
+  )
+}
+
+// A read-only explanation, separate from the single tracked checkout action.
+export function ReportBenefits() {
+  const t = useTranslations('faceAnalysis.unlock')
+  const price = (PRICE_CONFIG.CREDITS_PACK / 100).toFixed(2)
+  return (
+    <section className={ui.benefits}>
+      <h4>{t('title')}</h4>
+      <ul>
+        <li>{t('feature1')}</li>
+        <li>Detailed face analysis and personal style guidance</li>
+        <li>Four try-on directions using credits</li>
+        <li>{t('feature2', { count: QUOTA_CONFIG.CREDITS_PACK })}</li>
+        <li>{t('feature3')}</li>
+      </ul>
+      <p>{t('price', { price })}</p>
+    </section>
   )
 }

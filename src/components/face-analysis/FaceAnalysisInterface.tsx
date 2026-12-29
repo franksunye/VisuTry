@@ -7,7 +7,8 @@ import { useSession } from 'next-auth/react'
 import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Camera, CheckCircle2, HelpCircle, RotateCcw, ScanFace, Sparkles } from 'lucide-react'
+import ui from './FaceStudio.module.css'
+import { ArrowLeft, Camera, CheckCircle2, HelpCircle, RotateCcw, ScanFace, Sparkles } from 'lucide-react'
 import { ImageUpload } from '@/components/upload/ImageUpload'
 import { LoadingState } from '@/components/try-on/LoadingState'
 import {
@@ -68,6 +69,9 @@ export function FaceAnalysisInterface() {
   const locale = (params.locale as string) || 'en'
   const searchParams = useSearchParams()
   const t = useTranslations('faceAnalysis')
+  // The server deliberately omits the protected photo on a locked report.
+  // Keep only the association with an acknowledged submission in this mount.
+  const [portraitTaskId, setPortraitTaskId] = useState<string | null>(null)
   const [userImage, setUserImage] = useState<{ file: File; preview: string } | null>(null)
   const [currentStep, setCurrentStep] = useState<Step>('photo')
   const [task, setTask] = useState<FaceAnalysisTaskResponse | null>(null)
@@ -398,6 +402,7 @@ export function FaceAnalysisInterface() {
       }
       if (json.data.status === 'completed' && json.data.task.status === 'completed') {
         setUnacknowledged(null)
+        setPortraitTaskId(taskId)
         analysisContextRef.current = { taskId: json.data.task.id, startedAt: startTime, userType }
         await finishTask(json.data.task, { syncSession: true, trackCompletion: true })
         return
@@ -405,6 +410,7 @@ export function FaceAnalysisInterface() {
 
       if (json.data.status === 'processing' && json.data.taskId === taskId && isPendingTask(json.data.task)) {
         setUnacknowledged(null)
+        setPortraitTaskId(taskId)
         analysisContextRef.current = { taskId: json.data.taskId, startedAt: startTime, userType }
         acceptedPendingTask = true
         startTaskPolling(json.data.taskId, json.data.task)
@@ -499,6 +505,7 @@ export function FaceAnalysisInterface() {
         handoffPreviewUrlRef.current = preview
         photoVersion.current += 1
         setUnacknowledged(null)
+        setPortraitTaskId(null)
         setUserImage({ file, preview })
         setCurrentStep('analysis')
         setTask(null)
@@ -587,22 +594,33 @@ export function FaceAnalysisInterface() {
     currentStep === 'analyzing' ? 'analyzing' : currentStep === 'report' ? 'report' : currentStep
 
   const hasResult = !isProcessing && task?.status === 'completed' && !!task.basicResult
+
+  const studio = locale === 'en'
+  const showPhoto = studio && !isProcessing && !isRestoringTask && !task && !recoverableTaskId
   const hideEmptyResultOnMobile = !userImage && !isProcessing && !isRestoringTask && !task && !recoverableTaskId
 
   return (
-    <div className={FACE_ANALYSIS_LAYOUT.container}>
-      <FaceAnalysisStepper currentStep={stepperStep} />
+    <div className={studio ? cn(ui.shell, !hasResult && ui.wide) : FACE_ANALYSIS_LAYOUT.container}>
+      {!studio && <FaceAnalysisStepper currentStep={stepperStep} />}
+      {studio && !hasResult && (
+        <div className={cn(ui.bar, 'px-5 md:px-9')}>
+          <Link href="/en"><ArrowLeft size={16} /> Back</Link>
+          <div className={ui.steps}><FaceAnalysisStepper currentStep={stepperStep} /></div>
+          <Link href="/en/face-shape-detector#photo-help"><HelpCircle size={16} /> Help</Link>
+        </div>
+      )}
 
       <div
-        className={cn(
+        className={studio ? (hasResult ? undefined : ui.stage) : cn(
           hasResult
             ? 'flex flex-col gap-5 2xl:grid 2xl:grid-cols-[260px_minmax(0,1fr)]'
             : FACE_ANALYSIS_LAYOUT.grid
         )}
       >
-        <div className="order-1 space-y-4 sm:space-y-5">
+        <div className={cn(!studio && 'order-1', 'space-y-4 sm:space-y-5')}>
           {hasResult && task?.basicResult ? (
             <ReportSideRail
+              studio={studio}
               task={task}
               remainingTrials={remainingTrials}
               onAnalyzeAgain={() => {
@@ -619,8 +637,20 @@ export function FaceAnalysisInterface() {
             <ReportRailSkeleton />
           ) : (
             <>
-              <div className={cn(FACE_ANALYSIS_LAYOUT.card, 'p-4 sm:p-5')}>
-                <div className="mb-3 flex items-center justify-between sm:mb-4">
+              {studio && (
+                <div>
+                  <p className={ui.eyebrow}><ScanFace size={16} /> Glasses Advisor</p>
+                  <h1 className={ui.heading}>
+                    {isProcessing || recoverableTaskId ? 'Your analysis.' : userImage ? 'Start your analysis.' : 'Get personal frame advice.'}
+                  </h1>
+                  <p className={ui.body}>
+                    {userImage ? 'We’ll analyze your features and show a preview of your frame recommendations.' :
+                      'Start with one front-facing photo. You can review your photo before starting the analysis.'}
+                  </p>
+                </div>
+              )}
+              <div className={studio ? undefined : cn(FACE_ANALYSIS_LAYOUT.card, 'p-4 sm:p-5')}>
+                <div className={studio ? 'sr-only' : 'mb-3 flex items-center justify-between sm:mb-4'}>
                   <h3 className="font-semibold text-gray-900">
                     <span className="mr-2 text-blue-600">1</span>
                     {t('upload.title')}
@@ -632,6 +662,8 @@ export function FaceAnalysisInterface() {
                   )}
                 </div>
                 <ImageUpload
+                  compact={studio}
+                  inputId="advisor-photo"
                   onImageSelect={(file, preview) => {
                     if (handoffPreviewUrlRef.current) {
                       URL.revokeObjectURL(handoffPreviewUrlRef.current)
@@ -640,6 +672,7 @@ export function FaceAnalysisInterface() {
                     analytics.trackFaceAnalysisUpload(file.type || 'unknown', file.size, userType)
                     photoVersion.current += 1
                     setUnacknowledged(null)
+                    setPortraitTaskId(null)
                     setUserImage({ file, preview })
                     setCurrentStep('analysis')
                     setTask(null)
@@ -662,6 +695,7 @@ export function FaceAnalysisInterface() {
                     }
                     photoVersion.current += 1
                     setUnacknowledged(null)
+                    setPortraitTaskId(null)
                     setUserImage(null)
                     setCurrentStep('photo')
                     setTask(null)
@@ -677,29 +711,34 @@ export function FaceAnalysisInterface() {
                     window.history.replaceState(null, '', nextUrl.toString())
                   }}
                   currentImage={userImage?.preview}
-                  label={t('upload.label')}
-                  description={t('upload.description')}
+                  label={studio ? (userImage ? 'Your portrait' : 'Choose a photo') : t('upload.label')}
+                  description={studio ? 'Front-facing, in even light' : t('upload.description')}
                   loading={isProcessing}
                   height="h-[176px] sm:h-[220px]"
                   iconType="user"
                 />
                 {userImage && (
-                  <p className="mt-2 text-sm text-green-700 sm:mt-3">{t('upload.ready')}</p>
+                  <p className={studio ? 'sr-only' : 'mt-2 text-sm text-green-700 sm:mt-3'}>{t('upload.ready')}</p>
                 )}
               </div>
 
-              <div className={cn(FACE_ANALYSIS_LAYOUT.card, 'p-4 sm:p-5')}>
-                <h3 className="mb-2 font-semibold text-gray-900">
+              <div className={studio ? undefined : cn(FACE_ANALYSIS_LAYOUT.card, 'p-4 sm:p-5')}>
+                <h3 className={studio ? 'sr-only' : 'mb-2 font-semibold text-gray-900'}>
                   <span className="mr-2 text-blue-600">2</span>
                   {t('analyze.title')}
                 </h3>
-                <p className="mb-3 text-sm text-gray-600 sm:mb-4">{t('analyze.description')}</p>
-                {hasQuota || recoverableTaskId || canReplay ? (
+                <p className={studio ? 'sr-only' : 'mb-3 text-sm text-gray-600 sm:mb-4'}>{t('analyze.description')}</p>
+                {studio && showPhoto && !userImage && hasQuota ? (
+                  <button type="button" className={cn(ui.primary, 'w-full')}
+                    onClick={() => document.getElementById("advisor-photo")?.click()}>
+                    Choose photo <ArrowLeft className="rotate-180" size={18} />
+                  </button>
+                ) : hasQuota || recoverableTaskId || canReplay ? (
                   <button
                     type="button"
                     onClick={handleAnalyze}
                     disabled={(!userImage && !recoverableTaskId) || isProcessing || (!!unacknowledged && !canReplay)}
-                    className={cn(FACE_ANALYSIS_LAYOUT.primaryButton, 'w-full')}
+                    className={cn(studio ? ui.primary : FACE_ANALYSIS_LAYOUT.primaryButton, 'w-full')}
                   >
                     {isProcessing ? (
                       <>
@@ -719,13 +758,13 @@ export function FaceAnalysisInterface() {
                 ) : (
                   <Link
                     href={`/${locale}/pricing`}
-                    className={cn(FACE_ANALYSIS_LAYOUT.primaryButton, 'w-full')}
+                    className={cn(studio ? ui.primary : FACE_ANALYSIS_LAYOUT.primaryButton, 'w-full')}
                     onClick={() => analytics.trackViewPricing('face_analysis', userType, remainingTrials)}
                   >
                     {t('footer.getCredits')}
                   </Link>
                 )}
-                {!recoverableTaskId && <p className="mt-3 flex items-center gap-1 text-xs text-gray-500">
+                {!recoverableTaskId && <p className={studio ? ui.note : 'mt-3 flex items-center gap-1 text-xs text-gray-500'}>
                   <HelpCircle className="h-3.5 w-3.5 shrink-0" />
                   {hasQuota
                     ? willUseIncludedAnalysisCredit
@@ -733,14 +772,27 @@ export function FaceAnalysisInterface() {
                       : t('analyze.creditNote', { count: FACE_ANALYSIS_CREDIT_COST })
                     : t('footer.noCredits')}
                 </p>}
+                {studio && !isProcessing && !recoverableTaskId && (
+                  <>
+                    {hasQuota && <p className={ui.detail}>The full report is an optional purchase.</p>}
+                    <Link className={cn(ui.link, 'text-sm')} href="/en/face-shape-detector">Just check my face shape for free →</Link>
+                  </>
+                )}
               </div>
             </>
           )}
         </div>
 
-        <div className={cn('order-2 2xl:order-2', hideEmptyResultOnMobile && 'hidden lg:block')}>
+        {showPhoto ? (
+          <div className={ui.portrait}>
+            <Image src={userImage?.preview || '/assets/consumer15/self.webp'} fill unoptimized priority
+              alt={userImage ? 'Your portrait' : 'Example portrait'} />
+            <span className={ui.tag}>{userImage ? 'Your photo' : 'Example photo'}</span>
+          </div>
+        ) : (
+        <div className={studio ? 'w-full' : cn('order-2 2xl:order-2', hideEmptyResultOnMobile && 'hidden lg:block')}>
           <div
-            className={cn(
+            className={studio && hasResult ? undefined : cn(
               hasResult ? 'p-4 sm:p-6' : 'p-3 sm:p-5 lg:p-6',
               hasResult
                 ? FACE_ANALYSIS_LAYOUT.resultPanelFilled
@@ -760,6 +812,7 @@ export function FaceAnalysisInterface() {
             {hasResult && task.basicResult && (
               <FaceAnalysisResult
                 task={task}
+                localPortrait={studio && !task.reportUnlocked && task.id === portraitTaskId ? userImage?.preview : undefined}
                 onUnlock={handleUnlock}
                 isUnlocking={isUnlocking}
                 remainingCredits={remainingTrials}
@@ -793,6 +846,7 @@ export function FaceAnalysisInterface() {
             )}
           </div>
         </div>
+        )}
       </div>
 
       {error && !task?.errorMessage && (
@@ -824,12 +878,14 @@ function ReportRailSkeleton() {
 }
 
 function ReportSideRail({
+  studio,
   task,
   remainingTrials,
   onAnalyzeAgain,
 }: {
   task: FaceAnalysisTaskResponse
   remainingTrials: number
+  studio: boolean
   onAnalyzeAgain: () => void
 }) {
   const completedDate = new Date(task.createdAt).toLocaleDateString('en', {
@@ -880,6 +936,33 @@ function ReportSideRail({
       observer.disconnect()
     }
   }, [])
+
+  if (studio) {
+    return (
+      <div className={ui.bar}>
+        <Link href="/en/dashboard"><ArrowLeft size={16} /> My dashboard</Link>
+        <details className="relative">
+          <summary className="cursor-pointer py-3">Report</summary>
+          <nav className={ui.reportMenu}>
+            <p>{task.reportUnlocked ? 'Premium Report Unlocked' : 'Report Preview'}</p>
+            <p className={ui.detail}>Completed on {completedDate} · {remainingTrials} credits left</p>
+            {task.reportUnlocked && <p className={ui.detail}>Lifetime access</p>}
+            {REPORT_NAV_ITEMS.filter(item => {
+              if (item.href === '#overview') return true
+              if (!task.reportUnlocked || !task.fullResult) return false
+              if (item.href === '#face-analysis-details') return Boolean(task.fullResult.metrics?.length)
+              if (item.href === '#style-guide') return Boolean(task.fullResult.styleTips?.length)
+              return true
+            }).map(item => (
+              <a key={item.href} href={item.href} aria-current={activeHref === item.href ? 'true' : undefined}
+                onClick={event => event.currentTarget.closest('details')?.removeAttribute('open')}>{item.label}</a>
+            ))}
+          </nav>
+        </details>
+        <button type="button" aria-label="Re-analyze Photo" onClick={onAnalyzeAgain}><RotateCcw size={16} /> Retake</button>
+      </div>
+    )
+  }
 
   return (
     <aside className="grid gap-4 lg:grid-cols-[1fr_1.2fr] 2xl:sticky 2xl:top-24 2xl:block 2xl:space-y-4">

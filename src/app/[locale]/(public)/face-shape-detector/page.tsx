@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import ui from '@/components/face-analysis/FaceStudio.module.css'
 import Link from '@/components/layout/PublicLink'
 import { ArrowRight, CheckCircle2, LockKeyhole, ScanFace, ShieldCheck } from 'lucide-react'
 import { FreeFaceShapeDetector } from '@/components/face-shape/FreeFaceShapeDetector'
@@ -57,8 +58,9 @@ export default function FaceShapeDetectorPage({ params }: FaceShapeDetectorPageP
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
-      <main className="bg-gradient-to-b from-blue-50 via-white to-white">
-        <section className="mx-auto max-w-6xl px-4 py-10 md:py-14">
+      <main className={locale === 'en' ? 'bg-white' : 'bg-gradient-to-b from-blue-50 via-white to-white'}>
+        {locale === 'en' && <FreeFaceShapeDetector locale={locale} />}
+        <section className={locale === 'en' ? ui.guides : 'mx-auto max-w-6xl px-4 py-10 md:py-14'}>
           <div className="mx-auto mb-9 max-w-4xl text-center">
             <p className="mb-3 inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-1 text-sm font-semibold text-blue-700 shadow-sm">
               <ScanFace className="h-4 w-4" />
@@ -72,7 +74,7 @@ export default function FaceShapeDetectorPage({ params }: FaceShapeDetectorPageP
             </p>
           </div>
 
-          <FreeFaceShapeDetector locale={locale} />
+          {locale !== 'en' && <FreeFaceShapeDetector locale={locale} />}
 
           <section className="mt-6 md:mt-10" aria-label="Detector trust and method">
             <div className="rounded-lg border border-gray-200 bg-white px-4 py-2.5 md:hidden">

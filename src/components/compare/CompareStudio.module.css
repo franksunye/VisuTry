@@ -1,0 +1,38 @@
+.grid,.featured,.looks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin:25px 0 }
+.frame { position:relative; display:grid; gap:6px; place-items:center; padding:14px; border-radius:16px; border:1px solid #d9e0ec; background:white; box-shadow:0 4px 15px #071e3d06; font-size:16px; font-weight:650 }
+.frame img { width:100%; height:clamp(102px,11vw,175px); object-fit:contain; mix-blend-mode:multiply }
+.frame:hover:not(:disabled),.frame[aria-pressed=true] { color:#123fac; border-color:var(--c15-blue,#154fe4); box-shadow:inset 0 0 0 1px var(--c15-blue,#154fe4) }
+.frame[aria-pressed=true] { background:#edf4ff }
+.frame svg { position:absolute; top:10px; right:10px; color:var(--c15-blue,#154fe4) }
+.frame:disabled { cursor:not-allowed; color:#637187 }
+.featured .frame { padding:10px; background:white; font-size:14px }
+.featured .frame img { height:clamp(55px,6.4vw,104px) }
+.between { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
+.summary { color:#324968; font-size:14px; font-weight:550; display:flex; gap:7px; flex-wrap:wrap }
+.summary span { background:white; padding:6px 12px; border-radius:20px }
+.cover.cover { grid-template-columns:1fr 1.65fr; gap:4%; min-height:min(49vw,740px); padding:3.45% }
+.looks article { background:white; border-radius:19px; overflow:hidden }
+.looks article:only-child { grid-column:1 / -1; max-width:510px; justify-self:center; width:100% }
+.looks article > div:first-child,.looks article > button { position:relative; aspect-ratio:1; display:grid; place-items:center; width:100%; background:#f8faff }
+.looks article > button img { position:absolute; width:100%; height:100%; inset:0; object-fit:contain }
+.looks article > button svg,.looks dialog button { position:absolute; top:10px; right:10px; background:white; border-radius:100%; padding:10px; width:44px; height:44px }
+.looks article > div:last-child { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; gap:7px; font-weight:670 }
+.looks article > div button { width:44px; height:44px; display:grid; place-items:center; border-radius:50%; flex-shrink:0 }
+.looks article > div button:hover { background:#edf4ff }
+.looks dialog { margin:auto; border:0; border-radius:20px; max-height:90dvh; max-width:min(94vw,950px) }
+.looks dialog img { width:100%; max-height:90dvh; object-fit:contain }
+.looks dialog::backdrop { background:#091e3eb0 }
+@media(max-width:760px) {
+  .cover.cover { grid-template-columns:minmax(0,1fr); gap:20px; padding:20px 5% 28px }
+  .looks { grid-row:1; gap:8px }
+  .looks article > div:last-child { padding:6px 10px; font-size:13px; gap:2px }
+  .looks article > button svg { width:34px; height:34px; top:7px; right:7px; padding:8px }
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0 }
+  .frame { border-radius:14px; padding:10px; font-size:14px }
+  .frame img { height:27vw }
+  .featured { gap:9px }
+  .featured .frame img { height:15vw }
+  .featured .frame svg { right:7px; top:7px; width:14px; height:14px }
+  .between { font-size:14px }
+}

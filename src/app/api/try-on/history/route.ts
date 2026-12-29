@@ -24,11 +24,20 @@ export async function GET(request: NextRequest) {
     const skip = (page - 1) * limit
 
     // 获取试戴历史记录
-    let tasks, total
+    let tasks, total, counts
 
     if (isMockMode) {
       console.log('🧪 Mock Try-On History: Using mock database')
       const allTasks = await MockDatabase.findUserTryOnTasks(userId)
+
+      const count = (state: string) => allTasks.filter(task => task.status.toLowerCase() === state).length
+      counts = {
+        total: allTasks.length,
+        pending: count('pending'),
+        completed: count('completed'),
+        processing: count('processing'),
+        failed: count('failed'),
+      }
 
       // 应用状态过滤
       let filteredTasks = allTasks
@@ -45,6 +54,7 @@ export async function GET(request: NextRequest) {
       const result = await getConsumerTryOnHistory({ userId, page, limit, status: status ? status.toUpperCase() : null })
       tasks = result.tasks
       total = result.total
+      counts = result.counts
     }
 
     // 计算分页信息
@@ -67,6 +77,7 @@ export async function GET(request: NextRequest) {
             metadata: tryOnClientMetadata(task.metadata),
           }
         }),
+        counts,
         pagination: {
           page,
           limit,

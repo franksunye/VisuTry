@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { useParams } from "next/navigation"
 import { Check, Loader2 } from "lucide-react"
 import { cn } from "@/utils/cn"
@@ -68,7 +68,9 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
     return url.searchParams.get('taskId')?.trim() || null
   })()
 
+  const submitting = useRef(false)
   const handlePurchase = async () => {
+    if (submitting.current) return
     // If the user is not signed in, return them to pricing after authentication.
     if (!currentUser) {
       const returnHref = merchantContinuation
@@ -80,6 +82,7 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
       return
     }
 
+    submitting.current = true
     setLoading(true)
 
     try {
@@ -142,6 +145,7 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
       console.error("Payment failed:", error)
       alert("Payment failed, please try again")
     } finally {
+      submitting.current = false
       setLoading(false)
     }
   }
@@ -152,7 +156,7 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
   const isDisabled = loading || isCurrentPlan
 
   return (
-    <div className={cn(
+    <div data-offer={creditsPack ? 'credits' : 'subscription'} className={cn(
       "relative flex h-full flex-col bg-white rounded-2xl shadow-sm border transition-all duration-200",
       plan.popular
         ? "border-blue-500 ring-2 ring-blue-200 z-10"
@@ -203,6 +207,13 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
         </ul>
 
         <div className="mt-auto">
+          {locale === 'en' && !merchantContinuation && (
+            <p className="mb-3 text-sm font-semibold text-slate-700">
+              {creditsPack
+                ? 'One payment · No auto-renewal'
+                : plan.id.includes('YEARLY') ? 'Renews annually until cancelled' : 'Renews monthly until cancelled'}
+            </p>
+          )}
           <button
             onClick={handlePurchase}
             disabled={isDisabled}

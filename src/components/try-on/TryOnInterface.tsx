@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react"
 import { stageIfEnabled } from '@/lib/private-upload-client'
 import { useSession } from "next-auth/react"
 import { useParams, useSearchParams } from "next/navigation"
+import { StudioAdvisor, StudioBar, StudioPortrait, StudioResult, photoTips } from "./Studio"
+import studio from "./Studio.module.css"
 import { ImageUpload } from "@/components/upload/ImageUpload"
 import { ResultDisplay } from "@/components/try-on/ResultDisplay"
 import { LoadingState } from "@/components/try-on/LoadingState"
@@ -49,6 +51,8 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
   const quota = useQuota()
   const [userImage, setUserImage] = useState<{ file: File; preview: string } | null>(null)
   const [itemImage, setItemImage] = useState<{ file: File; preview: string } | null>(null)
+  const [preparingPhoto, setPreparingPhoto] = useState(false)
+  const [preparingItem, setPreparingItem] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const [result, setResult] = useState<{ imageUrl: string; taskId: string } | null>(null)
   const [currentStep, setCurrentStep] = useState<"upload" | "select" | "process" | "result">("upload")
@@ -77,6 +81,9 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
   const submissionOwnerRef = useRef<string | null>(null)
   const submitInFlightRef = useRef(false)
   const tryOnStartedAtRef = useRef<number | null>(null)
+  // The browser handoff is consumed once. Reuse the same read if Strict Mode
+  // replays this effect before IndexedDB resolves.
+  const photoRead = useRef<{ id: string; promise: ReturnType<typeof consumeFaceAnalysisPhotoHandoff> } | null>(null)
   const handledPhotoHandoffRef = useRef<string | null>(null)
   const handoffPreviewUrlRef = useRef<string | null>(null)
 
@@ -220,12 +227,15 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
     const handoffId = searchParams.get('photoHandoff')
     if (source !== 'free-face-shape-detector' || !handoffId) return
     if (handledPhotoHandoffRef.current === handoffId) return
-    handledPhotoHandoffRef.current = handoffId
+    if (photoRead.current?.id !== handoffId) {
+      photoRead.current = { id: handoffId, promise: consumeFaceAnalysisPhotoHandoff(handoffId) }
+    }
 
     let cancelled = false
-    consumeFaceAnalysisPhotoHandoff(handoffId)
+    photoRead.current.promise
       .then((file) => {
-        if (cancelled || !file) return
+        if (cancelled || !file || handledPhotoHandoffRef.current === handoffId) return
+        handledPhotoHandoffRef.current = handoffId
 
         const preview = URL.createObjectURL(file)
         handoffPreviewUrlRef.current = preview
@@ -267,6 +277,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
   }, [])
 
   const handleUserImageSelect = (file: File, preview: string) => {
+    handledPhotoHandoffRef.current = searchParams.get("photoHandoff")
     submissionAttemptRef.current = null
     setCurrentTaskId(null)
     setUserImage({ file, preview })
@@ -350,11 +361,14 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
     }
 
     if (sameMetadata) {
+      // Lock before the first await so two taps cannot create separate keys.
+      submitInFlightRef.current = true
       const [userHash, itemHash] = await Promise.all([
         hashFileSha256(userImage.file),
         hashFileSha256(itemImage.file),
       ])
 
+      submitInFlightRef.current = false
       const isSameContent = userHash && itemHash ? userHash === itemHash : true
       if (isSameContent) {
         logger.warn('upload', 'Try-on blocked on frontend due to identical user/item files', {
@@ -532,20 +546,21 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
     const isUnconfirmed = error.type === 'processing'
 
     return (
-      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="try-on-failure"
+        className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
         <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
           {/* Header */}
           <div className={`p-4 border-b ${isQuotaError ? 'bg-red-50 border-red-200' : 'bg-orange-50 border-orange-200'}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <AlertCircle className={`w-5 h-5 ${isQuotaError ? 'text-red-600' : 'text-orange-600'}`} />
-                <h3 className={`font-semibold ${isQuotaError ? 'text-red-900' : 'text-orange-900'}`}>
+                <h3 id="try-on-failure" className={`font-semibold ${isQuotaError ? 'text-red-900' : 'text-orange-900'}`}>
                   {isQuotaError ? 'No Try-Ons Available' : isUnconfirmed ? 'Try-On Status Unconfirmed' : 'Try-On Failed'}
                 </h3>
               </div>
               <button
                 onClick={() => setError(null)}
-                className="text-gray-500 hover:text-gray-700"
+                aria-label="Dismiss message" className="text-gray-500 hover:text-gray-700"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -589,6 +604,126 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
             )}
           </div>
         </div>
+      </div>
+    )
+  }
+
+  const pendingRequests = olderUnconfirmedTasks.length > 0 && !result ? (
+        <section aria-label="Unconfirmed Try-On requests" className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+          <h2 className="font-semibold">Previous Try-On status needs confirmation</h2>
+          <p className="mt-1 text-sm">
+            We cannot confirm whether the provider accepted these requests. They remain on record;
+            checking them will not start a new generation or use another credit.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {olderUnconfirmedTasks.map((pending) => (
+              <li key={pending.taskId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-white px-3 py-2">
+                <div className="min-w-0">
+                  <span className="block text-xs text-gray-600">Support reference</span>
+                  <code className="break-all text-xs">{pending.taskId}</code>
+                </div>
+                <button
+                  type="button"
+                  aria-label={`Check status of request ${pending.taskId}`}
+                  disabled={isProcessing}
+                  onClick={() => {
+                    setCurrentTaskId(pending.taskId)
+                    setError(null)
+                    setCurrentStep('process')
+                    setProcessingMessage('Checking your existing request; no new generation will be started.')
+                    setIsProcessing(true)
+                  }}
+                  className="min-h-11 rounded-lg border border-amber-600 px-3 py-2 text-sm font-medium hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                >
+                  Check existing status
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs">
+            If the status stays unconfirmed, contact support with the reference above.
+            Do not submit the same photos again solely because this request is old.
+          </p>
+        </section>
+      ) : null
+
+  if (locale === "en") {
+    // Closing the error dialog must not lose the replay action. The request
+    // reference survives an ambiguous response until a file is replaced.
+    const resume = !isProcessing && Boolean(submissionAttemptRef.current)
+    const recover = currentTaskId ? "Check Existing Try-On" : resume ? "Resume Safe Request" : null
+    const direct = isGlassesTryOn && searchParams.get("source") === "free-face-shape-detector"
+    const advisor = isGlassesTryOn && (result || (!isProcessing && !isFaceNudgeDismissed)) ? (
+      <StudioAdvisor
+        href={faceAnalysisHref}
+        onClick={() => trackFaceAnalysisNudgeClick(result ? "post" : "pre")}
+        onDismiss={result ? undefined : () => setIsFaceNudgeDismissed(true)}
+      />
+    ) : null
+    const selectPhoto = () => document.getElementById("try-on-user-photo")?.click()
+    const selectItem = () => document.getElementById("try-on-item-photo")?.click()
+
+    return (
+      <div className={studio.workspace} data-preview-active={Boolean(result || isProcessing || recover) || undefined}>
+        <ErrorModal />
+        <StudioBar resultId={result?.taskId} help={isGlassesTryOn ? undefined : photoTips[type]} />
+        {pendingRequests}
+        {result ? (
+          <StudioResult photo={userImage?.preview} result={result} tryAgain={handleTryAgain}
+            glasses={isGlassesTryOn} advisor={advisor} />
+        ) : (
+          <section className={studio.stage}>
+            <div className={studio.copy}>
+              <p className={studio.kicker}>{direct ? "From your free check" : "Virtual try-on"}</p>
+              <h1 className={studio.title}>
+                {isProcessing ? "Creating your look…" : canProceed ? "Ready for a look?" :
+                  isGlassesTryOn ? direct ? "Try your own pair." : "Bring your own frame." : config.displayName}
+              </h1>
+              <p className={studio.lead}>{canProceed ? "We’ll use these two images to make one preview." : photoTips[type]}</p>
+              <div className={studio.rows}>
+                <ImageUpload compact inputId="try-on-user-photo" iconType="user" label="Your Photo"
+                  description={isGlassesTryOn ? "Face the camera without glasses." : "Use good lighting."}
+                  selectedFile={userImage?.file} onPreparing={setPreparingPhoto}
+                  onImageSelect={handleUserImageSelect} onImageRemove={handleUserImageRemove}
+                  loading={isProcessing} currentImage={userImage?.preview} />
+                <ImageUpload compact inputId="try-on-item-photo" iconType={config.iconType}
+                  label={config.itemImageLabel} description={isGlassesTryOn ? "A front view or store screenshot" : config.itemImagePlaceholder}
+                  selectedFile={itemImage?.file} onPreparing={setPreparingItem}
+                  onImageSelect={handleItemImageSelect} onImageRemove={handleItemImageRemove}
+                  loading={isProcessing} currentImage={itemImage?.preview} />
+              </div>
+              {isProcessing ? (
+                <p role="status">{processingMessage}</p>
+              ) : hasQuota || recover ? (
+                // Keep the literal text "Try On" for verified checkout resumption.
+                canProceed ? (
+                  <button type="button" className={studio.button} disabled={preparingPhoto || preparingItem} onClick={handleStartTryOn}>
+                    {recover || "Try On"}{!recover && <span className={studio.price} aria-hidden="true" />} <Sparkles size={18} />
+                  </button>
+                ) : (
+                  <div className={studio.actions}>
+                    <button type="button" className={studio.button} onClick={userImage ? selectItem : selectPhoto}>
+                      {!userImage ? "Choose my photo" : isGlassesTryOn ? "Choose a frame image" : "Choose item image"} <ArrowRight size={18} />
+                    </button>
+                    {isGlassesTryOn && <Link className={studio.link} href="/en/try-on/glasses/compare">View styles</Link>}
+                  </div>
+                )
+              ) : (
+                <Link className={studio.button} href={pricingHref}
+                  onClick={() => analytics.trackQuotaExhaustedCTA("try_on", quota.userType)}>View Plans <ArrowRight size={18} /></Link>
+              )}
+              <p className={studio.note}><AlertCircle size={16} />
+                {session?.user?.isPremiumActive ? "Standard" : "Free"} · {remainingTrials} {remainingTrials === 1 ? "credit" : "credits"} left.
+                Each successful preview uses 1 credit.
+              </p>
+              {advisor}
+            </div>
+            <StudioPortrait photo={userImage?.preview} change={selectPhoto}>
+              {isProcessing ? <LoadingState message={processingMessage} type={type} /> :
+                !userImage && !isGlassesTryOn ? <EmptyState type={type} /> : null}
+            </StudioPortrait>
+          </section>
+        )}
       </div>
     )
   }
@@ -641,44 +776,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
         </div>
       </div>
 
-      {olderUnconfirmedTasks.length > 0 && !result ? (
-        <section aria-label="Unconfirmed Try-On requests" className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
-          <h2 className="font-semibold">Previous Try-On status needs confirmation</h2>
-          <p className="mt-1 text-sm">
-            We cannot confirm whether the provider accepted these requests. They remain on record;
-            checking them will not start a new generation or use another credit.
-          </p>
-          <ul className="mt-3 space-y-2">
-            {olderUnconfirmedTasks.map((pending) => (
-              <li key={pending.taskId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-white px-3 py-2">
-                <div className="min-w-0">
-                  <span className="block text-xs text-gray-600">Support reference</span>
-                  <code className="break-all text-xs">{pending.taskId}</code>
-                </div>
-                <button
-                  type="button"
-                  aria-label={`Check status of request ${pending.taskId}`}
-                  disabled={isProcessing}
-                  onClick={() => {
-                    setCurrentTaskId(pending.taskId)
-                    setError(null)
-                    setCurrentStep('process')
-                    setProcessingMessage('Checking your existing request; no new generation will be started.')
-                    setIsProcessing(true)
-                  }}
-                  className="min-h-11 rounded-lg border border-amber-600 px-3 py-2 text-sm font-medium hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
-                >
-                  Check existing status
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-xs">
-            If the status stays unconfirmed, contact support with the reference above.
-            Do not submit the same photos again solely because this request is old.
-          </p>
-        </section>
-      ) : null}
+      {pendingRequests}
 
       {isGlassesTryOn && !result && !isProcessing && !isFaceNudgeDismissed ? (
         <FaceAnalysisNudge

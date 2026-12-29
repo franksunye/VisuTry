@@ -60,7 +60,7 @@ export default async function PricingPage({ params }: { params: { locale: string
   )
 
   return (
-    <div className="container px-4 py-6 mx-auto md:py-8">
+    <div className={params.locale === 'en' ? 'vt-prices' : 'container px-4 py-6 mx-auto md:py-8'}>
       {/* Structured Data for Offers */}
       {offerSchemas.map((schema, index) => (
         <script
@@ -71,14 +71,15 @@ export default async function PricingPage({ params }: { params: { locale: string
       ))}
 
       {/* Page Header */}
-      <div className="mb-6 max-w-3xl md:mb-8">
+      <div className="vt-price-intro mb-6 max-w-3xl md:mb-8">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-blue-600 md:mb-3 md:text-sm">
           {t('eyebrow')}
         </p>
         <h1 className="mb-3 text-2xl font-bold leading-tight text-gray-900 md:mb-4 md:text-4xl">
-          {t('title', { count: quotas.creditsPack })}
+          {params.locale === 'en' ? 'Choose how you try.' : t('title', { count: quotas.creditsPack })}
         </h1>
         <p className="text-sm leading-6 text-gray-600 md:text-base md:leading-7">
+          {params.locale === 'en' && <strong className="block">{t('title', { count: quotas.creditsPack })}</strong>}
           {t('description')}
         </p>
       </div>
@@ -103,7 +104,7 @@ export default async function PricingPage({ params }: { params: { locale: string
       {/* These education cards are useful on desktop, but on mobile they delay
           the first purchase decision by several screens. Keep the compact
           free-detector note above and move straight into pricing on phones. */}
-      <div className="mb-8 hidden gap-4 md:grid md:grid-cols-3">
+      <div className="vt-education mb-8 hidden gap-4 md:grid md:grid-cols-3">
         {[
           {
             icon: Sparkles,

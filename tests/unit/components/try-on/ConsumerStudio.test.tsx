@@ -1,0 +1,188 @@
+import React, { StrictMode } from 'react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { TryOnInterface } from '@/components/try-on/TryOnInterface'
+import { FrameCompareInterface } from '@/components/compare/FrameCompareInterface'
+import { ComparePageClient } from '@/components/compare/ComparePageClient'
+import { consumeFaceAnalysisPhotoHandoff } from '@/lib/face-analysis-photo-handoff'
+import { TOP_PICK_GLASSES_PRESETS } from '@/config/glasses-presets'
+
+let mockSearch = new URLSearchParams()
+let mockCredits = 1
+const mockSessions = [0, 1].map(remainingTrials => ({ user: { id: 'reader', remainingTrials } }))
+const mockUpdate = jest.fn().mockResolvedValue(null)
+
+jest.mock('next/navigation', () => ({
+  useParams: () => ({ locale: 'en' }),
+  useSearchParams: () => mockSearch,
+}))
+jest.mock('next-auth/react', () => ({
+  useSession: () => ({
+    status: 'authenticated',
+    data: mockSessions[mockCredits],
+    update: mockUpdate,
+  }),
+}))
+jest.mock('@/components/payments/AutoRefreshWrapper', () => ({
+  AutoRefreshWrapper: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}))
+jest.mock('@/components/payments/ConversionPaywallBoundary', () => ({
+  ConversionPaywallBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}))
+jest.mock('@/components/distribution/ContextualExperienceHandoff', () => ({
+  ContextualExperienceHandoff: () => null,
+}))
+jest.mock('@/components/OptimizedImage', () => ({
+  TryOnResultImage: ({ alt }: { alt: string }) => <span role="img" aria-label={alt} />,
+}))
+jest.mock('@/hooks/useQuota', () => ({ useQuota: () => ({ userType: 'free' }) }))
+jest.mock('@/hooks/useTryOnTaskPolling', () => ({ useTryOnTaskPolling: jest.fn() }))
+jest.mock('@/lib/face-analysis-photo-handoff', () => ({ consumeFaceAnalysisPhotoHandoff: jest.fn() }))
+jest.mock('@/lib/private-upload-client', () => ({ stageIfEnabled: async (input: FormData) => input }))
+jest.mock('@/utils/image', () => ({
+  validateImageFile: () => ({ valid: true }),
+  compressImage: async (input: File) => input,
+  createImagePreview: async (input: File) => `blob:${input.name}`,
+}))
+
+const portrait = new File(['portrait'], 'portrait.png', { type: 'image/png' })
+const frame = new File(['glasses'], 'frame.png', { type: 'image/png' })
+const originalFetch = global.fetch
+const originalCreate = URL.createObjectURL
+const originalRevoke = URL.revokeObjectURL
+const change = async (name: string, photo: File) => {
+  // Drain the mocked compression and preview promises before querying the
+  // entire accessible tree, particularly on a busy CI runner.
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText(name, { selector: 'input' }), { target: { files: [photo] } })
+  })
+}
+const response = (payload: unknown) => ({ ok: true, json: async () => payload })
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  mockCredits = 1
+  mockSearch = new URLSearchParams()
+  URL.createObjectURL = jest.fn(() => 'blob:portrait')
+  URL.revokeObjectURL = jest.fn()
+  global.fetch = jest.fn().mockImplementation(async (url: string) => {
+    if (url.startsWith('/api/try-on/pending-tasks')) return response([])
+    if (url.endsWith('/current')) return response({ success: true, data: null })
+    if (url === '/api/try-on/submit') return response({
+      success: true, data: { status: 'completed', taskId: 'look', resultImageUrl: '/result.jpg' },
+    })
+    throw new Error(`Unexpected request ${url}`)
+  })
+})
+
+afterEach(() => {
+  global.fetch = originalFetch
+  URL.createObjectURL = originalCreate
+  URL.revokeObjectURL = originalRevoke
+})
+
+it('consumes the free-check photo once under StrictMode and submits only on explicit try-on', async () => {
+  mockSearch = new URLSearchParams('source=free-face-shape-detector&photoHandoff=local')
+  jest.mocked(consumeFaceAnalysisPhotoHandoff).mockResolvedValue(portrait)
+  render(<StrictMode><TryOnInterface /></StrictMode>)
+  await screen.findByAltText('Uploaded your photo')
+  expect(consumeFaceAnalysisPhotoHandoff).toHaveBeenCalledTimes(1)
+  await change('Upload Glasses Image', frame)
+  const action = await screen.findByRole('button', { name: 'Try On' })
+  // The payment boundary also recognizes this exact action text after verification.
+  expect(action.textContent?.trim()).toBe('Try On')
+  const submissions = () => (global.fetch as jest.Mock).mock.calls.filter(([url]) => url === '/api/try-on/submit')
+  expect(submissions()).toHaveLength(0)
+  fireEvent.click(action)
+  await screen.findByRole('img', { name: 'AI Try-On Result' })
+  fireEvent.click(screen.getByRole('button', { name: 'View original' }))
+  expect(screen.getByAltText('Your photo')).toHaveAttribute('src', 'blob:portrait')
+  fireEvent.click(screen.getByRole('button', { name: 'Try Again' }))
+  expect(await screen.findByRole('button', { name: 'Try On' })).toBeEnabled()
+  expect(submissions()).toHaveLength(1)
+  const body = submissions()[0][1].body as FormData
+  expect(body.get('type')).toBe('GLASSES')
+  expect(body.get('expectedUserId')).toBe('reader')
+  expect((body.get('userImage') as File).name).toBe('portrait.png')
+  expect((body.get('itemImage') as File).name).toBe('frame.png')
+})
+
+it('keeps frame checkout restoration unambiguous and allows swapping one affordable frame', async () => {
+  const { container } = render(<FrameCompareInterface />)
+  const catalog = within(container.querySelector('#all-frames') as HTMLElement)
+  const selected = () => container.querySelectorAll('button.border-blue-500 img[alt$="glasses"]')
+  await waitFor(() => expect(selected()).toHaveLength(1))
+  expect(container.querySelectorAll('button img[alt$="glasses"]')).toHaveLength(TOP_PICK_GLASSES_PRESETS.length)
+  fireEvent.click(catalog.getByRole('button', { name: 'Round' }))
+  expect(selected()).toHaveLength(1)
+  expect(selected()[0]).toHaveAttribute('alt', 'Round glasses')
+  await change('Your photo', portrait)
+  expect(await catalog.findByRole('button', { name: /Try 1 Frame/ })).toBeEnabled()
+  expect((global.fetch as jest.Mock).mock.calls.some(([, options]) => options?.method === 'POST')).toBe(false)
+})
+
+it('offers one credit at zero balance, and removes the blocking offer at one credit', async () => {
+  mockCredits = 0
+  const { rerender } = render(<ComparePageClient landing={null} />)
+  expect(screen.getByText('Try a frame')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: /Get Credits ·/ })).toHaveAttribute(
+    'href', expect.stringContaining('requiredCredits=1'),
+  )
+  mockCredits = 1
+  rerender(<ComparePageClient landing={null} />)
+  await waitFor(() => expect(screen.queryByText('Try a frame')).not.toBeInTheDocument())
+  expect(screen.getByRole('link', { name: 'Add credits' })).toHaveAttribute('href', '/en/pricing')
+})
+
+it('offers the same request after an ambiguous response even after closing the warning', async () => {
+  const attempts: string[] = []
+  global.fetch = jest.fn().mockImplementation(async (url: string, options: RequestInit) => {
+    if (url.startsWith('/api/try-on/pending-tasks')) return response([])
+    if (url !== '/api/try-on/submit') throw new Error('Unexpected request')
+    attempts.push(String((options.body as FormData).get('clientSubmissionId')))
+    if (attempts.length === 1) return { ...response({ success: false }), status: 502 }
+    return response({ success: true, data: { status: 'completed', taskId: 'look', resultImageUrl: '/result.jpg' } })
+  })
+  const { rerender } = render(<TryOnInterface />)
+  await change('Your Photo', portrait)
+  await change('Upload Glasses Image', frame)
+  fireEvent.click(await screen.findByRole('button', { name: 'Try On' }))
+  await screen.findByRole('alertdialog')
+  mockCredits = 0
+  rerender(<TryOnInterface />)
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+  expect(attempts).toHaveLength(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Resume Safe Request' }))
+  await screen.findByRole('img', { name: 'AI Try-On Result' })
+  expect(attempts).toHaveLength(2)
+  expect(attempts[1]).toEqual(attempts[0])
+})
+
+it('dispatches only the selected comparison preset and keeps the completed preview usable', async () => {
+  const preset = TOP_PICK_GLASSES_PRESETS.find(p => p.id === 'rectangle-classic')!
+  const dispatched: string[] = []
+  global.fetch = jest.fn().mockImplementation(async (url: string, options: RequestInit) => {
+    if (url.endsWith('/current')) return response({ success: true, data: null })
+    if (url.endsWith('/compare')) {
+      const ids = (options.body as FormData).get('framePresetIds')
+      if (ids !== JSON.stringify([preset.id])) throw new Error('Unexpected presets')
+      return response({ success: true, data: { batchId: 'comparison', presets: [preset] } })
+    }
+    if (url.endsWith('/frame')) {
+      dispatched.push(String((options.body as FormData).get('framePresetId')))
+      return response({ success: true, data: {
+        task: { taskId: 'frame', preset, status: 'completed', resultImageUrl: '/preview.jpg' },
+      } })
+    }
+    throw new Error('Unexpected request')
+  })
+  const { container } = render(<FrameCompareInterface />)
+  await change('Your photo', portrait)
+  const catalog = within(container.querySelector('#all-frames') as HTMLElement)
+  fireEvent.click(await catalog.findByRole('button', { name: /Try 1 Frame/ }))
+  expect(await screen.findByRole('button', { name: 'Download look' })).toBeEnabled()
+  expect(dispatched).toEqual([preset.id])
+  expect(screen.getByRole('link', { name: 'Dashboard History' })).toHaveAttribute('href', '/en/dashboard/history')
+  fireEvent.click(await screen.findByRole('button', { name: 'Compare Again' }))
+  expect(await screen.findByText('Try one to start.')).toBeInTheDocument()
+  expect(dispatched).toHaveLength(1)
+})

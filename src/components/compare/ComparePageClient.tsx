@@ -1,6 +1,7 @@
 'use client'
 
-import { useSession } from 'next-auth/react'
+import { useParams } from 'next/navigation'
+import { useWorkspaceSession } from '@/components/try-on/useWorkspaceSession'
 import { ReactNode } from 'react'
 import { AutoRefreshWrapper } from '@/components/payments/AutoRefreshWrapper'
 import { ConversionPaywallBoundary } from '@/components/payments/ConversionPaywallBoundary'
@@ -19,9 +20,10 @@ interface ComparePageClientProps {
  * hidden and Frame Compare renders inside the contextual purchase boundary.
  */
 export function ComparePageClient({ landing }: ComparePageClientProps) {
-  const { data: session, status } = useSession()
+  const { locale } = useParams()
+  const session = useWorkspaceSession()
 
-  if (status === 'loading' || !session) {
+  if (!session) {
     return <>{landing}</>
   }
 
@@ -33,7 +35,7 @@ export function ComparePageClient({ landing }: ComparePageClientProps) {
         <CreditExhaustedSurface
           kind="frame_compare"
           availableCredits={initialRemainingCredits}
-          requiredCredits={4}
+          requiredCredits={locale === 'en' ? 1 : 4}
         >
           <FrameCompareInterface initialRemainingCredits={initialRemainingCredits} />
         </CreditExhaustedSurface>

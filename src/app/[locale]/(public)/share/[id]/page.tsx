@@ -101,6 +101,26 @@ export default async function SharePage({ params }: SharePageProps) {
   const createdDate = new Date(task.createdAt).toLocaleDateString("en-US")
   const shareResultPath = publicTryOnShareResultPath(task.id)
 
+  if (params.locale === 'en') {
+    return (
+      <main className="vt-feature vt-stage vt-share">
+        <div>
+          <span className="vt-k">Shared try-on · {userName}</span>
+          <h1>A look worth sharing.</h1>
+          <p>AI {config.name} Try-On Result · {createdDate}<br/>Created with VisuTry. See how a new look works on your own photo.</p>
+          <div className="vt-ctas">
+            <a href={shareResultPath} download={`visutry-result-${task.id}.jpg`} className="vt-pill">Download image <Download size={18}/></a>
+            <Link href={'/en' + config.route} className="vt-text">Try it yourself →</Link>
+          </div>
+          <small>Virtual preview. Check dimensions before ordering.</small>
+        </div>
+        <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-white">
+          <TryOnResultImage src={shareResultPath} alt={`AI ${config.name} Try-On Result`} priority useFill className="object-contain" />
+        </div>
+      </main>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       {/* Main Content */}

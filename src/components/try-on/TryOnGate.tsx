@@ -1,10 +1,11 @@
 'use client'
 
-import { useSession } from 'next-auth/react'
-import { ReactNode, useEffect, useState } from 'react'
+import { useWorkspaceSession } from './useWorkspaceSession'
+import { ReactNode } from 'react'
 import { AutoRefreshWrapper } from '@/components/payments/AutoRefreshWrapper'
 import { ConversionPaywallBoundary } from '@/components/payments/ConversionPaywallBoundary'
 import { CreditExhaustedSurface } from '@/components/payments/CreditExhaustedBar'
+import s from './Studio.module.css'
 import { TryOnInterface } from '@/components/try-on/TryOnInterface'
 import type { TryOnType } from '@/config/try-on-types'
 
@@ -23,23 +24,7 @@ interface TryOnGateProps {
  * Quota-exhausted purchase actions stay inside the current try-on context.
  */
 export function TryOnGate({ tryOnType, landing, structuredData }: TryOnGateProps) {
-  const { data: session, status } = useSession()
-  const [lastAuthenticatedSession, setLastAuthenticatedSession] = useState<typeof session>(null)
-
-  useEffect(() => {
-    if (status === 'authenticated' && session) {
-      setLastAuthenticatedSession(session)
-    } else if (status === 'unauthenticated') {
-      // Never retain the authenticated UI after a real sign-out.
-      setLastAuthenticatedSession(null)
-    }
-  }, [session, status])
-
-  // NextAuth update() may briefly report loading with data=null. Retain the
-  // mounted try-on workspace only if this gate already saw a valid session.
-  const visibleSession = status === 'authenticated'
-    ? session
-    : status === 'loading' ? lastAuthenticatedSession : null
+  const visibleSession = useWorkspaceSession()
 
   if (!visibleSession) {
     return <>{landing}</>
@@ -51,7 +36,7 @@ export function TryOnGate({ tryOnType, landing, structuredData }: TryOnGateProps
     <AutoRefreshWrapper>
       <ConversionPaywallBoundary source="try_on">
         <CreditExhaustedSurface kind="try_on" availableCredits={remainingCredits} requiredCredits={1}>
-          <div className="container mx-auto px-4 py-8">
+          <div className={`container mx-auto px-4 py-8 ${s.gate}`}>
             {structuredData && (
               <script
                 type="application/ld+json"

@@ -1,5 +1,8 @@
 'use client'
 
+import ui from '../face-analysis/FaceStudio.module.css'
+import Link from '@/components/layout/PublicLink'
+import { ArrowLeft, HelpCircle, ShieldCheck } from 'lucide-react'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import type { ChangeEvent } from 'react'
@@ -139,6 +142,82 @@ export function FreeFaceShapeDetector({ locale }: FreeFaceShapeDetectorProps) {
   )
 
   const hasMobileDualActions = Boolean(copy.takeSelfie && copy.chooseFromPhotos)
+
+  if (locale === 'en') {
+    if (hasMeasuredResult && photoFile && previewUrl && detection && result) {
+      return (
+        <section className={ui.shell} aria-label={copy.resultTitle}>
+          <div className={ui.bar}>
+            <button type="button" onClick={reset}><ArrowLeft size={16} /> Face shape detector</button>
+            <button type="button" onClick={reset}><RotateCcw size={16} /> Retake</button>
+          </div>
+          <FreeFaceShapeResult {...{ locale, photoFile, detection }} imageUrl={previewUrl} geometry={result} />
+        </section>
+      )
+    }
+
+    return (
+      <section className={`${ui.shell} ${ui.wide}`} aria-labelledby="detector-title">
+        <div className={`${ui.bar} px-5 md:px-9`}>
+          <Link href="/en"><ArrowLeft size={16} /> Back</Link>
+          <a href="#photo-help"><HelpCircle size={16} /> Help</a>
+        </div>
+        <div className={ui.stage}>
+          <div>
+            <p className={ui.eyebrow}>Free face shape check</p>
+            <div aria-live="polite">
+              <h2 className={ui.heading} id="detector-title">
+                {isAnalyzing ? copy.analyzingTitle : error ? copy.errorTitle : 'Start with a photo.'}
+              </h2>
+              {isAnalyzing ? (
+                <p className={ui.body}><Loader2 className="inline animate-spin me-2" />{copy.analyzingText}</p>
+              ) : error ? (
+                <>
+                  <p className={ui.body} role="alert">{error}</p>
+                  <p className={ui.detail}>{copy.errorHint}</p>
+                </>
+              ) : (
+                <p className={ui.body}>Look straight ahead in even light. Take off your glasses and keep your hair away from your cheeks.</p>
+              )}
+            </div>
+            {!isAnalyzing && (
+              <div className={ui.actions}>
+                <label className={ui.primary}>
+                  Choose a photo <Upload />
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
+                    onChange={handleFileChange} aria-label={copy.choosePhoto} />
+                </label>
+                <label className={`${ui.secondary} md:hidden`}>
+                  <Camera /> Use camera
+                  <input type="file" accept="image/jpeg,image/png,image/webp" capture="user" className="sr-only"
+                    onChange={handleFileChange} aria-label={copy.takeSelfie ?? 'Use camera'} />
+                </label>
+                {error && <button type="button" onClick={reset} className={ui.link}>{copy.startOver}</button>}
+              </div>
+            )}
+            <p className={ui.note}><ShieldCheck size={16} /> This check runs on your device. No upload or sign-in.</p>
+            <p className={ui.detail}>{copy.fileHint}</p>
+            <a className={ui.link} href="#photo-help">Photo tips</a>
+          </div>
+          <div className={ui.portrait}>
+            <Image src={previewUrl || '/assets/consumer15/self.webp'} alt={previewUrl ? 'Your selected photo' : 'Example of a well-lit portrait'}
+              fill unoptimized priority sizes="(max-width: 760px) 276px, 44vw" />
+            <span className={ui.tag}>{previewUrl ? 'Your photo' : 'Example photo'}</span>
+          </div>
+        </div>
+        <section id="photo-help" className="scroll-mt-24 mx-auto max-w-6xl px-5">
+          <h3 className={ui.subheading}>{feedback.photoTipTitle}</h3>
+          <p className={ui.body}>{copy.photoHint}</p>
+          <details className={ui.help}>
+            <summary>{copy.featuresTitle}</summary>
+            <ul>{copy.features.map(item => <li key={item}><CheckCircle2 size={18} />{item}</li>)}</ul>
+            <p className={ui.detail}>{copy.privacyText}</p>
+            <p className={ui.detail}>{copy.disclaimer}</p>
+          </details>
+        </section>
+      </section>
+    )
+  }
 
   return (
     <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-lg sm:p-5 md:p-7" aria-labelledby="detector-title">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { CheckCircle, Clock, X } from 'lucide-react'
+import { confirmCreditReceipt } from '@/lib/payment-entitlement'
 import { logger } from '@/lib/logger'
 import {
   expectedPremiumPlan,
@@ -53,8 +54,16 @@ export function PaymentSuccessHandler({
 
     async function verifyPaymentReturn() {
       if (!expectedPlan) {
-        // Existing Credits Pack and legacy return links keep their former path.
+        // A return URL can arrive before the webhook. Keep the session refresh,
+        // but only display a receipt for this user's matching, completed order.
         await update()
+        if (cancelled) return
+        const confirmed = checkoutId.startsWith('cs_') && await confirmCreditReceipt(checkoutId)
+        if (!confirmed) {
+          announce({ kind: 'pending', title: 'Confirming payment',
+            description: 'Check Payments for your receipt before trying again.' })
+          return
+        }
         announce({
           kind: 'success',
           title: 'Payment received',
@@ -103,6 +112,7 @@ export function PaymentSuccessHandler({
 
     return () => {
       cancelled = true
+      processedSession.current = null
       if (retryTimer) clearTimeout(retryTimer)
       if (hideTimer) clearTimeout(hideTimer)
     }
