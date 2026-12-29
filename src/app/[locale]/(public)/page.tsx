@@ -1,4 +1,6 @@
 import { ConsumerHome } from '@/components/consumer/ConsumerHome'
+import { QUOTA_CONFIG } from '@/config/pricing'
+import { TOP_PICK_GLASSES_PRESETS } from '@/config/glasses-presets'
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
 import Link from '@/components/layout/PublicLink'
 import { Compass, Database, ScanFace, ArrowRight, Grid2X2, Glasses, LockKeyhole, Sparkles, Store } from 'lucide-react'
@@ -18,7 +20,27 @@ export default function Home({
   const t = useTranslations('marketing.home')
   const homeCopy = (key: string, fallback: string) => t.has(key) ? t(key) : fallback
 
-  const faqItems = [
+  const included = QUOTA_CONFIG.FREE_TRIAL
+  const faqItems = locale === 'en' ? [
+    {
+      question: 'What can I try for free?',
+      answer: 'Check your face shape without signing in.' + (included > 0
+        ? ` A new account includes ${included} ${included === 1 ? 'credit' : 'credits'} for an Advisor preview or a virtual try-on.`
+        : ''),
+    },
+    {
+      question: 'Can I use a screenshot?',
+      answer: 'Yes. Choose a clear front view of glasses you have permission to use, then add a well-lit selfie.',
+    },
+    {
+      question: 'When do I upload my photo?',
+      answer: 'The free face check runs on your device. Advisor and virtual try-on upload your photo when you start the task.',
+    },
+    {
+      question: 'Can a preview tell me the size?',
+      answer: 'Use the preview to judge style. Check lens width, bridge and temple length with the seller before buying.',
+    },
+  ] : [
     { question: t('faq.q1Question'), answer: t('faq.q1Answer') },
     { question: t('faq.q2Question'), answer: t('faq.q2Answer') },
     { question: t('faq.q3Question'), answer: t('faq.q3Answer') },
@@ -46,15 +68,49 @@ export default function Home({
     }))
   }
 
+  const faqData = (
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+  )
+
+  if (locale === 'en') {
+    return (
+      <main className="vt-front">
+        {faqData}
+        <ConsumerHome
+          stylist={process.env.CONSUMER_STYLIST_BETA === 'true'}
+          frames={TOP_PICK_GLASSES_PRESETS.map(({ name, assetPath }) => ({ name, assetPath }))}
+        />
+        <section id="faq" className="vt-answers" aria-labelledby="quick-answers">
+          <div>
+            <h2 id="quick-answers">Good to know</h2>
+            <div className="vt-guide">
+              <GeoTaskFacts task="home" />
+            </div>
+          </div>
+          <dl>
+            {faqItems.map(({ question, answer }) => (
+              <div key={question}>
+                <dt>{question}</dt>
+                <dd>{answer}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <nav className="vt-quick" aria-label="Eyewear tools">
+          <Link href="/en/face-shape-detector">Free face check</Link>
+          <Link href="/en/face-analysis">Glasses Advisor</Link>
+          <Link href="/en/try-on/glasses">Try my own frame</Link>
+          <Link href="/en/try-on/glasses/compare">Compare frames</Link>
+          <Link href="/en/discover">Discover eyewear <ArrowRight size={15} /></Link>
+          <Link href="/en/business">For brands <ArrowRight size={15} /></Link>
+        </nav>
+      </main>
+    )
+  }
+
   return (
-    <main className={locale === 'en' ? 'vt-front' : 'container px-4 py-8 mx-auto'}>
-      {/* FAQ Structured Data for SEO */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
-      {/* Hero Header */}
-      {locale === 'en' ? <ConsumerHome stylist={process.env.CONSUMER_STYLIST_BETA === 'true'} /> : (
+    <main className="container px-4 py-8 mx-auto">
+      {faqData}
       <header className="mb-10 text-center">
         <h1 className="max-w-3xl mx-auto text-3xl md:text-4xl font-bold text-gray-900 mb-3">
           {t('heroTitle')}
@@ -79,7 +135,7 @@ export default function Home({
         <p className="mt-5 text-sm font-medium text-gray-500">
           {t('trustLine')}
         </p>
-      </header>)}
+      </header>
 
       {/* Compact product path */}
       <section className="mx-auto mb-16 max-w-5xl" aria-labelledby="tool-path-title">
@@ -110,12 +166,6 @@ export default function Home({
           })}
         </ol>
       </section>
-
-      {locale === 'en' && (
-        <section className="mx-auto mb-16 max-w-5xl" aria-label="Choosing an eyewear tool">
-          <GeoTaskFacts task="home" />
-        </section>
-      )}
 
       {/* Free detector to paid advice */}
       <section className="max-w-6xl mx-auto mb-16">
