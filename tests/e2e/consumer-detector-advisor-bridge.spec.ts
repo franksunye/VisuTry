@@ -48,7 +48,14 @@ for (const viewport of [
 
     await page.goto('/en/face-analysis', { waitUntil: 'domcontentloaded' })
     await expect(page.getByTestId('detector-advisor-continuation')).toHaveCount(0)
-    await expect(page.getByRole('heading', { name: /AI Glasses Advisor for a Better Frame Shortlist/i })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Which frames suit you?', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'See sample report' })).toHaveAttribute('href', '#sample-report')
+    const sample = page.getByRole('region', { name: 'Sample report' })
+    await expect(sample.getByRole('button', { name: 'Preview', pressed: true })).toBeVisible()
+    await sample.getByRole('button', { name: 'Free check' }).click()
+    await expect(sample.getByRole('listitem')).toHaveCount(6)
+    await sample.getByRole('button', { name: 'Full report' }).click()
+    await expect(sample.getByRole('heading', { level: 4 })).toHaveCount(4)
   })
 }
 
