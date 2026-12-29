@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
+import { stylistTurnKey } from '../domain/veyra-advisor'
 import type { StylistInput } from '../infrastructure/veyra-llm'
 
 export const VEYRA_MAX_CALLS = { day: 50, minute: 8, session: 4 } as const
@@ -16,8 +17,7 @@ export async function reserveStylistCall(
   const minute = new Date(Math.floor(now / 60000) * 60000)
   const digest = (s: string) => createHmac('sha256', capability).update(s).digest('hex')
   const sessionKey = digest(session.id)
-  const turn = digest(JSON.stringify([session.id, input.text.trim().normalize('NFKC').toLowerCase(),
-    input.brief, input.previous, input.memory]))
+  const turn = digest(stylistTurnKey(session.id, input.text))
   try {
     await prisma.$transaction(async tx => {
       const take = async (bucket: string, windowStart: Date, max: number) => {
