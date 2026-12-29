@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Glasses, Plus, ScanFace, ShieldCheck, Sparkles, X } from 'lucide-react'
 import Link from '@/components/layout/PublicLink'
+import Image from '@/components/seo/PublicMediaImage'
 
 const looks = [
   {
@@ -24,6 +25,25 @@ const looks = [
     note: 'A lifted brow and warm tortoise pattern add contrast. Try a finer rim if you prefer less emphasis.',
   },
 ]
+// The shelf uses the four approved editorial crops. They're illustrations,
+// not purchasable SKUs or selections in the separate comparison tool.
+const shapes = [
+  {
+    title: 'Soft square',
+    style: 'Warm tortoise',
+    image: 'amber',
+    note: 'The straighter brow gives your eyes definition. The softened corners keep the frame from looking too angular.',
+  },
+  { ...looks[0], title: 'Round' },
+  {
+    title: 'Fine metal',
+    style: 'Pale gold',
+    image: 'wire',
+    note: 'A slender gold rim leaves your expression in focus. Choose a deeper lens if you want a little more presence.',
+  },
+  { ...looks[1], title: 'Cat-eye' },
+]
+
 const advice = [
   [
     'Something subtle for work',
@@ -45,14 +65,21 @@ const background = (name: string) => ({ backgroundImage: 'url(/assets/consumer15
 const trial = '/en/try-on/glasses'
 const detector = '/en/face-shape-detector'
 
-export function ConsumerHome({ stylist }: { stylist: boolean }) {
+interface HomeProps {
+  stylist: boolean
+  frames: { name: string; assetPath: string }[]
+}
+
+export function ConsumerHome({ stylist, frames }: HomeProps) {
+  const [browse, setBrowse] = useState(false)
+  const rangeToggle = useRef<HTMLButtonElement>(null)
   const [sample, setSample] = useState(0)
-  const [story, setStory] = useState<number | null>(null)
+  const [look, setLook] = useState<(typeof looks)[number] | null>(null)
+  const [original, setOriginal] = useState<string | null>(null)
   const [choice, setChoice] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
-  const look = story === null ? null : looks[story]
-  function open(index: number | null) {
-    setStory(index)
+  function open(item: (typeof looks)[number] | null) {
+    setLook(item)
     dialog.current?.showModal()
   }
   return (
@@ -104,7 +131,7 @@ export function ConsumerHome({ stylist }: { stylist: boolean }) {
           <ArrowUpRight size={16} />
         </button>
       )}
-      <section className="vt-edit">
+      <section id="frame-edit" className="vt-edit">
         <div>
           <h2>
             The Frame <i>Edit</i>
@@ -117,7 +144,7 @@ export function ConsumerHome({ stylist }: { stylist: boolean }) {
           {[2, 1, 0].map((index, number) => {
             const item = looks[index]
             return (
-              <button type="button" key={item.image} onClick={() => open(index)}>
+              <button type="button" key={item.image} onClick={() => open(item)}>
                 <span style={background(item.image)}>0{number + 1}</span>
                 <ArrowUpRight />
                 <strong>{item.title}</strong>
@@ -133,9 +160,17 @@ export function ConsumerHome({ stylist }: { stylist: boolean }) {
             ['amber', 'Amber'],
             ['wire', 'Muse'],
           ].map(([img, name]) => (
-            <figure key={img} style={background(img)}>
-              <figcaption>{name}</figcaption>
-            </figure>
+            <button
+              key={img}
+              type="button"
+              className="vt-sample"
+              style={background(original === img ? 'self' : img)}
+              aria-label={`Show original without ${name} frames`}
+              aria-pressed={original === img}
+              onClick={() => setOriginal(original === img ? null : img)}
+            >
+              <span>{original === img ? 'Original' : name}</span>
+            </button>
           ))}
         </div>
         <div>
@@ -151,6 +186,65 @@ export function ConsumerHome({ stylist }: { stylist: boolean }) {
           <Link href={trial + '/compare'} className="vt-pill">
             Compare styles <ArrowRight size={18} />
           </Link>
+          <small className="vt-sample-tip">Select either photo to see it without glasses.</small>
+        </div>
+      </section>
+      <section className="vt-edit vt-shelf" aria-labelledby="frame-shapes">
+        <div>
+          <h2 id="frame-shapes">Find your shape</h2>
+          <button
+            ref={rangeToggle}
+            className="vt-browse"
+            type="button"
+            aria-expanded={browse}
+            aria-controls="frame-range"
+            onClick={() => setBrowse(!browse)}
+          >
+            {browse ? 'Show featured' : `All ${frames.length} styles`} <ArrowRight size={18} />
+          </button>
+        </div>
+        <div id="frame-range">
+          {browse ? (
+            <>
+              <div className="vt-range-intro">
+                <p>Choose up to four in Frame Compare. Each successful preview uses one credit.</p>
+                <Link href={trial + '/compare'}>Compare frames <ArrowRight size={17} /></Link>
+              </div>
+              <ul className="vt-frames">
+                {frames.map(({ name, assetPath }) => (
+                  <li key={assetPath}>
+                    <Image src={'/' + assetPath} alt="" width={300} height={200} sizes="(max-width: 760px) 44vw, 22vw" />
+                    <strong>{name}</strong>
+                  </li>
+                ))}
+              </ul>
+              <div className="vt-range-end">
+                <Link href={trial + '/compare'} className="vt-pill">
+                  Start a comparison <ArrowRight size={17} />
+                </Link>
+                <button
+                  type="button"
+                  className="vt-browse"
+                  onClick={() => {
+                    setBrowse(false)
+                    rangeToggle.current?.focus()
+                  }}
+                >
+                  Back to featured
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="vt-frames">
+              {shapes.map((item) => (
+                <button key={item.image} type="button" onClick={() => open(item)} aria-haspopup="dialog">
+                  <span className={'vt-product vt-' + item.image + '-frame'} />
+                  <strong>{item.title}</strong>
+                  <ArrowUpRight size={19} />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
       <dialog ref={dialog} aria-labelledby="vt-inspiration" className="vt-panel">
