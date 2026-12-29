@@ -39,7 +39,7 @@ export function BrandPreview() {
               Add your brand <ArrowDown size={15} />
             </button>
           </div>
-          <small>VEYRA demo · Sample frames and prepared try-ons.</small>
+          <small>VEYRA demo · Sample frames · Prepared try-ons</small>
         </div>
         <div className={css.card} data-brand-preview={theme}>
           <div className={css.top}>
@@ -103,8 +103,8 @@ export function BrandPreview() {
         </div>
         <div className={css.foot}>
           <div>
-            <h2>See it with your own frames.</h2>
-            <p>Start with a free private preview. Customer photo try-on requires an eligible paid plan.</p>
+            <h2>AI eyewear shopping experiences for your store.</h2>
+            <p>Start free with your own frames in a private preview. Customer photo try-on requires an eligible paid plan.</p>
           </div>
           <div className={css.actions}>
             <a href="/en/business/store">Explore Store</a>

@@ -618,7 +618,12 @@ export function DesignStudio({ initial, frames, storeName, active, canEdit, back
                       </div>
                     ) : (
                       <div className={css.legacy}>
-                        No theme has been published. Your existing storefront stays unchanged until you publish.
+                        <div>
+                          <Layout size={27} aria-hidden />
+                          <strong>{storeName}</strong>
+                          <small>{active ? 'Live' : 'Private store'} · {frames.length} {frames.length === 1 ? 'frame' : 'frames'}</small>
+                        </div>
+                        <p>Your store uses its original layout. Publish your first theme to replace it.</p>
                       </div>
                     )}
                   </div>

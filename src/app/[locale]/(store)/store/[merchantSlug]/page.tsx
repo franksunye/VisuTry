@@ -81,14 +81,14 @@ export default async function MerchantStorePage({ params }: MerchantStorePagePro
       pathname={`/${locale}/store/${params.merchantSlug}`}
     />
     <RouteMessagesProvider namespaces={['storeShopper']}>
-      <InteractiveCommerceLauncher
+      {(!design || discovery.merchant.generativeTryOnAvailable) && <InteractiveCommerceLauncher
           merchantSlug={params.merchantSlug}
           locale={locale}
           publicPocStorage={assetPolicy.publicPoc}
           generativeTryOnAvailable={discovery.merchant.generativeTryOnAvailable}
           generativeTryOnUnavailableReason={discovery.merchant.generativeTryOnUnavailableReason}
           initialPublicMerchant={publicMerchantFromDiscovery(discovery)}
-      />
+      />}
     </RouteMessagesProvider>
     <div className="bg-[#f7f8fb] px-5 pb-8 sm:px-8 lg:px-10">
       <div className="mx-auto max-w-[1440px]">
