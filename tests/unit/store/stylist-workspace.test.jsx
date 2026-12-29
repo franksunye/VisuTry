@@ -9,18 +9,16 @@ jest.mock('@/components/store/ExperiencePresentationShell', () => ({
 }))
 jest.mock('@/components/store/StoreFitProfile', () => ({StoreFitProfile:()=>null}))
 jest.mock('@/lib/face-landmark-client', () => ({analyzeFaceLandmarkFile: async()=>{throw Error('No device support')}}))
-jest.mock('@/components/store/StoreTryOnComparePanel', () => ({
-  StoreTryOnComparePanel: ({selectedFrames,decisionResultHref}) =>
-    <a href={decisionResultHref}>{selectedFrames.map(f=>f.name).sort().join(' + ')}</a>,
-}))
+jest.mock('@/lib/analytics', () => ({analytics:{trackBusinessCtaClicked:jest.fn()}}))
+jest.mock('@/lib/try-on/batch-types', () => ({FRAME_DISPATCH_STAGGER_MS:0, sleep:async()=>{}}))
 
-test('demo consent → shortlist → synthetic portrait → selection → compare props, without private upload',async()=>{
+test('demo consent → shortlist → synthetic portrait → selection → prepared comparison → result link + merchant preview, without private upload',async()=>{
   const slug='visutry-demo-optical'
   const frames=['VT Rowan','VT Lane'].map((name,i)=>({name,id:'frame'+i,shape:i?'rectangle':'round',styleTags:[],imageUrl:null,price:null,currency:null,reason:'Sample'}))
   const merchant={name:'Demo',slug,id:'demo',status:'ACTIVE',isCanonicalVisuTryDemo:true,featuredFrames:[],activeFrameCount:10,
     experiencePolicy:{compareEnabled:true,tryOnEnabled:true,maxCompareFrames:2}}
   const original=[global.fetch,window.matchMedia,HTMLElement.prototype.scrollIntoView]
-  const searches=[]
+  const searches=[], submissions=[], comparisons=[]
   const ok=data=>({ok:true,json:async()=>({success:true,data})})
   try {
     window.matchMedia=()=>({matches:true})
@@ -35,6 +33,15 @@ test('demo consent → shortlist → synthetic portrait → selection → compar
       if(url==='/assets/demo/visutry-demo-shopper-v1.png')return {ok:true,blob:async()=>new Blob([new Uint8Array(2116057)],{type:'image/png'})}
       if(url.endsWith('/photo') && init.body.get('photo').name==='visutry-demo-shopper-v1.png')return ok({previewUrl:'/sample.png'})
       if(url.endsWith('/select-frames'))return ok({selectedFrameIds:JSON.parse(init.body).frameIds})
+      if(url.endsWith('/try-on')){
+        const {merchantFrameId,decisionResultToken}=JSON.parse(init.body)
+        submissions.push([merchantFrameId,decisionResultToken])
+        return ok({source:'PREPARED_DEMO',sourceRef:{assetKey:merchantFrameId},disclosure:'PREPARED_DEMO',imageUrl:'/'+merchantFrameId+'.png'})
+      }
+      if(url.endsWith('/compare')){
+        comparisons.push(JSON.parse(init.body).frameIds)
+        return ok({})
+      }
       throw Error(url)
     })
     const {container}=render(<StoreShopperExperience locale="en" merchantSlug={slug} initialPublicMerchant={merchant} publicPocStorage={false} stylist />)
@@ -46,7 +53,14 @@ test('demo consent → shortlist → synthetic portrait → selection → compar
     expect(screen.queryByText('Personal upload')).toBeNull()
     expect(searches).toEqual([{preparedOnly:true},{preparedOnly:true}])
     fireEvent.click(container.querySelector('[data-selection-cta="mobile"]'))
-    expect(await screen.findByText('VT Lane + VT Rowan')).toHaveAttribute('href','/en/result/demo-token')
+    fireEvent.click(await screen.findByTestId('store-tryon-start'))
+    fireEvent.click(await screen.findByTestId('store-tryon-open-compare'))
+    expect(await screen.findByText('Preview your own frames for free')).toHaveAttribute('href','/en/merchant?commercialIntent=FREE')
+    expect(screen.getByTestId('store-decision-result-continuation')).toHaveAttribute('href','/en/result/demo-token')
+    expect(submissions).toEqual([['frame0','demo-token'],['frame1','demo-token']])
+    expect(comparisons).toEqual([['frame0','frame1']])
+    expect(screen.getByTestId('store-tryon-result-frame0')).toHaveAttribute('src','/frame0.png')
+    expect(screen.getByTestId('store-tryon-result-frame1')).toHaveAttribute('src','/frame1.png')
   }finally{
     ;[global.fetch,window.matchMedia,HTMLElement.prototype.scrollIntoView]=original
     sessionStorage.clear()

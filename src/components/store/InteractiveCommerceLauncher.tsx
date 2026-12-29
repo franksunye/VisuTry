@@ -1,5 +1,7 @@
 'use client'
 
+import { DemoMerchantPreview } from './DemoMerchantPreview'
+
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Loader2, LockKeyhole, X } from 'lucide-react'
@@ -165,7 +167,7 @@ export function InteractiveCommerceLauncher({
       data-presentation-cta="shopping-interest"
       className="border-t border-slate-200/80 bg-white px-4 py-12 sm:px-6 sm:py-16 lg:px-8"
     >
-      <div className="mx-auto flex max-w-4xl flex-col items-start justify-between gap-6 rounded-[2rem] border border-slate-200 bg-[#f8fafc] p-6 sm:flex-row sm:items-center sm:p-8">
+      <div className="mx-auto flex max-w-4xl flex-wrap flex-col items-start justify-between gap-6 rounded-[2rem] border border-slate-200 bg-[#f8fafc] p-6 sm:flex-row sm:items-center sm:p-8">
         <div>
           <h2 id="interactive-shopping" className="mt-2 text-2xl font-semibold tracking-tight text-slate-950">
             Try these frames on your photo
@@ -191,6 +193,7 @@ export function InteractiveCommerceLauncher({
           {generativeTryOnAvailable ? <ArrowRight className="h-4 w-4" aria-hidden="true" /> : <LockKeyhole className="h-4 w-4" aria-hidden="true" />}
         </button>
       </div>
+      {demoEligible && <DemoMerchantPreview />}
     </section>
   )
 }

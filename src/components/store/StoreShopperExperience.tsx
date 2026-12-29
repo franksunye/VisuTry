@@ -1,5 +1,7 @@
 'use client'
 
+import { DemoMerchantPreview } from './DemoMerchantPreview'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -1084,15 +1086,20 @@ export function StoreShopperExperience({
                 )}
                 {showBrief && photoPreview && <p className="rounded-xl bg-blue-50 p-4 text-sm text-blue-900">
                   Demo samples only. Previews are prepared images, not generated from this photo.
-                  Restart to change your filters.
+                  Change filters in a new tab to keep this selection open.
                 </p>}
                 {showBrief && filters?.preparedOnly && <div className="rounded-2xl bg-white p-5">
                   <p className="mb-3 text-sm text-slate-700">Continue with the VisuTry sample portrait. No personal photo is required.</p>
-                  <button type="button" disabled={loadingSample || photoUploading || recommending}
-                    onClick={photoPreview ? handleImageRemove : handleDemoShopper}
+                  {photoPreview && !loadingSample ? (
+                    <a href="/en/store/visutry-demo-optical?stylist=1" target="_blank" rel="noopener noreferrer"
+                      className="inline-flex min-h-12 items-center font-semibold text-blue-700 underline">
+                      Change filters in a new tab
+                    </a>
+                  ) : <button type="button" disabled={loadingSample || photoUploading || recommending}
+                    onClick={handleDemoShopper}
                     className="min-h-12 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white disabled:opacity-60">
-                    {loadingSample || photoUploading || recommending ? 'Preparing your shortlist…' : photoPreview ? 'Restart Stylist' : 'Use demo portrait'}
-                  </button>
+                    {loadingSample || photoUploading || recommending ? 'Preparing your shortlist…' : 'Use demo portrait'}
+                  </button>}
                   {errorMessage && <p role="alert" className="mt-3 text-sm text-red-700">{errorMessage}</p>}
                 </div>}
                 {!showBrief && <section className="overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white p-5 shadow-[0_22px_70px_rgba(15,23,42,0.07)] sm:p-7">
@@ -1290,6 +1297,7 @@ export function StoreShopperExperience({
                     />
                   ) : null}
                 </div>
+                {showBrief && selectionSaved && compareStarted && <DemoMerchantPreview />}
               </div>
 
               {recommendations.length > 0 ? (
