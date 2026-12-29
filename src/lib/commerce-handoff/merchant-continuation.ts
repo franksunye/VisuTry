@@ -234,6 +234,19 @@ export function getSafeShopperAuthCallbackUrl(
     return appendMerchantContinuation(url.pathname, context)
   }
 
+  // TryOnStartLink and Compare use nested tool paths. Resume only those
+  // exact tools, never an arbitrary descendant or a nested redirect.
+  const glasses = `/${locale}/try-on/glasses`
+  if (url.pathname === `${glasses}/compare`) return url.pathname
+  if (url.pathname === glasses) {
+    const query = new URLSearchParams()
+    for (const key of ['source', 'faceShape', 'photoHandoff']) {
+      const values = url.searchParams.getAll(key)
+      if (values.length === 1 && values[0]) query.set(key, values[0])
+    }
+    return query.size ? `${glasses}?${query}` : glasses
+  }
+
   const normalizedPathname = localizedPathname(url.pathname, locale)
   if (!normalizedPathname || !isAllowedConsumerCallbackPath(normalizedPathname, locale)) return null
   return `${normalizedPathname}${url.search}${url.hash}`
