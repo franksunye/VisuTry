@@ -2,6 +2,7 @@
 
 import Image from '@/components/seo/PublicMediaImage'
 import Link from 'next/link'
+import { StyleExplorerPreview } from './StyleExplorerPreview'
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import {
@@ -36,6 +37,11 @@ const stepImages = [
 ]
 
 export function StyleExplorerMarketing({ locale, signInHref }: StyleExplorerMarketingProps) {
+  if (locale === 'en') return <StyleExplorerPreview signInHref={signInHref} />
+  return <LocalizedMarketing locale={locale} signInHref={signInHref} />
+}
+
+function LocalizedMarketing({ locale, signInHref }: StyleExplorerMarketingProps) {
   const t = useTranslations('marketing.styleExplorer')
   const [activeSlide, setActiveSlide] = useState(0)
 

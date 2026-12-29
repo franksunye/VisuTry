@@ -2,6 +2,8 @@ import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { CheckCircle2, Grid2X2, Sparkles, Store } from 'lucide-react'
+import { CompareSample } from '@/components/compare/CompareSample'
+import { TOP_PICK_GLASSES_PRESETS } from '@/config/glasses-presets'
 import { ComparePageClient } from '@/components/compare/ComparePageClient'
 import { CompareLandingVisual } from '@/components/marketing/CompareLandingVisual'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
@@ -18,6 +20,12 @@ export const dynamic = 'force-static'
 export async function generateMetadata({ params }: FrameComparePageProps): Promise<Metadata> {
   setRequestLocale(params.locale)
   const t = await getTranslations({ locale: params.locale, namespace: 'marketing.compareLanding' })
+  const sample = {
+    url: 'https://www.visutry.com/assets/consumer15/noir.webp',
+    width: 768,
+    height: 768,
+    alt: 'Frame Compare sample portrait wearing round black glasses',
+  }
   return {
     title: t('metaTitle'),
     description: t('metaDescription'),
@@ -29,7 +37,16 @@ export async function generateMetadata({ params }: FrameComparePageProps): Promi
       description: t('ogDescription'),
       url: `https://www.visutry.com/${params.locale}/try-on/glasses/compare`,
       type: 'website',
+      ...(params.locale === 'en' ? { images: [sample] } : {}),
     },
+    ...(params.locale === 'en' && {
+      twitter: {
+        card: 'summary',
+        title: t('metaTitle'),
+        description: t('ogDescription'),
+        images: [sample],
+      },
+    }),
   }
 }
 
@@ -62,12 +79,53 @@ async function PublicFrameCompareLanding({ locale }: { locale: string }) {
     `/${locale}/try-on/glasses/compare`,
   )}`
 
+  if (locale === 'en') {
+    return (
+      <main className="vt-front">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
+        <CompareSample startHref={signInHref} presetCount={TOP_PICK_GLASSES_PRESETS.length} />
+        <section className="vt-answers" aria-label="About Frame Compare">
+          <div>
+            <h2>Good to know</h2>
+            <div className="vt-guide">
+              <GeoTaskFacts task="compare" />
+            </div>
+          </div>
+          <dl>
+            <div>
+              <dt>Can I start with one frame?</dt>
+              <dd>Yes. One credit covers one successful preview. For a full four-frame comparison, you’ll need four credits.</dd>
+            </div>
+            <div>
+              <dt>How do I narrow down my choices?</dt>
+              <dd>
+                Compare a softer shape with a sharper one, then look at how each sits along your brow.{' '}
+                <Link href="/en/face-shape-detector" prefetch={false} className="font-semibold text-blue-700 hover:underline">
+                  {t('shortlistLink')}
+                </Link>
+              </dd>
+            </div>
+            <div>
+              <dt>Can I come back to my results?</dt>
+              <dd>{t('cards.c3Description')}</dd>
+            </div>
+          </dl>
+        </section>
+        <div className="vt-quick">
+          <Link href={signInHref} prefetch={false}>{t('startComparing')} →</Link>
+          <Link href="/en/store" prefetch={false}>
+            <span className="sr-only">{t('sellingFramesTitle')} </span>{t('sellingFramesCta')} →
+          </Link>
+        </div>
+      </main>
+    )
+  }
+
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
       <h1 className="sr-only">{t('srOnlyTitle')}</h1>
       <CompareLandingVisual locale={locale} startHref={signInHref} />
-      {locale === 'en' && <GeoTaskFacts task="compare" />}
 
       <section className="mt-8 grid gap-4 md:grid-cols-3">
         {[

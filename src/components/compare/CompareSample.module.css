@@ -1,0 +1,120 @@
+.stage {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 24px 6%;
+  padding: clamp(28px, 3vw, 54px) clamp(32px, 4.5vw, 76px);
+  margin: 4px max(3.2vw, 50vw - 760px) 36px;
+  border-radius: 32px;
+  background: linear-gradient(115deg, #f2f6ff, #e4f0ff);
+}
+.intro { align-self: end }
+.intro h1 {
+  font-size: clamp(42px, 5vw, 76px);
+  line-height: 1.02;
+  font-weight: 690;
+  letter-spacing: -.06em;
+  margin: 16px 0 20px;
+}
+.description {
+  max-width: 42ch;
+  color: #465972;
+  font-size: clamp(17px, 1.35vw, 20px);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.hint { margin-top: 20px; color: #465972; font-size: 15px }
+.hint strong { font-weight: 700; color: var(--c15-ink) }
+.board {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.board button {
+  position: relative;
+  border-radius: 18px;
+  background: white;
+  text-align: left;
+}
+.board button:hover { box-shadow: 0 0 0 2px var(--c15-blue) }
+.board img {
+  border-radius: 18px 18px 0 0;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.marker {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border-radius: 50%;
+  background: white;
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+}
+.board [aria-pressed='true'] .marker { color: white; background: var(--c15-blue) }
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 7%;
+  font-size: clamp(14px, 1.2vw, 19px);
+  font-weight: 670;
+  letter-spacing: -.03em;
+}
+.caption > span { background: white; width: 32%; max-width: 72px; order: 1 }
+.actions { color: #465972; font-size: 15px }
+.actions p:last-child { font-size: 14px; margin-top: 16px; max-width: 46ch }
+.estimate {
+  border-block: 1px solid #c8d6e9;
+  padding: 13px 0;
+  margin: 0 0 22px;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 580;
+  color: var(--c15-ink);
+}
+.estimate span { color: var(--c15-blue); font-weight: 720 }
+.pricing { display: inline-flex; align-items: center; min-height: 44px; font-weight: 640; color: var(--c15-ink); padding-inline: 8px }
+.pricing:hover { text-decoration: underline }
+@media (max-width: 970px) {
+  .stage { gap: 16px 4%; grid-template-columns: 1fr 1.1fr; padding: 24px 3%; grid-template-rows: auto auto }
+  .board { gap: 9px }
+  .pricing { padding: 0 }
+}
+@media (max-width: 760px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 4vw;
+    margin: 0 3vw 24px;
+    border-radius: 24px;
+  }
+  .intro h1 { font-size: clamp(38px, 9.8vw, 56px); margin: 10px 0 12px }
+  .description { font-size: 16px }
+  .hint { margin-top: 12px; font-size: 14px }
+  .board { grid-row: auto; grid-column: 1 }
+  .board button { border-radius: 12px }
+  .board img { border-radius: 12px 12px 0 0 }
+  .caption { font-size: clamp(13px, 3.5vw, 17px); padding: 4px 6% }
+  .marker { width: 24px; height: 24px; top: 7px; right: 7px }
+  .actions, .actions p:last-child { font-size: 14px }
+  .estimate { padding: 10px 0; margin: 0 0 15px }
+  .actions p:last-child { margin-top: 10px }
+}
+@media (max-width: 380px) {
+  .caption > span { display: none }
+  .caption { padding: 9px 8px }
+  .actions :global(.vt-ctas) { justify-content: center; gap: 0 }
+  .actions :global(.vt-pill) { width: 100% }
+}
+@media (min-width: 761px) and (max-width: 860px) {
+  .actions :global(.vt-ctas) { gap: 10px }
+  .actions :global(.vt-pill) { padding-inline: 13px; font-size: 14px }
+  .pricing { font-size: 14px }
+}

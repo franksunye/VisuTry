@@ -1,0 +1,100 @@
+.studio {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  grid-template-rows: auto auto;
+  gap: 24px 6%;
+  margin: 0 max(3.2vw, 50vw - 760px);
+  padding: clamp(30px, 3vw, 56px) clamp(32px, 4.5vw, 78px);
+  background: linear-gradient(115deg,#f2f6ff,#e4f0ff);
+  border-radius: 32px;
+}
+.studio > * { min-width: 0 }
+.intro { align-self: end }
+.intro h1, .details h2 {
+  font-size: clamp(42px,5vw,76px);
+  font-weight: 690;
+  letter-spacing: -.06em;
+  line-height: 1.02;
+  margin: 16px 0;
+  text-wrap: balance;
+}
+.intro p:last-child { font-size: clamp(17px,1.35vw,20px); color: #465972; max-width: 40ch; text-wrap: pretty }
+.result {
+  grid-column: 2;
+  grid-row: 1/3;
+  align-self: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #dde6f7;
+}
+.result img { width: 100%; aspect-ratio: 1 }
+.result button, .result figcaption {
+  position: absolute;
+  border-radius: 40px;
+  color: var(--c15-ink);
+  background: #fffffff5;
+  padding: 9px 15px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.result figcaption { left: 16px; top: 16px }
+.result button { right: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; min-height: 44px }
+.result button:hover { background: var(--c15-ink); color: white }
+.choices > p { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-weight: 670 }
+.choices > p span { color: #465972; font-weight: 500; font-size: 14px }
+.frames { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 10px 0 24px }
+.frames button { padding: 3px 5px 8px; font-size: 14px; font-weight: 650; border-radius: 16px; border: 2px solid transparent; background: white }
+.frames button span { background: transparent }
+.frames button span::before { max-width: 116px }
+.frames button[aria-pressed=true], .frames button:hover { border-color: var(--c15-blue); color: var(--c15-blue) }
+.choices small { display: flex; align-items: flex-start; gap: 7px; color: #465972; margin-top: 14px; font-size: 14px }
+.choices small svg { flex: none; margin-top: 2px }
+.compare { font-weight: 660; margin-inline: 6px; display: inline-flex; align-items: center; min-height: 44px }
+.compare:hover, .details a:hover { text-decoration: underline; text-underline-offset: 4px }
+.details { padding: 60px var(--vt-edge) 32px }
+.details h2 { font-size: clamp(32px,3.3vw,50px); line-height: 1.08 }
+.details a { color: var(--c15-blue); font-weight: 650; display: inline-flex; align-items: center; min-height: 44px }
+.guide, .faq { display: grid; grid-template-columns: 1fr 1.08fr; gap: 32px 7% }
+.guide { padding-bottom: 48px }
+.guide p:not(:first-child), .faq details p { color: #465972; line-height: 1.6; max-width: 50ch; text-wrap: pretty }
+.guide section[data-geo-task] { border: none; margin: 0; padding: 0; box-shadow: none }
+.guide section[data-geo-task] h2 { font-size: clamp(25px,2vw,34px); letter-spacing: -.04em; color: inherit }
+.guide section[data-geo-task] p:first-child { display:none }
+.guide section[data-geo-task] p { margin-top: 8px; font-size: 16px }
+.guide section[data-geo-task] a { margin-top: 6px; font-size: 16px }
+.faq { padding: 42px 0; border-block: 1px solid #dbe3ee }
+.faq details { border-bottom: 1px solid #dbe3ee }
+.faq summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 18px; font-weight: 650; padding-block: 18px }
+.faq summary::-webkit-details-marker { display: none }
+.faq summary::after { content: '+'; color: var(--c15-blue); font-size: 23px; font-weight: 450 }
+.faq details[open] summary::after { content: '−' }
+.faq details p { padding-bottom: 18px }
+@media(max-width: 980px) {
+  .studio { gap: 18px 4%; padding: 3.3% }
+  .frames { gap: 6px; margin-bottom: 16px }
+  .choices :global(.vt-pill) { padding: 0 14px; gap: 4px }
+  .compare { font-size: 14px; margin: 0 }
+}
+@media(max-width: 760px) {
+  .studio { grid-template-columns: minmax(0,1fr); margin: 0; padding: 14px var(--vt-edge) 24px; border-radius: 0; gap: 16px }
+  .result { grid-column: 1; grid-row: 2; width: min(76vw,360px); justify-self: center; border-radius: 19px }
+  .result figcaption, .result button { font-size: 12px; padding: 7px 11px }
+  .result figcaption { left: 10px; top: 10px }
+  .result button { right: 10px; bottom: 10px }
+  .intro h1 { font-size: clamp(32px,8.6vw,46px); margin: 8px 0 }
+  .intro p:last-child { font-size: 15px }
+  .choices { width: min(100%,480px); justify-self: center }
+  .choices small { margin-top: 8px; font-size: 13px }
+  .frames button span::before { max-width: 82px }
+  .frames button { font-size: 13px; border-radius: 12px }
+  .guide, .faq { grid-template-columns: minmax(0,1fr); gap: 20px }
+  .details { padding-block: 32px 16px }
+  .guide { padding-bottom: 24px }
+  .faq { padding-block: 28px; gap: 4px }
+  .faq summary { font-size: 16px; padding-block: 12px }
+}
+@media(max-width: 370px) {
+  .choices :global(.vt-ctas) { justify-content: center; gap: 2px }
+  .choices :global(.vt-pill) { width: 100% }
+}

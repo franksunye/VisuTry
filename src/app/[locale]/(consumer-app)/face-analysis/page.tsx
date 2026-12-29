@@ -20,9 +20,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale: params.locale as Locale,
     title: t('title'),
     description: t('description'),
-    image: '/assets/marketing/face-analysis-landing-art.jpg',
-    imageWidth: 1536,
-    imageHeight: 1024,
+    ...(params.locale === 'en'
+      ? { image: '/assets/consumer15/amber.webp', imageWidth: 768, imageHeight: 768 }
+      : { image: '/assets/marketing/face-analysis-landing-art.jpg', imageWidth: 1536, imageHeight: 1024 }),
     pathname: '/face-analysis',
   })
 }

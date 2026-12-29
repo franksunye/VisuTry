@@ -94,3 +94,18 @@ describe('Merchant continuation contract', () => {
     expect(isSafeMerchantCheckoutReturnUrl('https://attacker.example/en/store/ello-sunglasses', 'https://www.visutry.com')).toBe(false)
   })
 })
+
+describe('Consumer glasses sign-in continuation', () => {
+  it('resumes the two exact tools, keeping only unambiguous detector inputs', () => {
+    const target = '/en/try-on/glasses?source=free-face-shape-detector&faceShape=oval&photoHandoff=sample'
+    expect(getSafeShopperAuthCallbackUrl(target + '&other=discard', 'en')).toBe(target)
+    expect(getSafeShopperAuthCallbackUrl('/en/try-on/glasses?photoHandoff=a&photoHandoff=b', 'en')).toBe('/en/try-on/glasses')
+    expect(getSafeShopperAuthCallbackUrl('/en/try-on/glasses/compare?other=discard', 'en')).toBe('/en/try-on/glasses/compare')
+  })
+
+  it('does not accept other nested routes or switch locale', () => {
+    expect(getSafeShopperAuthCallbackUrl('/en/try-on/glasses/other', 'en')).toBeNull()
+    expect(getSafeShopperAuthCallbackUrl('/en/try-on/glasses/compare/other', 'en')).toBeNull()
+    expect(getSafeShopperAuthCallbackUrl('/fr/try-on/glasses', 'en')).toBeNull()
+  })
+})
