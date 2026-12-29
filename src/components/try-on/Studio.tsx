@@ -1,7 +1,7 @@
 "use client"
 
 /* eslint-disable @next/next/no-img-element */
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, ChevronRight, Download, HelpCircle, Image as ImageIcon, Info, X } from "lucide-react"
@@ -16,10 +16,23 @@ const comparePath = "/en/try-on/glasses/compare"
 const sampleBefore = "/assets/consumer15/self.webp"
 const sampleAfter = "/assets/consumer15/amber.webp"
 
-export function StudioBar({ back = "/en", help }: { back?: string; help?: string }) {
+export function StudioBar({ back = "/en", help, resultId }: {
+  back?: string
+  help?: string
+  resultId?: string
+}) {
+  const bar = useRef<HTMLDivElement>(null)
+  // The catalog and style form can extend several screens below the result.
+  // Reveal it once per submission, without disturbing later polling updates.
+  useEffect(() => {
+    if (resultId && bar.current && bar.current.getBoundingClientRect().top < 0) {
+      bar.current.scrollIntoView?.({ block: "start" })
+    }
+  }, [resultId])
+
   const tip = useRef<HTMLDialogElement>(null)
   return (
-    <div className={s.bar}>
+    <div className={s.bar} ref={bar}>
       <Link href={back}><ArrowLeft size={17} /><span>Back</span></Link>
       <button type="button" onClick={() => tip.current?.showModal()}><HelpCircle size={17} /><span>Help</span></button>
       <dialog ref={tip} className={s.tip} aria-label="Try-on tips">

@@ -60,9 +60,9 @@ jest.mock('@/components/face-analysis/FaceAnalysisStepper', () => ({
   FaceAnalysisStepper: () => null,
 }))
 jest.mock('@/components/face-analysis/FaceAnalysisResult', () => ({
-  FaceAnalysisResult: ({ task, onUnlock }: { task: { id: string }; onUnlock: () => void }) => (
+  FaceAnalysisResult: ({ task, localPortrait, onUnlock }: { task: { id: string }; localPortrait?: string; onUnlock: () => void }) => (
     <div>
-      <span>critical-result:{task.id}</span>
+      <span data-portrait={localPortrait}>critical-result:{task.id}</span>
       <button type="button" onClick={onUnlock}>unlock-report</button>
     </div>
   ),
@@ -145,6 +145,7 @@ describe('Face Analysis critical business journey', () => {
     fireEvent.click(screen.getByRole('button', { name: 'analyze.button' }))
 
     expect(await screen.findByText('critical-result:task-critical-1')).toBeInTheDocument()
+    expect(screen.getByText('critical-result:task-critical-1')).toHaveAttribute('data-portrait', 'blob:critical-photo')
     expect(mockAnalyzeGeometry).toHaveBeenCalledTimes(1)
 
     const submitCall = (global.fetch as jest.Mock).mock.calls.find(
@@ -204,6 +205,7 @@ describe('Face Analysis critical business journey', () => {
     render(<FaceAnalysisInterface />)
 
     expect(await screen.findByText('critical-result:task-critical-1')).toBeInTheDocument()
+    expect(screen.getByText('critical-result:task-critical-1')).not.toHaveAttribute('data-portrait')
     fireEvent.click(screen.getByRole('button', { name: 'unlock-report' }))
 
     await waitFor(() => {

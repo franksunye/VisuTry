@@ -44,6 +44,7 @@ import {
 } from '@/config/glasses-presets'
 
 interface FaceAnalysisResultProps {
+  localPortrait?: string
   task: FaceAnalysisTaskResponse
   onUnlock: () => void
   isUnlocking?: boolean
@@ -53,6 +54,7 @@ interface FaceAnalysisResultProps {
 
 export function FaceAnalysisResult({
   task,
+  localPortrait,
   onUnlock,
   isUnlocking,
   remainingCredits = 0,
@@ -79,6 +81,7 @@ export function FaceAnalysisResult({
   const tryOnStyles = full?.tryOnGuidance?.topStyles ?? recommended.slice(0, 4).map((item) => item.displayName)
 
   const studio = locale === 'en'
+  const portrait = task.userImageUrl || localPortrait
   const [meshVisible, setMeshVisible] = useState(false)
   if (!basic) return null
 
@@ -95,7 +98,7 @@ export function FaceAnalysisResult({
     <div className={studio ? ui.result : 'space-y-4 sm:space-y-5'}>
       {studio ? (
         <>
-          <section id="overview" className={cn(ui.hero, isUnlocked && ui.full, 'scroll-mt-28')}>
+          <section id="overview" className={cn(ui.hero, isUnlocked ? ui.full : ui.locked, 'scroll-mt-28')}>
             <div className={cn(ui.summary, 'flex flex-col')}>
               <h1 className={ui.eyebrow}>
                 {isUnlocked ? <CheckCircle2 size={16} /> : <Lock size={16} />}
@@ -146,12 +149,12 @@ export function FaceAnalysisResult({
                 </>
               )}
             </div>
-            <div className={ui.portrait}>
-              {task.userImageUrl ? (
+            <div className={cn(ui.portrait, !portrait && ui.privatePortrait)}>
+              {portrait ? (
                 <>
-                  <Image src={task.userImageUrl} alt={t('yourPhoto')} unoptimized fill sizes="(max-width: 760px) 100vw, 45vw" />
+                  <Image src={portrait} alt={t('yourPhoto')} unoptimized fill sizes="(max-width: 760px) 100vw, 45vw" />
                   {(!isUnlocked || meshVisible) && (
-                    <FaceLandmarkMeshOverlay imageUrl={task.userImageUrl} light
+                    <FaceLandmarkMeshOverlay imageUrl={portrait} light
                       className="pointer-events-none absolute inset-0 h-full w-full" />
                   )}
                   {isUnlocked ? (
@@ -161,7 +164,11 @@ export function FaceAnalysisResult({
                   ) : <span className={ui.tag}>Your photo</span>}
                 </>
               ) : (
-                <p className="flex h-full items-center justify-center p-6 text-center">Photo unavailable.</p>
+                <>
+                  <ShapeIcon strokeWidth={1.15} aria-hidden />
+                  <strong>{basic.faceShapeDisplayName || basic.faceShape}</strong>
+                  <p>{isUnlocked ? 'Photo unavailable.' : 'Photo available after the report is unlocked.'}</p>
+                </>
               )}
             </div>
           </section>

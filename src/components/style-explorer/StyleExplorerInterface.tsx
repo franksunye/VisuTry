@@ -480,7 +480,7 @@ export function StyleExplorerInterface({
     <main data-preview-active={isStudio && Boolean(batch || isLocked) || undefined} className={isStudio ? studio.workspace : "mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8"}>
       {isStudio ? (
         <>
-          <StudioBar back="/en/try-on/glasses" help="Choose a portrait, then set your style and occasion. Tap a suggested frame to swap it, or refresh the group. Generating four looks requires four credits." />
+          <StudioBar resultId={batch?.batchId} back="/en/try-on/glasses" help="Choose a portrait, then set your style and occasion. Tap a suggested frame to swap it, or refresh the group. Generating four looks requires four credits." />
           <div className={studio.inner}>
             <div className={styles.intro}>
               <p className={studio.kicker}>Style Explorer</p>

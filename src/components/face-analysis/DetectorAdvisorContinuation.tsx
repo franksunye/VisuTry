@@ -41,7 +41,7 @@ export function DetectorAdvisorContinuation({
         <Link href="/en/face-shape-detector"><ArrowLeft size={16} /> Back</Link>
         <Link href="/en/pricing"><HelpCircle size={16} /> Pricing</Link>
       </div>
-      <section data-testid="detector-advisor-continuation" className={ui.stage}>
+      <section data-testid="detector-advisor-continuation" className={`${ui.stage} ${ui.continuation}`}>
         <div>
           <p className={ui.eyebrow}>Continue with your result</p>
           <h1 className={ui.heading}>Keep your<br /><em>{faceShape}</em> result.</h1>

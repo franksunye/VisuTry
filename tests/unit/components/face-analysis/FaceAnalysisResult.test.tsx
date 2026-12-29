@@ -90,6 +90,19 @@ describe('FaceAnalysisResult', () => {
     jest.restoreAllMocks()
   })
 
+  it('renders locked, restored reports with no private photo request', () => {
+    render(<FaceAnalysisResult task={makeTask({ reportUnlocked: false, userImageUrl: '', fullResult: null })} onUnlock={jest.fn()} />)
+    expect(screen.getByText('Photo available after the report is unlocked.')).toBeVisible()
+    expect(screen.queryByAltText('Your uploaded photo')).not.toBeInTheDocument()
+    expect(screen.getByTestId('face-analysis-primary-unlock')).toBeVisible()
+  })
+
+  it('renders an acknowledged local portrait without fetching the locked photo', () => {
+    render(<FaceAnalysisResult localPortrait="blob:local-example" task={makeTask({ reportUnlocked: false, userImageUrl: '', fullResult: null })} onUnlock={jest.fn()} />)
+    expect(screen.getByAltText('Your uploaded photo')).toHaveAttribute('src', 'blob:local-example')
+    expect(screen.getByTestId('face-analysis-primary-unlock')).toBeVisible()
+  })
+
   it('renders the premium full report sections when unlocked', async () => {
     render(<FaceAnalysisResult task={makeTask()} onUnlock={jest.fn()} remainingCredits={5} />)
 

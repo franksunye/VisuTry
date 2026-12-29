@@ -69,6 +69,9 @@ export function FaceAnalysisInterface() {
   const locale = (params.locale as string) || 'en'
   const searchParams = useSearchParams()
   const t = useTranslations('faceAnalysis')
+  // The server deliberately omits the protected photo on a locked report.
+  // Keep only the association with an acknowledged submission in this mount.
+  const [portraitTaskId, setPortraitTaskId] = useState<string | null>(null)
   const [userImage, setUserImage] = useState<{ file: File; preview: string } | null>(null)
   const [currentStep, setCurrentStep] = useState<Step>('photo')
   const [task, setTask] = useState<FaceAnalysisTaskResponse | null>(null)
@@ -399,6 +402,7 @@ export function FaceAnalysisInterface() {
       }
       if (json.data.status === 'completed' && json.data.task.status === 'completed') {
         setUnacknowledged(null)
+        setPortraitTaskId(taskId)
         analysisContextRef.current = { taskId: json.data.task.id, startedAt: startTime, userType }
         await finishTask(json.data.task, { syncSession: true, trackCompletion: true })
         return
@@ -406,6 +410,7 @@ export function FaceAnalysisInterface() {
 
       if (json.data.status === 'processing' && json.data.taskId === taskId && isPendingTask(json.data.task)) {
         setUnacknowledged(null)
+        setPortraitTaskId(taskId)
         analysisContextRef.current = { taskId: json.data.taskId, startedAt: startTime, userType }
         acceptedPendingTask = true
         startTaskPolling(json.data.taskId, json.data.task)
@@ -500,6 +505,7 @@ export function FaceAnalysisInterface() {
         handoffPreviewUrlRef.current = preview
         photoVersion.current += 1
         setUnacknowledged(null)
+        setPortraitTaskId(null)
         setUserImage({ file, preview })
         setCurrentStep('analysis')
         setTask(null)
@@ -611,7 +617,7 @@ export function FaceAnalysisInterface() {
             : FACE_ANALYSIS_LAYOUT.grid
         )}
       >
-        <div className="order-1 space-y-4 sm:space-y-5">
+        <div className={cn(!studio && 'order-1', 'space-y-4 sm:space-y-5')}>
           {hasResult && task?.basicResult ? (
             <ReportSideRail
               studio={studio}
@@ -666,6 +672,7 @@ export function FaceAnalysisInterface() {
                     analytics.trackFaceAnalysisUpload(file.type || 'unknown', file.size, userType)
                     photoVersion.current += 1
                     setUnacknowledged(null)
+                    setPortraitTaskId(null)
                     setUserImage({ file, preview })
                     setCurrentStep('analysis')
                     setTask(null)
@@ -688,6 +695,7 @@ export function FaceAnalysisInterface() {
                     }
                     photoVersion.current += 1
                     setUnacknowledged(null)
+                    setPortraitTaskId(null)
                     setUserImage(null)
                     setCurrentStep('photo')
                     setTask(null)
@@ -804,6 +812,7 @@ export function FaceAnalysisInterface() {
             {hasResult && task.basicResult && (
               <FaceAnalysisResult
                 task={task}
+                localPortrait={studio && !task.reportUnlocked && task.id === portraitTaskId ? userImage?.preview : undefined}
                 onUnlock={handleUnlock}
                 isUnlocking={isUnlocking}
                 remainingCredits={remainingTrials}

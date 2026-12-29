@@ -1,5 +1,5 @@
 import React, { StrictMode } from 'react'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { TryOnInterface } from '@/components/try-on/TryOnInterface'
 import { FrameCompareInterface } from '@/components/compare/FrameCompareInterface'
 import { ComparePageClient } from '@/components/compare/ComparePageClient'
@@ -49,8 +49,12 @@ const frame = new File(['glasses'], 'frame.png', { type: 'image/png' })
 const originalFetch = global.fetch
 const originalCreate = URL.createObjectURL
 const originalRevoke = URL.revokeObjectURL
-const change = (name: string, photo: File) => {
-  fireEvent.change(screen.getByLabelText(name, { selector: 'input' }), { target: { files: [photo] } })
+const change = async (name: string, photo: File) => {
+  // Drain the mocked compression and preview promises before querying the
+  // entire accessible tree, particularly on a busy CI runner.
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText(name, { selector: 'input' }), { target: { files: [photo] } })
+  })
 }
 const response = (payload: unknown) => ({ ok: true, json: async () => payload })
 
@@ -82,7 +86,7 @@ it('consumes the free-check photo once under StrictMode and submits only on expl
   render(<StrictMode><TryOnInterface /></StrictMode>)
   await screen.findByAltText('Uploaded your photo')
   expect(consumeFaceAnalysisPhotoHandoff).toHaveBeenCalledTimes(1)
-  change('Upload Glasses Image', frame)
+  await change('Upload Glasses Image', frame)
   const action = await screen.findByRole('button', { name: 'Try On' })
   // The payment boundary also recognizes this exact action text after verification.
   expect(action.textContent?.trim()).toBe('Try On')
@@ -111,7 +115,7 @@ it('keeps frame checkout restoration unambiguous and allows swapping one afforda
   fireEvent.click(catalog.getByRole('button', { name: 'Round' }))
   expect(selected()).toHaveLength(1)
   expect(selected()[0]).toHaveAttribute('alt', 'Round glasses')
-  change('Your photo', portrait)
+  await change('Your photo', portrait)
   expect(await catalog.findByRole('button', { name: /Try 1 Frame/ })).toBeEnabled()
   expect((global.fetch as jest.Mock).mock.calls.some(([, options]) => options?.method === 'POST')).toBe(false)
 })
@@ -139,8 +143,8 @@ it('offers the same request after an ambiguous response even after closing the w
     return response({ success: true, data: { status: 'completed', taskId: 'look', resultImageUrl: '/result.jpg' } })
   })
   const { rerender } = render(<TryOnInterface />)
-  change('Your Photo', portrait)
-  change('Upload Glasses Image', frame)
+  await change('Your Photo', portrait)
+  await change('Upload Glasses Image', frame)
   fireEvent.click(await screen.findByRole('button', { name: 'Try On' }))
   await screen.findByRole('alertdialog')
   mockCredits = 0
@@ -172,7 +176,7 @@ it('dispatches only the selected comparison preset and keeps the completed previ
     throw new Error('Unexpected request')
   })
   const { container } = render(<FrameCompareInterface />)
-  change('Your photo', portrait)
+  await change('Your photo', portrait)
   const catalog = within(container.querySelector('#all-frames') as HTMLElement)
   fireEvent.click(await catalog.findByRole('button', { name: /Try 1 Frame/ }))
   expect(await screen.findByRole('button', { name: 'Download look' })).toBeEnabled()

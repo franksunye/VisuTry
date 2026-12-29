@@ -394,3 +394,27 @@
   .guides { width: calc(100% - 36px); }
   .guides article { padding: 18px; }
 }
+.privatePortrait {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: radial-gradient(circle at top right,#2454a7,#091e3e 75%);
+  color: white;
+  text-align: center;
+  padding: 24px;
+}
+.privatePortrait > svg { width: 24%; height: auto; color: #b6d7ff; }
+.privatePortrait strong { font: italic clamp(44px,5vw,70px)/1 var(--c15-serif,serif); text-transform: capitalize; }
+.privatePortrait p { font-size: 15px; color: #d5e9ff; }
+@media (max-width: 760px) {
+  .hero .privatePortrait { aspect-ratio: auto; gap: 10px; }
+  .privatePortrait > svg { width: 40px; }
+  .privatePortrait strong { font-size: 36px; }
+  .privatePortrait p { font-size: 13px; }
+}
+@media (max-width: 420px), (max-width: 760px) and (max-height: 860px) {
+  .continuation .portrait { width: min(100%, 214px); }
+  .locked .portrait { max-height: 232px; }
+}

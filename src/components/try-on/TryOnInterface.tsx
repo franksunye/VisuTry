@@ -666,7 +666,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
     return (
       <div className={studio.workspace} data-preview-active={Boolean(result || isProcessing || recover) || undefined}>
         <ErrorModal />
-        <StudioBar help={isGlassesTryOn ? undefined : photoTips[type]} />
+        <StudioBar resultId={result?.taskId} help={isGlassesTryOn ? undefined : photoTips[type]} />
         {pendingRequests}
         {result ? (
           <StudioResult photo={userImage?.preview} result={result} tryAgain={handleTryAgain}

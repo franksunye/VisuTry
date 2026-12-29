@@ -568,7 +568,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
     const finished = batchResult?.tasks.filter(t => t.status === 'completed' && t.resultImageUrl) || []
     return (
       <main className={s.workspace} data-preview-active={Boolean(batchResult || busy) || undefined}>
-        <StudioBar back="/en/try-on/glasses" help="Upload a clear portrait without glasses. You can compare up to four frames. Select a highlighted frame to remove it. Each successful preview uses one credit." />
+        <StudioBar resultId={batchResult?.batchId} back="/en/try-on/glasses" help="Upload a clear portrait without glasses. You can compare up to four frames. Select a highlighted frame to remove it. Each successful preview uses one credit." />
         {batchResult ? (
           <>
             <section className={cn(s.stage, c.cover)}>
