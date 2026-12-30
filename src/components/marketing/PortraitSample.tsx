@@ -9,12 +9,13 @@ const looks = ['amber', 'noir', 'wire', 'rose'] as const
 type Look = typeof looks[number] | 'self'
 
 export function PortraitSample({
-  locale, initial = 'amber', priority = false, advisor = false,
+  locale, initial = 'amber', priority = false, advisor = false, home = false,
 }: {
   locale: string
   initial?: Look
   priority?: boolean
   advisor?: boolean
+  home?: boolean
 }) {
   const t = sampleCopy(locale)
   const ready = useSampleReady()
@@ -23,7 +24,9 @@ export function PortraitSample({
     <figure className="mx-auto w-full min-w-0 max-w-[490px] overflow-hidden rounded-3xl border border-slate-200 bg-white">
       <Image
         src={`/assets/consumer15/${active}.webp`} alt={`${t.example} · ${t[active]}`}
-        unoptimized priority={priority} width={768} height={768}
+        staticOnly={home} unoptimized={!home}
+        sizes={home ? '(min-width: 568px) 488px, calc(100vw - 76px)' : undefined}
+        priority={priority} width={768} height={768}
         className="aspect-square w-full"
       />
       <figcaption className="p-4">
@@ -37,7 +40,8 @@ export function PortraitSample({
               aria-pressed={id === active} onClick={() => setActive(id)}
               className="overflow-hidden rounded-xl ring-offset-2 hover:ring-2 hover:ring-slate-300 focus-visible:outline-offset-4 aria-pressed:ring-2 aria-pressed:ring-blue-700"
             >
-              <Image src={`/assets/consumer15/${id}.webp`} alt="" width={768} height={768} unoptimized className="w-full" />
+              <Image src={`/assets/consumer15/${id}.webp`} alt="" width={768} height={768}
+                staticOnly={home} unoptimized={!home} sizes={home ? '85px' : undefined} className="w-full" />
             </button>
           ))}
         </div>

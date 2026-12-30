@@ -140,7 +140,8 @@ export default async function Home({
           </p>
         </div>
         <Image
-          src="/assets/consumer15/hero.webp" width={1300} height={867} unoptimized priority
+          src="/assets/consumer15/hero.webp" width={1300} height={867} staticOnly priority
+          sizes="(min-width: 1200px) 563px, (min-width: 1024px) 48vw, calc(100vw - 32px)"
           alt={`${sampleCopy(locale).example} · ${sampleCopy(locale).noir}`}
           className="aspect-[3/2] w-full object-cover lg:aspect-auto lg:h-full"
         />

@@ -89,15 +89,16 @@ it('serves indexed blog art and presets without enlarging or proxying private as
   try {
     execFileSync(process.execPath, ['--input-type=module', '-e', `
       import { buildLocalMedia } from './scripts/build-public-media.mjs'
-      import { mkdirSync, writeFileSync } from 'node:fs'
+      import { cpSync, mkdirSync, writeFileSync } from 'node:fs'
       import { join } from 'node:path'
       import sharp from 'sharp'
       const root = process.argv[1]
-      for (const folder of ['blog-covers','home','images/seo','assets/glasses-presets','assets/marketing','assets/face-analysis','uploads']) {
+      for (const folder of ['blog-covers','home','images/seo','assets/glasses-presets','assets/marketing','assets/face-analysis','assets/consumer15','uploads']) {
         mkdirSync(join(root, folder), { recursive: true })
         await sharp({ create: { width: 510, height: 340, channels: 3, background: '#abcdef' } })
           .png({ compressionLevel: 0 }).toFile(join(root, folder, 'cover.png'))
       }
+      cpSync('public/assets/consumer15', join(root, 'assets/consumer15'), { recursive: true })
       writeFileSync(join(root, 'index.json'), JSON.stringify(await buildLocalMedia(root, root)))
     `, root], { stdio: 'inherit' })
     const index: PublicMediaIndex = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8'))
@@ -114,6 +115,22 @@ it('serves indexed blog art and presets without enlarging or proxying private as
       expect(props.srcSet).not.toContain('/_next/image')
       expect(publicImageLoader(index, src + '?v=private')).toBeUndefined()
     }
+    const sampleBytes = (name: string, width: number) => {
+      const src = '/assets/consumer15/' + name + '.webp'
+      const loader = publicImageLoader(index, src)!
+      const url = loader({ width })
+      expect(url).toMatch(/^\/public-media\/[a-f0-9]{20}-\d+\.webp$/)
+      expect(loader({ width: 2048 })).toBe(src)
+      return readFileSync(join(root, url.split('/').pop()!)).length
+    }
+    const thumbnails = ['self', 'amber', 'noir', 'wire', 'rose']
+      .reduce((sum, name) => sum + sampleBytes(name, 96), 0)
+    for (const [width, budget] of [[384, 65000], [640, 85000]]) {
+      const bytes = sampleBytes('hero', 640) + thumbnails
+        + sampleBytes('self', width) + sampleBytes('amber', width)
+      expect(bytes).toBeLessThan(budget)
+    }
+    expect(publicImageLoader(index, '/assets/consumer15/pink.webp')).toBeUndefined()
     expect(publicImageLoader(index, '/uploads/cover.png')).toBeUndefined()
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
