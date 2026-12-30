@@ -72,7 +72,10 @@ test.describe('@critical Store Pilot Flow', () => {
     await expect(page.getByText('Petite Fit Reference Experience', { exact: true })).toBeVisible();
     await expect(page.locator('body')).not.toContainText(/Campaign experience|search engines and agents|Reference catalog · VisuTry Reference|Optional interactive experience/i);
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
-    await expect(page.locator('img[alt="ello sunglasses eyewear collection"]').first()).toBeVisible();
+    const hero = page.getByRole('img', { name: 'Petite Fit Reference Experience', exact: true });
+    await expect(hero).toBeVisible();
+    await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    await expect(hero).toHaveAttribute('src', /neutral-eyewear\.jpg/);
 
     const productHref = await page.getByRole('link', { name: 'View product' }).first().getAttribute('href');
     expect(productHref).not.toBeNull();
