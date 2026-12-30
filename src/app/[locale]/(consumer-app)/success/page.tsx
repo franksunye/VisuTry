@@ -130,7 +130,9 @@ function SuccessContent() {
     }
   }, [countdown, locale, merchantReturnHref, router, paymentStatus])
 
-  if (status === 'loading') {
+  // Keep the checking layout stable while the local session hydrates.
+  // Polling still requires an authenticated session in the effect above.
+  if (status === 'loading' && (paymentStatus !== 'checking' || merchantContinuation)) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">

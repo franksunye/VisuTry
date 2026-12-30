@@ -230,11 +230,11 @@
       "ctaSecondary": "Ich habe schon eine Fassung",
       "featureCards": {
         "faceTitle": "Brillenberater",
-        "faceDescription": "A professional face-shape report with Fassung style recommendations.",
-        "glassesTitle": "Custom Brillen Anprobe",
-        "glassesDescription": "Use your own glasses product image, store Foto, or screenshot.",
-        "compareTitle": "Frame Vergleich",
-        "compareDescription": "Quickly test built-in Fassung presets from the same portrait.",
+        "faceDescription": "Ein ausführlicher Bericht zur Gesichtsform mit passenden Fassungen.",
+        "glassesTitle": "Eigene Brillen anprobieren",
+        "glassesDescription": "Verwenden Sie ein Produktbild, ein Foto aus dem Shop oder einen Screenshot.",
+        "compareTitle": "Fassungen vergleichen",
+        "compareDescription": "Testen Sie mehrere Vorlagen mit demselben Porträt.",
         "openTool": "Tool öffnen"
       },
       "workflow": {
@@ -247,11 +247,11 @@
         "cta": "Meine Brillenberatung erhalten"
       },
       "benefits": {
-        "generatedTitle": "AI-generated previews (DE)",
-        "generatedDescription": "Use one portrait to analyze, try on, and compare glasses before buying. (DE)",
-        "historyTitle": "Saved to Verlauf",
-        "historyDescription": "Completed results stay available in Dashboard History based on your plan. (DE)",
-        "privacyTitle": "Private by default (DE)",
+        "generatedTitle": "KI-Vorschauen",
+        "generatedDescription": "Ein Porträt genügt, um Brillen vor dem Kauf zu analysieren, anzuprobieren und zu vergleichen.",
+        "historyTitle": "Im Verlauf gespeichert",
+        "historyDescription": "Ihre Ergebnisse bleiben je nach Tarif im Kontoverlauf verfügbar.",
+        "privacyTitle": "Standardmäßig privat",
         "privacyDescription": "Fotos und Ergebnisse bleiben in Ihrem Konto privat und werden nie veröffentlicht."
       },
       "business": {
@@ -261,16 +261,16 @@
         "cta": "Für Marken & Händler"
       },
       "faq": {
-        "q1Question": "How does VisuTry's AI try-on work? (DE)",
+        "q1Question": "Wie funktioniert die KI-Anprobe von VisuTry?",
         "q1Answer": "VisuTry nutzt KI, um sichtbare Gesichtsmerkmale zu analysieren und Brillen unter Berücksichtigung von Licht und Perspektive realistisch auf Ihrem Foto darzustellen.",
-        "q2Question": "Is my photo data safe and private?",
-        "q2Answer": "Absolutely! Your photos are encrypted during upload and processing. We never share your images publicly or use them for AI training without explicit permission. Free users' data is stored for 7 days, Credits users for 90 days, and Premium members for 1 year.",
-        "q3Question": "What's the difference between free and Premium quality?",
-        "q3Answer": "Free users get standard quality images (800×800 pixels) with a small watermark. Premium users receive high-quality images (1200×1200 pixels) without watermarks, plus priority processing and longer data retention (1 year vs 7 days).",
-        "q4Question": "Can I use the generated images commercially?",
-        "q4Answer": "Yes! Premium and Credits Pack users can use their watermark-free images for any purpose, including commercial use. Free users receive images with a watermark for personal use only.",
-        "q5Question": "How long does it take to generate a try-on?",
-        "q5Answer": "Most try-ons complete in 10-30 seconds. Premium users enjoy priority processing, which means faster results even during peak times. The exact time depends on server load and image complexity."
+        "q2Question": "Sind meine Fotos geschützt und privat?",
+        "q2Answer": "Ihre Fotos werden beim Hochladen und Verarbeiten verschlüsselt. Ohne ausdrückliche Zustimmung werden sie weder veröffentlicht noch für KI-Training genutzt. Die Speicherdauer beträgt kostenlos 7 Tage, mit Credits 90 Tage und mit Premium 1 Jahr.",
+        "q3Question": "Wie unterscheiden sich die Bildqualitäten?",
+        "q3Answer": "Kostenlose Bilder haben 800 × 800 Pixel und ein kleines Wasserzeichen. Premium bietet 1200 × 1200 Pixel ohne Wasserzeichen, bevorzugte Verarbeitung und 1 Jahr statt 7 Tagen Speicherung.",
+        "q4Question": "Darf ich die Bilder gewerblich nutzen?",
+        "q4Answer": "Mit Premium oder einem Credit-Paket dürfen Sie Bilder ohne Wasserzeichen auch gewerblich nutzen. Kostenlose Bilder mit Wasserzeichen sind nur für den persönlichen Gebrauch vorgesehen.",
+        "q5Question": "Wie lange dauert die Anprobe?",
+        "q5Answer": "Meist dauert sie 10–30 Sekunden. Premium-Aufträge haben Vorrang. Die genaue Dauer hängt von Auslastung und Bildkomplexität ab."
       }
     },
     "pricing": {
@@ -386,9 +386,9 @@
       "metaDescription": "Brillen online mit Gesichtsfoto und Produktbild oder Screenshot anprobieren.",
       "howItWorks": "So funktioniert es",
       "title": "Vom Produktbild zur Anprobevorschau",
-      "description": "Use Brillen when you already have a specific Fassung Foto or screenshot. VisuTry turns that product image into a browser-based preview on your portrait.",
+      "description": "Laden Sie ein Porträt und ein Bild der Fassung hoch. Die Vorschau im Browser zeigt, wie Form, Größe und Stil wirken.",
       "startButton": "Kostenlos starten",
-      "pricingButton": "30 try-ons for USD 2.99 (DE)",
+      "pricingButton": "30 Anproben für USD 2.99",
       "guideLink": "Kaufleitfaden lesen",
       "faqTitle": "FAQ KI-Brillenanprobe",
       "notFoundTitle": "Try-On nicht gefunden | VisuTry",
@@ -399,58 +399,58 @@
       "shortlistNoteLink": "dem kostenlosen Gesichtsform-Detektor",
       "shortlistNoteSuffix": "und nutzen Sie danach den Brillenberater für eine persönliche Vorauswahl.",
       "faq": {
-        "q1Question": "Can I try on glasses online from a screenshot? (DE)",
-        "q1Answer": "Yes. VisuTry lets you hochladen your face Foto and a glasses product image or screenshot, then uses AI to create a realistic virtual glasses try-on preview on your face.",
-        "q2Question": "Can I hochladen my own glasses image for virtual try-on?",
-        "q2Answer": "Yes. You can hochladen a product Foto, store image, email screenshot, or a transparent Fassung image. Clear front-facing product images usually work best.",
-        "q3Question": "Can I try on glasses at home before buying? (DE)",
-        "q3Answer": "Yes. VisuTry runs in your browser, so you can try on glasses at home from a face Foto and compare Fassung images before deciding what to buy.",
-        "q4Question": "What if I do not know which glasses to try first? (DE)",
-        "q4Answer": "Starten with AI face analysis to estimate your face shape and get Fassung recommendations, then return to virtual glasses try-on with a better shortlist.",
-        "q5Question": "How does AI try on glasses work? (DE)",
-        "q5Answer": "AI glasses try-on combines your face Foto with a glasses product image or screenshot to generate a preview of the Fassung on your face. It is most useful after you shortlist styles by face shape, size, and personal taste.",
-        "q6Question": "Is VisuTry a try on glasses app? (DE)",
-        "q6Answer": "VisuTry works like a try on glasses app, but it runs in your web browser. You can use it on desktop or mobile without installing an app. (DE)",
-        "q7Question": "Can I try on blue light glasses online? (DE)",
-        "q7Answer": "Yes. If you have a clear product image or screenshot of blue light glasses, you can hochladen it and preview the Fassung on your face before buying.",
-        "q8Question": "Do I need to install an app? (DE)",
-        "q8Answer": "No. VisuTry runs in the browser on desktop and mobile. Sign in, hochladen your Fotos, and start the glasses try-on flow online.",
-        "q9Question": "What happens after my kostenlos try-on?",
-        "q9Answer": "You can continue with a Credits Pack: 30 AI try-ons for USD 2.99, no subscription required. Credits do not expire. (DE)"
+        "q1Question": "Kann ich eine Brille mit einem Screenshot online anprobieren?",
+        "q1Answer": "Ja. Laden Sie ein Gesichtsfoto und ein Produktbild oder einen Screenshot hoch. Die KI zeigt Ihnen die Brille auf Ihrem Gesicht.",
+        "q2Question": "Kann ich mein eigenes Brillenbild verwenden?",
+        "q2Answer": "Ja. Geeignet sind Produktfotos, Bilder aus einem Shop, Screenshots aus E-Mails oder freigestellte Fassungen. Am besten funktioniert eine klare Frontansicht.",
+        "q3Question": "Kann ich vor dem Kauf zu Hause anprobieren?",
+        "q3Answer": "Ja. Vergleichen Sie die Fassungen im Browser auf Ihrem Foto.",
+        "q4Question": "Mit welcher Brille soll ich beginnen?",
+        "q4Answer": "Die KI-Gesichtsanalyse hilft, zur Gesichtsform passende Modelle auszuwählen. Probieren Sie Ihre Favoriten anschließend virtuell an.",
+        "q5Question": "Wie funktioniert die KI-Anprobe?",
+        "q5Answer": "Die KI kombiniert Ihr Gesichtsfoto und das Brillenbild zu einer Vorschau. Am besten grenzen Sie die Auswahl zuvor nach Gesichtsform, Größe und Geschmack ein.",
+        "q6Question": "Ist VisuTry eine App zur Brillenanprobe?",
+        "q6Answer": "VisuTry funktioniert wie eine App, läuft aber im Browser auf Ihrem Computer oder Smartphone.",
+        "q7Question": "Kann ich Blaulichtfilterbrillen online anprobieren?",
+        "q7Answer": "Ja. Laden Sie ein klares Produktbild oder einen Screenshot hoch, um die Fassung vor dem Kauf zu sehen.",
+        "q8Question": "Muss ich eine App installieren?",
+        "q8Answer": "Nein. Melden Sie sich im Browser an, laden Sie die Bilder hoch und starten Sie die Anprobe.",
+        "q9Question": "Wie geht es nach der kostenlosen Anprobe weiter?",
+        "q9Answer": "Das einmalige Paket enthält 30 KI-Anproben für USD 2.99. Sie benötigen kein Abo und die Credits verfallen nicht."
       },
       "valuePoints": {
-        "p1": "Upload a portrait and one glasses image (DE)",
-        "p2": "Preview the Fassung on your face before buying",
-        "p3": "Use Face or Vergleich when you need help choosing"
+        "p1": "Ein Porträt und ein Brillenbild hochladen",
+        "p2": "Die Fassung vor dem Kauf am eigenen Gesicht sehen",
+        "p3": "Bei der Auswahl helfen Gesichtsanalyse und Vergleich"
       },
       "steps": {
-        "s1Title": "Upload your Fotos",
-        "s1Description": "Use a face Foto plus a glasses product Foto, store image, or screenshot from email.",
-        "s2Title": "Preview and compare (DE)",
-        "s2Description": "Check how different Fassungs look on your face before choosing what to buy.",
-        "s3Title": "Browser-based and privat",
-        "s3Description": "No app install. Free data is stored for 7 days; Credits Pack users get 90 days of Verlauf retention.",
-        "s4Title": "Continue when you need more (DE)",
-        "s4Description": "Starten with one kostenlos try-on, then use a one-time Credits Pack when you want to compare more Fassungs."
+        "s1Title": "Fotos hochladen",
+        "s1Description": "Verwenden Sie ein Gesichtsfoto und ein Produktbild, ein Foto aus dem Shop oder einen Screenshot.",
+        "s2Title": "Anprobieren und vergleichen",
+        "s2Description": "Sehen Sie vor dem Kauf, wie unterschiedliche Fassungen an Ihnen wirken.",
+        "s3Title": "Privat im Browser",
+        "s3Description": "Keine Installation nötig. Kostenlose Daten bleiben 7 Tage gespeichert, mit einem Credit-Paket bleibt der Verlauf 90 Tage erhalten.",
+        "s4Title": "Weitere Brillen probieren",
+        "s4Description": "Beginnen Sie mit einer kostenlosen Anprobe. Für weitere Vergleiche können Sie einmalig ein Credit-Paket kaufen."
       },
       "questionsEyebrow": "Häufige Fragen von Käufern",
-      "srOnlyTitle": "Try on glasses online from a photo"
+      "srOnlyTitle": "Brillen per Produktfoto oder Screenshot anprobieren"
     },
     "compareLanding": {
       "metaTitle": "Brillenfassungen online vergleichen | VisuTry",
       "metaDescription": "Gesichtsfoto hochladen, Preset-Fassungen wählen und KI-Ergebnisse nebeneinander vergleichen.",
-      "startCreditTitle": "Starten with one Credit",
-      "upToFourTitle": "Up to four Fassungs",
-      "savedTitle": "Saved to Verlauf",
-      "compareBefore": "Vergleich before buying",
+      "startCreditTitle": "Ein Credit pro Fassung",
+      "upToFourTitle": "Bis zu vier Fassungen",
+      "savedTitle": "Im Verlauf gespeichert",
+      "compareBefore": "Vor dem Kauf vergleichen",
       "startComparing": "Vergleich starten",
       "viewPricing": "Preise ansehen",
-      "ogDescription": "Quickly compare built-in glasses Fassung presets on your own Foto with AI try-on.",
+      "ogDescription": "Vergleichen Sie mit KI mehrere Vorlagen auf Ihrem Foto.",
       "srOnlyTitle": "Brillenfassungen auf Ihrem Foto vergleichen",
       "cards": {
-        "c1Description": "Trial users can compare one preset Fassung first, then add Credits when they want a full board.",
-        "c2Description": "Credits map directly to generated Fassungs, so a 4-Fassung comparison uses up to 4 Credits.",
-        "c3Description": "Completed results are kept in Dashboard History according to your account retention plan. (DE)"
+        "c1Description": "Zum Öffnen des Vergleichs sind 4 Credits erforderlich. Für eine einzelne Fassung nutzen Sie die virtuelle Anprobe.",
+        "c2Description": "Ein Credit pro generierter Fassung, bis zu 4 Credits für 4 Fassungen.",
+        "c3Description": "Fertige Ergebnisse bleiben je nach Tarif im Kontoverlauf gespeichert."
       },
       "compareDescription": "Nutzen Sie den Fassungsvergleich für eine schnelle Gegenüberstellung. Verwenden Sie die virtuelle Anprobe für ein bestimmtes Produktbild.",
       "shortlistPrefix": "Unsicher, welche Fassungen Sie vergleichen sollen?",
@@ -469,72 +469,72 @@
       "badge": "KI-Brillenberater",
       "startFaceAnalysis": "Gesichtsanalyse starten",
       "useFreeDetector": "Kostenlosen Gesichtsform-Detektor nutzen",
-      "tryGlassesOnPhoto": "Try glasses on Foto",
+      "tryGlassesOnPhoto": "Brillen auf dem eigenen Foto anprobieren",
       "faqTitle": "FAQ KI-Gesichtsanalyse",
-      "guideLink": "Read the full Leitfaden",
+      "guideLink": "Vollständigen Ratgeber lesen",
       "faqEyebrow": "Häufige Fragen von Käufern",
       "valuePoints": {
-        "p1": "AI face shape detector for glasses (DE)",
-        "p2": "Frame picks with a reason (DE)",
-        "p3": "Continue into virtual try-on (DE)"
+        "p1": "KI-Gesichtsformanalyse für Brillen",
+        "p2": "Begründete Brillenempfehlungen",
+        "p3": "Weiter zur virtuellen Anprobe"
       },
       "links": {
-        "compareByShape": "Vergleich glasses by face shape",
-        "readGuide": "Read the AI glasses Leitfaden"
+        "compareByShape": "Brillen nach Gesichtsform vergleichen",
+        "readGuide": "KI-Brillenratgeber lesen"
       },
       "table": {
-        "title": "Best glasses by face shape (DE)",
-        "description": "If you are asking what glasses suit my face, start with face shape as a first filter. Use these Fassung directions to build your shortlist, then validate scale and style with virtual glasses try-on.",
+        "title": "Welche Brille passt zu welcher Gesichtsform?",
+        "description": "Nutzen Sie die Gesichtsform für eine erste Auswahl. Prüfen Sie anschließend Größe und Stil in der virtuellen Anprobe.",
         "colShape": "Gesichtsform",
         "colTryFirst": "Zuerst testen",
         "colWhy": "Warum es passt",
         "seeStyles": "Stile ansehen",
-        "ctaGuide": "Explore the face-shape Leitfaden",
-        "ctaTry": "Try glasses on your Foto"
+        "ctaGuide": "Zum Ratgeber für Gesichtsformen",
+        "ctaTry": "Auf Ihrem Foto anprobieren"
       },
       "shapes": {
-        "roundName": "Round face (DE)",
-        "roundFrames": "Rectangular, square, geometric, and slightly wider Fassungs",
-        "roundReason": "Angular lines add definition and help balance softer curves. (DE)",
-        "squareName": "Square face (DE)",
-        "squareFrames": "Round, oval, thin metal, and softly curved Fassungs",
-        "squareReason": "Curved shapes soften a strong jawline and reduce visual weight. (DE)",
-        "ovalName": "Oval face (DE)",
-        "ovalFrames": "Balanced rectangular, browline, aviator, and classic shapes (DE)",
-        "ovalReason": "Oval proportions are flexible, so scale and personal style matter most. (DE)",
-        "heartName": "Heart face (DE)",
-        "heartFrames": "Lightweight, rounded, cat-eye, and bottom-balanced Fassungs",
-        "heartReason": "Softer or lifted shapes balance a wider forehead with a narrower chin. (DE)"
+        "roundName": "Rundes Gesicht",
+        "roundFrames": "Rechteckige, quadratische, geometrische oder etwas breitere Fassungen",
+        "roundReason": "Markante Linien setzen einen Kontrast zu weichen Rundungen.",
+        "squareName": "Eckiges Gesicht",
+        "squareFrames": "Runde, ovale, schmale Metallfassungen und sanfte Kurven",
+        "squareReason": "Rundungen mildern die markante Kieferlinie und wirken leichter.",
+        "ovalName": "Ovales Gesicht",
+        "ovalFrames": "Ausgewogene Rechteck-, Browline-, Piloten- und klassische Formen",
+        "ovalReason": "Viele Formen passen. Achten Sie vor allem auf Größe und persönlichen Stil.",
+        "heartName": "Herzförmiges Gesicht",
+        "heartFrames": "Leichte, runde oder Cat-Eye-Fassungen und unten betonte Modelle",
+        "heartReason": "Weiche oder leicht ansteigende Linien gleichen eine breite Stirn und ein schmales Kinn aus."
       },
       "faq": {
-        "q1Question": "What is AI face analysis for glasses? (DE)",
-        "q1Answer": "VisuTry provides AI face analysis for glasses by estimating your face shape and key visible features, then suggesting Fassung styles before virtual try-on.",
-        "q2Question": "Can AI recommend glasses for my face shape? (DE)",
-        "q2Answer": "Yes. AI face analysis can recommend Fassung directions for round, square, oval, heart, diamond, oblong, and triangle face shapes. Use virtual try-on as the final visual check.",
-        "q3Question": "Can I use a face shape detector online kostenlos before buying glasses?",
-        "q3Answer": "Yes. VisuTry lets you start with an online AI face shape detector so you can understand your likely face shape before choosing glasses. Use the result as a practical shortlist, then confirm the look with virtual try-on. (DE)",
-        "q4Question": "What is a face shape finder for glasses? (DE)",
-        "q4Answer": "A face shape finder estimates whether your face is closer to round, square, oval, heart, diamond, oblong, or triangle, then turns that result into Fassung styles to try first.",
-        "q5Question": "Is my face analysis privat?",
-        "q5Answer": "Your hochladened Foto and analysis stay privat to your account. VisuTry uses the image to generate your face shape report and glasses recommendations.",
-        "q6Question": "What glasses suit my face shape? (DE)",
-        "q6Answer": "Round faces often start with angular Fassungs, square faces with round or oval Fassungs, oval faces with balanced rectangular or browline Fassungs, and heart faces with lightweight or softly upswept Fassungs."
+        "q1Question": "Was ist die KI-Gesichtsanalyse für Brillen?",
+        "q1Answer": "VisuTry schätzt Gesichtsform und sichtbare Merkmale ein und schlägt passende Fassungen zur Anprobe vor.",
+        "q2Question": "Kann KI Brillen für meine Gesichtsform empfehlen?",
+        "q2Answer": "Ja, für runde, eckige, ovale, herzförmige, rautenförmige, längliche und dreieckige Gesichter. Prüfen Sie den Eindruck bei der virtuellen Anprobe.",
+        "q3Question": "Kann ich meine Gesichtsform vor dem Kauf kostenlos online bestimmen?",
+        "q3Answer": "Ja. Der kostenlose Test hilft bei der Vorauswahl. Probieren Sie die Favoriten anschließend virtuell an.",
+        "q4Question": "Was macht ein Gesichtsform-Detektor?",
+        "q4Answer": "Er ordnet Ihre Gesichtskontur einer von sieben Formen zu und nennt passende Fassungen für den Einstieg.",
+        "q5Question": "Bleibt die Analyse privat?",
+        "q5Answer": "Foto und Analyse bleiben in Ihrem Konto privat. VisuTry nutzt das Bild für den Bericht und Ihre Empfehlungen.",
+        "q6Question": "Welche Brille passt zu meinem Gesicht?",
+        "q6Answer": "Bei runden Gesichtern bieten sich eckige Fassungen an, bei eckigen runde oder ovale. Bei ovalen Gesichtern lohnt sich eine Rechteck- oder Browline-Fassung, bei herzförmigen ein leichtes, sanft ansteigendes Modell."
       },
       "schema": {
         "appName": "VisuTry KI-Brillenberater",
         "appDescription": "Persönliche Brillenempfehlungen anhand von Gesichtsform und sichtbaren Merkmalen, mit direktem Weg zur virtuellen Anprobe.",
-        "feature1": "AI face shape detection",
-        "feature2": "Personalized glasses recommendations",
-        "feature3": "Frame styles to try and avoid",
-        "feature4": "Virtual glasses try-on workflow",
-        "howToName": "How to choose glasses with AI face analysis",
-        "howToDescription": "Use one clear photo to estimate your face shape, shortlist glasses styles, and validate the look with AI virtual try-on.",
-        "howToStep1Name": "Upload a front-facing photo",
-        "howToStep1Text": "Use a clear photo with your face visible and good lighting.",
-        "howToStep2Name": "Review your AI face shape report",
-        "howToStep2Text": "Check the estimated face shape, confidence score, and visible style features.",
-        "howToStep3Name": "Try recommended glasses styles",
-        "howToStep3Text": "Use the suggested frame directions as your first virtual try-on shortlist."
+        "feature1": "Gesichtsform mit KI bestimmen",
+        "feature2": "Persönliche Brillenempfehlungen",
+        "feature3": "Passende und weniger geeignete Fassungen",
+        "feature4": "Virtuelle Brillenanprobe",
+        "howToName": "Brillen mit der KI-Gesichtsanalyse auswählen",
+        "howToDescription": "Bestimmen Sie Ihre Gesichtsform anhand eines Fotos, treffen Sie eine Vorauswahl und prüfen Sie die Wirkung virtuell.",
+        "howToStep1Name": "Frontfoto hochladen",
+        "howToStep1Text": "Nutzen Sie ein scharfes, gut ausgeleuchtetes Bild mit sichtbarem Gesicht.",
+        "howToStep2Name": "KI-Bericht ansehen",
+        "howToStep2Text": "Prüfen Sie die geschätzte Gesichtsform, die Sicherheit der Schätzung und sichtbare Merkmale.",
+        "howToStep3Name": "Empfohlene Brillen anprobieren",
+        "howToStep3Text": "Beginnen Sie die virtuelle Anprobe mit den vorgeschlagenen Formen."
       }
     },
     "compareLandingVisual": {
@@ -576,14 +576,14 @@
           "comparePhase": "Schritt 4 · Fassungsvergleich"
         },
         "glasses": {
-          "eyebrow": "Virtual glasses try-on",
-          "title": "Try glasses from product photos or screenshots",
-          "description": "Upload a portrait and a frame image. VisuTry creates a browser-based preview that helps you judge shape, scale, and style.",
-          "ctaLabel": "Start glasses try-on",
-          "secondaryLabel": "Compare presets",
-          "step1": "Upload product image",
-          "step2": "AI fits the frame",
-          "step3": "Save to history"
+          "eyebrow": "Virtuelle Brillenanprobe",
+          "title": "Brillen per Produktfoto oder Screenshot anprobieren",
+          "description": "Laden Sie ein Porträt und ein Bild der Fassung hoch. Die Vorschau im Browser zeigt, wie Form, Größe und Stil wirken.",
+          "ctaLabel": "Brille anprobieren",
+          "secondaryLabel": "Vorlagen vergleichen",
+          "step1": "Produktbild hochladen",
+          "step2": "KI setzt die Brille auf",
+          "step3": "Im Verlauf speichern"
         },
         "compare": {
           "eyebrow": "Schneller Fassungsvergleich",
@@ -596,14 +596,14 @@
           "step3": "Im Board prüfen"
         },
         "face": {
-          "eyebrow": "Face analysis for glasses",
-          "title": "Find frame directions before you start trying glasses",
-          "description": "Get face-shape guidance, recommended frame styles, and a clearer shortlist before spending credits on try-on images.",
-          "ctaLabel": "Analyze my face",
-          "secondaryLabel": "Try glasses",
-          "step1": "Detect face shape",
-          "step2": "Shortlist frame styles",
-          "step3": "Continue to try-on"
+          "eyebrow": "Gesichtsanalyse für Brillen",
+          "title": "Passende Fassungen vor der Anprobe finden",
+          "description": "Ermitteln Sie Ihre Gesichtsform und wählen Sie empfohlene Fassungen aus, bevor Sie Guthaben für die Anprobe einsetzen.",
+          "ctaLabel": "Gesicht analysieren",
+          "secondaryLabel": "Brille anprobieren",
+          "step1": "Gesichtsform bestimmen",
+          "step2": "Fassungen auswählen",
+          "step3": "Weiter zur Anprobe"
         }
       },
       "a11y": {

@@ -223,11 +223,11 @@
       "ctaSecondary": "У меня уже есть оправа",
       "featureCards": {
         "faceTitle": "Подбор очков",
-        "faceDescription": "A professional face-shape report with оправа style recommendations.",
-        "glassesTitle": "Custom Очки Примерка",
-        "glassesDescription": "Use your own glasses product image, store фото, or screenshot.",
-        "compareTitle": "Frame Сравнение",
-        "compareDescription": "Quickly test built-in оправа presets from the same portrait.",
+        "faceDescription": "Подробный отчёт о форме лица с рекомендациями оправ.",
+        "glassesTitle": "Примерка своих очков",
+        "glassesDescription": "Используйте фото товара, снимок из магазина или снимок экрана.",
+        "compareTitle": "Сравнение оправ",
+        "compareDescription": "Примерьте разные готовые оправы на одном портрете.",
         "openTool": "Открыть инструмент"
       },
       "workflow": {
@@ -240,11 +240,11 @@
         "cta": "Получить рекомендации"
       },
       "benefits": {
-        "generatedTitle": "AI-generated previews (RU)",
-        "generatedDescription": "Use one portrait to analyze, try on, and compare glasses before buying. (RU)",
-        "historyTitle": "Saved to история",
-        "historyDescription": "Completed results stay available in Dashboard History based on your plan. (RU)",
-        "privacyTitle": "Private by default (RU)",
+        "generatedTitle": "Предпросмотр с ИИ",
+        "generatedDescription": "Одного портрета достаточно для анализа, примерки и сравнения очков до покупки.",
+        "historyTitle": "Сохранено в истории",
+        "historyDescription": "Готовые результаты сохраняются в истории аккаунта согласно тарифу.",
+        "privacyTitle": "Приватность по умолчанию",
         "privacyDescription": "Фотографии и результаты остаются приватными в вашем аккаунте и никогда не публикуются."
       },
       "business": {
@@ -254,16 +254,16 @@
         "cta": "Открыть VisuTry Store"
       },
       "faq": {
-        "q1Question": "How does VisuTry's AI try-on work? (RU)",
+        "q1Question": "Как работает примерка с ИИ в VisuTry?",
         "q1Answer": "VisuTry использует ИИ для анализа видимых черт лица и реалистичного отображения очков на фотографии с учётом освещения и перспективы.",
-        "q2Question": "Is my photo data safe and private?",
-        "q2Answer": "Absolutely! Your photos are encrypted during upload and processing. We never share your images publicly or use them for AI training without explicit permission. Free users' data is stored for 7 days, Credits users for 90 days, and Premium members for 1 year.",
-        "q3Question": "What's the difference between free and Premium quality?",
-        "q3Answer": "Free users get standard quality images (800×800 pixels) with a small watermark. Premium users receive high-quality images (1200×1200 pixels) without watermarks, plus priority processing and longer data retention (1 year vs 7 days).",
-        "q4Question": "Can I use the generated images commercially?",
-        "q4Answer": "Yes! Premium and Credits Pack users can use their watermark-free images for any purpose, including commercial use. Free users receive images with a watermark for personal use only.",
-        "q5Question": "How long does it take to generate a try-on?",
-        "q5Answer": "Most try-ons complete in 10-30 seconds. Premium users enjoy priority processing, which means faster results even during peak times. The exact time depends on server load and image complexity."
+        "q2Question": "Защищены ли мои фото?",
+        "q2Answer": "Фото шифруются при загрузке и обработке. Мы не публикуем их и не используем для обучения ИИ без явного разрешения. Срок хранения — 7 дней бесплатно, 90 дней с кредитами и 1 год с Premium.",
+        "q3Question": "Чем отличается качество в Premium?",
+        "q3Answer": "Бесплатные изображения имеют разрешение 800 × 800 и небольшой водяной знак. Premium даёт 1200 × 1200 без водяного знака, приоритетную обработку и хранение 1 год вместо 7 дней.",
+        "q4Question": "Можно ли использовать изображения в коммерческих целях?",
+        "q4Answer": "С Premium или пакетом кредитов изображения без водяного знака можно использовать и в коммерческих целях. Бесплатные изображения с водяным знаком — только в личных целях.",
+        "q5Question": "Сколько времени занимает примерка?",
+        "q5Answer": "Обычно 10–30 секунд. Запросы Premium имеют приоритет. Время зависит от нагрузки и сложности изображения."
       }
     },
     "pricing": {
@@ -379,9 +379,9 @@
       "metaDescription": "Примеряйте очки онлайн по фото лица и изображению товара или скриншоту.",
       "howItWorks": "Как это работает",
       "title": "От изображения товара к превью примерки",
-      "description": "Use Очки when you already have a specific оправа фото or screenshot. VisuTry turns that product image into a browser-based preview on your portrait.",
+      "description": "Загрузите портрет и изображение оправы. На примере в браузере оцените форму, размер и стиль.",
       "startButton": "Начать бесплатно",
-      "pricingButton": "30 try-ons for USD 2.99 (RU)",
+      "pricingButton": "30 примерок за USD 2.99",
       "guideLink": "Читать гайд по покупке",
       "faqTitle": "FAQ по ИИ-примерке очков",
       "notFoundTitle": "Try-On не найден | VisuTry",
@@ -392,58 +392,58 @@
       "shortlistNoteLink": "бесплатного определителя формы лица",
       "shortlistNoteSuffix": "а затем используйте подбор очков для персонального списка.",
       "faq": {
-        "q1Question": "Can I try on glasses онлайн from a screenshot?",
-        "q1Answer": "Yes. VisuTry lets you загрузить your face фото and a glasses product image or screenshot, then uses AI to create a realistic virtual glasses try-on preview on your face.",
-        "q2Question": "Can I загрузить my own glasses image for virtual try-on?",
-        "q2Answer": "Yes. You can загрузить a product фото, store image, email screenshot, or a transparent оправа image. Clear front-facing product images usually work best.",
-        "q3Question": "Can I try on glasses at home before buying? (RU)",
-        "q3Answer": "Yes. VisuTry runs in your browser, so you can try on glasses at home from a face фото and compare оправа images before deciding what to buy.",
-        "q4Question": "What if I do not know which glasses to try first? (RU)",
-        "q4Answer": "Начать with AI face analysis to estimate your face shape and get оправа recommendations, then return to virtual glasses try-on with a better shortlist.",
-        "q5Question": "How does AI try on glasses work? (RU)",
-        "q5Answer": "AI glasses try-on combines your face фото with a glasses product image or screenshot to generate a preview of the оправа on your face. It is most useful after you shortlist styles by face shape, size, and personal taste.",
-        "q6Question": "Is VisuTry a try on glasses app? (RU)",
-        "q6Answer": "VisuTry works like a try on glasses app, but it runs in your web browser. You can use it on desktop or mobile without installing an app. (RU)",
-        "q7Question": "Can I try on blue light glasses онлайн?",
-        "q7Answer": "Yes. If you have a clear product image or screenshot of blue light glasses, you can загрузить it and preview the оправа on your face before buying.",
-        "q8Question": "Do I need to install an app? (RU)",
-        "q8Answer": "No. VisuTry runs in the browser on desktop and mobile. Sign in, загрузить your фотоs, and start the glasses try-on flow онлайн.",
-        "q9Question": "What happens after my бесплатно try-on?",
-        "q9Answer": "You can continue with a Credits Pack: 30 AI try-ons for USD 2.99, no subscription required. Credits do not expire. (RU)"
+        "q1Question": "Можно ли примерить очки по снимку экрана?",
+        "q1Answer": "Да. Загрузите портрет и фото товара или снимок экрана. ИИ покажет очки на вашем лице.",
+        "q2Question": "Можно ли загрузить своё изображение очков?",
+        "q2Answer": "Да. Подойдут фото товара, картинка из магазина, снимок письма или изображение на прозрачном фоне. Лучше всего чёткий вид спереди.",
+        "q3Question": "Можно ли примерить очки дома до покупки?",
+        "q3Answer": "Да. В браузере можно сравнить несколько оправ на вашем фото.",
+        "q4Question": "С каких очков начать?",
+        "q4Answer": "Определите форму лица с помощью ИИ, отберите рекомендованные оправы и перейдите к примерке.",
+        "q5Question": "Как работает примерка с ИИ?",
+        "q5Answer": "ИИ совмещает фото лица со снимком очков. Сначала отберите модели по форме лица, размеру и личным предпочтениям.",
+        "q6Question": "VisuTry — приложение для примерки очков?",
+        "q6Answer": "VisuTry работает как приложение в браузере компьютера или телефона и не требует установки.",
+        "q7Question": "Можно ли примерить очки с фильтром синего света?",
+        "q7Answer": "Да. Загрузите чёткое фото товара или снимок экрана, чтобы оценить оправу перед покупкой.",
+        "q8Question": "Нужно ли устанавливать приложение?",
+        "q8Answer": "Нет. Войдите в аккаунт через браузер, загрузите фото и начните примерку.",
+        "q9Question": "Что делать после бесплатной примерки?",
+        "q9Answer": "Разовый пакет включает 30 примерок с ИИ за USD 2.99. Подписка не нужна, кредиты не сгорают."
       },
       "valuePoints": {
-        "p1": "Upload a portrait and one glasses image (RU)",
-        "p2": "Preview the оправа on your face before buying",
-        "p3": "Use Face or Сравнение when you need help choosing"
+        "p1": "Загрузите портрет и фото очков",
+        "p2": "Посмотрите, как выглядит оправа на лице до покупки",
+        "p3": "В выборе помогут анализ лица и сравнение"
       },
       "steps": {
-        "s1Title": "Upload your фотоs",
-        "s1Description": "Use a face фото plus a glasses product фото, store image, or screenshot from email.",
-        "s2Title": "Preview and compare (RU)",
-        "s2Description": "Check how different оправаs look on your face before choosing what to buy.",
-        "s3Title": "Browser-based and приватно",
-        "s3Description": "No app install. Free data is stored for 7 days; Credits Pack users get 90 days of история retention.",
-        "s4Title": "Continue when you need more (RU)",
-        "s4Description": "Начать with one бесплатно try-on, then use a one-time Credits Pack when you want to compare more оправаs."
+        "s1Title": "Загрузите фотографии",
+        "s1Description": "Добавьте фото лица и изображение товара из магазина или снимок экрана из письма.",
+        "s2Title": "Примерьте и сравните",
+        "s2Description": "Оцените разные оправы на своём лице перед покупкой.",
+        "s3Title": "Приватно в браузере",
+        "s3Description": "Установка не требуется. Бесплатные данные хранятся 7 дней, история с пакетом кредитов — 90 дней.",
+        "s4Title": "Если нужно больше примерок",
+        "s4Description": "Начните с одной бесплатной примерки. Для сравнения других оправ можно разово купить пакет кредитов."
       },
       "questionsEyebrow": "Вопросы от покупателей",
-      "srOnlyTitle": "Try on glasses online from a photo"
+      "srOnlyTitle": "Примерьте очки по фото товара или снимку экрана"
     },
     "compareLanding": {
       "metaTitle": "Сравнение оправ очков онлайн | VisuTry",
       "metaDescription": "Загрузите фото, выберите пресеты и сравните результаты AI рядом.",
-      "startCreditTitle": "Начать with one кредит",
-      "upToFourTitle": "Up to four оправаs",
-      "savedTitle": "Saved to история",
-      "compareBefore": "Сравнение before buying",
+      "startCreditTitle": "Один кредит за оправу",
+      "upToFourTitle": "До четырёх оправ",
+      "savedTitle": "Сохранено в истории",
+      "compareBefore": "Сравните до покупки",
       "startComparing": "Начать сравнение",
       "viewPricing": "Смотреть цены",
-      "ogDescription": "Quickly compare built-in glasses оправа presets on your own фото with AI try-on.",
+      "ogDescription": "Сравните готовые оправы на своём фото с помощью ИИ.",
       "srOnlyTitle": "Сравните оправы очков на вашем фото",
       "cards": {
-        "c1Description": "Trial users can compare one preset оправа first, then add кредиты when they want a full board.",
-        "c2Description": "Credits map directly to generated оправаs, so a 4-оправа comparison uses up to 4 кредиты.",
-        "c3Description": "Completed results are kept in Dashboard History according to your account retention plan. (RU)"
+        "c1Description": "Для входа в сравнение нужно 4 кредита. Для одной оправы используйте виртуальную примерку.",
+        "c2Description": "За каждую созданную примерку списывается один кредит, до 4 кредитов за 4 оправы.",
+        "c3Description": "Готовые результаты сохраняются в истории согласно тарифу."
       },
       "compareDescription": "Используйте сравнение оправ для быстрого просмотра вариантов рядом. Для конкретного изображения товара выберите виртуальную примерку.",
       "shortlistPrefix": "Не знаете, какие оправы сравнить?",
@@ -462,72 +462,72 @@
       "badge": "ИИ-подбор очков",
       "startFaceAnalysis": "Начать анализ лица",
       "useFreeDetector": "Использовать бесплатный определитель формы лица",
-      "tryGlassesOnPhoto": "Try glasses on фото",
+      "tryGlassesOnPhoto": "Примерить очки по фото",
       "faqTitle": "FAQ по ИИ-анализу лица",
-      "guideLink": "Read the full гайд",
+      "guideLink": "Читать полное руководство",
       "faqEyebrow": "Вопросы от покупателей",
       "valuePoints": {
-        "p1": "AI face shape detector for glasses (RU)",
-        "p2": "Frame picks with a reason (RU)",
-        "p3": "Continue into virtual try-on (RU)"
+        "p1": "Определение формы лица с ИИ для подбора очков",
+        "p2": "Оправы с объяснением выбора",
+        "p3": "К виртуальной примерке"
       },
       "links": {
-        "compareByShape": "Сравнение glasses by face shape",
-        "readGuide": "Read the AI glasses гайд"
+        "compareByShape": "Сравнить очки по форме лица",
+        "readGuide": "Руководство по подбору очков с ИИ"
       },
       "table": {
-        "title": "Best glasses by face shape (RU)",
-        "description": "If you are asking what glasses suit my face, start with face shape as a first filter. Use these оправа directions to build your shortlist, then validate scale and style with virtual glasses try-on.",
+        "title": "Очки по форме лица",
+        "description": "Отберите варианты по форме лица, затем оцените размер и стиль в виртуальной примерке.",
         "colShape": "Форма лица",
         "colTryFirst": "Сначала попробовать",
         "colWhy": "Почему это работает",
         "seeStyles": "Смотреть стили",
-        "ctaGuide": "Explore the face-shape гайд",
-        "ctaTry": "Try glasses on your фото"
+        "ctaGuide": "Гид по формам лица",
+        "ctaTry": "Примерить на своём фото"
       },
       "shapes": {
-        "roundName": "Round face (RU)",
-        "roundFrames": "Rectangular, square, geometric, and slightly wider оправаs",
-        "roundReason": "Angular lines add definition and help balance softer curves. (RU)",
-        "squareName": "Square face (RU)",
-        "squareFrames": "Round, oval, thin metal, and softly curved оправаs",
-        "squareReason": "Curved shapes soften a strong jawline and reduce visual weight. (RU)",
-        "ovalName": "Oval face (RU)",
-        "ovalFrames": "Balanced rectangular, browline, aviator, and classic shapes (RU)",
-        "ovalReason": "Oval proportions are flexible, so scale and personal style matter most. (RU)",
-        "heartName": "Heart face (RU)",
-        "heartFrames": "Lightweight, rounded, cat-eye, and bottom-balanced оправаs",
-        "heartReason": "Softer or lifted shapes balance a wider forehead with a narrower chin. (RU)"
+        "roundName": "Круглое лицо",
+        "roundFrames": "Прямоугольные, квадратные, геометрические и слегка расширенные оправы",
+        "roundReason": "Чёткие углы уравновешивают мягкие контуры лица.",
+        "squareName": "Квадратное лицо",
+        "squareFrames": "Круглые, овальные, тонкие металлические и плавно изогнутые оправы",
+        "squareReason": "Изгибы смягчают линию челюсти и облегчают образ.",
+        "ovalName": "Овальное лицо",
+        "ovalFrames": "Соразмерные прямоугольные оправы, броулайны, авиаторы и классика",
+        "ovalReason": "Подходят разные формы, поэтому важнее всего размер и личный стиль.",
+        "heartName": "Сердцевидное лицо",
+        "heartFrames": "Лёгкие, округлые оправы, «кошачий глаз» и модели с акцентом снизу",
+        "heartReason": "Мягкие или приподнятые линии уравновешивают широкий лоб и узкий подбородок."
       },
       "faq": {
-        "q1Question": "What is AI face analysis for glasses? (RU)",
-        "q1Answer": "VisuTry provides AI face analysis for glasses by estimating your face shape and key visible features, then suggesting оправа styles before virtual try-on.",
-        "q2Question": "Can AI recommend glasses for my face shape? (RU)",
-        "q2Answer": "Yes. AI face analysis can recommend оправа directions for round, square, oval, heart, diamond, oblong, and triangle face shapes. Use virtual try-on as the final visual check.",
-        "q3Question": "Can I use a face shape detector онлайн бесплатно before buying glasses?",
-        "q3Answer": "Yes. VisuTry lets you start with an онлайн AI face shape detector so you can understand your likely face shape before choosing glasses. Use the result as a practical shortlist, then confirm the look with virtual try-on.",
-        "q4Question": "What is a face shape finder for glasses? (RU)",
-        "q4Answer": "A face shape finder estimates whether your face is closer to round, square, oval, heart, diamond, oblong, or triangle, then turns that result into оправа styles to try first.",
-        "q5Question": "Is my face analysis приватно?",
-        "q5Answer": "Your загрузитьed фото and analysis stay приватно to your account. VisuTry uses the image to generate your face shape report and glasses recommendations.",
-        "q6Question": "What glasses suit my face shape? (RU)",
-        "q6Answer": "Round faces often start with angular оправаs, square faces with round or oval оправаs, oval faces with balanced rectangular or browline оправаs, and heart faces with lightweight or softly upswept оправаs."
+        "q1Question": "Что такое анализ лица с ИИ для подбора очков?",
+        "q1Answer": "VisuTry оценивает форму лица и видимые черты и рекомендует оправы для примерки.",
+        "q2Question": "Может ли ИИ подобрать очки по форме лица?",
+        "q2Answer": "Да, для круглого, квадратного, овального, сердцевидного, ромбовидного, вытянутого и треугольного лица. Проверьте результат на виртуальной примерке.",
+        "q3Question": "Можно ли бесплатно определить форму лица онлайн до покупки?",
+        "q3Answer": "Да. Начните с бесплатной оценки, отберите оправы и примерьте их виртуально.",
+        "q4Question": "Как работает определитель формы лица?",
+        "q4Answer": "Он оценивает, какая из семи форм ближе к вашей, и предлагает первые варианты оправ.",
+        "q5Question": "Сохраняется ли конфиденциальность анализа?",
+        "q5Answer": "Фото и анализ доступны только в вашем аккаунте. VisuTry использует фото для отчёта и подбора очков.",
+        "q6Question": "Какие очки подходят моему лицу?",
+        "q6Answer": "Для круглого лица попробуйте угловатые оправы, для квадратного — круглые или овальные, для овального — прямоугольные или броулайны, для сердцевидного — лёгкие или слегка приподнятые."
       },
       "schema": {
         "appName": "ИИ-подбор очков VisuTry",
         "appDescription": "Персональные рекомендации оправ по форме и видимым чертам лица с переходом к виртуальной примерке.",
-        "feature1": "AI face shape detection",
-        "feature2": "Personalized glasses recommendations",
-        "feature3": "Frame styles to try and avoid",
-        "feature4": "Virtual glasses try-on workflow",
-        "howToName": "How to choose glasses with AI face analysis",
-        "howToDescription": "Use one clear photo to estimate your face shape, shortlist glasses styles, and validate the look with AI virtual try-on.",
-        "howToStep1Name": "Upload a front-facing photo",
-        "howToStep1Text": "Use a clear photo with your face visible and good lighting.",
-        "howToStep2Name": "Review your AI face shape report",
-        "howToStep2Text": "Check the estimated face shape, confidence score, and visible style features.",
-        "howToStep3Name": "Try recommended glasses styles",
-        "howToStep3Text": "Use the suggested frame directions as your first virtual try-on shortlist."
+        "feature1": "Определение формы лица с ИИ",
+        "feature2": "Персональные рекомендации очков",
+        "feature3": "Какие оправы попробовать, а какие отложить",
+        "feature4": "Виртуальная примерка очков",
+        "howToName": "Как подобрать очки с помощью анализа лица с ИИ",
+        "howToDescription": "Определите форму лица по чёткому фото, отберите модели и примерьте их виртуально.",
+        "howToStep1Name": "Загрузите фото анфас",
+        "howToStep1Text": "Выберите хорошо освещённое фото, на котором видно лицо.",
+        "howToStep2Name": "Изучите отчёт ИИ",
+        "howToStep2Text": "Проверьте предполагаемую форму лица, степень уверенности и видимые черты.",
+        "howToStep3Name": "Примерьте рекомендованные очки",
+        "howToStep3Text": "Начните виртуальную примерку с предложенных форм оправ."
       }
     },
     "compareLandingVisual": {
@@ -569,14 +569,14 @@
           "comparePhase": "Шаг 4 · Сравнение оправ"
         },
         "glasses": {
-          "eyebrow": "Virtual glasses try-on",
-          "title": "Try glasses from product photos or screenshots",
-          "description": "Upload a portrait and a frame image. VisuTry creates a browser-based preview that helps you judge shape, scale, and style.",
-          "ctaLabel": "Start glasses try-on",
-          "secondaryLabel": "Compare presets",
-          "step1": "Upload product image",
-          "step2": "AI fits the frame",
-          "step3": "Save to history"
+          "eyebrow": "Виртуальная примерка",
+          "title": "Примерьте очки по фото товара или снимку экрана",
+          "description": "Загрузите портрет и изображение оправы. На примере в браузере оцените форму, размер и стиль.",
+          "ctaLabel": "Примерить очки",
+          "secondaryLabel": "Сравнить готовые оправы",
+          "step1": "Загрузите фото товара",
+          "step2": "ИИ разместит оправу на лице",
+          "step3": "Сохраните в истории"
         },
         "compare": {
           "eyebrow": "Быстрое сравнение оправ",
@@ -589,14 +589,14 @@
           "step3": "Просмотрите в одном борде"
         },
         "face": {
-          "eyebrow": "Face analysis for glasses",
-          "title": "Find frame directions before you start trying glasses",
-          "description": "Get face-shape guidance, recommended frame styles, and a clearer shortlist before spending credits on try-on images.",
-          "ctaLabel": "Analyze my face",
-          "secondaryLabel": "Try glasses",
-          "step1": "Detect face shape",
-          "step2": "Shortlist frame styles",
-          "step3": "Continue to try-on"
+          "eyebrow": "Анализ лица для подбора очков",
+          "title": "Выберите подходящие оправы до примерки",
+          "description": "Узнайте форму лица и отберите рекомендованные оправы, прежде чем тратить кредиты на примерку.",
+          "ctaLabel": "Анализ лица",
+          "secondaryLabel": "Примерить очки",
+          "step1": "Определите форму лица",
+          "step2": "Отберите оправы",
+          "step3": "Перейдите к примерке"
         }
       },
       "a11y": {
