@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import type { Brief, advise } from '@/modules/store/domain/veyra-advisor'
 import css from './VeyraIntro.module.css'
 
@@ -55,7 +55,7 @@ function Accent({ children }: { children: string }) {
 }
 
 function Glasses({ name }: { name: keyof typeof frames }) {
-  return <Image unoptimized src={`/assets/glasses-presets/${frames[name].shape.toLowerCase()}-classic.jpg`}
+  return <Image staticOnly src={`/assets/glasses-presets/${frames[name].shape.toLowerCase()}-classic.jpg`}
     width={1024} height={682} className={css.spec} alt="" />
 }
 
@@ -72,7 +72,7 @@ export function VeyraIntro({ step, brief, change, next, advice, source, busy, er
       <div className={css.hello}>
         {(['Lane', 'Rowan'] as const).map(name => (
           <div key={name} className={css.stack}>
-            <Image unoptimized width={1536} height={1024} className={css.model}
+            <Image staticOnly sizes="(max-width: 760px) 90vw, 608px" width={1536} height={1024} className={css.model}
               src="/assets/demo/veyra-hero.webp" alt={`Campaign model in ${frames[name].shape.toLowerCase()} frames`} />
             <div className={css.tag}><Glasses name={name} />{name}</div>
           </div>

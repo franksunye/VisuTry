@@ -1,0 +1,17 @@
+.pending { display: block; width: 100%; }
+
+@media (max-width: 639px) {
+  .pending[data-detector] {
+    max-width: 390px;
+    margin-inline: auto;
+    aspect-ratio: 708 / 1246 !important;
+  }
+}
+
+/* Native lazy loading otherwise starts several screens ahead. No JS and
+   print retain native rendering. Fail open if hydration never completes. */
+@media screen and (scripting: enabled) {
+  .pending[data-phase="initial"] { animation: reveal 0s 12s forwards; }
+  .pending img[loading="lazy"] { display: var(--supporting-image, none); }
+}
+@keyframes reveal { to { --supporting-image: block; } }

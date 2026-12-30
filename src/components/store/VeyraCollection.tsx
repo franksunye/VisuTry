@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import { useRef, useState, type ReactNode } from 'react'
 import { ArrowRight, Heart, Menu, Plus, Search, X } from 'lucide-react'
 import { shouldBypassMerchantImageOptimization } from '@/lib/is-loopback-image-url'
@@ -81,7 +81,7 @@ export function VeyraCollection({ frames, account }: { frames: Frame[]; account?
       </header>
       <section data-testid="demo-optical-hero" aria-labelledby="demo-optical-heading" className={styles.hero}>
         <div className={styles.photo}>
-          <Image src="/assets/demo/veyra-hero.webp" fill unoptimized priority
+          <Image src="/assets/demo/veyra-hero.webp" fill staticOnly priority sizes="(max-width: 760px) 100vw, (max-width: 1440px) 55vw, 800px"
             alt="Two models wearing black rectangular and round glasses" />
           <div className={styles.tags}>
             {['VT Lane', 'VT Rowan'].map(name => frames.some(frame => frame.name === name) && (

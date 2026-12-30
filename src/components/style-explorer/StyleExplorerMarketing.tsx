@@ -1,5 +1,6 @@
 'use client'
 
+import { NearbyImage } from '@/components/seo/NearbyImage'
 import Image from '@/components/seo/PublicMediaImage'
 import Link from 'next/link'
 import { StyleExplorerPreview } from './StyleExplorerPreview'
@@ -152,7 +153,9 @@ function LocalizedMarketing({ locale, signInHref }: StyleExplorerMarketingProps)
                   </div>
                 </div>
                 <div className="relative mx-4 mb-4 aspect-[3/2] overflow-hidden rounded-xl bg-slate-50">
-                  <Image src={step.image} alt="" fill unoptimized className="object-contain" sizes="(min-width: 1024px) 33vw, 100vw" />
+                  <NearbyImage>
+                    <Image src={step.image} alt="" fill staticOnly className="object-contain" sizes="(min-width: 1024px) 33vw, 100vw" />
+                  </NearbyImage>
                 </div>
               </article>
             ))}

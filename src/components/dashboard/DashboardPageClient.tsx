@@ -27,7 +27,7 @@ export function DashboardPageClient({ locale }: { locale: string }) {
   const analyses = useAccountData<{ tasks: FaceAnalysisTaskResponse[] }>(
     user?.id, '/api/face-analysis/history?page=1&limit=6',
   )
-  if (!user?.id) return <RequestStatus locale={locale} />
+  if (!user?.id) return <div className="min-h-screen"><RequestStatus locale={locale} /></div>
 
   const link = (path: string) => localizedPath(locale, path)
   const firstName = user.name?.trim().split(/\s+/)[0]

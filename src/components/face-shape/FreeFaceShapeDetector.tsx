@@ -3,7 +3,7 @@
 import ui from '../face-analysis/FaceStudio.module.css'
 import Link from '@/components/layout/PublicLink'
 import { ArrowLeft, HelpCircle, ShieldCheck } from 'lucide-react'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import { useEffect, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { AlertCircle, Camera, CheckCircle2, Loader2, RotateCcw, Upload } from 'lucide-react'
@@ -201,7 +201,7 @@ export function FreeFaceShapeDetector({ locale }: FreeFaceShapeDetectorProps) {
           </div>
           <div className={ui.portrait}>
             <Image src={previewUrl || '/assets/consumer15/self.webp'} alt={previewUrl ? 'Your selected photo' : 'Example of a well-lit portrait'}
-              fill unoptimized priority sizes="(max-width: 760px) 276px, 44vw" />
+              fill staticOnly unoptimized={Boolean(previewUrl)} priority sizes="(max-width: 760px) 276px, 44vw" />
             <span className={ui.tag}>{previewUrl ? 'Your photo' : 'Example photo'}</span>
           </div>
         </div>

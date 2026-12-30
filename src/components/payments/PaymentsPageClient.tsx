@@ -66,7 +66,7 @@ export function PaymentsPageClient({ locale }: { locale: string }) {
     setPage(target)
     transactions.current?.scrollIntoView({ block: 'start' })
   }
-  if (!user?.id) return <RequestStatus locale={locale} />
+  if (!user?.id) return <div className="min-h-screen"><RequestStatus locale={locale} /></div>
   const plans = localizedPath(locale, '/pricing')
   const { balance, isPremiumActive, creditsPurchased, creditsRemaining, period, limit } = quota
   const localizedPeriod = quota.isYearlySubscription ? b.year : b.month
@@ -76,7 +76,7 @@ export function PaymentsPageClient({ locale }: { locale: string }) {
       <AccountShell locale={locale} current="/payments" title={locale === 'en' ? <>Payments<i>.</i></> : t.payments}
         action={isPremiumActive ? <ManageSubscriptionButton className={styles.action} />
           : <Action href={plans}>{b.plans}</Action>}>
-        {balance.data === undefined ? <RequestStatus locale={locale} /> : (
+        {balance.data === undefined ? <div className={styles.paymentSummary}><RequestStatus locale={locale} /></div> : (
           <div className={styles.tiles}>
             <Tile label={b.membership} value={isPremiumActive ? 'Standard' : b.free}
               text={isPremiumActive ? localizedPeriod + expiry : b.noPayment} />

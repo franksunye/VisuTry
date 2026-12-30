@@ -27,7 +27,7 @@ export function B01VisualSeoSections({ locale, pagePath }: B01VisualSeoSectionsP
 
   return (
     <section className="mt-12 space-y-5 sm:space-y-6" aria-label="Visual face shape guides">
-      <VisualSeoAsset asset={primaryAsset} headingDisplay="sr-only" />
+      <VisualSeoAsset asset={primaryAsset} deferImage={pagePath === '/face-shape-detector'} headingDisplay="sr-only" />
       {supportingGuides.length === 1 ? (
         <VisualSeoAsset asset={supportingGuides[0]} variant="supporting-wide" />
       ) : supportingGuides.length > 1 ? (

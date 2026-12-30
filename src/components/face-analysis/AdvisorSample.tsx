@@ -1,6 +1,6 @@
 'use client'
 
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import { useState } from 'react'
 import { useSampleReady } from '@/components/consumer/useSampleReady'
 import { FACE_ANALYSIS_CREDIT_COST } from '@/config/face-analysis'
@@ -55,7 +55,7 @@ export function AdvisorSample() {
       </div>
       <div className={`${ui.hero} ${full ? ui.full : ''}`}>
         <div className={ui.portrait}>
-          <Image src="/assets/consumer15/self.webp" fill unoptimized
+          <Image src="/assets/consumer15/self.webp" fill staticOnly sizes="(max-width: 760px) 90vw, 480px"
             alt="Front-facing sample portrait before trying on frames" />
           {!full && (
             <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice"
