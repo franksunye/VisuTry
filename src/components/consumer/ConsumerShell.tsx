@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { ChevronDown, Glasses, Menu, Shirt, Footprints, Watch, ChevronRight, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import Link from '@/components/layout/PublicLink'
+import { useSampleReady } from './useSampleReady'
 import './consumer15.css'
 
 export function isConsumerPage(path: string | null) {
@@ -47,6 +48,7 @@ export function ConsumerNav({ account }: { account: ReactNode }) {
   const local = locale !== 'en'
   const t = useTranslations('nav')
   const labels = navigationCopy(locale)
+  const ready = useSampleReady()
   const explorer = local ? t('explorerShort') : 'Style Explorer'
   const localizedTools = local
     ? [
@@ -68,6 +70,7 @@ export function ConsumerNav({ account }: { account: ReactNode }) {
   const expand = (
     <button
       type="button"
+      disabled={!ready}
       onClick={() => {
         setOpen(false)
         more.current?.showModal()
@@ -103,6 +106,7 @@ export function ConsumerNav({ account }: { account: ReactNode }) {
         {account}
         <button
           type="button"
+          disabled={!ready}
           ref={toggle}
           className="vt-toggle"
           aria-label={local ? t('toggleMenu') : 'Toggle menu'}
