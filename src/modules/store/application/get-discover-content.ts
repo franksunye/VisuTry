@@ -1,3 +1,4 @@
+import { publicMerchantImageUrl } from '@/lib/is-loopback-image-url'
 import type { Locale } from '@/i18n'
 import {
   DISCOVER_FEATURED_EXPERIENCES,
@@ -25,7 +26,8 @@ export type DiscoverFeaturedExperience = {
   experienceType: 'CAMPAIGN'
   headline: string
   description: string
-  heroAssetUrl: string
+  heroAssetUrl: string | null
+  isProductImage: boolean
   referenceData: boolean
   intentLabel: string
   catalogCount: number
@@ -142,6 +144,7 @@ export async function getDiscoverContent(
     }
   }
 
+  const copy = getDiscoverCopy(locale)
   const [featured, merchants, learningExample] = await Promise.all([
     Promise.all(DISCOVER_FEATURED_EXPERIENCES.map(async (candidate) => {
       const merchant = await findMerchant(candidate.merchantSlug)
@@ -156,8 +159,9 @@ export async function getDiscoverContent(
       const frames = runtime.frames.findActiveByMerchantAndExperience
         ? await runtime.frames.findActiveByMerchantAndExperience(merchant.id, experience)
         : []
-      const heroAssetUrl = experience.heroAssetUrl ?? frames.find((frame) => frame.imageUrl)?.imageUrl ?? null
-      if (!heroAssetUrl || frames.length === 0) return null
+      if (frames.length === 0) return null
+      const artwork = publicMerchantImageUrl(experience.heroAssetUrl)
+      const heroAssetUrl = artwork ?? frames.map(frame => publicMerchantImageUrl(frame.imageUrl)).find(Boolean) ?? null
 
       return {
         merchantName: merchant.name,
@@ -166,10 +170,11 @@ export async function getDiscoverContent(
         experienceSlug: experience.slug,
         experienceType: 'CAMPAIGN' as const,
         headline: experience.headline ?? experience.name,
-        description: experience.description ?? 'Explore a focused eyewear edit.',
+        description: experience.description ?? '',
         heroAssetUrl,
+        isProductImage: !artwork,
         referenceData: merchant.referenceData === true || experience.referenceData,
-        intentLabel: candidate.intentLabel,
+        intentLabel: copy.intents[candidate.experienceSlug],
         catalogCount: frames.length,
         href: buildMerchantExperienceHref({
           path: `/${locale}/c/${merchant.slug}/${experience.slug}`,
@@ -189,7 +194,7 @@ export async function getDiscoverContent(
         logoUrl: merchant.logoUrl,
         accentColor: merchant.accentColor,
         referenceData: merchant.referenceData === true || store?.referenceData === true,
-        storeName: store?.name ?? 'Hosted Store',
+        storeName: store?.name ?? '',
         storeDescription: store?.description ?? null,
         href: buildMerchantExperienceHref({
           path: `/${locale}/store/${merchant.slug}`,
@@ -202,14 +207,14 @@ export async function getDiscoverContent(
   ])
 
   return {
-    copy: getDiscoverCopy(locale),
+    copy,
     featured: featured.filter((item) => item !== null),
     merchants: merchants.filter((item) => item !== null),
     learningExample,
     demo: {
       href: `/${locale}/store/${VISUTRY_DEMO_MERCHANT_SLUG}?source=visutry&medium=internal&surface=discover&campaign=canonical-demo`,
       name: 'VisuTry Demo Optical',
-      description: 'A first-party demo collection for evaluating frame discovery, virtual try-on, comparison, and shopper decision flows.',
+      description: copy.demo,
     },
   }
 }

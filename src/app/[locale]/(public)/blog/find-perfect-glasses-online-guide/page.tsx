@@ -92,7 +92,7 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
               <figure className="my-6">
                 <Image src={cover.src} alt={cover.alt} width={cover.width} height={cover.height}
                   sizes="(min-width: 768px) 688px, calc(100vw - 64px)" className="h-auto w-full rounded-lg" />
-                <figcaption className="mt-2 text-sm text-slate-600">The same portrait with four styles. Compare the upper rim on the browline and aviator examples.</figcaption>
+                <figcaption className="mt-2 text-sm text-slate-600">The same portrait with four styles. Compare the upper edges of the pink cat-eye and fine metal frames in the bottom row.</figcaption>
               </figure>
               <p><Link href={localizedPath(params.locale, '/try-on/glasses')}>Preview your two frame choices</Link>.</p>
               <h2>Choose the right virtual comparison method</h2>

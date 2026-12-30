@@ -32,7 +32,7 @@ export default function SunglassesForFaceShapePage({ params }: SunglassesHubPage
   const copy = getFaceShapeSeoCopy(locale)
   const faqSchema = generateStructuredData('faqPage', { questions: copy.sunglasses.faq })
   const breadcrumbSchema = generateBreadcrumbSchema([
-    { name: 'Home', url: `https://www.visutry.com/${locale}` },
+    { name: locale === 'en' ? 'Home' : 'VisuTry', url: `https://www.visutry.com/${locale}` },
     { name: copy.sunglasses.title, url: `https://www.visutry.com/${locale}/sunglasses-for-face-shape` },
   ])
 
@@ -43,7 +43,7 @@ export default function SunglassesForFaceShapePage({ params }: SunglassesHubPage
 
       <main className="mx-auto max-w-6xl px-4 py-8 md:py-12">
         <nav className="mb-6 flex items-center gap-2 text-sm text-gray-600" aria-label="Breadcrumb">
-          <Link href={`/${locale}`} className="hover:text-gray-950">Home</Link>
+          <Link href={`/${locale}`} className="hover:text-gray-950">{locale === 'en' ? 'Home' : 'VisuTry'}</Link>
           <span aria-hidden="true">/</span>
           <span className="text-gray-950">{copy.sunglasses.title}</span>
         </nav>

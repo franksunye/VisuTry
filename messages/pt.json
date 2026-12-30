@@ -194,6 +194,18 @@
       "heroTitle": "Encontre óculos que realmente combinam com o seu rosto",
       "heroSubtitle": "Descubra o que combina com você e compare suas melhores opções antes de comprar.",
       "trustLine": "Verificação grátis · Privada · Sem login",
+      "journey": {
+        "understand": "Conheça seu rosto",
+        "explore": "Explore armações",
+        "try": "Experimente uma armação",
+        "compare": "Compare opções"
+      },
+      "discover": {
+        "eyebrow": "Continue explorando",
+        "title": "Óculos para cada ocasião",
+        "description": "Explore seleções de óculos por ajuste, estilo ou atividade.",
+        "cta": "Descobrir óculos"
+      },
       "recommendedWorkflow": "Fluxo recomendado",
       "workflowPath": "Detectar → Recomendar → Provar → Comparar",
       "bestPlaceToStart": "Melhor ponto de partida",
@@ -211,11 +223,11 @@
       "ctaSecondary": "Já tenho uma armação",
       "featureCards": {
         "faceTitle": "Consultor de óculos",
-        "faceDescription": "A professional face-shape report with armação style recommendations.",
-        "glassesTitle": "Custom Óculos Prova",
-        "glassesDescription": "Use your own glasses product image, store foto, or screenshot.",
-        "compareTitle": "Frame Comparar",
-        "compareDescription": "Quickly test built-in armação presets from the same portrait.",
+        "faceDescription": "Relatório detalhado do formato facial com sugestões de armações.",
+        "glassesTitle": "Prova de óculos à sua escolha",
+        "glassesDescription": "Use uma foto do produto, uma imagem da loja ou uma captura de tela.",
+        "compareTitle": "Comparação de armações",
+        "compareDescription": "Experimente modelos disponíveis no mesmo retrato.",
         "openTool": "Abrir ferramenta"
       },
       "workflow": {
@@ -228,11 +240,11 @@
         "cta": "Receber minha consultoria"
       },
       "benefits": {
-        "generatedTitle": "AI-generated previews (PT)",
-        "generatedDescription": "Use one portrait to analyze, try on, and compare glasses before buying. (PT)",
-        "historyTitle": "Saved to histórico",
-        "historyDescription": "Completed results stay available in Dashboard History based on your plan. (PT)",
-        "privacyTitle": "Private by default (PT)",
+        "generatedTitle": "Pré-visualizações com IA",
+        "generatedDescription": "Use um retrato para analisar o rosto, experimentar e comparar óculos antes de comprar.",
+        "historyTitle": "Salvo no histórico",
+        "historyDescription": "Os resultados ficam no histórico da conta de acordo com seu plano.",
+        "privacyTitle": "Privacidade por padrão",
         "privacyDescription": "As fotos e os resultados permanecem privados na sua conta e nunca são publicados."
       },
       "business": {
@@ -242,16 +254,16 @@
         "cta": "Explorar o VisuTry Store"
       },
       "faq": {
-        "q1Question": "How does VisuTry's AI try-on work? (PT)",
+        "q1Question": "Como funciona a prova com IA do VisuTry?",
         "q1Answer": "O VisuTry usa IA para analisar características visíveis do rosto e apresentar os óculos de forma realista na sua foto, considerando luz e perspectiva.",
-        "q2Question": "Is my photo data safe and private?",
-        "q2Answer": "Absolutely! Your photos are encrypted during upload and processing. We never share your images publicly or use them for AI training without explicit permission. Free users' data is stored for 7 days, Credits users for 90 days, and Premium members for 1 year.",
-        "q3Question": "What's the difference between free and Premium quality?",
-        "q3Answer": "Free users get standard quality images (800×800 pixels) with a small watermark. Premium users receive high-quality images (1200×1200 pixels) without watermarks, plus priority processing and longer data retention (1 year vs 7 days).",
-        "q4Question": "Can I use the generated images commercially?",
-        "q4Answer": "Yes! Premium and Credits Pack users can use their watermark-free images for any purpose, including commercial use. Free users receive images with a watermark for personal use only.",
-        "q5Question": "How long does it take to generate a try-on?",
-        "q5Answer": "Most try-ons complete in 10-30 seconds. Premium users enjoy priority processing, which means faster results even during peak times. The exact time depends on server load and image complexity."
+        "q2Question": "Minhas fotos ficam seguras e privadas?",
+        "q2Answer": "As fotos são criptografadas no envio e processamento. Não as publicamos nem as usamos para treinar IA sem autorização explícita. A retenção é de 7 dias no plano gratuito, 90 dias com créditos e 1 ano no Premium.",
+        "q3Question": "Qual a diferença de qualidade entre o plano gratuito e o Premium?",
+        "q3Answer": "Imagens gratuitas têm 800 × 800 pixels e uma pequena marca-d’água. O Premium oferece 1200 × 1200 sem marca-d’água, prioridade e armazenamento por 1 ano em vez de 7 dias.",
+        "q4Question": "Posso usar as imagens comercialmente?",
+        "q4Answer": "Com Premium ou pacote de créditos, pode usar as imagens sem marca-d’água para fins comerciais. As gratuitas com marca-d’água são apenas para uso pessoal.",
+        "q5Question": "Quanto tempo leva a prova?",
+        "q5Answer": "Normalmente, 10 a 30 segundos. O Premium tem prioridade. O tempo depende da carga do servidor e da complexidade da imagem."
       }
     },
     "pricing": {
@@ -367,9 +379,9 @@
       "metaDescription": "Experimente óculos online com foto do rosto e imagem do produto ou screenshot.",
       "howItWorks": "Como funciona",
       "title": "Da imagem do produto à prévia de prova",
-      "description": "Use Óculos when you already have a specific armação foto or screenshot. VisuTry turns that product image into a browser-based preview on your portrait.",
+      "description": "Envie seu retrato e uma imagem da armação. Veja no navegador como ficam o formato, o tamanho e o estilo.",
       "startButton": "Começar teste grátis",
-      "pricingButton": "30 try-ons for USD 2.99 (PT)",
+      "pricingButton": "30 provas por USD 2.99",
       "guideLink": "Ler guia de compra",
       "faqTitle": "FAQ prova de óculos IA",
       "notFoundTitle": "Try-On não encontrado | VisuTry",
@@ -380,58 +392,58 @@
       "shortlistNoteLink": "detector facial gratuito",
       "shortlistNoteSuffix": "e use depois o Consultor de óculos para uma seleção personalizada.",
       "faq": {
-        "q1Question": "Can I try on glasses online from a screenshot? (PT)",
-        "q1Answer": "Yes. VisuTry lets you enviar your face foto and a glasses product image or screenshot, then uses AI to create a realistic virtual glasses try-on preview on your face.",
-        "q2Question": "Can I enviar my own glasses image for virtual try-on?",
-        "q2Answer": "Yes. You can enviar a product foto, store image, email screenshot, or a transparent armação image. Clear front-facing product images usually work best.",
-        "q3Question": "Can I try on glasses at home before buying? (PT)",
-        "q3Answer": "Yes. VisuTry runs in your browser, so you can try on glasses at home from a face foto and compare armação images before deciding what to buy.",
-        "q4Question": "What if I do not know which glasses to try first? (PT)",
-        "q4Answer": "Começar with AI face analysis to estimate your face shape and get armação recommendations, then return to virtual glasses try-on with a better shortlist.",
-        "q5Question": "How does AI try on glasses work? (PT)",
-        "q5Answer": "AI glasses try-on combines your face foto with a glasses product image or screenshot to generate a preview of the armação on your face. It is most useful after you shortlist styles by face shape, size, and personal taste.",
-        "q6Question": "Is VisuTry a try on glasses app? (PT)",
-        "q6Answer": "VisuTry works like a try on glasses app, but it runs in your web browser. You can use it on desktop or mobile without installing an app. (PT)",
-        "q7Question": "Can I try on blue light glasses online? (PT)",
-        "q7Answer": "Yes. If you have a clear product image or screenshot of blue light glasses, you can enviar it and preview the armação on your face before buying.",
-        "q8Question": "Do I need to install an app? (PT)",
-        "q8Answer": "No. VisuTry runs in the browser on desktop and mobile. Sign in, enviar your fotos, and start the glasses try-on flow online.",
-        "q9Question": "What happens after my grátis try-on?",
-        "q9Answer": "You can continue with a Credits Pack: 30 AI try-ons for USD 2.99, no subscription required. Credits do not expire. (PT)"
+        "q1Question": "Posso experimentar óculos com uma captura de tela?",
+        "q1Answer": "Sim. Envie uma foto do rosto e uma imagem do produto ou captura de tela. A IA mostra os óculos no seu rosto.",
+        "q2Question": "Posso enviar minha própria imagem dos óculos?",
+        "q2Answer": "Sim. Use foto do produto, imagem da loja, captura de e-mail ou armação com fundo transparente. Prefira fotos frontais nítidas.",
+        "q3Question": "Posso experimentar óculos em casa antes de comprar?",
+        "q3Answer": "Sim. Use o navegador para comparar armações na sua foto antes da compra.",
+        "q4Question": "Por qual modelo devo começar?",
+        "q4Answer": "Comece pela análise facial com IA para receber sugestões para seu rosto. Depois, experimente as favoritas.",
+        "q5Question": "Como funciona a prova virtual com IA?",
+        "q5Answer": "A IA combina a foto do rosto com a imagem ou captura dos óculos. Antes, selecione modelos por formato do rosto, tamanho e gosto pessoal.",
+        "q6Question": "O VisuTry é um aplicativo para experimentar óculos?",
+        "q6Answer": "Funciona como um aplicativo no navegador do computador ou celular, sem instalação.",
+        "q7Question": "Posso experimentar óculos com filtro de luz azul?",
+        "q7Answer": "Sim. Envie uma imagem nítida do produto ou captura de tela para visualizar a armação no rosto.",
+        "q8Question": "Preciso instalar um aplicativo?",
+        "q8Answer": "Não. Entre no navegador, envie suas fotos e comece a prova.",
+        "q9Question": "O que acontece após a prova gratuita?",
+        "q9Answer": "O pacote avulso inclui 30 provas com IA por USD 2.99, sem assinatura. Os créditos não expiram."
       },
       "valuePoints": {
-        "p1": "Upload a portrait and one glasses image (PT)",
-        "p2": "Preview the armação on your face before buying",
-        "p3": "Use Face or Comparar when you need help choosing"
+        "p1": "Envie um retrato e uma imagem dos óculos",
+        "p2": "Veja a armação no rosto antes de comprar",
+        "p3": "Use a análise facial ou a comparação para escolher"
       },
       "steps": {
-        "s1Title": "Upload your fotos",
-        "s1Description": "Use a face foto plus a glasses product foto, store image, or screenshot from email.",
-        "s2Title": "Preview and compare (PT)",
-        "s2Description": "Check how different armaçãos look on your face before choosing what to buy.",
-        "s3Title": "Browser-based and privado",
-        "s3Description": "No app install. Free data is stored for 7 days; Credits Pack users get 90 days of histórico retention.",
-        "s4Title": "Continue when you need more (PT)",
-        "s4Description": "Começar with one grátis try-on, then use a one-time Credits Pack when you want to compare more armaçãos."
+        "s1Title": "Envie as fotos",
+        "s1Description": "Use uma foto do rosto e uma foto do produto, uma imagem da loja ou uma captura de um e-mail.",
+        "s2Title": "Experimente e compare",
+        "s2Description": "Veja como diferentes armações ficam em seu rosto antes de comprar.",
+        "s3Title": "Privacidade no navegador",
+        "s3Description": "Sem instalação. Os dados gratuitos ficam salvos por 7 dias e o histórico de quem compra um pacote de créditos, por 90 dias.",
+        "s4Title": "Quando quiser experimentar mais",
+        "s4Description": "Comece com uma prova gratuita. Para comparar mais armações, compre um pacote de créditos avulso."
       },
       "questionsEyebrow": "Perguntas frequentes dos compradores",
-      "srOnlyTitle": "Try on glasses online from a photo"
+      "srOnlyTitle": "Experimente óculos com uma foto do produto ou captura de tela"
     },
     "compareLanding": {
       "metaTitle": "Compare armações de óculos online | VisuTry",
       "metaDescription": "Envie uma foto, escolha presets e compare resultados de IA lado a lado.",
-      "startCreditTitle": "Começar with one crédito",
-      "upToFourTitle": "Up to four armaçãos",
-      "savedTitle": "Saved to histórico",
-      "compareBefore": "Comparar before buying",
+      "startCreditTitle": "Um crédito por armação",
+      "upToFourTitle": "Até quatro armações",
+      "savedTitle": "Salvo no histórico",
+      "compareBefore": "Compare antes de comprar",
       "startComparing": "Começar comparação",
       "viewPricing": "Ver preços",
-      "ogDescription": "Quickly compare built-in glasses armação presets on your own foto with AI try-on.",
+      "ogDescription": "Compare modelos no seu retrato com a prova virtual por IA.",
       "srOnlyTitle": "Compare armações de óculos na sua foto",
       "cards": {
-        "c1Description": "Trial users can compare one preset armação first, then add créditos when they want a full board.",
-        "c2Description": "Credits map directly to generated armaçãos, so a 4-armação comparison uses up to 4 créditos.",
-        "c3Description": "Completed results are kept in Dashboard History according to your account retention plan. (PT)"
+        "c1Description": "É preciso ter 4 créditos para abrir a comparação. Para uma armação, use a prova virtual.",
+        "c2Description": "Cada armação gerada usa um crédito, até 4 créditos para 4 armações.",
+        "c3Description": "Os resultados ficam no histórico de acordo com seu plano."
       },
       "compareDescription": "Use a comparação de armações para ver opções lado a lado. Use a prova virtual se já tiver uma imagem específica do produto.",
       "shortlistPrefix": "Não sabe quais armações comparar?",
@@ -450,72 +462,72 @@
       "badge": "Consultor de óculos com IA",
       "startFaceAnalysis": "Iniciar análise facial",
       "useFreeDetector": "Usar detector facial gratuito",
-      "tryGlassesOnPhoto": "Try glasses on foto",
+      "tryGlassesOnPhoto": "Experimente óculos na sua foto",
       "faqTitle": "FAQ análise facial IA",
-      "guideLink": "Read the full guia",
+      "guideLink": "Ler o guia completo",
       "faqEyebrow": "Perguntas frequentes dos compradores",
       "valuePoints": {
-        "p1": "AI face shape detector for glasses (PT)",
-        "p2": "Frame picks with a reason (PT)",
-        "p3": "Continue into virtual try-on (PT)"
+        "p1": "Detecção do formato do rosto com IA",
+        "p2": "Sugestões de armações com justificativas",
+        "p3": "Ir para a prova virtual"
       },
       "links": {
-        "compareByShape": "Comparar glasses by face shape",
-        "readGuide": "Read the AI glasses guia"
+        "compareByShape": "Compare óculos por formato de rosto",
+        "readGuide": "Leia o guia de óculos com IA"
       },
       "table": {
-        "title": "Best glasses by face shape (PT)",
-        "description": "If you are asking what glasses suit my face, start with face shape as a first filter. Use these armação directions to build your shortlist, then validate scale and style with virtual glasses try-on.",
+        "title": "Óculos para cada formato de rosto",
+        "description": "Use o formato do rosto para selecionar armações. Depois confira o tamanho e o estilo na prova virtual.",
         "colShape": "Formato do rosto",
         "colTryFirst": "Teste primeiro",
         "colWhy": "Por que funciona",
         "seeStyles": "Ver estilos",
-        "ctaGuide": "Explore the face-shape guia",
-        "ctaTry": "Try glasses on your foto"
+        "ctaGuide": "Ver guia de formatos de rosto",
+        "ctaTry": "Experimentar na sua foto"
       },
       "shapes": {
-        "roundName": "Round face (PT)",
-        "roundFrames": "Rectangular, square, geometric, and slightly wider armaçãos",
-        "roundReason": "Angular lines add definition and help balance softer curves. (PT)",
-        "squareName": "Square face (PT)",
-        "squareFrames": "Round, oval, thin metal, and softly curved armaçãos",
-        "squareReason": "Curved shapes soften a strong jawline and reduce visual weight. (PT)",
-        "ovalName": "Oval face (PT)",
-        "ovalFrames": "Balanced rectangular, browline, aviator, and classic shapes (PT)",
-        "ovalReason": "Oval proportions are flexible, so scale and personal style matter most. (PT)",
-        "heartName": "Heart face (PT)",
-        "heartFrames": "Lightweight, rounded, cat-eye, and bottom-balanced armaçãos",
-        "heartReason": "Softer or lifted shapes balance a wider forehead with a narrower chin. (PT)"
+        "roundName": "Rosto redondo",
+        "roundFrames": "Armações retangulares, quadradas, geométricas ou um pouco mais largas",
+        "roundReason": "Linhas angulares dão definição e equilibram curvas suaves.",
+        "squareName": "Rosto quadrado",
+        "squareFrames": "Armações redondas, ovais, finas de metal ou com curvas suaves",
+        "squareReason": "As curvas suavizam o maxilar marcado e deixam o visual mais leve.",
+        "ovalName": "Rosto oval",
+        "ovalFrames": "Retangulares proporcionais, modelos com topo marcado, aviador e clássicos",
+        "ovalReason": "Vários formatos funcionam. Priorize o tamanho e o estilo pessoal.",
+        "heartName": "Rosto em coração",
+        "heartFrames": "Armações leves, arredondadas, gatinho ou com destaque na parte inferior",
+        "heartReason": "Linhas suaves ou elevadas equilibram a testa larga e o queixo estreito."
       },
       "faq": {
-        "q1Question": "What is AI face analysis for glasses? (PT)",
-        "q1Answer": "VisuTry provides AI face analysis for glasses by estimating your face shape and key visible features, then suggesting armação styles before virtual try-on.",
-        "q2Question": "Can AI recommend glasses for my face shape? (PT)",
-        "q2Answer": "Yes. AI face analysis can recommend armação directions for round, square, oval, heart, diamond, oblong, and triangle face shapes. Use virtual try-on as the final visual check.",
-        "q3Question": "Can I use a face shape detector online grátis before buying glasses?",
-        "q3Answer": "Yes. VisuTry lets you start with an online AI face shape detector so you can understand your likely face shape before choosing glasses. Use the result as a practical shortlist, then confirm the look with virtual try-on. (PT)",
-        "q4Question": "What is a face shape finder for glasses? (PT)",
-        "q4Answer": "A face shape finder estimates whether your face is closer to round, square, oval, heart, diamond, oblong, or triangle, then turns that result into armação styles to try first.",
-        "q5Question": "Is my face analysis privado?",
-        "q5Answer": "Your enviared foto and analysis stay privado to your account. VisuTry uses the image to generate your face shape report and glasses recommendations.",
-        "q6Question": "What glasses suit my face shape? (PT)",
-        "q6Answer": "Round faces often start with angular armaçãos, square faces with round or oval armaçãos, oval faces with balanced rectangular or browline armaçãos, and heart faces with lightweight or softly upswept armaçãos."
+        "q1Question": "O que é a análise facial com IA para óculos?",
+        "q1Answer": "O VisuTry estima o formato e os traços visíveis do rosto e sugere armações para experimentar.",
+        "q2Question": "A IA pode sugerir óculos para meu formato de rosto?",
+        "q2Answer": "Sim, para rostos redondos, quadrados, ovais, em coração, losango, alongados e triangulares. Confira o visual na prova virtual.",
+        "q3Question": "Posso descobrir o formato do rosto gratuitamente antes da compra?",
+        "q3Answer": "Sim. Comece pela detecção gratuita online para selecionar armações e depois experimente-as virtualmente.",
+        "q4Question": "Como funciona o detector de formato facial?",
+        "q4Answer": "Ele estima qual dos sete formatos mais se aproxima do seu rosto e indica os modelos a experimentar primeiro.",
+        "q5Question": "Minha análise facial é privada?",
+        "q5Answer": "A foto e a análise ficam privadas em sua conta. O VisuTry usa a imagem para gerar o relatório e as recomendações.",
+        "q6Question": "Quais óculos combinam com meu rosto?",
+        "q6Answer": "Para rostos redondos, tente armações angulares. Para quadrados, redondas ou ovais. Para ovais, retangulares ou com topo marcado. Para rostos em coração, leves ou com cantos elevados."
       },
       "schema": {
         "appName": "Consultor de óculos com IA VisuTry",
         "appDescription": "Recomendações personalizadas segundo o formato facial e as características visíveis, ligadas à prova virtual.",
-        "feature1": "AI face shape detection",
-        "feature2": "Personalized glasses recommendations",
-        "feature3": "Frame styles to try and avoid",
-        "feature4": "Virtual glasses try-on workflow",
-        "howToName": "How to choose glasses with AI face analysis",
-        "howToDescription": "Use one clear photo to estimate your face shape, shortlist glasses styles, and validate the look with AI virtual try-on.",
-        "howToStep1Name": "Upload a front-facing photo",
-        "howToStep1Text": "Use a clear photo with your face visible and good lighting.",
-        "howToStep2Name": "Review your AI face shape report",
-        "howToStep2Text": "Check the estimated face shape, confidence score, and visible style features.",
-        "howToStep3Name": "Try recommended glasses styles",
-        "howToStep3Text": "Use the suggested frame directions as your first virtual try-on shortlist."
+        "feature1": "Detecção do formato facial com IA",
+        "feature2": "Recomendações personalizadas de óculos",
+        "feature3": "Modelos para experimentar e evitar",
+        "feature4": "Prova virtual de óculos",
+        "howToName": "Como escolher óculos com análise facial por IA",
+        "howToDescription": "Use uma foto nítida para estimar o formato do rosto, escolher modelos e conferir o visual na prova virtual.",
+        "howToStep1Name": "Envie uma foto de frente",
+        "howToStep1Text": "Escolha uma foto nítida com o rosto visível e boa iluminação.",
+        "howToStep2Name": "Veja o relatório de análise facial",
+        "howToStep2Text": "Confira o formato estimado, o grau de confiança e os traços visíveis.",
+        "howToStep3Name": "Experimente os óculos sugeridos",
+        "howToStep3Text": "Comece a prova virtual pelas armações recomendadas."
       }
     },
     "compareLandingVisual": {
@@ -557,14 +569,14 @@
           "comparePhase": "Etapa 4 · Comparar armações"
         },
         "glasses": {
-          "eyebrow": "Virtual glasses try-on",
-          "title": "Try glasses from product photos or screenshots",
-          "description": "Upload a portrait and a frame image. VisuTry creates a browser-based preview that helps you judge shape, scale, and style.",
-          "ctaLabel": "Start glasses try-on",
-          "secondaryLabel": "Compare presets",
-          "step1": "Upload product image",
-          "step2": "AI fits the frame",
-          "step3": "Save to history"
+          "eyebrow": "Prova virtual de óculos",
+          "title": "Experimente óculos com uma foto do produto ou captura de tela",
+          "description": "Envie seu retrato e uma imagem da armação. Veja no navegador como ficam o formato, o tamanho e o estilo.",
+          "ctaLabel": "Experimentar óculos",
+          "secondaryLabel": "Comparar modelos",
+          "step1": "Envie a imagem do produto",
+          "step2": "A IA ajusta a armação",
+          "step3": "Salve no histórico"
         },
         "compare": {
           "eyebrow": "Comparação rápida de armações",
@@ -577,14 +589,14 @@
           "step3": "Revisar em um painel"
         },
         "face": {
-          "eyebrow": "Face analysis for glasses",
-          "title": "Find frame directions before you start trying glasses",
-          "description": "Get face-shape guidance, recommended frame styles, and a clearer shortlist before spending credits on try-on images.",
-          "ctaLabel": "Analyze my face",
-          "secondaryLabel": "Try glasses",
-          "step1": "Detect face shape",
-          "step2": "Shortlist frame styles",
-          "step3": "Continue to try-on"
+          "eyebrow": "Análise facial para óculos",
+          "title": "Escolha armações antes da prova",
+          "description": "Confira o formato do rosto e as armações sugeridas antes de usar créditos para experimentar.",
+          "ctaLabel": "Analisar meu rosto",
+          "secondaryLabel": "Experimentar óculos",
+          "step1": "Identifique o formato do rosto",
+          "step2": "Selecione armações",
+          "step3": "Siga para a prova"
         }
       },
       "a11y": {

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useRef } from "react"
+import { pricingText } from './pricing-text'
 import { useParams } from "next/navigation"
 import { Check, Loader2 } from "lucide-react"
 import { cn } from "@/utils/cn"
@@ -46,12 +47,13 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
   const [loading, setLoading] = useState(false)
   const params = useParams()
   const locale = params.locale as string | undefined
+  const t = pricingText(locale)
   const quota = useQuota()
   const pricingHref = localizedPath(locale, '/pricing')
   const dashboardHref = localizedPath(locale, '/dashboard')
   const signInHref = localizedPath(locale, '/auth/signin')
   const creditsPack = isCreditsPack(plan.id)
-  const signedOutButtonText = creditsPack ? "Sign in to buy credits" : "Sign in to subscribe"
+  const signedOutButtonText = t(creditsPack ? "Sign in to buy credits" : "Sign in to subscribe")
 
   const merchantContinuation: MerchantContinuationContext | null = (() => {
     if (typeof window === 'undefined') return null
@@ -143,7 +145,7 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
       }
     } catch (error) {
       console.error("Payment failed:", error)
-      alert("Payment failed, please try again")
+      alert(t("Payment failed, please try again"))
     } finally {
       submitting.current = false
       setLoading(false)
@@ -163,17 +165,17 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
         : "border-gray-200 hover:border-gray-300 hover:shadow-md"
     )}>
       {plan.popular && (
-        <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+        <div className="absolute -top-3 inset-x-0 text-center">
           <span className="bg-blue-600 text-white px-4 py-1 rounded-full text-sm font-medium">
-            Most Popular
+            {t("Most Popular")}
           </span>
         </div>
       )}
 
-      <div className="flex flex-1 flex-col p-6">
+      <div className="flex flex-1 flex-col p-6 md:px-4 lg:px-6">
         <div className="flex items-center mb-4">
           <div className={cn(
-            "w-12 h-12 rounded-lg flex items-center justify-center me-4",
+            "w-12 h-12 shrink-0 rounded-lg flex items-center justify-center me-4",
             plan.popular ? "bg-blue-100 text-blue-600" : "bg-gray-100 text-gray-600"
           )}>
             {plan.icon}
@@ -185,14 +187,14 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
         </div>
 
         <div className="mb-6">
-          <div className="flex items-baseline">
-            <span className="text-3xl font-bold text-gray-900">{plan.price}</span>
+          <div className="flex flex-wrap items-baseline">
+            <span className="text-3xl font-bold text-gray-900"><bdi dir="ltr">{plan.price}</bdi></span>
             <span className="text-gray-600 ms-2">/ {plan.period}</span>
           </div>
           {plan.originalPrice && (
             <div className="flex items-center mt-1">
-              <span className="text-gray-500 line-through text-sm">{plan.originalPrice}</span>
-              <span className="text-green-600 text-sm ms-2 font-medium">Save 17%</span>
+              <span className="text-gray-500 line-through text-sm"><bdi dir="ltr">{plan.originalPrice}</bdi></span>
+              <span className="text-green-600 text-sm ms-2 font-medium">{t("Save 17%")}</span>
             </div>
           )}
         </div>
@@ -207,11 +209,11 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
         </ul>
 
         <div className="mt-auto">
-          {locale === 'en' && !merchantContinuation && (
+          {!merchantContinuation && (
             <p className="mb-3 text-sm font-semibold text-slate-700">
-              {creditsPack
+              {t(creditsPack
                 ? 'One payment · No auto-renewal'
-                : plan.id.includes('YEARLY') ? 'Renews annually until cancelled' : 'Renews monthly until cancelled'}
+                : plan.id.includes('YEARLY') ? 'Renews annually until cancelled' : 'Renews monthly until cancelled')}
             </p>
           )}
           <button
@@ -228,10 +230,10 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
             {loading ? (
               <div className="flex items-center justify-center">
                 <Loader2 className="w-4 h-4 animate-spin me-2" />
-                Processing...
+                {t("Processing...")}
               </div>
             ) : isCurrentPlan ? (
-              "Current Plan"
+              t("Current Plan")
             ) : !currentUser ? (
               signedOutButtonText
             ) : (
@@ -241,13 +243,13 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
 
           {creditsPack && (
             <p className="text-xs text-gray-500 text-center mt-3">
-              Purchased credits do not expire. Images and generated results follow the plan&apos;s data-retention period.
+              {t("Purchased credits do not expire. Images and generated results follow the plan's data-retention period.")}
             </p>
           )}
 
           {(plan.id === "PREMIUM_MONTHLY" || plan.id === "PREMIUM_YEARLY") && (
             <p className="text-xs text-gray-500 text-center mt-3">
-              Cancel anytime, no long-term contract
+              {t("Cancel anytime, no long-term contract")}
             </p>
           )}
         </div>

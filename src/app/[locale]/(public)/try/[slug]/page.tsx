@@ -7,7 +7,7 @@ import {
   generateCanonicalUrl,
   slugify,
 } from '@/lib/programmatic-seo'
-import Image from 'next/image'
+import { ShopperImage } from '@/components/store/ShopperImage'
 import Link from '@/components/layout/PublicLink'
 import { ArrowLeft, Glasses, Heart } from 'lucide-react'
 import { localizedPath } from '@/lib/localized-path'
@@ -121,19 +121,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
         {/* Product Image */}
-        <div className="flex items-center justify-center bg-gray-100 rounded-lg overflow-hidden h-96">
-          <Image
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-50">
+          <ShopperImage
             src={frame.imageUrl}
             alt={frame.name}
-            width={400}
-            height={400}
-            className="w-full h-full object-cover"
+            priority
+            sizes="(max-width: 768px) 100vw, 50vw"
           />
         </div>
 
         {/* Product Info */}
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">{frame.name}</h1>
+          <h1 className="[overflow-wrap:anywhere] text-3xl font-bold text-gray-900 mb-2">{frame.name}</h1>
           <p className="text-gray-600 mb-4">{frame.description}</p>
 
           {/* Product Details */}

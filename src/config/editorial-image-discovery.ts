@@ -1,3 +1,4 @@
+import { blogArt } from '@/config/blog-art'
 import { getCombinationVisualSeoAssets } from '@/config/combination-visual-seo-assets'
 import { getVisualSeoAssetsForPage } from '@/config/visual-seo-assets'
 
@@ -6,10 +7,24 @@ export const EYEBROW_FIT_IMAGE_PATH = '/images/seo/decisions/glasses-eyebrow-pos
 /** Match actual editorial renders; never attach untranslated figures to locale pages. */
 export function getEditorialImagePaths(pagePath: string, locale: string): string[] {
   if (locale === 'ar' && pagePath === '/find-glasses-for-my-face') {
-    return ['/images/seo/core/glasses-frame-a-vs-b.webp']
+    return [blogArt['how-to-choose-glasses-for-your-face'].src]
   }
   if (locale === 'ja' && pagePath === '/find-glasses-for-my-face') {
-    return ['/images/seo/decisions/glasses-frame-shapes-comparison.webp']
+    return [blogArt['find-perfect-glasses-online-guide'].src]
+  }
+  // Only include figures rendered in every published edition of these guides.
+  for (const slug of [
+    'ai-face-analysis-for-glasses-guide',
+    'how-to-choose-glasses-for-your-face',
+    'find-perfect-glasses-online-guide',
+    'prescription-glasses-virtual-tryon-guide',
+  ] as const) {
+    if (pagePath !== '/blog/' + slug) continue
+    const images: string[] = [blogArt[slug].src]
+    if (locale === 'en' && slug === 'ai-face-analysis-for-glasses-guide') {
+      images.push(blogArt['how-to-choose-glasses-for-your-face'].src)
+    }
+    return images
   }
   if (locale !== 'en') return []
 
@@ -19,9 +34,6 @@ export function getEditorialImagePaths(pagePath: string, locale: string): string
   ]
   if (pagePath === '/glasses-guide/should-glasses-cover-your-eyebrows') {
     paths.push(EYEBROW_FIT_IMAGE_PATH)
-  }
-  if (pagePath === '/blog/ai-face-analysis-for-glasses-guide') {
-    paths.push('/images/seo/core/glasses-frame-a-vs-b.webp')
   }
   return [...new Set(paths)]
 }

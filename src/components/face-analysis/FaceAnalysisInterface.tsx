@@ -1,5 +1,7 @@
 'use client'
 
+import { reportCopy } from './reportCopy'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { stageIfEnabled } from '@/lib/private-upload-client'
@@ -620,6 +622,7 @@ export function FaceAnalysisInterface() {
         <div className={cn(!studio && 'order-1', 'space-y-4 sm:space-y-5')}>
           {hasResult && task?.basicResult ? (
             <ReportSideRail
+              locale={locale}
               studio={studio}
               task={task}
               remainingTrials={remainingTrials}
@@ -800,7 +803,7 @@ export function FaceAnalysisInterface() {
             )}
           >
             {(isProcessing || isRestoringTask) && (
-              <LoadingState message={isRestoringTask ? 'Restoring your report...' : t('loading.message')} />
+              <LoadingState message={isRestoringTask ? (reportCopy(locale)?.restoring ?? 'Restoring your report...') : t('loading.message')} />
             )}
 
             {!isProcessing && !isRestoringTask && recoverableTaskId && (
@@ -878,17 +881,22 @@ function ReportRailSkeleton() {
 }
 
 function ReportSideRail({
+  locale,
   studio,
   task,
   remainingTrials,
   onAnalyzeAgain,
 }: {
+  locale: string
   task: FaceAnalysisTaskResponse
   remainingTrials: number
   studio: boolean
   onAnalyzeAgain: () => void
 }) {
-  const completedDate = new Date(task.createdAt).toLocaleDateString('en', {
+  const labels = reportCopy(locale)
+  const t = useTranslations('faceAnalysis')
+  const nav = labels && [labels.overview, labels.analysis, labels.recommendations, labels.guide]
+  const completedDate = new Date(task.createdAt).toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -972,15 +980,15 @@ function ReportSideRail({
             <CheckCircle2 className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-gray-950">Analysis Completed</p>
-            <p className="text-xs text-gray-500">Completed on {completedDate}</p>
+            <p className="text-sm font-semibold text-gray-950">{labels ? t('result.completed') : 'Analysis Completed'}</p>
+            <p className="text-xs text-gray-500">{labels?.completed ?? 'Completed on'} {completedDate}</p>
           </div>
           <button
             type="button"
             onClick={onAnalyzeAgain}
             className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 2xl:hidden"
           >
-            Retake
+            {labels?.retake ?? 'Retake'}
           </button>
         </div>
       </div>
@@ -1007,7 +1015,7 @@ function ReportSideRail({
               >
                 {index + 1}
               </span>
-              {item.label}
+              {nav?.[index] ?? item.label}
             </a>
           )
         })}
@@ -1015,13 +1023,13 @@ function ReportSideRail({
 
       <div className={cn(FACE_ANALYSIS_LAYOUT.card, 'hidden p-4 2xl:block')}>
         <div className="mb-3 flex items-center justify-between">
-          <p className="text-sm font-semibold text-gray-950">Your Photo</p>
+          <p className="text-sm font-semibold text-gray-950">{t('upload.label')}</p>
           <button
             type="button"
             onClick={onAnalyzeAgain}
             className="text-xs font-semibold text-blue-600 hover:text-blue-700"
           >
-            Retake
+            {labels?.retake ?? 'Retake'}
           </button>
         </div>
         <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-gray-100">
@@ -1029,19 +1037,19 @@ function ReportSideRail({
             <Image
               src={task.userImageUrl}
               unoptimized
-              alt="Your analyzed photo"
+              alt={t('result.yourPhoto')}
               fill
               className="object-cover"
               sizes="260px"
             />
           ) : (
             <div className="flex h-full items-center justify-center px-4 text-center text-xs text-gray-500">
-              Photo available after the report is unlocked.
+              {task.reportUnlocked ? labels?.noPhoto : labels?.lockedPhoto}
             </div>
           )}
         </div>
         <p className="mt-3 text-center text-xs leading-5 text-gray-500">
-          Clear lighting and a front-facing photo help improve frame guidance.
+          {t('upload.description')}
         </p>
       </div>
 
@@ -1050,14 +1058,14 @@ function ReportSideRail({
           <Sparkles className="h-7 w-7" />
         </div>
         <p className="text-center text-sm font-semibold text-gray-950">
-          {task.reportUnlocked ? 'Premium Report Unlocked' : 'Report Preview'}
+          {task.reportUnlocked ? labels?.unlocked : labels?.preview}
         </p>
         <ul className="mt-3 space-y-1.5 text-left text-xs leading-5 text-gray-600">
           {[
-            'Detailed face analysis',
-            'Personalized frame picks',
-            'Style and fit guidance',
-            'Lifetime access',
+            labels?.analysis,
+            labels?.recommendations,
+            labels?.guide,
+            labels?.lifetime,
           ].map((item) => (
             <li key={item} className="flex items-start gap-2">
               <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-blue-600" />
@@ -1066,7 +1074,7 @@ function ReportSideRail({
           ))}
         </ul>
         <div className="mt-4 rounded-lg bg-white px-3 py-2 text-center text-sm font-semibold text-gray-800 shadow-sm">
-          {remainingTrials} credits left
+          {t('footer.remainingCredits')} {remainingTrials}
         </div>
         <button
           type="button"
@@ -1074,7 +1082,7 @@ function ReportSideRail({
           className="mt-3 flex w-full items-center justify-center rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
         >
           <RotateCcw className="mr-2 h-4 w-4" />
-          Re-analyze Photo
+          {t('analyze.again')}
         </button>
       </div>
     </aside>

@@ -3,13 +3,11 @@
 import Image from '@/components/seo/PublicMediaImage'
 import Link from 'next/link'
 import { StyleExplorerPreview } from './StyleExplorerPreview'
-import { useEffect, useState } from 'react'
+import { PortraitSample } from '@/components/marketing/PortraitSample'
 import { useTranslations } from 'next-intl'
 import {
   ArrowRight,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Cloud,
   Eye,
   Image as ImageIcon,
@@ -21,19 +19,10 @@ interface StyleExplorerMarketingProps {
   signInHref: string
 }
 
-const resultSlides = [
-  {
-    src: '/assets/marketing/style-explorer-female-results.jpg',
-  },
-  {
-    src: '/assets/marketing/style-explorer-male-results.jpg',
-  },
-]
-
 const stepImages = [
-  { number: '01', image: '/assets/marketing/style-explorer-step-1-style-direction.jpg' },
-  { number: '02', image: '/assets/marketing/style-explorer-step-2-frame-selection.jpg' },
-  { number: '03', image: '/assets/marketing/style-explorer-step-3-generated-looks.jpg' },
+  { number: '01', image: '/assets/consumer15/pink.webp' },
+  { number: '02', image: '/assets/consumer15/frames.webp' },
+  { number: '03', image: '/assets/consumer15/rose.webp' },
 ]
 
 export function StyleExplorerMarketing({ locale, signInHref }: StyleExplorerMarketingProps) {
@@ -43,47 +32,21 @@ export function StyleExplorerMarketing({ locale, signInHref }: StyleExplorerMark
 
 function LocalizedMarketing({ locale, signInHref }: StyleExplorerMarketingProps) {
   const t = useTranslations('marketing.styleExplorer')
-  const [activeSlide, setActiveSlide] = useState(0)
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % resultSlides.length)
-    }, 5500)
-
-    return () => window.clearInterval(timer)
-  }, [])
-
-  const showPrevious = () => {
-    setActiveSlide((current) => (current - 1 + resultSlides.length) % resultSlides.length)
-  }
-
-  const showNext = () => {
-    setActiveSlide((current) => (current + 1) % resultSlides.length)
-  }
-
-  const slides = [
-    { ...resultSlides[0], label: t('slides.s1Label'), alt: t('slides.s1Alt') },
-    { ...resultSlides[1], label: t('slides.s2Label'), alt: t('slides.s2Alt') },
-  ]
-
   const steps = [
     {
       ...stepImages[0],
       title: t('steps.s1Title'),
       description: t('steps.s1Description'),
-      alt: t('steps.s1Alt'),
     },
     {
       ...stepImages[1],
       title: t('steps.s2Title'),
       description: t('steps.s2Description'),
-      alt: t('steps.s2Alt'),
     },
     {
       ...stepImages[2],
       title: t('steps.s3Title'),
       description: t('steps.s3Description'),
-      alt: t('steps.s3Alt'),
     },
   ]
 
@@ -106,7 +69,7 @@ function LocalizedMarketing({ locale, signInHref }: StyleExplorerMarketingProps)
   ]
 
   return (
-    <main className="overflow-hidden bg-[linear-gradient(180deg,#f6f9ff_0%,#ffffff_42%,#f8faff_100%)]">
+    <main className="overflow-hidden font-sans bg-[linear-gradient(180deg,#f6f9ff_0%,#ffffff_42%,#f8faff_100%)]">
       <section className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
         <div className="grid items-center gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
           <div className="max-w-xl">
@@ -147,65 +110,7 @@ function LocalizedMarketing({ locale, signInHref }: StyleExplorerMarketingProps)
             </div>
           </div>
 
-          <div className="relative">
-            <div className="absolute -inset-8 -z-10 rounded-[3rem] bg-blue-200/30 blur-3xl" />
-            <div className="overflow-hidden rounded-3xl border border-white/90 bg-white p-3 shadow-[0_28px_80px_-32px_rgba(37,99,235,0.35)] sm:p-4">
-              <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-slate-50">
-                {slides.map((slide, index) => (
-                  <div
-                    key={slide.src}
-                    className={`absolute inset-0 transition duration-700 ease-out ${
-                      index === activeSlide ? 'translate-x-0 opacity-100' : 'translate-x-4 opacity-0 pointer-events-none'
-                    }`}
-                    aria-hidden={index !== activeSlide}
-                  >
-                    <Image
-                      src={slide.src}
-                      alt={slide.alt}
-                      fill
-                      priority={index === 0}
-                      className="object-contain"
-                      sizes="(min-width: 1024px) 58vw, 100vw"
-                    />
-                  </div>
-                ))}
-
-                <div className="absolute start-4 top-4 rounded-full border border-white/80 bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur">
-                  {slides[activeSlide].label}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={showPrevious}
-                  aria-label={t('a11y.previousExample')}
-                  className="absolute start-3 top-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-white/95 p-2 text-slate-700 shadow-md transition hover:text-blue-600"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={showNext}
-                  aria-label={t('a11y.nextExample')}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-white/95 p-2 text-slate-700 shadow-md transition hover:text-blue-600"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-5 flex justify-center gap-2" aria-label={t('a11y.examplesLabel')}>
-              {slides.map((slide, index) => (
-                <button
-                  key={slide.src}
-                  type="button"
-                  onClick={() => setActiveSlide(index)}
-                  aria-label={t('a11y.showExample', { index: index + 1 })}
-                  aria-current={index === activeSlide}
-                  className={`h-2 rounded-full transition-all ${index === activeSlide ? 'w-8 bg-blue-600' : 'w-2 bg-slate-300 hover:bg-slate-400'}`}
-                />
-              ))}
-            </div>
-          </div>
+          <PortraitSample locale={locale} initial="rose" priority />
         </div>
       </section>
 
@@ -246,8 +151,8 @@ function LocalizedMarketing({ locale, signInHref }: StyleExplorerMarketingProps)
                     </div>
                   </div>
                 </div>
-                <div className="relative mx-4 mb-4 aspect-[16/9] overflow-hidden rounded-xl bg-slate-50">
-                  <Image src={step.image} alt={step.alt} fill className="object-cover" sizes="(min-width: 1024px) 33vw, 100vw" />
+                <div className="relative mx-4 mb-4 aspect-[3/2] overflow-hidden rounded-xl bg-slate-50">
+                  <Image src={step.image} alt="" fill unoptimized className="object-contain" sizes="(min-width: 1024px) 33vw, 100vw" />
                 </div>
               </article>
             ))}

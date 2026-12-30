@@ -194,6 +194,18 @@
       "heroTitle": "Encuentra gafas que realmente favorezcan tu rostro",
       "heroSubtitle": "Descubre qué te favorece y compara tus mejores opciones antes de comprar.",
       "trustLine": "Comprobación gratis · Privada · Sin iniciar sesión",
+      "journey": {
+        "understand": "Conoce tu rostro",
+        "explore": "Explora monturas",
+        "try": "Prueba una montura",
+        "compare": "Compara opciones"
+      },
+      "discover": {
+        "eyebrow": "Sigue explorando",
+        "title": "Encuentra gafas para cada ocasión",
+        "description": "Explora selecciones de gafas según el ajuste, el estilo o la actividad.",
+        "cta": "Descubrir gafas"
+      },
       "recommendedWorkflow": "Flujo recomendado",
       "workflowPath": "Detectar → Asesorar → Probar → Comparar",
       "bestPlaceToStart": "El mejor punto de partida",
@@ -367,7 +379,7 @@
       "metaDescription": "Prueba gafas en línea desde casa con una foto del rostro y tu imagen de producto o captura de pantalla.",
       "howItWorks": "Cómo funciona",
       "title": "De imagen de producto a vista previa de prueba",
-      "description": "Usa Glasses cuando ya tengas una foto de montura o una captura. VisuTry convierte esa imagen en una vista previa en navegador sobre tu retrato.",
+      "description": "Sube tu retrato y una imagen de la montura. La vista previa en el navegador te permite valorar la forma, el tamaño y el estilo.",
       "startButton": "Empezar prueba gratis",
       "pricingButton": "30 pruebas por USD 2.99",
       "guideLink": "Leer guía de compra",
@@ -415,12 +427,12 @@
         "s4Description": "Empieza gratis y luego usa Credits Pack de pago único para comparar más monturas."
       },
       "questionsEyebrow": "Preguntas frecuentes de compradores",
-      "srOnlyTitle": "Try on glasses online from a photo"
+      "srOnlyTitle": "Pruébate gafas con una foto del producto o una captura"
     },
     "compareLanding": {
       "metaTitle": "Compara monturas de gafas online | VisuTry",
       "metaDescription": "Sube una foto de rostro, elige presets de monturas y compara resultados de prueba con IA lado a lado.",
-      "startCreditTitle": "Empieza con un crédito",
+      "startCreditTitle": "Un crédito por montura",
       "upToFourTitle": "Hasta cuatro monturas",
       "savedTitle": "Guardado en historial",
       "compareBefore": "Compara antes de comprar",
@@ -429,7 +441,7 @@
       "ogDescription": "Compara rápidamente monturas predefinidas sobre tu foto con prueba de IA.",
       "srOnlyTitle": "Compara monturas de gafas en tu foto",
       "cards": {
-        "c1Description": "Los usuarios de prueba pueden comparar primero una montura y luego añadir créditos para un tablero completo.",
+        "c1Description": "Para abrir la comparación necesitas 4 créditos. Si solo quieres probar una montura, usa la prueba virtual.",
         "c2Description": "Los créditos se consumen por montura generada, por lo que una comparación de 4 monturas usa hasta 4 créditos.",
         "c3Description": "Los resultados completados se guardan en el historial según tu plan de retención."
       },
@@ -494,7 +506,7 @@
         "q2Answer": "Sí. Puede recomendar direcciones de montura para rostros redondos, cuadrados, ovalados, corazón, diamante, alargados y triangulares.",
         "q3Question": "¿Puedo usar un detector facial online gratis antes de comprar?",
         "q3Answer": "Sí. Puedes empezar con un detector de forma facial con IA para entender tu tipo de rostro y crear una lista corta antes de elegir gafas.",
-        "q4Question": "¿Qué es un face shape finder para gafas?",
+        "q4Question": "¿Qué es un detector de forma del rostro para gafas?",
         "q4Answer": "Es una herramienta que estima si tu rostro se acerca a redondo, cuadrado, ovalado, corazón, diamante, alargado o triangular, y lo traduce en estilos recomendados.",
         "q5Question": "¿Mi análisis facial es privado?",
         "q5Answer": "Tu foto y análisis permanecen privados en tu cuenta. VisuTry usa la imagen para generar tu reporte y recomendaciones.",
@@ -504,29 +516,29 @@
       "schema": {
         "appName": "Asesor de gafas con IA de VisuTry",
         "appDescription": "Recomendaciones personalizadas de gafas según la forma facial y los rasgos visibles, conectadas con la prueba virtual.",
-        "feature1": "AI face shape detection",
-        "feature2": "Personalized glasses recommendations",
-        "feature3": "Frame styles to try and avoid",
-        "feature4": "Virtual glasses try-on workflow",
-        "howToName": "How to choose glasses with AI face analysis",
-        "howToDescription": "Use one clear photo to estimate your face shape, shortlist glasses styles, and validate the look with AI virtual try-on.",
-        "howToStep1Name": "Upload a front-facing photo",
-        "howToStep1Text": "Use a clear photo with your face visible and good lighting.",
-        "howToStep2Name": "Review your AI face shape report",
-        "howToStep2Text": "Check the estimated face shape, confidence score, and visible style features.",
-        "howToStep3Name": "Try recommended glasses styles",
-        "howToStep3Text": "Use the suggested frame directions as your first virtual try-on shortlist."
+        "feature1": "Detección de la forma del rostro con IA",
+        "feature2": "Recomendaciones personalizadas de gafas",
+        "feature3": "Monturas que probar y evitar",
+        "feature4": "Prueba virtual de gafas",
+        "howToName": "Cómo elegir gafas con el análisis facial por IA",
+        "howToDescription": "Usa una foto nítida para estimar la forma de tu cara, elegir modelos y probarlos virtualmente.",
+        "howToStep1Name": "Sube una foto frontal",
+        "howToStep1Text": "Usa una foto nítida y bien iluminada donde se vea la cara.",
+        "howToStep2Name": "Revisa el informe facial de IA",
+        "howToStep2Text": "Comprueba la forma estimada, el nivel de confianza y los rasgos visibles.",
+        "howToStep3Name": "Prueba las gafas recomendadas",
+        "howToStep3Text": "Empieza la prueba virtual por las monturas sugeridas."
       }
     },
     "compareLandingVisual": {
-      "badge": "Preset Frame Compare",
-      "title": "Compare preset frames in one clean board",
-      "description": "Pick built-in frame shapes, generate each look from the same portrait, and review the results side by side before shopping for a specific product.",
-      "bullet1": "16 common frame presets",
-      "bullet2": "One credit per generated frame",
-      "bullet3": "Desktop and mobile comparison views",
-      "ctaPrimary": "Start comparing",
-      "ctaSecondary": "View credits"
+      "badge": "Comparación de monturas",
+      "title": "Compara monturas en una sola vista",
+      "description": "Elige modelos de la colección y genera pruebas con el mismo retrato para compararlas antes de comprar.",
+      "bullet1": "16 modelos de montura",
+      "bullet2": "Un crédito por montura generada",
+      "bullet3": "Comparación en ordenador y móvil",
+      "ctaPrimary": "Empezar a comparar",
+      "ctaSecondary": "Ver créditos"
     },
     "modelTryOnSlides": {
       "slides": {
@@ -557,14 +569,14 @@
           "comparePhase": "Paso 4 · Comparar monturas"
         },
         "glasses": {
-          "eyebrow": "Virtual glasses try-on",
-          "title": "Try glasses from product photos or screenshots",
-          "description": "Upload a portrait and a frame image. VisuTry creates a browser-based preview that helps you judge shape, scale, and style.",
-          "ctaLabel": "Start glasses try-on",
-          "secondaryLabel": "Compare presets",
-          "step1": "Upload product image",
-          "step2": "AI fits the frame",
-          "step3": "Save to history"
+          "eyebrow": "Prueba virtual de gafas",
+          "title": "Pruébate gafas con una foto del producto o una captura",
+          "description": "Sube tu retrato y una imagen de la montura. La vista previa en el navegador te permite valorar la forma, el tamaño y el estilo.",
+          "ctaLabel": "Probar gafas",
+          "secondaryLabel": "Comparar modelos",
+          "step1": "Sube la foto del producto",
+          "step2": "La IA ajusta la montura",
+          "step3": "Guarda el resultado"
         },
         "compare": {
           "eyebrow": "Quick frame compare",
@@ -577,21 +589,21 @@
           "step3": "Review in one board"
         },
         "face": {
-          "eyebrow": "Face analysis for glasses",
-          "title": "Find frame directions before you start trying glasses",
-          "description": "Get face-shape guidance, recommended frame styles, and a clearer shortlist before spending credits on try-on images.",
-          "ctaLabel": "Analyze my face",
-          "secondaryLabel": "Try glasses",
-          "step1": "Detect face shape",
-          "step2": "Shortlist frame styles",
-          "step3": "Continue to try-on"
+          "eyebrow": "Análisis facial para gafas",
+          "title": "Elige monturas antes de probarlas",
+          "description": "Consulta la forma de tu rostro y las monturas recomendadas antes de gastar créditos en pruebas.",
+          "ctaLabel": "Analizar mi rostro",
+          "secondaryLabel": "Probar gafas",
+          "step1": "Detecta la forma del rostro",
+          "step2": "Selecciona monturas",
+          "step3": "Pasa a la prueba"
         }
       },
       "a11y": {
-        "previous": "Previous slide",
-        "next": "Next slide",
-        "show": "Show {name}",
-        "alt": "{name} using VisuTry {mode} workflow"
+        "previous": "Ejemplo anterior",
+        "next": "Ejemplo siguiente",
+        "show": "Mostrar {name}",
+        "alt": "{name} usa VisuTry en el modo {mode}"
       }
     },
     "styleExplorer": {

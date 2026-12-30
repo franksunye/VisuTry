@@ -140,7 +140,7 @@ export default function FaceShapePage({ params }: FaceShapePageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
       <main className="mx-auto max-w-6xl px-4 py-8 md:py-12">
-        <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-600" aria-label="Breadcrumb">
+        <nav className="mb-6 flex font-sans flex-wrap items-center gap-2 text-sm text-gray-600" aria-label="Breadcrumb">
           <Link href={`/${locale}`} className="hover:text-gray-900">{detail.home}</Link>
           <span aria-hidden="true">/</span>
           <Link href={`/${locale}/glasses-for-face-shape`} className="hover:text-gray-900">

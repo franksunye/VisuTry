@@ -1,3 +1,4 @@
+import { accountCopy } from '@/components/dashboard/accountCopy'
 import { Suspense } from 'react'
 import { HistoryPageClient } from '@/components/dashboard/HistoryPageClient'
 
@@ -11,8 +12,8 @@ export default function HistoryPage({ params }: HistoryPageProps) {
       fallback={
         <div className="container mx-auto px-4 py-8">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">Try-On History</h1>
-            <p className="text-gray-600 mt-1">View all your AI try-on records</p>
+            <h1 className="text-3xl font-bold text-gray-900">{accountCopy(params.locale).history}</h1>
+            <p className="text-gray-600 mt-1">{accountCopy(params.locale).loading}</p>
           </div>
           <div className="grid md:grid-cols-4 gap-4 mb-8">
             {[0, 1, 2, 3].map((i) => (

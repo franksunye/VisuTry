@@ -5,6 +5,7 @@ import { useSearchParams, useRouter, useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { CheckCircle, Glasses, ArrowRight, Sparkles, Crown, Loader2 } from 'lucide-react'
 import Link from 'next/link'
+import { returnCopy } from '@/components/payments/returnCopy'
 import { localizedPath } from '@/lib/localized-path'
 import {
   appendMerchantContinuation,
@@ -21,6 +22,7 @@ function SuccessContent() {
   const router = useRouter()
   const params = useParams()
   const locale = params.locale as string | undefined
+  const t = returnCopy(locale)
   const merchantContinuation: MerchantContinuationContext | null = getMerchantContinuationFromSearchParams(searchParams)
   const merchantReturnHref = merchantContinuation
     ? appendMerchantContinuation(merchantContinuation.canonicalReturnPath, merchantContinuation)
@@ -128,12 +130,14 @@ function SuccessContent() {
     }
   }, [countdown, locale, merchantReturnHref, router, paymentStatus])
 
-  if (status === 'loading') {
+  // Keep the checking layout stable while the local session hydrates.
+  // Polling still requires an authenticated session in the effect above.
+  if (status === 'loading' && (paymentStatus !== 'checking' || merchantContinuation)) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="w-12 h-12 mx-auto border-b-2 border-blue-600 rounded-full animate-spin"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <p className="mt-4 text-gray-600">{t.loading}</p>
         </div>
       </div>
     )
@@ -142,15 +146,53 @@ function SuccessContent() {
   if (paymentStatus === 'pending' || (locale === 'en' && !merchantContinuation && paymentStatus === 'checking')) {
     return (
       <main className="vt-feature vt-stage">
-        <div>
-          <span className="vt-k">Payment status</span>
-          <h1>{paymentStatus === 'pending' ? 'Waiting for confirmation.' : 'Checking your payment.'}</h1>
-          <p role="status">You can check payment history before trying again. If you’ve already paid, please don’t purchase again.</p>
+        <div className="min-w-0 [overflow-wrap:anywhere]">
+          <span className="vt-k">{t.payment}</span>
+          <h1>{paymentStatus === 'pending' ? t.pending : t.checking}</h1>
+          <p role="status">{t.caution}</p>
           <div className="vt-ctas">
-            <Link className="vt-pill" href={localizedPath(locale, '/payments')}>Check payment history</Link>
-            <Link className="vt-text" href={merchantReturnHref || localizedPath(locale, '/dashboard')}>{merchantReturnHref ? 'Return to store' : 'Dashboard'}</Link>
+            <Link className="vt-pill" href={localizedPath(locale, '/payments')}>{t.history}</Link>
+            <Link className="vt-text" href={merchantReturnHref || localizedPath(locale, '/dashboard')}>{merchantReturnHref ? t.store : t.dashboard}</Link>
           </div>
-          <small>Need help? <a href="mailto:support@visutry.com">support@visutry.com</a></small>
+          <small>{t.help} <a href="mailto:support@visutry.com">support@visutry.com</a></small>
+        </div>
+        <div className="vt-portrait" />
+      </main>
+    )
+  }
+
+  if (locale !== 'en') {
+    const complete = paymentStatus === 'success' || paymentStatus === 'redirecting'
+    const heading = paymentStatus === 'redirecting' ? t.success : t[paymentStatus]
+    return (
+      <main className="vt-feature vt-stage">
+        <div className="min-w-0 [overflow-wrap:anywhere]">
+          <span className="vt-k">{t.payment}</span>
+          <h1 aria-live="polite">{heading}</h1>
+          {complete ? (
+            <>
+              {sessionId && <small>{t.transaction} · <bdi className="break-all">{sessionId}</bdi></small>}
+              <div className="vt-ctas">
+                <Link className="vt-pill" href={merchantReturnHref || localizedPath(locale, '/try-on')}>
+                  {merchantReturnHref ? t.store : t.tryOn}
+                </Link>
+                <Link className="vt-text" href={localizedPath(locale, '/dashboard')}>{t.dashboard}</Link>
+              </div>
+              {paymentStatus === 'redirecting' && (
+                <small>{(merchantReturnHref ? t.toStore : t.toDashboard).replace('{n}', String(countdown))}</small>
+              )}
+            </>
+          ) : (
+            <>
+              <p>{t.caution}</p>
+              {paymentStatus === 'error' && (
+                <Link className="vt-pill" href={merchantContinuation ? merchantPricingPath(merchantContinuation) : localizedPath(locale, '/dashboard')}>
+                  {merchantContinuation ? t.pricing : t.dashboard}
+                </Link>
+              )}
+            </>
+          )}
+          <small>{t.help} <a href="mailto:support@visutry.com">support@visutry.com</a></small>
         </div>
         <div className="vt-portrait" />
       </main>
@@ -371,12 +413,13 @@ function SuccessContent() {
 }
 
 export default function SuccessPage() {
+  const t = returnCopy(useParams().locale as string | undefined)
   return (
     <Suspense fallback={
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="w-12 h-12 mx-auto border-b-2 border-blue-600 rounded-full animate-spin"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <p className="mt-4 text-gray-600">{t.loading}</p>
         </div>
       </div>
     }>

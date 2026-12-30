@@ -1,24 +1,26 @@
+import { getTranslations, setRequestLocale } from 'next-intl/server'
+import Image from '@/components/seo/PublicMediaImage'
+import { sampleCopy } from '@/components/marketing/sampleCopy'
 import { ConsumerHome } from '@/components/consumer/ConsumerHome'
 import { QUOTA_CONFIG } from '@/config/pricing'
 import { TOP_PICK_GLASSES_PRESETS } from '@/config/glasses-presets'
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
 import Link from '@/components/layout/PublicLink'
 import { Compass, Database, ScanFace, ArrowRight, Grid2X2, Glasses, LockKeyhole, Sparkles, Store } from 'lucide-react'
-import { useTranslations } from 'next-intl'
 import { FaceAnalysisPreviewVisual } from '@/components/face-analysis/FaceAnalysisPreviewVisual'
 import { ModelTryOnSlides } from '@/components/marketing/ModelTryOnSlides'
 import { RouteMessagesProvider } from '@/components/i18n/RouteMessagesProvider'
 
 export const dynamic = 'force-static'
 
-export default function Home({
+export default async function Home({
   params,
 }: {
   params: { locale: string }
 }) {
   const locale = params.locale
-  const t = useTranslations('marketing.home')
-  const homeCopy = (key: string, fallback: string) => t.has(key) ? t(key) : fallback
+  setRequestLocale(locale)
+  const t = await getTranslations({ locale, namespace: 'marketing.home' })
 
   const included = QUOTA_CONFIG.FREE_TRIAL
   const faqItems = locale === 'en' ? [
@@ -49,10 +51,10 @@ export default function Home({
   ]
 
   const toolPath = [
-    { step: '01', href: `/${locale}/face-shape-detector`, icon: ScanFace, label: homeCopy('journey.understand', 'Understand your fit'), isStart: true },
-    { step: '02', href: `/${locale}/face-analysis`, icon: Sparkles, label: homeCopy('journey.explore', 'Explore eyewear') },
-    { step: '03', href: `/${locale}/try-on/glasses`, icon: Glasses, label: homeCopy('journey.try', 'Try a frame') },
-    { step: '04', href: `/${locale}/try-on/glasses/compare`, icon: Grid2X2, label: homeCopy('journey.compare', 'Compare options') },
+    { step: '01', href: `/${locale}/face-shape-detector`, icon: ScanFace, label: t('journey.understand'), isStart: true },
+    { step: '02', href: `/${locale}/face-analysis`, icon: Sparkles, label: t('journey.explore') },
+    { step: '03', href: `/${locale}/try-on/glasses`, icon: Glasses, label: t('journey.try') },
+    { step: '04', href: `/${locale}/try-on/glasses/compare`, icon: Grid2X2, label: t('journey.compare') },
   ]
 
   const faqSchema = {
@@ -111,30 +113,37 @@ export default function Home({
   return (
     <main className="container px-4 py-8 mx-auto">
       {faqData}
-      <header className="mb-10 text-center">
-        <h1 className="max-w-3xl mx-auto text-3xl md:text-4xl font-bold text-gray-900 mb-3">
-          {t('heroTitle')}
-        </h1>
-        <p className="mx-auto max-w-3xl text-lg md:text-xl text-gray-600 font-medium">
-          {t('heroSubtitle')}
-        </p>
-        <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            href={`/${locale}/face-shape-detector`}
-            className="inline-flex items-center rounded-lg bg-blue-600 px-6 py-3 text-base font-semibold text-white shadow-lg transition-colors duration-200 hover:bg-blue-700"
-          >
-            {t('ctaPrimary')}
-          </Link>
-          <Link
-            href={`/${locale}/try-on/glasses`}
-            className="inline-flex items-center rounded-lg border border-gray-300 bg-white px-6 py-3 text-base font-semibold text-gray-800 transition-colors duration-200 hover:border-blue-300 hover:text-blue-700"
-          >
-            {t('ctaSecondary')}
-          </Link>
+      <header className="mx-auto mb-10 grid max-w-6xl items-center gap-6 overflow-hidden rounded-3xl border border-slate-200 bg-white lg:grid-cols-2">
+        <div className="min-w-0 p-6 pb-0 sm:p-9 lg:pe-0">
+          <h1 className="mb-4 text-balance text-4xl font-bold leading-tight tracking-tight text-slate-950 [overflow-wrap:anywhere] md:text-5xl">
+            {t('heroTitle')}
+          </h1>
+          <p className="mx-auto max-w-3xl text-lg md:text-xl text-gray-600 font-medium">
+            {t('heroSubtitle')}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link
+              href={`/${locale}/face-shape-detector`}
+              className="inline-flex items-center rounded-full bg-blue-600 px-6 py-3 text-base font-semibold text-white shadow-lg transition-colors duration-200 hover:bg-blue-700"
+            >
+              {t('ctaPrimary')}
+            </Link>
+            <Link
+              href={`/${locale}/try-on/glasses`}
+              className="inline-flex items-center rounded-full border border-gray-300 bg-white px-6 py-3 text-base font-semibold text-gray-800 transition-colors duration-200 hover:border-blue-300 hover:text-blue-700"
+            >
+              {t('ctaSecondary')}
+            </Link>
+          </div>
+          <p className="mt-5 text-sm font-medium text-gray-500">
+            {t('trustLine')}
+          </p>
         </div>
-        <p className="mt-5 text-sm font-medium text-gray-500">
-          {t('trustLine')}
-        </p>
+        <Image
+          src="/assets/consumer15/hero.webp" width={1300} height={867} unoptimized priority
+          alt={`${sampleCopy(locale).example} · ${sampleCopy(locale).noir}`}
+          className="aspect-[3/2] w-full object-cover lg:aspect-auto lg:h-full"
+        />
       </header>
 
       {/* Compact product path */}
@@ -197,13 +206,13 @@ export default function Home({
               <ArrowRight className="ms-2 h-4 w-4" />
             </Link>
           </div>
-          <FaceAnalysisPreviewVisual variant="workflow" />
+          <FaceAnalysisPreviewVisual locale={locale} />
         </div>
       </section>
 
       {/* Step 3 and 4 product proof */}
       <section className="max-w-6xl mx-auto mb-16">
-        <RouteMessagesProvider namespaces={['marketing.modelTryOnSlides']}>
+        <RouteMessagesProvider locale={locale} namespaces={['marketing.modelTryOnSlides']}>
           <ModelTryOnSlides locale={locale} mode="home" preloadFirstImage={false} prefetch={false} />
         </RouteMessagesProvider>
       </section>
@@ -250,15 +259,15 @@ export default function Home({
             <Compass className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-300">{homeCopy('discover.eyebrow', 'Continue exploring')}</p>
-            <h2 className="mt-2 text-2xl font-bold">{homeCopy('discover.title', 'Focused eyewear Experiences for the next decision')}</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{homeCopy('discover.description', 'Move from a broad question into a curated fit, style, activity, or occasion edit.')}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-300">{t('discover.eyebrow')}</p>
+            <h2 className="mt-2 text-2xl font-bold">{t('discover.title')}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">{t('discover.description')}</p>
           </div>
           <Link
             href={`/${locale}/discover`}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-sky-50"
           >
-            {homeCopy('discover.cta', 'Open Discover')}
+            {t('discover.cta')}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

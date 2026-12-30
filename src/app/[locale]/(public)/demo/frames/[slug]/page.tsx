@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { ShopperImage } from '@/components/store/ShopperImage'
 import Link from '@/components/layout/PublicLink'
 import { notFound } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
@@ -167,21 +167,18 @@ export default async function DemoFramePage({ params }: DemoFramePageProps) {
 
         <section className="mt-6 grid gap-8 rounded-[2rem] border border-slate-200 bg-white p-5 shadow-[0_28px_70px_-42px_rgba(15,23,42,0.45)] sm:p-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:p-10">
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-slate-50">
-            {frame.imageUrl ? (
-              <Image
-                src={frame.imageUrl}
-                alt={`${frame.name} VisuTry Demo Frame`}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 52vw"
-                className="object-contain p-8"
-              />
-            ) : null}
+            <ShopperImage
+              src={frame.imageUrl}
+              alt={`${frame.name} VisuTry Demo Frame`}
+              priority
+              sizes="(max-width: 1024px) 100vw, 52vw"
+              className="object-contain p-8"
+            />
           </div>
 
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">VisuTry Demo Frame</p>
-            <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{frame.name}</h1>
+            <h1 className="[overflow-wrap:anywhere] mt-3 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{frame.name}</h1>
             <p className="mt-5 text-base leading-7 text-slate-600">{description}</p>
             <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-3 border-y border-slate-200 py-5 text-sm">
               {facts.map(([label, value]) => (

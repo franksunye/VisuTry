@@ -1,3 +1,4 @@
+import { blogShareAlt } from '@/config/blog-art'
 import { getNativeBlogHubText } from '@/config/native-blog-hub'
 import { getValidLocale } from '@/i18n'
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: content.metaTitle,
     description: content.description,
     image: blogShareImage,
-    imageAlt: 'VisuTry glasses logo',
+    imageAlt: blogShareAlt[getValidLocale(params.locale)],
     pathname: '/blog',
   })
 }
@@ -86,10 +87,10 @@ export default async function BlogPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }}
       />
 
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="min-h-screen bg-[#faf9f6] text-[#091e3e] [overflow-wrap:anywhere]">
         <main className="container mx-auto px-4 py-12">
           <div className="mx-auto mb-10 max-w-4xl text-center">
-            <h1 className="text-4xl font-bold tracking-normal text-gray-900">
+            <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-5xl">
               {hub.title}
             </h1>
             <p className="mt-4 text-lg text-gray-600">
@@ -132,25 +133,25 @@ export default async function BlogPage({ params }: Props) {
               return (
                 <article
                   key={post.slug}
-                  className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
+                  className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white hover:border-blue-300 focus-within:border-blue-600"
                 >
                   <Link href={articleHref} prefetch={false} aria-label={post.title} className="block">
-                    <div className="relative h-48 w-full overflow-hidden">
+                    <div className="relative aspect-[1.9] w-full overflow-hidden border-b border-slate-100">
                       <Image
                         src={post.coverImage}
                         alt={post.coverAlt ?? post.title}
                         fill
                         sizes="(min-width: 1152px) 363px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 95vw"
-                        className={post.coverAlt ? 'object-contain' : 'object-cover'}
+                        className="object-contain"
                         priority={index < 3}
                       />
                     </div>
                   </Link>
 
                   {/* Article content */}
-                  <div className="p-6">
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
                     {/* Category tag */}
-                    <div className="flex items-center justify-between mb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                       <span className="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
                         {post.category}
                       </span>
@@ -160,18 +161,18 @@ export default async function BlogPage({ params }: Props) {
                     {isEnglishFallback && <span className="mb-2 inline-block rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{hub.onlyEnglish}</span>}
 
                     {/* Article title */}
-                    <h2 className="text-xl font-bold text-gray-900 mb-3 line-clamp-2">
+                    <h2 className="text-xl font-bold text-gray-900 mb-3">
                       {post.title}
                     </h2>
 
                     {/* Article description */}
-                    <p className="text-gray-600 mb-4 line-clamp-3">
+                    <p className="text-gray-600 mb-4">
                       {post.description}
                     </p>
 
                     {/* Article metadata */}
                     <div className="flex items-center justify-between text-sm text-gray-500 mb-4">
-                      <div className="flex items-center gap-x-4">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                         <div className="flex items-center">
                           <User className="w-4 h-4 me-1" />
                           {post.author}
@@ -187,10 +188,11 @@ export default async function BlogPage({ params }: Props) {
                     <Link
                       href={articleHref}
                       prefetch={false}
-                      className="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium"
+                      aria-label={hub.readMore + ' · ' + post.title}
+                      className="mt-auto inline-flex min-h-11 items-center self-start rounded-full bg-[#154fe4] px-5 font-medium text-white hover:bg-blue-800 focus-visible:outline-offset-4"
                     >
                       {hub.readMore}
-                      <ArrowRight className="w-4 h-4 ms-1" />
+                      <ArrowRight className="w-4 h-4 ms-1 rtl:rotate-180" />
                     </Link>
                   </div>
                 </article>

@@ -7,12 +7,14 @@ import { consumeFaceAnalysisPhotoHandoff } from '@/lib/face-analysis-photo-hando
 import { TOP_PICK_GLASSES_PRESETS } from '@/config/glasses-presets'
 
 let mockSearch = new URLSearchParams()
+let mockLocale = 'en'
 let mockCredits = 1
 const mockSessions = [0, 1].map(remainingTrials => ({ user: { id: 'reader', remainingTrials } }))
 const mockUpdate = jest.fn().mockResolvedValue(null)
 
+jest.mock('lucide-react', () => ({ ...jest.requireActual('lucide-react'), ImageIcon: 'i' }))
 jest.mock('next/navigation', () => ({
-  useParams: () => ({ locale: 'en' }),
+  useParams: () => ({ locale: mockLocale }),
   useSearchParams: () => mockSearch,
 }))
 jest.mock('next-auth/react', () => ({
@@ -60,6 +62,7 @@ const response = (payload: unknown) => ({ ok: true, json: async () => payload })
 
 beforeEach(() => {
   jest.clearAllMocks()
+  mockLocale = 'en'
   mockCredits = 1
   mockSearch = new URLSearchParams()
   URL.createObjectURL = jest.fn(() => 'blob:portrait')
@@ -185,4 +188,26 @@ it('dispatches only the selected comparison preset and keeps the completed previ
   fireEvent.click(await screen.findByRole('button', { name: 'Compare Again' }))
   expect(await screen.findByText('Try one to start.')).toBeInTheDocument()
   expect(dispatched).toHaveLength(1)
+})
+
+
+it.each(['de', 'ja', 'ar', 'fr', 'es', 'pt', 'id', 'ru'])('keeps signed-in %s try-on actions and quota links localized', async locale => {
+  mockLocale = locale
+  mockCredits = 0
+  const { container, rerender } = render(<TryOnInterface />)
+  expect(container.querySelector(`a[href="/${locale}/pricing"]`)).toBeInTheDocument()
+  expect(container.querySelector(`a[href="/${locale}/face-analysis"]`)).toBeInTheDocument()
+  expect(container.textContent).not.toMatch(/View Plans|used all your try-ons|Click or drag to upload|Open Glasses Advisor|Upload your photo/)
+  expect(container.querySelector('[data-try-on-action]')).toBeNull()
+  mockCredits = 1
+  rerender(<TryOnInterface />)
+  const action = container.querySelector('[data-try-on-action="start"]')
+  expect(action).toBeDisabled()
+  expect(action).not.toHaveTextContent('Try On')
+  const inputs = container.querySelectorAll('input[type=file]')
+  expect(inputs).toHaveLength(2)
+  await change(inputs[0].getAttribute('aria-label')!, portrait)
+  await change(inputs[1].getAttribute('aria-label')!, frame)
+  expect(action).toBeEnabled()
+  expect((global.fetch as jest.Mock).mock.calls.filter(([url]) => url === '/api/try-on/submit')).toHaveLength(0)
 })

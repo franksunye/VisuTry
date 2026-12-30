@@ -1,8 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useParams } from 'next/navigation'
+import { pricingText, localizedBenefits } from './pricing-text'
 import { useSession } from "next-auth/react"
-import { ChevronDown, Glasses, Star, Zap } from "lucide-react"
+import { ChevronDown, Star, Zap } from "lucide-react"
 import { useTranslations } from 'next-intl'
 import { PricingCard } from "@/components/pricing/PricingCard"
 import { PromoInput } from "@/components/pricing/PromoInput"
@@ -38,6 +40,7 @@ export function PricingSection({ user: serverUser, quotas }: PricingSectionProps
   // Prefer client-side session; fall back to server-provided user (null for
   // static rendering) so the page can be fully static-rendered.
   const user = session?.user ?? serverUser
+  const t = pricingText(useParams().locale as string)
   const tPricing = useTranslations('pricing')
 
   useEffect(() => {
@@ -59,35 +62,35 @@ export function PricingSection({ user: serverUser, quotas }: PricingSectionProps
   const pricingPlans = [
     {
       id: creditPackData.id,
-      name: creditPackData.shortName,
-      description: creditPackData.description,
+      name: t(creditPackData.shortName),
+      description: t(creditPackData.description),
       price: formatPrice(creditPackData.price),
       period: tPricing('plans.creditsPack.period'),
-      features: buildPlanFeatures(creditPackId, quotas),
-      buttonText: "Buy Credits Pack",
+      features: localizedBenefits(buildPlanFeatures(creditPackId, quotas), t),
+      buttonText: t("Buy Credits Pack"),
       popular: creditPackData.popular,
       icon: <Zap className="w-6 h-6" />
     },
     {
       id: monthlyData.id,
       name: monthlyData.shortName,
-      description: monthlyData.description,
+      description: t(monthlyData.description),
       price: formatPrice(monthlyData.price),
       period: tPricing('plans.monthly.period'),
-      features: buildPlanFeatures(monthlyId, quotas),
-      buttonText: "Start Monthly Subscription",
+      features: localizedBenefits(buildPlanFeatures(monthlyId, quotas), t),
+      buttonText: t("Start Monthly Subscription"),
       popular: monthlyData.popular,
       icon: <Star className="w-6 h-6" />
     },
     {
       id: yearlyData.id,
-      name: yearlyData.shortName,
-      description: yearlyData.description,
+      name: t(yearlyData.shortName),
+      description: t(yearlyData.description),
       price: formatPrice(yearlyData.price),
       period: tPricing('plans.yearly.period'),
       originalPrice: "$107.88",
-      features: buildPlanFeatures(yearlyId, quotas),
-      buttonText: "Start Annual Subscription",
+      features: localizedBenefits(buildPlanFeatures(yearlyId, quotas), t),
+      buttonText: t("Start Annual Subscription"),
       popular: yearlyData.popular,
       icon: <Star className="w-6 h-6" />
     }
@@ -95,63 +98,63 @@ export function PricingSection({ user: serverUser, quotas }: PricingSectionProps
 
   const comparisonRows: ComparisonRow[] = [
     {
-      feature: 'AI Try-ons',
-      free: `${quotas.freeTrial} times`,
-      credits: <span className="font-bold text-blue-600">+{getPlanQuota(creditPackId, quotas)} times</span>,
-      standard: <span className="text-green-600">{quotas.monthly}/month or {quotas.yearly}/year</span>,
+      feature: t('AI Try-ons'),
+      free: t('{n} times', { n: quotas.freeTrial }),
+      credits: <span className="font-bold text-blue-600">{t('{n} times', { n: '+' + getPlanQuota(creditPackId, quotas) })}</span>,
+      standard: <span className="text-green-600">{t('{m}/month or {y}/year', { m: quotas.monthly, y: quotas.yearly })}</span>,
     },
     {
-      feature: 'AI Face Analysis',
-      free: 'Included with credit',
-      credits: 'Included',
-      standard: <span className="text-green-600">Included</span>,
+      feature: t('AI Face Analysis'),
+      free: t('Included with credit'),
+      credits: t('Included'),
+      standard: <span className="text-green-600">{t('Included')}</span>,
     },
     {
-      feature: 'Frame Compare',
-      free: '1 frame trial',
-      credits: '1 credit per frame',
-      standard: <span className="text-green-600">1 credit per frame</span>,
+      feature: t('Frame Compare'),
+      free: t('1 frame trial'),
+      credits: t('1 credit per frame'),
+      standard: <span className="text-green-600">{t('1 credit per frame')}</span>,
     },
     {
-      feature: 'Image Quality',
-      free: <><div>Standard</div><div className="text-xs text-gray-500">(800×800)</div></>,
-      credits: <><div>High Quality</div><div className="text-xs text-gray-500">(1200×1200)</div></>,
-      standard: <><div className="text-green-600">High Quality</div><div className="text-xs text-green-500">(1200×1200)</div></>,
+      feature: t('Image Quality'),
+      free: <><div>{t('Standard')}</div><div className="text-xs text-gray-500">(800×800)</div></>,
+      credits: <><div>{t('High Quality')}</div><div className="text-xs text-gray-500">(1200×1200)</div></>,
+      standard: <><div className="text-green-600">{t('High Quality')}</div><div className="text-xs text-green-500">(1200×1200)</div></>,
     },
     {
-      feature: 'Watermark',
-      free: 'Yes',
-      credits: 'No',
-      standard: <span className="text-green-600">No</span>,
+      feature: t('Watermark'),
+      free: t('Yes'),
+      credits: t('No'),
+      standard: <span className="text-green-600">{t('No')}</span>,
     },
     {
-      feature: 'Generation Speed',
-      free: <><div>Standard</div><div className="text-xs text-gray-500">(Queue-based)</div></>,
-      credits: <><div>Standard</div><div className="text-xs text-gray-500">(Queue-based)</div></>,
-      standard: <><div className="text-green-600">Fast</div><div className="text-xs text-green-500">(Real-time)</div></>,
+      feature: t('Generation Speed'),
+      free: <><div>{t('Standard')}</div><div className="text-xs text-gray-500">({t('Queue-based')})</div></>,
+      credits: <><div>{t('Standard')}</div><div className="text-xs text-gray-500">({t('Queue-based')})</div></>,
+      standard: <><div className="text-green-600">{t('Fast')}</div><div className="text-xs text-green-500">({t('Real-time')})</div></>,
     },
     {
-      feature: 'Processing Priority',
-      free: 'Normal',
-      credits: 'Normal',
-      standard: <span className="text-green-600">Priority</span>,
+      feature: t('Processing Priority'),
+      free: t('Normal'),
+      credits: t('Normal'),
+      standard: <span className="text-green-600">{t('Priority')}</span>,
     },
     {
-      feature: 'Data Retention',
-      free: <><div>7 days</div><div className="text-xs text-gray-500">Auto-delete after expiry</div></>,
-      credits: <><div>90 days</div><div className="text-xs text-gray-500">Extended storage</div></>,
-      standard: <><div className="text-green-600">1 year</div><div className="text-xs text-green-500">Long-term storage</div></>,
+      feature: t('Data Retention'),
+      free: <><div>{t('7 days')}</div><div className="text-xs text-gray-500">{t('Auto-delete after expiry')}</div></>,
+      credits: <><div>{t('90 days')}</div><div className="text-xs text-gray-500">{t('Extended storage')}</div></>,
+      standard: <><div className="text-green-600">{t('1 year')}</div><div className="text-xs text-green-500">{t('Long-term storage')}</div></>,
     },
     {
-      feature: 'Customer Support',
-      free: 'Email',
-      credits: 'Priority Email',
-      standard: <span className="text-green-600">Priority Support</span>,
+      feature: t('Customer Support'),
+      free: t('Email'),
+      credits: t('Priority Email'),
+      standard: <span className="text-green-600">{t('Priority Support')}</span>,
     },
   ]
 
   return (
-    <div>
+    <div className="[overflow-wrap:anywhere]">
       <PromoInput onPromoChange={setActiveCode} activeCode={activeCode} />
 
       <div className="grid gap-5 mb-8 md:grid-cols-3 md:gap-8 md:mb-12 items-stretch">
@@ -168,7 +171,7 @@ export function PricingSection({ user: serverUser, quotas }: PricingSectionProps
         <div className="p-5 border-b border-gray-200 md:p-6">
           <h2 className="text-lg font-semibold text-gray-900 md:text-xl">{tPricing('comparison.title')}</h2>
           <p className="mt-1 text-sm text-gray-500 md:hidden">
-            Tap a feature to compare Free, Credits Pack, and Standard.
+            {t('Tap a feature to compare Free, Credits Pack, and Standard.')}
           </p>
         </div>
 
@@ -182,8 +185,8 @@ export function PricingSection({ user: serverUser, quotas }: PricingSectionProps
                 <ChevronDown className="h-4 w-4 flex-shrink-0 text-gray-400 transition-transform group-open:rotate-180" />
               </summary>
               <div className="grid gap-3 bg-gray-50 px-5 pb-4 pt-1 text-sm">
-                <ComparisonValue label="Free">{row.free}</ComparisonValue>
-                <ComparisonValue label="Credits Pack">{row.credits}</ComparisonValue>
+                <ComparisonValue label={t('Free')}>{row.free}</ComparisonValue>
+                <ComparisonValue label={t('Credits Pack')}>{row.credits}</ComparisonValue>
                 <ComparisonValue label="Standard">{row.standard}</ComparisonValue>
               </div>
             </details>
@@ -195,9 +198,9 @@ export function PricingSection({ user: serverUser, quotas }: PricingSectionProps
           <table className="w-full">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-sm font-medium text-start text-gray-900">Feature</th>
-                <th className="px-6 py-3 text-sm font-medium text-center text-gray-900">Free</th>
-                <th className="px-6 py-3 text-sm font-medium text-center text-gray-900">Credits Pack</th>
+                <th className="px-6 py-3 text-sm font-medium text-start text-gray-900">{t('Feature')}</th>
+                <th className="px-6 py-3 text-sm font-medium text-center text-gray-900">{t('Free')}</th>
+                <th className="px-6 py-3 text-sm font-medium text-center text-gray-900">{t('Credits Pack')}</th>
                 <th className="px-6 py-3 text-sm font-medium text-center text-gray-900">Standard</th>
               </tr>
             </thead>
@@ -222,7 +225,7 @@ function ComparisonValue({ label, children }: { label: string; children: React.R
   return (
     <div className="flex items-start justify-between gap-4 rounded-lg border border-gray-200 bg-white px-3 py-2.5">
       <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</span>
-      <div className="text-right text-sm text-gray-700">{children}</div>
+      <div className="text-end text-sm text-gray-700">{children}</div>
     </div>
   )
 }

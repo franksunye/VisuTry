@@ -11,7 +11,7 @@ import { getNativeTomFordFrameGuide } from '@/config/native-tom-ford-frame-guide
  * Supports static articles and future dynamic articles
  */
 
-import { blogArt } from '@/config/blog-art'
+import { blogArt, faceGuideAlt } from '@/config/blog-art'
 import { locales, getValidLocale, type Locale } from '@/i18n'
 import { getAiGlassesAdvisorArticleCopy } from '@/config/ai-glasses-advisor-article-locales'
 import { getPrescriptionTryOnArticleCopy, PRESCRIPTION_TRYON_PUBLISHED_LOCALES } from '@/config/prescription-tryon-article-locales'
@@ -34,7 +34,7 @@ export interface BlogPost {
   coverAlt?: string
 }
 
-export const blogShareImage = '/blog-covers/visutry-social.jpg'
+export const blogShareImage = '/blog-covers/visutry-consumer15.jpg'
 
 // Static blog posts list (can be fetched from database in the future)
 export const staticBlogPosts: BlogPost[] = [
@@ -63,7 +63,7 @@ export const staticBlogPosts: BlogPost[] = [
     readTime: '8 min read',
     tags: ['AI Face Analysis', 'Face Shape', 'Glasses Selection', 'Virtual Try-On'],
     isPublished: true,
-    coverImage: '/blog-covers/face-shape-guide.jpg',
+    coverImage: blogArt['ai-face-analysis-for-glasses-guide'].src,
   },
   {
     slug: 'how-to-choose-glasses-for-your-face',
@@ -202,7 +202,7 @@ export const staticBlogPosts: BlogPost[] = [
     readTime: '8 min read',
     tags: ['Face Shape', 'Glasses Selection', 'Style Guide'],
     isPublished: false,
-    coverImage: '/blog-covers/face-shape-guide.jpg',
+    coverImage: blogArt['ai-face-analysis-for-glasses-guide'].src,
   },
   {
     slug: 'prescription-glasses-virtual-tryon-guide',
@@ -290,6 +290,7 @@ export async function getAllBlogPosts(locale = 'en'): Promise<BlogPost[]> {
       if (post.slug === 'ai-face-analysis-for-glasses-guide') {
         return {
           ...post,
+          coverAlt: faceGuideAlt[getValidLocale(locale)],
           title: advisorCopy.metaTitle,
           description: advisorCopy.metaDescription,
           category: advisorCopy.articleLabel,

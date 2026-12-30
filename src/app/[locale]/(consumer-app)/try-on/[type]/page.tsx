@@ -1,3 +1,5 @@
+import { AdditionalTryOn, additionalCopy } from '@/components/try-on/AdditionalTryOn'
+import { sampleCopy } from '@/components/marketing/sampleCopy'
 import { GlassesMerchantDemo } from '@/components/business/BuyerGuideDemoLink'
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
 import { notFound } from "next/navigation"
@@ -52,13 +54,23 @@ export async function generateMetadata({ params }: TryOnPageProps): Promise<Meta
         description: marketingT('ogDescription'),
         url: `https://www.visutry.com/${params.locale}/try-on/glasses`,
         type: "website",
-        ...(params.locale === 'en' && {
-          images: [{ url: 'https://www.visutry.com/assets/consumer15/wire.webp', width: 768, height: 768, alt: 'Sample virtual try-on with thin gold frames' }],
-        }),
+        images: [{
+          url: 'https://www.visutry.com/assets/consumer15/wire.webp',
+          width: 768,
+          height: 768,
+          alt: params.locale === 'en'
+            ? 'Sample virtual try-on with thin gold frames'
+            : `${sampleCopy(params.locale).example} · ${sampleCopy(params.locale).wire}`,
+        }],
       },
     }
   }
   
+  if (params.locale !== 'en') {
+    const copy = additionalCopy(params.locale, tryOnType)
+    return { title: copy.title + ' | VisuTry', description: copy.faq[0].answer + ' ' + copy.browser }
+  }
+
   return {
     title: `${config.displayName} - Virtual Try-On with AI | VisuTry`,
     description: `Upload your photo and try on ${config.name.toLowerCase()} virtually with AI. See how different ${config.name.toLowerCase()} look on you before you buy.`,
@@ -168,16 +180,7 @@ async function PublicTryOnLanding({
           answer: t('faq.q9Answer'),
         },
       ]
-    : [
-        {
-          question: `Can I try on ${config.name.toLowerCase()} online?`,
-          answer: `Yes. Upload your photo and a clear ${config.name.toLowerCase()} product image to preview the item with AI.`,
-        },
-        {
-          question: "Do I need to install an app?",
-          answer: "No. VisuTry runs in the browser on desktop and mobile.",
-        },
-      ]
+    : additionalCopy(locale, tryOnType).faq
 
   const studio = isGlasses && locale === 'en'
   const pack = `${QUOTA_CONFIG.CREDITS_PACK} credits for USD ${(PRICE_CONFIG.CREDITS_PACK / 100).toFixed(2)}`
@@ -255,72 +258,53 @@ async function PublicTryOnLanding({
     )
   }
 
-  const valuePoints = isGlasses
-    ? [
-        t('valuePoints.p1'),
-        t('valuePoints.p2'),
-        t('valuePoints.p3'),
-      ]
-    : [
-        `Upload your own ${config.name.toLowerCase()} image`,
-        "Preview the item on your photo before buying",
-        "Browser-based flow with no app install",
-      ]
-  const landingSteps = isGlasses
-    ? [
-        {
-          icon: Upload,
-          title: t('steps.s1Title'),
-          description: t('steps.s1Description'),
-        },
-        {
-          icon: Image,
-          title: t('steps.s2Title'),
-          description: t('steps.s2Description'),
-        },
-        {
-          icon: Shield,
-          title: t('steps.s3Title'),
-          description: t('steps.s3Description'),
-        },
-        {
-          icon: CreditCard,
-          title: t('steps.s4Title'),
-          description: t('steps.s4Description'),
-        },
-      ]
-    : [
-        {
-          icon: Upload,
-          title: `Upload your ${config.name.toLowerCase()} photos`,
-          description: `Use a clear personal photo and a ${config.name.toLowerCase()} product image.`,
-        },
-        {
-          icon: Image,
-          title: "Preview the look",
-          description: "Generate an AI preview before deciding what to buy.",
-        },
-        {
-          icon: Shield,
-          title: "Browser-based and private",
-          description: "No app install. Your try-on history follows your account retention plan.",
-        },
-        {
-          icon: CreditCard,
-          title: "Continue with credits",
-          description: "Start free, then use a one-time Credits Pack when you want more AI try-ons.",
-        },
-      ]
+  if (!isGlasses) {
+    return (
+      <main>
+        {schemas}
+        {locale === 'en' && <StudioIntro type={type} tryOnType={tryOnType} />}
+        <AdditionalTryOn locale={locale} type={type} kind={tryOnType} />
+      </main>
+    )
+  }
+
+  const valuePoints = [
+    t('valuePoints.p1'),
+    t('valuePoints.p2'),
+    t('valuePoints.p3'),
+  ]
+
+  const landingSteps = [
+    {
+      icon: Upload,
+      title: t('steps.s1Title'),
+      description: t('steps.s1Description'),
+    },
+    {
+      icon: Image,
+      title: t('steps.s2Title'),
+      description: t('steps.s2Description'),
+    },
+    {
+      icon: Shield,
+      title: t('steps.s3Title'),
+      description: t('steps.s3Description'),
+    },
+    {
+      icon: CreditCard,
+      title: t('steps.s4Title'),
+      description: t('steps.s4Description'),
+    },
+  ]
 
   return (
     <main>
       {schemas}
-      {locale === 'en' && <StudioIntro type={type} tryOnType={tryOnType} />}
       <div className="mx-auto max-w-6xl px-4 py-8 md:py-10">
         {isGlasses && <h1 className="sr-only">{t('srOnlyTitle')}</h1>}
         {isGlasses && (
           <div className="mb-8">
-            <RouteMessagesProvider namespaces={['marketing.modelTryOnSlides']}>
+            <RouteMessagesProvider locale={locale} namespaces={['marketing.modelTryOnSlides']}>
               <ModelTryOnSlides locale={locale} mode="glasses" prefetch={false} signInOnGlassesStart />
             </RouteMessagesProvider>
           </div>

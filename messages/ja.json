@@ -263,7 +263,7 @@
       "faq": {
         "q1Question": "VisuTryのAI試着はどう動作しますか？",
         "q1Answer": "顔ガイド、AI眼鏡試着、フレーム比較を組み合わせ、ブラウザで自然なプレビューを生成します。",
-        "q2Question": "Frame Compareとは？",
+        "q2Question": "フレーム比較とは？",
         "q2Answer": "内蔵プリセットを同一写真で並列生成し、形やスケールを比較できます。",
         "q3Question": "写真データは安全ですか？",
         "q3Answer": "アップロードと処理時に暗号化され、許可なく公開共有や学習利用は行いません。",
@@ -386,7 +386,7 @@
       "metaDescription": "顔写真と眼鏡商品画像で、ブラウザ上でオンライン試着。",
       "howItWorks": "仕組み",
       "title": "商品画像から試着プレビューへ",
-      "description": "特定フレームの写真やスクリーンショットがある場合はGlassesを使用。VisuTryがブラウザ上で顔写真に重ねて表示します。",
+      "description": "顔写真とフレームの画像をアップロードすると、ブラウザで形やサイズ感、雰囲気を確認できます。",
       "startButton": "無料でメガネ試着を開始",
       "pricingButton": "30回試着 USD 2.99",
       "guideLink": "購入ガイドを読む",
@@ -419,27 +419,27 @@
         "q9Answer": "Credits Pack（USD 2.99 / 30回）で継続できます。"
       },
       "valuePoints": {
-        "p1": "Upload a portrait and one glasses image (JA)",
-        "p2": "Preview the フレーム on your face before buying",
-        "p3": "Use Face or 比較 when you need help choosing"
+        "p1": "顔写真とメガネの画像をアップロード",
+        "p2": "購入前に顔に合わせて確認",
+        "p3": "迷ったときは顔分析やフレーム比較を活用"
       },
       "steps": {
-        "s1Title": "Upload your 写真s",
-        "s1Description": "Use a face 写真 plus a glasses product 写真, store image, or screenshot from email.",
-        "s2Title": "Preview and compare (JA)",
-        "s2Description": "Check how different フレームs look on your face before choosing what to buy.",
-        "s3Title": "Browser-based and プライベート",
-        "s3Description": "No app install. Free data is stored for 7 days; Credits Pack users get 90 days of 履歴 retention.",
-        "s4Title": "Continue when you need more (JA)",
-        "s4Description": "開始 with one 無料 try-on, then use a one-time Credits Pack when you want to compare more フレームs."
+        "s1Title": "写真をアップロード",
+        "s1Description": "顔写真と、商品の写真、店舗の画像、メールのスクリーンショットなどを用意します。",
+        "s2Title": "試着して比較",
+        "s2Description": "購入前に、顔に合わせてフレームごとの印象を比べられます。",
+        "s3Title": "ブラウザで非公開のまま試着",
+        "s3Description": "アプリは不要です。無料利用時のデータは7日間、クレジットパック利用時の履歴は90日間保存されます。",
+        "s4Title": "さらに試着するには",
+        "s4Description": "まずは1回無料で試着。さらに比較したい場合は、買い切りのクレジットパックを利用できます。"
       },
       "questionsEyebrow": "よくある質問",
-      "srOnlyTitle": "Try on glasses online from a photo"
+      "srOnlyTitle": "商品写真やスクリーンショットで試着"
     },
     "compareLanding": {
       "metaTitle": "オンラインで眼鏡フレーム比較 | VisuTry",
       "metaDescription": "顔写真と内蔵プリセットでAI試着結果を並べて比較。",
-      "startCreditTitle": "1クレジットで開始",
+      "startCreditTitle": "1フレームにつき1クレジット",
       "upToFourTitle": "最大4フレーム",
       "savedTitle": "履歴に保存",
       "compareBefore": "購入前に比較",
@@ -448,7 +448,7 @@
       "ogDescription": "内蔵フレームをAI試着で素早く比較。",
       "srOnlyTitle": "写真で眼鏡フレームを比較",
       "cards": {
-        "c1Description": "まず1フレームを試し、必要に応じてクレジット追加できます。",
+        "c1Description": "比較画面を開くには4クレジット必要です。1つだけ試す場合はバーチャル試着をご利用ください。",
         "c2Description": "生成フレーム数に応じてクレジット消費されます。",
         "c3Description": "完了結果は保持プランに従って履歴へ保存されます。"
       },
@@ -513,7 +513,7 @@
         "q2Answer": "はい。丸・四角・卵・ハート・ダイヤ・面長・三角などに対応します。",
         "q3Question": "購入前に無料で顔型検出できますか？",
         "q3Answer": "はい。無料で顔型推定を開始し、候補絞り込みに活用できます。",
-        "q4Question": "face shape finderとは？",
+        "q4Question": "メガネ選びのための顔型診断とは？",
         "q4Answer": "顔型を推定し、最初に試すべきフレーム方向へ変換する機能です。",
         "q5Question": "分析はプライベートですか？",
         "q5Answer": "アップロード写真と結果はアカウント内に限定されます。",
@@ -523,18 +523,18 @@
       "schema": {
         "appName": "VisuTry AIメガネアドバイザー",
         "appDescription": "顔型と見た目の特徴に基づく個人向けフレーム提案を、バーチャル試着につなげます。",
-        "feature1": "AI face shape detection",
-        "feature2": "Personalized glasses recommendations",
-        "feature3": "Frame styles to try and avoid",
-        "feature4": "Virtual glasses try-on workflow",
-        "howToName": "How to choose glasses with AI face analysis",
-        "howToDescription": "Use one clear photo to estimate your face shape, shortlist glasses styles, and validate the look with AI virtual try-on.",
-        "howToStep1Name": "Upload a front-facing photo",
-        "howToStep1Text": "Use a clear photo with your face visible and good lighting.",
-        "howToStep2Name": "Review your AI face shape report",
-        "howToStep2Text": "Check the estimated face shape, confidence score, and visible style features.",
-        "howToStep3Name": "Try recommended glasses styles",
-        "howToStep3Text": "Use the suggested frame directions as your first virtual try-on shortlist."
+        "feature1": "AI顔型診断",
+        "feature2": "一人ひとりに合ったメガネの提案",
+        "feature3": "試したいフレームと避けたいフレーム",
+        "feature4": "メガネのバーチャル試着",
+        "howToName": "AI顔分析でメガネを選ぶ方法",
+        "howToDescription": "顔写真から顔型を推定し、候補を絞ってバーチャル試着で確認します。",
+        "howToStep1Name": "正面から撮った顔写真をアップロード",
+        "howToStep1Text": "明るい場所で顔がはっきり写った写真を使います。",
+        "howToStep2Name": "AIの顔型レポートを確認",
+        "howToStep2Text": "推定された顔型、信頼度、顔の特徴を確認します。",
+        "howToStep3Name": "おすすめのメガネを試着",
+        "howToStep3Text": "提案されたフレームからバーチャル試着を始めます。"
       }
     },
     "compareLandingVisual": {
@@ -576,14 +576,14 @@
           "comparePhase": "ステップ4 · フレーム比較"
         },
         "glasses": {
-          "eyebrow": "Virtual glasses try-on",
-          "title": "Try glasses from product photos or screenshots",
-          "description": "Upload a portrait and a frame image. VisuTry creates a browser-based preview that helps you judge shape, scale, and style.",
-          "ctaLabel": "Start glasses try-on",
-          "secondaryLabel": "Compare presets",
-          "step1": "Upload product image",
-          "step2": "AI fits the frame",
-          "step3": "Save to history"
+          "eyebrow": "メガネのバーチャル試着",
+          "title": "商品写真やスクリーンショットで試着",
+          "description": "顔写真とフレームの画像をアップロードすると、ブラウザで形やサイズ感、雰囲気を確認できます。",
+          "ctaLabel": "メガネを試着する",
+          "secondaryLabel": "用意されたフレームを比較",
+          "step1": "商品画像をアップロード",
+          "step2": "AIが顔に合わせて試着",
+          "step3": "履歴に保存"
         },
         "compare": {
           "eyebrow": "クイックフレーム比較",
@@ -596,14 +596,14 @@
           "step3": "1つのボードで確認"
         },
         "face": {
-          "eyebrow": "Face analysis for glasses",
-          "title": "Find frame directions before you start trying glasses",
-          "description": "Get face-shape guidance, recommended frame styles, and a clearer shortlist before spending credits on try-on images.",
-          "ctaLabel": "Analyze my face",
-          "secondaryLabel": "Try glasses",
-          "step1": "Detect face shape",
-          "step2": "Shortlist frame styles",
-          "step3": "Continue to try-on"
+          "eyebrow": "メガネ選びのための顔分析",
+          "title": "試着の前に似合うフレームを絞り込む",
+          "description": "試着にクレジットを使う前に、顔型とおすすめのフレームを確認できます。",
+          "ctaLabel": "顔を分析する",
+          "secondaryLabel": "メガネを試着する",
+          "step1": "顔型を診断",
+          "step2": "フレームを絞り込む",
+          "step3": "試着へ進む"
         }
       },
       "a11y": {

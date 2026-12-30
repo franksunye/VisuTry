@@ -194,6 +194,18 @@
       "heroTitle": "اعثر على نظارات تناسب وجهك حقاً",
       "heroSubtitle": "اكتشف ما يناسبك، ثم عاين أفضل خياراتك وقارنها قبل الشراء.",
       "trustLine": "فحص مجاني · خاص · بلا تسجيل دخول",
+      "journey": {
+        "understand": "افهم شكل وجهك",
+        "explore": "استكشف الإطارات",
+        "try": "جرّب إطارًا",
+        "compare": "قارن الخيارات"
+      },
+      "discover": {
+        "eyebrow": "اكتشف المزيد",
+        "title": "نظارات تناسب أسلوبك",
+        "description": "استكشف مجموعات مختارة حسب الشكل والنشاط والمناسبة.",
+        "cta": "استكشف النظارات"
+      },
       "recommendedWorkflow": "المسار المقترح",
       "workflowPath": "اكتشف · استشر · جرّب · قارن",
       "bestPlaceToStart": "أفضل نقطة للبداية",
@@ -211,12 +223,12 @@
       "ctaSecondary": "لديّ إطار بالفعل",
       "featureCards": {
         "faceTitle": "مستشار النظارات",
-        "faceDescription": "A professional face-shape report with إطار style recommendations.",
-        "glassesTitle": "Custom النظارات التجربة",
-        "glassesDescription": "Use your own glasses product image, store صورة, or screenshot.",
-        "compareTitle": "Frame مقارنة",
-        "compareDescription": "Quickly test built-in إطار presets from the same portrait.",
-        "openTool": "Open tool (AR)"
+        "faceDescription": "تقرير مفصل عن شكل الوجه مع توصيات للإطارات.",
+        "glassesTitle": "تجربة نظارات من اختيارك",
+        "glassesDescription": "استخدم صورة منتج أو صورة من المتجر أو لقطة شاشة.",
+        "compareTitle": "مقارنة الإطارات",
+        "compareDescription": "جرّب الإطارات الجاهزة على الصورة نفسها.",
+        "openTool": "افتح الأداة"
       },
       "workflow": {
         "badge": "مستشار النظارات بالذكاء الاصطناعي",
@@ -228,11 +240,11 @@
         "cta": "احصل على نصائح النظارات"
       },
       "benefits": {
-        "generatedTitle": "AI-generated previews (AR)",
-        "generatedDescription": "Use one portrait to analyze, try on, and compare glasses before buying. (AR)",
-        "historyTitle": "Saved to السجل",
-        "historyDescription": "Completed results stay available in Dashboard History based on your plan. (AR)",
-        "privacyTitle": "Private by default (AR)",
+        "generatedTitle": "معاينات بالذكاء الاصطناعي",
+        "generatedDescription": "استخدم صورة واحدة لتحليل الوجه وتجربة النظارات ومقارنتها قبل الشراء.",
+        "historyTitle": "محفوظ في السجل",
+        "historyDescription": "تبقى النتائج المكتملة في سجل حسابك حسب خطتك.",
+        "privacyTitle": "الخصوصية تلقائية",
         "privacyDescription": "تبقى الصور والنتائج خاصة بحسابك ولا يتم نشرها أبداً."
       },
       "business": {
@@ -242,16 +254,16 @@
         "cta": "استكشف VisuTry Store"
       },
       "faq": {
-        "q1Question": "How does VisuTry's AI try-on work? (AR)",
+        "q1Question": "كيف تعمل تجربة النظارات في VisuTry؟",
         "q1Answer": "يستخدم VisuTry الذكاء الاصطناعي لتحليل خصائص الوجه وعرض النظارات على صورتك بصورة واقعية مع مراعاة الإضاءة والمنظور.",
-        "q2Question": "Is my photo data safe and private?",
-        "q2Answer": "Absolutely! Your photos are encrypted during upload and processing. We never share your images publicly or use them for AI training without explicit permission. Free users' data is stored for 7 days, Credits users for 90 days, and Premium members for 1 year.",
-        "q3Question": "What's the difference between free and Premium quality?",
-        "q3Answer": "Free users get standard quality images (800×800 pixels) with a small watermark. Premium users receive high-quality images (1200×1200 pixels) without watermarks, plus priority processing and longer data retention (1 year vs 7 days).",
-        "q4Question": "Can I use the generated images commercially?",
-        "q4Answer": "Yes! Premium and Credits Pack users can use their watermark-free images for any purpose, including commercial use. Free users receive images with a watermark for personal use only.",
-        "q5Question": "How long does it take to generate a try-on?",
-        "q5Answer": "Most try-ons complete in 10-30 seconds. Premium users enjoy priority processing, which means faster results even during peak times. The exact time depends on server load and image complexity."
+        "q2Question": "هل بيانات صوري آمنة وخاصة؟",
+        "q2Answer": "تُشفّر الصور عند الرفع والمعالجة ولا ننشرها أو نستخدمها لتدريب الذكاء الاصطناعي دون إذن صريح. تُحفظ البيانات 7 أيام مجانًا و90 يومًا مع الرصيد وسنة مع Premium.",
+        "q3Question": "ما فرق الجودة بين المجاني وPremium؟",
+        "q3Answer": "الصور المجانية بدقة 800 × 800 بكسل وعلامة مائية صغيرة. يوفر Premium دقة 1200 × 1200 دون علامة مائية مع أولوية المعالجة والحفظ سنة بدلًا من 7 أيام.",
+        "q4Question": "هل يمكن استخدام الصور تجاريًا؟",
+        "q4Answer": "يسمح Premium وباقة الرصيد باستخدام الصور دون علامة مائية تجاريًا. الصور المجانية بعلامة مائية للاستخدام الشخصي فقط.",
+        "q5Question": "كم تستغرق التجربة؟",
+        "q5Answer": "عادةً من 10 إلى 30 ثانية مع أولوية لمشتركي Premium. تختلف المدة حسب ضغط الخادم وتعقيد الصورة."
       }
     },
     "pricing": {
@@ -367,7 +379,7 @@
       "metaDescription": "جرّب النظارات أونلاين باستخدام صورة الوجه وصورة المنتج أو لقطة الشاشة.",
       "howItWorks": "كيف يعمل",
       "title": "من صورة المنتج إلى معاينة التجربة",
-      "description": "استخدم Glasses عندما تكون لديك صورة إطار أو لقطة شاشة. يحول VisuTry الصورة إلى معاينة على صورتك داخل المتصفح.",
+      "description": "ارفع صورة وجهك وصورة الإطار. تتيح لك المعاينة في المتصفح تقييم الشكل والحجم والأسلوب.",
       "startButton": "ابدأ تجربة النظارات المجانية",
       "pricingButton": "30 تجربة مقابل 2.99 دولار",
       "guideLink": "اقرأ دليل الشراء",
@@ -380,58 +392,58 @@
       "shortlistNoteLink": "كاشف شكل الوجه المجاني",
       "shortlistNoteSuffix": "ثم استخدم مستشار النظارات للحصول على قائمة شخصية.",
       "faq": {
-        "q1Question": "Can I try on glasses أونلاين from a screenshot?",
-        "q1Answer": "Yes. VisuTry lets you ارفع your face صورة and a glasses product image or screenshot, then uses AI to create a realistic virtual glasses try-on preview on your face.",
-        "q2Question": "Can I ارفع my own glasses image for virtual try-on?",
-        "q2Answer": "Yes. You can ارفع a product صورة, store image, email screenshot, or a transparent إطار image. Clear front-facing product images usually work best.",
-        "q3Question": "Can I try on glasses at home before buying? (AR)",
-        "q3Answer": "Yes. VisuTry runs in your browser, so you can try on glasses at home from a face صورة and compare إطار images before deciding what to buy.",
-        "q4Question": "What if I do not know which glasses to try first? (AR)",
-        "q4Answer": "ابدأ with AI face analysis to estimate your face shape and get إطار recommendations, then return to virtual glasses try-on with a better shortlist.",
-        "q5Question": "How does AI try on glasses work? (AR)",
-        "q5Answer": "AI glasses try-on combines your face صورة with a glasses product image or screenshot to generate a preview of the إطار on your face. It is most useful after you shortlist styles by face shape, size, and personal taste.",
-        "q6Question": "Is VisuTry a try on glasses app? (AR)",
-        "q6Answer": "VisuTry works like a try on glasses app, but it runs in your web browser. You can use it on desktop or mobile without installing an app. (AR)",
-        "q7Question": "Can I try on blue light glasses أونلاين?",
-        "q7Answer": "Yes. If you have a clear product image or screenshot of blue light glasses, you can ارفع it and preview the إطار on your face before buying.",
-        "q8Question": "Do I need to install an app? (AR)",
-        "q8Answer": "No. VisuTry runs in the browser on desktop and mobile. Sign in, ارفع your صورةs, and start the glasses try-on flow أونلاين.",
-        "q9Question": "What happens after my مجاني try-on?",
-        "q9Answer": "You can continue with a Credits Pack: 30 AI try-ons for USD 2.99, no subscription required. Credits do not expire. (AR)"
+        "q1Question": "هل يمكنني تجربة النظارات من لقطة شاشة؟",
+        "q1Answer": "نعم. ارفع صورة وجهك وصورة المنتج أو لقطة شاشة لعرض معاينة النظارات على وجهك بالذكاء الاصطناعي.",
+        "q2Question": "هل يمكنني تحميل صورة نظارتي الخاصة؟",
+        "q2Answer": "نعم. استخدم صورة منتج أو متجر أو لقطة من البريد أو صورة إطار بخلفية شفافة. يفضل أن تكون الصورة أمامية وواضحة.",
+        "q3Question": "هل يمكنني تجربة النظارات من المنزل قبل الشراء؟",
+        "q3Answer": "نعم. يتيح لك المتصفح تجربة الإطارات على صورتك ومقارنتها من المنزل.",
+        "q4Question": "بأي نظارة أبدأ؟",
+        "q4Answer": "ابدأ بتحليل الوجه للحصول على اقتراحات تناسب شكله، ثم جرّب الخيارات المفضلة افتراضيًا.",
+        "q5Question": "كيف تعمل تجربة النظارات بالذكاء الاصطناعي؟",
+        "q5Answer": "تُدمج صورة وجهك مع صورة النظارة أو لقطة شاشة لمعاينة الإطار. حدّد خياراتك أولًا حسب شكل الوجه والحجم والذوق.",
+        "q6Question": "هل VisuTry تطبيق لتجربة النظارات؟",
+        "q6Answer": "يعمل مثل التطبيق في متصفح الكمبيوتر أو الهاتف دون تثبيت.",
+        "q7Question": "هل يمكنني تجربة نظارات ترشيح الضوء الأزرق؟",
+        "q7Answer": "نعم. ارفع صورة واضحة للمنتج أو لقطة شاشة لمعاينة الإطار على وجهك قبل الشراء.",
+        "q8Question": "هل أحتاج إلى تثبيت تطبيق؟",
+        "q8Answer": "لا. سجّل الدخول في المتصفح وارفع الصور وابدأ التجربة.",
+        "q9Question": "ماذا بعد التجربة المجانية؟",
+        "q9Answer": "يمكنك شراء باقة تضم 30 تجربة بالذكاء الاصطناعي مقابل 2.99 دولار أمريكي، دون اشتراك أو انتهاء صلاحية الرصيد."
       },
       "valuePoints": {
-        "p1": "Upload a portrait and one glasses image (AR)",
-        "p2": "Preview the إطار on your face before buying",
-        "p3": "Use Face or مقارنة when you need help choosing"
+        "p1": "ارفع صورة شخصية وصورة للنظارة",
+        "p2": "عاين الإطار على وجهك قبل الشراء",
+        "p3": "استعن بتحليل الوجه أو المقارنة للاختيار"
       },
       "steps": {
-        "s1Title": "Upload your صورةs",
-        "s1Description": "Use a face صورة plus a glasses product صورة, store image, or screenshot from email.",
-        "s2Title": "Preview and compare (AR)",
-        "s2Description": "Check how different إطارs look on your face before choosing what to buy.",
-        "s3Title": "Browser-based and خاص",
-        "s3Description": "No app install. Free data is stored for 7 days; Credits Pack users get 90 days of السجل retention.",
-        "s4Title": "Continue when you need more (AR)",
-        "s4Description": "ابدأ with one مجاني try-on, then use a one-time Credits Pack when you want to compare more إطارs."
+        "s1Title": "ارفع الصور",
+        "s1Description": "استخدم صورة وجهك مع صورة منتج أو صورة من المتجر أو لقطة شاشة من بريدك.",
+        "s2Title": "عاين وقارن",
+        "s2Description": "انظر كيف تبدو الإطارات المختلفة على وجهك قبل الشراء.",
+        "s3Title": "خصوصية داخل المتصفح",
+        "s3Description": "لا حاجة إلى تطبيق. تُحفظ بيانات الاستخدام المجاني 7 أيام، ويُحفظ السجل 90 يومًا مع باقة الرصيد.",
+        "s4Title": "جرّب المزيد عند الحاجة",
+        "s4Description": "ابدأ بتجربة مجانية واحدة، ثم اشترِ باقة رصيد لمرة واحدة لمقارنة مزيد من الإطارات."
       },
       "questionsEyebrow": "أسئلة يطرحها المتسوقون",
-      "srOnlyTitle": "Try on glasses online from a photo"
+      "srOnlyTitle": "جرّب النظارات من صورة منتج أو لقطة شاشة"
     },
     "compareLanding": {
       "metaTitle": "قارن إطارات النظارات أونلاين | VisuTry",
       "metaDescription": "ارفع صورة، اختر القوالب الجاهزة، وقارن نتائج الذكاء الاصطناعي جنبًا إلى جنب.",
-      "startCreditTitle": "ابدأ برصيد واحد",
+      "startCreditTitle": "رصيد واحد لكل إطار",
       "upToFourTitle": "حتى أربعة إطارات",
       "savedTitle": "محفوظة في السجل",
       "compareBefore": "قارن قبل الشراء",
       "startComparing": "ابدأ المقارنة",
       "viewPricing": "عرض الأسعار",
-      "ogDescription": "Quickly compare built-in glasses إطار presets on your own صورة with AI try-on.",
+      "ogDescription": "قارن الإطارات الجاهزة على صورتك بالذكاء الاصطناعي.",
       "srOnlyTitle": "قارن إطارات النظارات على صورتك",
       "cards": {
-        "c1Description": "يمكن للمستخدم التجريبي مقارنة إطار واحد أولًا ثم إضافة رصيد عند الحاجة.",
-        "c2Description": "يُحتسب الرصيد حسب عدد الإطارات المولدة، لذا قد تستهلك مقارنة 4 إطارات حتى 4 أرصدة.",
-        "c3Description": "النتائج المكتملة تُحفظ في السجل وفق سياسة الاحتفاظ في حسابك."
+        "c1Description": "يتطلب فتح المقارنة 4 أرصدة. لتجربة إطار واحد، استخدم التجربة الافتراضية.",
+        "c2Description": "يُحتسب رصيد واحد لكل إطار يتم توليده، بحد أقصى 4 أرصدة لأربعة إطارات.",
+        "c3Description": "تُحفظ النتائج المكتملة في سجل حسابك حسب خطتك."
       },
       "compareDescription": "استخدم مقارنة الإطارات لعرض عدة خيارات جنباً إلى جنب، واستخدم التجربة الافتراضية لصورة منتج محددة.",
       "shortlistPrefix": "لست متأكداً من الإطارات التي تريد مقارنتها؟",
@@ -450,72 +462,72 @@
       "badge": "مستشار النظارات بالذكاء الاصطناعي",
       "startFaceAnalysis": "ابدأ تحليل الوجه",
       "useFreeDetector": "استخدم كاشف شكل الوجه المجاني",
-      "tryGlassesOnPhoto": "جرّب النظارات على الصورة",
+      "tryGlassesOnPhoto": "جرّب النظارات على صورتك",
       "faqTitle": "أسئلة تحليل الوجه بالذكاء الاصطناعي",
       "guideLink": "اقرأ الدليل الكامل",
       "faqEyebrow": "أسئلة يطرحها المتسوقون",
       "valuePoints": {
-        "p1": "AI face shape detector for glasses (AR)",
-        "p2": "Frame picks with a reason (AR)",
-        "p3": "Continue into virtual try-on (AR)"
+        "p1": "تحديد شكل الوجه بالذكاء الاصطناعي لاختيار النظارات",
+        "p2": "اقتراحات إطارات مع توضيح الأسباب",
+        "p3": "تابع إلى التجربة الافتراضية"
       },
       "links": {
-        "compareByShape": "مقارنة glasses by face shape",
-        "readGuide": "Read the AI glasses الدليل"
+        "compareByShape": "قارن النظارات حسب شكل الوجه",
+        "readGuide": "اقرأ دليل النظارات بالذكاء الاصطناعي"
       },
       "table": {
-        "title": "Best glasses by face shape (AR)",
-        "description": "If you are asking what glasses suit my face, start with face shape as a first filter. Use these إطار directions to build your shortlist, then validate scale and style with virtual glasses try-on.",
+        "title": "نظارات تناسب شكل وجهك",
+        "description": "ابدأ بتحديد شكل الوجه لتضييق الخيارات، ثم تحقّق من الحجم والأسلوب بالتجربة الافتراضية.",
         "colShape": "شكل الوجه",
         "colTryFirst": "جرّب أولاً",
         "colWhy": "لماذا يناسب",
         "seeStyles": "عرض الأنماط",
-        "ctaGuide": "Explore the face-shape الدليل",
-        "ctaTry": "Try glasses on your صورة"
+        "ctaGuide": "استكشف دليل أشكال الوجه",
+        "ctaTry": "جرّب على صورتك"
       },
       "shapes": {
-        "roundName": "Round face (AR)",
-        "roundFrames": "Rectangular, square, geometric, and slightly wider إطارs",
-        "roundReason": "Angular lines add definition and help balance softer curves. (AR)",
-        "squareName": "Square face (AR)",
-        "squareFrames": "Round, oval, thin metal, and softly curved إطارs",
-        "squareReason": "Curved shapes soften a strong jawline and reduce visual weight. (AR)",
-        "ovalName": "Oval face (AR)",
-        "ovalFrames": "Balanced rectangular, browline, aviator, and classic shapes (AR)",
-        "ovalReason": "Oval proportions are flexible, so scale and personal style matter most. (AR)",
-        "heartName": "Heart face (AR)",
-        "heartFrames": "Lightweight, rounded, cat-eye, and bottom-balanced إطارs",
-        "heartReason": "Softer or lifted shapes balance a wider forehead with a narrower chin. (AR)"
+        "roundName": "وجه مستدير",
+        "roundFrames": "إطارات مستطيلة أو مربعة أو هندسية أو أعرض قليلًا",
+        "roundReason": "تضيف الزوايا وضوحًا وتوازن استدارة الملامح.",
+        "squareName": "وجه مربع",
+        "squareFrames": "إطارات دائرية أو بيضاوية أو معدنية رفيعة أو منحنية برفق",
+        "squareReason": "تخفف المنحنيات من بروز الفك وتمنح مظهرًا أخف.",
+        "ovalName": "وجه بيضاوي",
+        "ovalFrames": "إطارات مستطيلة متوازنة أو بارزة الحاجب أو طيار أو كلاسيكية",
+        "ovalReason": "تتناسب معه أشكال كثيرة، لذا ركّز على الحجم وأسلوبك الشخصي.",
+        "heartName": "وجه على شكل قلب",
+        "heartFrames": "إطارات خفيفة أو مستديرة أو عين القطة أو بارزة من الأسفل",
+        "heartReason": "توازن الأشكال الناعمة أو المرتفعة بين الجبهة العريضة والذقن الضيق."
       },
       "faq": {
-        "q1Question": "What is AI face analysis for glasses? (AR)",
-        "q1Answer": "VisuTry provides AI face analysis for glasses by estimating your face shape and key visible features, then suggesting إطار styles before virtual try-on.",
-        "q2Question": "Can AI recommend glasses for my face shape? (AR)",
-        "q2Answer": "Yes. AI face analysis can recommend إطار directions for round, square, oval, heart, diamond, oblong, and triangle face shapes. Use virtual try-on as the final visual check.",
-        "q3Question": "Can I use a face shape detector أونلاين مجاني before buying glasses?",
-        "q3Answer": "Yes. VisuTry lets you start with an أونلاين AI face shape detector so you can understand your likely face shape before choosing glasses. Use the result as a practical shortlist, then confirm the look with virtual try-on.",
-        "q4Question": "What is a face shape finder for glasses? (AR)",
-        "q4Answer": "A face shape finder estimates whether your face is closer to round, square, oval, heart, diamond, oblong, or triangle, then turns that result into إطار styles to try first.",
-        "q5Question": "Is my face analysis خاص?",
-        "q5Answer": "Your ارفعed صورة and analysis stay خاص to your account. VisuTry uses the image to generate your face shape report and glasses recommendations.",
-        "q6Question": "What glasses suit my face shape? (AR)",
-        "q6Answer": "Round faces often start with angular إطارs, square faces with round or oval إطارs, oval faces with balanced rectangular or browline إطارs, and heart faces with lightweight or softly upswept إطارs."
+        "q1Question": "ما تحليل الوجه بالذكاء الاصطناعي للنظارات؟",
+        "q1Answer": "يقدّر VisuTry شكل الوجه وملامحه الظاهرة ويقترح إطارات لتجربتها.",
+        "q2Question": "هل يمكن للذكاء الاصطناعي اقتراح نظارات حسب شكل الوجه؟",
+        "q2Answer": "نعم، للأوجه المستديرة والمربعة والبيضاوية والقلبية والماسية والمستطيلة والمثلثة. تحقّق من النتيجة بالتجربة الافتراضية.",
+        "q3Question": "هل يمكنني تحديد شكل وجهي مجانًا قبل الشراء؟",
+        "q3Answer": "نعم. ابدأ بالكشف المجاني عبر الإنترنت لاختيار الإطارات ثم جرّبها افتراضيًا.",
+        "q4Question": "كيف يعمل كاشف شكل الوجه؟",
+        "q4Answer": "يقدّر الشكل الأقرب إلى وجهك من بين سبعة أشكال ويقترح إطارات تبدأ بها.",
+        "q5Question": "هل تحليل وجهي خاص؟",
+        "q5Answer": "تبقى الصورة والتحليل خاصين بحسابك. يستخدم VisuTry الصورة لإعداد التقرير واقتراح النظارات.",
+        "q6Question": "أي نظارات تناسب شكل وجهي؟",
+        "q6Answer": "جرّب إطارات بزاويا للوجه المستدير، ومستديرة أو بيضاوية للمربع، ومستطيلة أو بارزة الحاجب للبيضاوي، وخفيفة أو مرتفعة قليلًا للوجه القلبي."
       },
       "schema": {
         "appName": "مستشار النظارات بالذكاء الاصطناعي من VisuTry",
         "appDescription": "توصيات نظارات شخصية بناءً على شكل الوجه والسمات الظاهرة مع انتقال مباشر إلى التجربة الافتراضية.",
-        "feature1": "AI face shape detection",
-        "feature2": "Personalized glasses recommendations",
-        "feature3": "Frame styles to try and avoid",
-        "feature4": "Virtual glasses try-on workflow",
-        "howToName": "How to choose glasses with AI face analysis",
-        "howToDescription": "Use one clear photo to estimate your face shape, shortlist glasses styles, and validate the look with AI virtual try-on.",
-        "howToStep1Name": "Upload a front-facing photo",
-        "howToStep1Text": "Use a clear photo with your face visible and good lighting.",
-        "howToStep2Name": "Review your AI face shape report",
-        "howToStep2Text": "Check the estimated face shape, confidence score, and visible style features.",
-        "howToStep3Name": "Try recommended glasses styles",
-        "howToStep3Text": "Use the suggested frame directions as your first virtual try-on shortlist."
+        "feature1": "تحديد شكل الوجه بالذكاء الاصطناعي",
+        "feature2": "توصيات نظارات شخصية",
+        "feature3": "إطارات لتجربتها وأخرى لتجنّبها",
+        "feature4": "تجربة النظارات افتراضيًا",
+        "howToName": "اختيار النظارات بتحليل الوجه بالذكاء الاصطناعي",
+        "howToDescription": "استخدم صورة واضحة لتقدير شكل وجهك واختيار الإطارات والتحقق منها افتراضيًا.",
+        "howToStep1Name": "ارفع صورة أمامية",
+        "howToStep1Text": "اختر صورة واضحة لوجهك بإضاءة جيدة.",
+        "howToStep2Name": "راجع تقرير شكل الوجه",
+        "howToStep2Text": "تحقّق من الشكل المقدّر ودرجة الثقة والملامح الظاهرة.",
+        "howToStep3Name": "جرّب النظارات المقترحة",
+        "howToStep3Text": "ابدأ التجربة الافتراضية بالإطارات الموصى بها."
       }
     },
     "compareLandingVisual": {
@@ -557,14 +569,14 @@
           "comparePhase": "الخطوة 4 · مقارنة الإطارات"
         },
         "glasses": {
-          "eyebrow": "Virtual glasses try-on",
-          "title": "Try glasses from product photos or screenshots",
-          "description": "Upload a portrait and a frame image. VisuTry creates a browser-based preview that helps you judge shape, scale, and style.",
-          "ctaLabel": "Start glasses try-on",
-          "secondaryLabel": "Compare presets",
-          "step1": "Upload product image",
-          "step2": "AI fits the frame",
-          "step3": "Save to history"
+          "eyebrow": "تجربة النظارات افتراضيًا",
+          "title": "جرّب النظارات من صورة منتج أو لقطة شاشة",
+          "description": "ارفع صورة وجهك وصورة الإطار. تتيح لك المعاينة في المتصفح تقييم الشكل والحجم والأسلوب.",
+          "ctaLabel": "جرّب النظارات",
+          "secondaryLabel": "قارن الإطارات الجاهزة",
+          "step1": "ارفع صورة المنتج",
+          "step2": "يضبط الذكاء الاصطناعي الإطار",
+          "step3": "احفظ النتيجة في السجل"
         },
         "compare": {
           "eyebrow": "مقارنة سريعة للإطارات",
@@ -577,14 +589,14 @@
           "step3": "راجع في لوحة واحدة"
         },
         "face": {
-          "eyebrow": "Face analysis for glasses",
-          "title": "Find frame directions before you start trying glasses",
-          "description": "Get face-shape guidance, recommended frame styles, and a clearer shortlist before spending credits on try-on images.",
-          "ctaLabel": "Analyze my face",
-          "secondaryLabel": "Try glasses",
-          "step1": "Detect face shape",
-          "step2": "Shortlist frame styles",
-          "step3": "Continue to try-on"
+          "eyebrow": "تحليل الوجه للنظارات",
+          "title": "اختر الإطارات المناسبة قبل التجربة",
+          "description": "تعرّف على شكل وجهك والإطارات الموصى بها قبل استخدام رصيدك في التجربة.",
+          "ctaLabel": "حلّل وجهي",
+          "secondaryLabel": "جرّب النظارات",
+          "step1": "حدّد شكل الوجه",
+          "step2": "اختر الإطارات",
+          "step3": "تابع إلى التجربة"
         }
       },
       "a11y": {

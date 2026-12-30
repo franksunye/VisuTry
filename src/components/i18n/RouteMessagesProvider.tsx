@@ -34,9 +34,11 @@ export function pickMessages(messages: MessageTree, namespaces: readonly string[
 }
 
 export async function RouteMessagesProvider({
+  locale,
   namespaces,
   children,
 }: {
+  locale?: string
   namespaces: readonly string[]
   children: ReactNode
 }) {
@@ -44,11 +46,11 @@ export async function RouteMessagesProvider({
   // that environment there is no client message context to add, so preserve
   // the page tree; production always provides getMessages.
   if (typeof getMessages !== 'function') return <>{children}</>
-  const messages = await getMessages()
+  const messages = locale ? await getMessages({ locale }) : await getMessages()
   const selectedMessages = pickMessages(messages as MessageTree, namespaces)
   const { NextIntlClientProvider } = await import('next-intl')
   return (
-    <NextIntlClientProvider messages={selectedMessages}>
+    <NextIntlClientProvider locale={locale} messages={selectedMessages}>
       {children}
     </NextIntlClientProvider>
   )

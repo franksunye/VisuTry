@@ -1,5 +1,7 @@
 'use client'
 
+import { isValidLocale } from '@/i18n'
+import { detectorLabels, describeMetric, describeSignal, describeWarning, type DetectorLabels } from './detectorLabels'
 import { FaceMeasurements } from '../face-analysis/FaceMeasurements'
 import ui from '../face-analysis/FaceStudio.module.css'
 import { ScanFace } from 'lucide-react'
@@ -90,7 +92,7 @@ export function FreeFaceShapeResult({
   const continueToFaceAnalysisMobile = () => continueTo('face_analysis', 'face-analysis', 'result_summary_mobile')
   const continueToTryOnMobile = () => continueTo('virtual_try_on', 'try-on/glasses', 'result_summary_mobile')
 
-  if (locale === 'en') {
+  if (!isValidLocale(locale) || locale === 'en') {
     return (
       <div className={ui.result} aria-live="polite">
         <div className={`${ui.hero} ${ui.free}`}>
@@ -178,147 +180,89 @@ export function FreeFaceShapeResult({
     )
   }
 
+  const copy = detectorLabels(locale)
+  const displayMetrics = metrics.map(metric => describeMetric(copy, metric, guide.slug))
+  const match = matchLabel === 'Strong geometry match' ? copy.strong
+    : matchLabel === 'Likely geometry match' ? copy.likelyMatch : copy.close
+
   return (
-    <div className="flex flex-col gap-y-5" aria-live="polite">
+    <div className={`${ui.result} flex flex-col gap-y-5 [overflow-wrap:anywhere]`} aria-live="polite">
       {/* Put the result and next action before the full-height photo on narrow screens. */}
       <div className="grid gap-4 lg:grid-cols-[minmax(260px,0.78fr)_minmax(0,1.22fr)]">
-        <section data-testid="face-shape-result-summary" className="order-1 rounded-lg border border-gray-200 bg-white p-5 shadow-sm sm:p-6 lg:order-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Your likely face shape</p>
+        <section data-testid="face-shape-result-summary" className="order-1 min-w-0 rounded-3xl border border-[#d3dce8] bg-white p-5 sm:p-7 lg:order-2">
+          <p className="text-sm font-semibold text-[#154fe4]">{copy.likely}</p>
           <div className="mt-3 flex items-center gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-[#154fe4] ring-1 ring-slate-200">
               <ShapeIcon className="h-7 w-7" />
             </span>
             <div>
-              <h3 className="text-3xl font-bold text-gray-950">{guide.name}</h3>
+              <h3 className="text-3xl font-semibold leading-tight text-[#091e3e] sm:text-4xl">{copy[guide.slug]}</h3>
               <div className="mt-2 flex flex-wrap gap-2">
                 <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
-                  {matchLabel}
+                  {match}
                 </span>
-                <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
-                  {geometry.qualityScore}% photo quality
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-[#091e3e]">
+                  {copy.quality} · <bdi>{geometry.qualityScore}%</bdi>
                 </span>
               </div>
               {closestAlternative && (
-                <p className="mt-2 text-xs text-gray-500">
-                  Closest alternative: <span className="font-semibold capitalize text-gray-700">{closestAlternative}</span>
+                <p className="mt-2 text-xs text-[#465972]">
+                  {copy.alternative} · <span className="font-semibold capitalize text-[#465972]">{copy[closestAlternative]}</span>
                 </p>
               )}
             </div>
           </div>
-          <p className="mt-5 text-sm leading-6 text-gray-600">{guide.shortDefinition}</p>
+          <p className="mt-5 text-base leading-6 text-[#465972]">{copy[`${guide.slug}Text`]}</p>
 
-          <div className="mt-5 flex flex-col gap-2 sm:flex-row lg:hidden" aria-label="Continue with your result">
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row lg:hidden" aria-label={copy.next}>
             <button
               type="button"
               onClick={continueToFaceAnalysisMobile}
               disabled={isContinuing}
               aria-busy={isContinuing}
-              className="inline-flex flex-1 items-center justify-center rounded-lg bg-violet-600 px-4 py-3 text-sm font-semibold text-white hover:bg-violet-700 disabled:cursor-wait disabled:opacity-75"
+              className={`${ui.primary} min-w-0 sm:flex-1`}
             >
-              {isContinuing ? 'Preparing your photo…' : 'See frames that suit my face'}
-              {!isContinuing && <ArrowRight className="ms-2 h-4 w-4" />}
+              {isContinuing ? copy.prepare : copy.advice}
+              {!isContinuing && <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" />}
             </button>
             <button
               type="button"
               onClick={continueToTryOnMobile}
               disabled={isContinuing}
               aria-busy={isContinuing}
-              className="inline-flex flex-1 items-center justify-center rounded-lg border border-violet-200 bg-white px-4 py-3 text-sm font-semibold text-violet-800 hover:bg-violet-50 disabled:cursor-wait disabled:opacity-75"
+              className={`${ui.secondary} min-w-0 sm:flex-1`}
             >
-              Try on frames now
-              <ArrowRight className="ms-2 h-4 w-4" />
+              {copy.tryOn}
+              <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" />
             </button>
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-gray-100 pt-5">
-            {summaryMetrics.map((metric) => (
+            {displayMetrics.filter(metric => metric.id !== 'faceShape' && metric.id !== 'symmetry').slice(0, 4).map((metric) => (
               <div key={metric.id}>
-                <p className="text-xs text-gray-500">{metric.label}</p>
-                <p className="mt-0.5 text-sm font-semibold text-gray-950">{metric.value}</p>
+                <p className="text-xs text-[#465972]">{metric.label}</p>
+                <p className="mt-0.5 text-sm font-semibold text-[#091e3e]">{metric.value}</p>
               </div>
             ))}
           </div>
 
           <div className="mt-5 border-t border-gray-100 pt-5">
-            <p className="text-sm font-semibold text-gray-950">Why this result</p>
+            <p className="text-sm font-semibold text-[#091e3e]">{copy.why}</p>
             <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
               {geometry.signals.slice(0, 4).map((signal) => (
-                <li key={signal} className="flex items-start gap-2 text-sm leading-5 text-gray-700">
+                <li key={signal} className="flex items-start gap-2 text-sm leading-5 text-[#465972]">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
-                  <span>{signal}</span>
+                  <span>{describeSignal(copy, signal, guide.slug)}</span>
                 </li>
               ))}
             </ul>
           </div>
         </section>
-      <section data-testid="face-shape-result-next-step" className="order-2 overflow-hidden rounded-lg border border-violet-200 bg-gradient-to-r from-violet-50 via-blue-50 to-white p-5 shadow-sm sm:p-6 lg:order-3 lg:col-span-2">
-        <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
-          <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-violet-800">
-              <Sparkles className="h-4 w-4" />
-              Your next step
-            </div>
-            <h3 className="mt-2 text-xl font-bold text-gray-950 sm:text-2xl">
-              Get frame recommendations picked for your face
-            </h3>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-700">
-              Go beyond face shape with a personalized AI analysis, four recommended frame directions, and try-on-ready top picks.
-            </p>
-          </div>
-          <div className="mt-5 flex w-full shrink-0 flex-col gap-3 sm:mt-0 sm:w-auto sm:min-w-[280px]">
-            <button
-              type="button"
-              onClick={continueToFaceAnalysis}
-              disabled={isContinuing}
-              aria-busy={isContinuing}
-              className="inline-flex w-full items-center justify-center rounded-lg bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-violet-700 disabled:cursor-wait disabled:opacity-75"
-            >
-              {isContinuing ? (
-                <>
-                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                  Preparing your photo…
-                </>
-              ) : (
-                <>
-                  Get personalized frame recommendations
-                  <ArrowRight className="ms-2 h-4 w-4" />
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={continueToTryOn}
-              disabled={isContinuing}
-              aria-busy={isContinuing}
-              className="inline-flex w-full items-center justify-center rounded-lg border border-violet-200 bg-white px-5 py-3 text-sm font-semibold text-violet-800 transition-colors hover:border-violet-300 hover:bg-violet-50 disabled:cursor-wait disabled:opacity-75"
-            >
-              Try on your photo
-              <ArrowRight className="ms-2 h-4 w-4" />
-            </button>
-            <div className="flex items-start gap-2 text-xs leading-5 text-gray-600">
-              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-600" />
-              <span>
-                When you continue, a compressed copy is kept temporarily in this browser. It is uploaded only after you choose to start the AI analysis.
-              </span>
-            </div>
-          </div>
-        </div>
-        <div className="mt-4 border-t border-violet-100 pt-4 text-sm">
-          <Link
-            href={`/${locale}/face-shapes/${guide.slug}`}
-            onClick={() => analytics.trackFaceShapeDetectorCta(guide.slug, 'face_shape_guide', 'result_face_shape_guide')}
-            className="font-semibold text-blue-700 hover:text-blue-900"
-          >
-            Read the {guide.name.toLowerCase()} face guide <ArrowRight className="ms-1 inline h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </section>
-
-        <section data-testid="face-shape-result-photo" className="order-3 rounded-lg border border-gray-200 bg-white p-4 shadow-sm lg:order-1">
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-[360px] overflow-hidden rounded-lg bg-gray-100">
+        <section data-testid="face-shape-result-photo" className="order-2 w-full self-center rounded-3xl bg-white p-2 lg:order-1">
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-[360px] overflow-hidden rounded-2xl bg-gray-100">
             <Image
               src={imageUrl}
-              alt="Photo measured for the free face-shape result"
+              alt={copy.photo}
               fill
               unoptimized
               sizes="(max-width: 1024px) 100vw, 360px"
@@ -330,29 +274,95 @@ export function FreeFaceShapeResult({
               className="pointer-events-none absolute inset-0 h-full w-full"
             />
           </div>
-          <p className="mt-2 text-center text-xs text-gray-500">
-            Live landmark mesh · processed on your device
+          <p className="mt-2 text-center text-xs text-[#465972]">
+            {copy.mesh}
           </p>
         </section>
       </div>
 
-      <DeferredMeasurementDetails metrics={metrics} detection={detection} warnings={geometry.warnings} />
+      <DeferredMeasurementDetails copy={copy} metrics={displayMetrics} detection={detection} warnings={geometry.warnings.map(message => describeWarning(copy, message))} />
 
-      <div className="flex items-start gap-2 text-xs leading-5 text-gray-500">
+      <div className="flex items-start gap-2 text-xs leading-5 text-[#465972]">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <p>
-          Ratios are estimated from this photo, not physical dimensions. Camera angle, expression, hair, and lighting can change the result. Raw landmarks remain in browser memory and are not uploaded by this tool.
+          {copy.disclaimer}
         </p>
       </div>
+
+      {/* The repeat actions follow the photo, measurements and their explanation. */}
+      <section data-testid="face-shape-result-next-step" className="rounded-3xl border border-[#d3dce8] bg-white p-5 sm:p-8">
+        <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <div>
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#154fe4]">
+              <Sparkles className="h-4 w-4" />
+              {copy.next}
+            </div>
+            <h3 className="mt-2 text-2xl font-semibold leading-tight sm:text-3xl">
+              {copy.recommendations}
+            </h3>
+            <p className="mt-3 max-w-2xl leading-6 text-[#465972]">
+              {copy.offer}
+            </p>
+          </div>
+          <div className="mt-5 flex w-full shrink-0 flex-col gap-3 sm:mt-0 sm:w-64 lg:w-80">
+            <button
+              type="button"
+              onClick={continueToFaceAnalysis}
+              disabled={isContinuing}
+              aria-busy={isContinuing}
+              className={`${ui.primary} w-full`}
+            >
+              {isContinuing ? (
+                <>
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {copy.prepare}
+                </>
+              ) : (
+                <>
+                  {copy.advice}
+                  <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" />
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={continueToTryOn}
+              disabled={isContinuing}
+              aria-busy={isContinuing}
+              className={`${ui.secondary} w-full`}
+            >
+              {copy.tryOn}
+              <ArrowRight className="h-4 w-4 shrink-0 rtl:rotate-180" />
+            </button>
+            <div className="flex items-start gap-2 text-xs leading-5 text-gray-600">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-600" />
+              <span>
+                {copy.privacy}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="mt-4 border-t border-slate-200 pt-4 text-sm">
+          <Link
+            href={`/${locale}/face-shapes/${guide.slug}`}
+            onClick={() => analytics.trackFaceShapeDetectorCta(guide.slug, 'face_shape_guide', 'result_face_shape_guide')}
+            className="font-semibold text-[#154fe4] hover:text-blue-900"
+          >
+            {copy.guide} · {copy[guide.slug]} <ArrowRight className="ms-1 inline h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </section>
     </div>
   )
 }
 
 function DeferredMeasurementDetails({
+  copy,
   metrics,
   detection,
   warnings,
 }: {
+  copy: DetectorLabels
   metrics: FaceAnalysisMetric[]
   detection: FaceLandmarkDetectionResult
   warnings: string[]
@@ -388,20 +398,20 @@ function DeferredMeasurementDetails({
   return (
     <div ref={containerRef}>
       {shouldRender ? (
-        <MeasurementDetails metrics={metrics} detection={detection} warnings={warnings} />
+        <MeasurementDetails copy={copy} metrics={metrics} detection={detection} warnings={warnings} />
       ) : (
         <section
-          className="min-h-24 rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:min-h-28 sm:p-5"
-          aria-label="Measured face details"
+          className="min-h-24 rounded-2xl border border-[#d3dce8] bg-white p-4 sm:min-h-28 sm:p-5"
+          aria-label={copy.details}
         >
           <div className="flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-blue-600">
               <Sparkles className="h-3.5 w-3.5" />
             </span>
-            <h3 className="text-sm font-semibold text-gray-950">Measured face details</h3>
+            <h3 className="text-sm font-semibold text-[#091e3e]">{copy.details}</h3>
           </div>
-          <p className="mt-2 text-xs leading-5 text-gray-500">
-            Detailed landmark visuals load as you scroll to this section.
+          <p className="mt-2 text-xs leading-5 text-[#465972]">
+            {copy.defer}
           </p>
         </section>
       )}
@@ -410,26 +420,28 @@ function DeferredMeasurementDetails({
 }
 
 function MeasurementDetails({
+  copy,
   metrics,
   detection,
   warnings,
 }: {
+  copy: DetectorLabels
   metrics: FaceAnalysisMetric[]
   detection: FaceLandmarkDetectionResult
   warnings: string[]
 }) {
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
+    <section className="rounded-2xl border border-[#d3dce8] bg-white p-4 sm:p-5">
       <div className="mb-4">
         <div className="flex items-center gap-2">
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-50 text-blue-600">
             <Sparkles className="h-3.5 w-3.5" />
           </span>
-          <h3 className="text-sm font-semibold text-gray-950">Measured face details</h3>
+          <h3 className="text-sm font-semibold text-[#091e3e]">{copy.details}</h3>
         </div>
-        <div className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-gray-500">
+        <div className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-[#465972]">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          Calculated on your device from image-based landmark ratios. These are styling estimates, not physical measurements.
+          {copy.computed}
         </div>
       </div>
 
@@ -437,28 +449,28 @@ function MeasurementDetails({
         {metrics.map((metric) => (
           <div
             key={metric.id}
-            className="rounded-lg border border-gray-200 bg-white p-3 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4"
+            className="rounded-2xl border border-[#d3dce8] bg-white p-3 text-center sm:p-4"
             title={metric.detail}
           >
-            <p className="text-xs font-semibold text-gray-950">{metric.label}</p>
+            <p className="text-xs font-semibold text-[#091e3e]">{metric.label}</p>
             <FaceLandmarkMetricVisual metric={metric} landmarks={detection.landmarks} />
-            <p className="mt-2 text-xs font-semibold text-blue-700 sm:mt-3 sm:text-sm">{metric.value}</p>
-            <p className={`mt-1 text-[11px] font-semibold sm:text-xs ${metric.id === 'faceShape' ? 'text-green-600' : 'text-gray-950'}`}>
-              {metric.id === 'faceShape' ? `${metric.score}% geometry match` : metric.caption}
+            <p className="mt-2 text-xs font-semibold text-[#154fe4] sm:mt-3 sm:text-sm">{metric.value}</p>
+            <p className={`mt-1 text-[11px] font-semibold sm:text-xs ${metric.id === 'faceShape' ? 'text-green-600' : 'text-[#091e3e]'}`}>
+              {metric.id === 'faceShape' ? `${metric.score}% ${copy.match}` : metric.caption}
             </p>
           </div>
         ))}
       </div>
 
       {warnings.length > 0 && (
-        <div className="mt-4 rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
+        <div className="mt-4 rounded-2xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
           {warnings.join(' ')}
         </div>
       )}
 
-      <details className="mt-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+      <details className="mt-4 rounded-2xl border border-[#d3dce8] bg-white px-4 py-3">
         <summary className="cursor-pointer text-sm font-semibold text-gray-800">
-          What each measurement means
+          {copy.meaning}
         </summary>
         <dl className="mt-3 grid gap-3 text-xs leading-5 text-gray-600 sm:grid-cols-2 lg:grid-cols-3">
           {metrics.map((metric) => (

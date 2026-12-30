@@ -220,14 +220,14 @@ export function FreeFaceShapeDetector({ locale }: FreeFaceShapeDetectorProps) {
   }
 
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-4 shadow-lg sm:p-5 md:p-7" aria-labelledby="detector-title">
+    <section className={`${ui.result} ${hasMeasuredResult ? "" : "rounded-3xl border border-[#d3dce8] bg-white p-4 sm:p-6 md:p-9"}`} aria-labelledby="detector-title">
       <div className="mb-4 flex flex-col gap-2 sm:mb-5 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-normal text-blue-600 sm:mb-2 sm:text-sm">{copy.toolLabel}</p>
-          <h2 id="detector-title" className="text-xl font-bold text-gray-950 sm:text-2xl">
+          <p className="mb-2 text-xs font-semibold text-[#154fe4] sm:mb-2 sm:text-sm">{copy.toolLabel}</p>
+          <h2 id="detector-title" className="text-2xl font-semibold leading-tight text-[#091e3e] sm:text-4xl">
             {hasMeasuredResult ? copy.resultTitle : copy.uploadTitle}
           </h2>
-          <p className="mt-1.5 max-w-2xl text-xs leading-5 text-gray-600 sm:mt-2 sm:text-sm sm:leading-6">
+          <p className="mt-2 max-w-2xl text-sm leading-5 text-[#465972] sm:mt-2 sm:text-sm sm:leading-6">
             {copy.privacyText}
           </p>
         </div>
@@ -235,7 +235,7 @@ export function FreeFaceShapeDetector({ locale }: FreeFaceShapeDetectorProps) {
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#091e3e] hover:border-[#154fe4]"
           >
             <RotateCcw className="h-4 w-4" />
             {copy.startOver}
@@ -258,7 +258,7 @@ export function FreeFaceShapeDetector({ locale }: FreeFaceShapeDetectorProps) {
               <div className="sm:hidden">
                 {hasMobileDualActions ? (
                   <div className="grid gap-2.5">
-                    <label className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm active:bg-blue-700">
+                    <label className={ui.primary}>
                       <Camera className="h-4 w-4" />
                       {copy.takeSelfie}
                       <input
@@ -271,7 +271,7 @@ export function FreeFaceShapeDetector({ locale }: FreeFaceShapeDetectorProps) {
                         aria-label={copy.takeSelfie}
                       />
                     </label>
-                    <label className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-800 shadow-sm active:bg-gray-50">
+                    <label className={ui.secondary}>
                       <Upload className="h-4 w-4" />
                       {copy.chooseFromPhotos}
                       <input
@@ -285,7 +285,7 @@ export function FreeFaceShapeDetector({ locale }: FreeFaceShapeDetectorProps) {
                     </label>
                   </div>
                 ) : (
-                  <label className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm active:bg-blue-700">
+                  <label className={`${ui.primary} w-full`}>
                     <Upload className="h-4 w-4" />
                     {copy.choosePhoto}
                     <input
@@ -298,15 +298,15 @@ export function FreeFaceShapeDetector({ locale }: FreeFaceShapeDetectorProps) {
                     />
                   </label>
                 )}
-                <p className="mt-2 text-center text-[11px] leading-4 text-gray-500">{copy.fileHint}</p>
-                <div className="mt-3 rounded-lg border border-green-100 bg-green-50/60 px-3 py-2.5 text-xs leading-5 text-gray-700">
+                <p className="mt-2 text-center text-[11px] leading-4 text-[#465972]">{copy.fileHint}</p>
+                <div className="mt-3 rounded-2xl border border-[#d3dce8] bg-white px-3 py-2.5 text-xs leading-5 text-[#465972]">
                   <p className="font-semibold text-gray-900">{feedback.photoTipTitle}</p>
                   <p className="mt-0.5">{copy.errorHint}</p>
                 </div>
               </div>
             )}
 
-            <label className={`${previewUrl ? 'flex' : 'hidden sm:flex'} group min-h-[220px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-4 text-center hover:border-blue-400 hover:bg-blue-50/40 sm:min-h-[280px] sm:p-5`}>
+            <label className={`${previewUrl ? 'flex' : 'hidden sm:flex'} group min-h-[220px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-[#b4c4d9] bg-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-[#154fe4] p-4 text-center hover:border-blue-400 hover:bg-blue-50/40 sm:min-h-[280px] sm:p-5`}>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -328,35 +328,35 @@ export function FreeFaceShapeDetector({ locale }: FreeFaceShapeDetectorProps) {
                 </span>
               ) : (
                 <>
-                  <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+                  <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#154fe4]">
                     <Upload className="h-6 w-6" />
                   </span>
-                  <span className="font-semibold text-gray-950">{copy.choosePhoto}</span>
-                  <span className="mt-2 text-sm text-gray-600">{copy.fileHint}</span>
-                  <span className="mt-1 text-xs text-gray-500">{copy.photoHint}</span>
+                  <span className={ui.primary}>{copy.choosePhoto}</span>
+                  <span className="mt-2 text-sm text-[#465972]">{copy.fileHint}</span>
+                  <span className="mt-1 text-xs text-[#465972]">{copy.photoHint}</span>
                 </>
               )}
             </label>
           </div>
 
-          <div className={`${!isAnalyzing && !error ? 'hidden sm:block' : 'block'} min-h-[180px] rounded-lg border border-gray-200 bg-gray-50 p-4 sm:min-h-[280px] sm:p-5`} aria-live="polite">
+          <div className={`${!isAnalyzing && !error ? 'hidden sm:block' : 'block'} min-h-[180px] rounded-3xl border border-[#d3dce8] bg-white p-4 sm:min-h-[280px] sm:p-5`} aria-live="polite">
             {isAnalyzing ? (
               <div className="flex h-full min-h-[160px] flex-col items-center justify-center text-center sm:min-h-[240px]">
                 <Loader2 className="mb-3 h-7 w-7 animate-spin text-blue-600 sm:mb-4 sm:h-8 sm:w-8" />
-                <h3 className="font-semibold text-gray-950">{copy.analyzingTitle}</h3>
-                <p className="mt-2 text-sm text-gray-600">{copy.analyzingText}</p>
+                <h3 className="font-semibold text-[#091e3e]">{copy.analyzingTitle}</h3>
+                <p className="mt-2 text-sm text-[#465972]">{copy.analyzingText}</p>
               </div>
             ) : error ? (
               <div className="flex h-full min-h-[160px] flex-col items-center justify-center text-center sm:min-h-[240px]">
                 <AlertCircle className="mb-3 h-7 w-7 text-amber-600 sm:mb-4 sm:h-8 sm:w-8" />
-                <h3 className="font-semibold text-gray-950">{copy.errorTitle}</h3>
-                <p className="mt-2 max-w-md text-sm leading-6 text-gray-600">{error}</p>
-                <p className="mt-4 text-xs leading-5 text-gray-500">{copy.errorHint}</p>
+                <h3 className="font-semibold text-[#091e3e]">{copy.errorTitle}</h3>
+                <p className="mt-2 max-w-md text-sm leading-6 text-[#465972]">{error}</p>
+                <p className="mt-4 text-xs leading-5 text-[#465972]">{copy.errorHint}</p>
               </div>
             ) : (
               <div className="flex h-full min-h-[240px] flex-col justify-center">
-                <h3 className="mb-4 text-lg font-semibold text-gray-950">{copy.featuresTitle}</h3>
-                <ul className="grid gap-3 text-sm leading-6 text-gray-700">
+                <h3 className="mb-4 text-lg font-semibold text-[#091e3e]">{copy.featuresTitle}</h3>
+                <ul className="grid gap-3 text-sm leading-6 text-[#465972]">
                   {copy.features.map((item) => (
                     <li key={item} className="flex gap-2">
                       <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-green-600" />
@@ -371,7 +371,7 @@ export function FreeFaceShapeDetector({ locale }: FreeFaceShapeDetectorProps) {
       )}
 
       {!hasMeasuredResult && (
-        <p className="mt-4 text-[11px] leading-4 text-gray-500 sm:mt-5 sm:text-xs sm:leading-5">
+        <p className="mt-4 text-[11px] leading-4 text-[#465972] sm:mt-5 sm:text-xs sm:leading-5">
           {copy.disclaimer}
         </p>
       )}
