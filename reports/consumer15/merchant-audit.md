@@ -60,4 +60,3 @@
 Linux 空白 checkout 无 .env 和 .env.local，npm ci 后运行 `VISUTRY_CONTAINER_E2E_SUITE=discovery npm run test:e2e:merchant:container`。脚本使用临时 PGlite 127.0.0.1:5439/visutry_local_container_e2e，Next 127.0.0.1:3003，APP_ENV=local、NODE_ENV=test、ENABLE_MOCKS=true、TEST_MODE=true、VISUTRY_LOCAL_DEMO_PROVIDER_MODE=blocked。基础种子只有 ello-sunglasses，检查 /en/discover、/en/store/ello-sunglasses 和 /en/c/ello-sunglasses/petite-fit。测试过程中另建 visutry-demo/everyday-fit，检查实际 frameId、reference-check、private-check 与 ja/discover。完整套件另执行 npm run test:e2e:merchant:container。商家公共入口不应自动建立试戴会话。主动选款后再测试戴、比较、回商家及 source、medium、surface、campaign。
 
 旗舰店需另用专用临时库 visutry_demo_e2e_*，VISUTRY_LOCAL_DEMO_ISOLATED_DATABASE=1 与 VISUTRY_DATABASE_IDENTITY 和本地连接完全一致，使用 scripts/seed-local-demo.ts。默认 5439 的库名不被旗舰店种子接受，不得通过改校验或使用开发库绕过。三套主题、其余四家店和旧目录需要补充独立样本。以上命令尚未执行。
-
