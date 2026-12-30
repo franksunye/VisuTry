@@ -1,6 +1,8 @@
 "use client"
 
 import Link from "next/link"
+import { useParams } from 'next/navigation'
+import { tryOnText } from './try-on-text'
 import { ArrowRight, CheckCircle2, Gift, ScanFace, Sparkles, X } from "lucide-react"
 import { cn } from "@/utils/cn"
 
@@ -49,6 +51,7 @@ export function FaceAnalysisNudge({
   onDismiss,
   className,
 }: FaceAnalysisNudgeProps) {
+  const t = tryOnText(useParams()?.locale as string | undefined)
   const content = contentByVariant[variant]
   const isPost = variant === "post"
 
@@ -59,7 +62,7 @@ export function FaceAnalysisNudge({
           "rounded-lg border border-blue-100 bg-white/80 px-4 py-3 shadow-sm",
           className,
         )}
-        aria-label="Glasses Advisor recommendation"
+        aria-label={t("Glasses Advisor recommendation")}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3">
@@ -67,28 +70,28 @@ export function FaceAnalysisNudge({
               <ScanFace className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-bold text-gray-950">{content.title}</h2>
+              <h2 className="text-sm font-bold text-gray-950">{t(content.title)}</h2>
               <p className="mt-1 text-sm leading-5 text-gray-600">
-                Get face-shape guidance before choosing frames.
+                {t('Get face-shape guidance before choosing frames.')}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-shrink-0 items-center gap-2 pl-12 sm:pl-0">
+          <div className="flex flex-shrink-0 items-center gap-2 ps-12 sm:ps-0">
             <Link
               href={href}
               onClick={onCtaClick}
               className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-bold text-blue-700 transition hover:border-blue-300 hover:bg-blue-100"
             >
-              {content.cta}
-              <ArrowRight className="h-3.5 w-3.5" />
+              {t(content.cta)}
+              <ArrowRight className="rtl:rotate-180 h-3.5 w-3.5" />
             </Link>
             {onDismiss ? (
               <button
                 type="button"
                 onClick={onDismiss}
                 className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
-                aria-label="Dismiss Glasses Advisor recommendation"
+                aria-label={t("Dismiss Glasses Advisor recommendation")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -106,7 +109,7 @@ export function FaceAnalysisNudge({
         isPost ? "p-5" : "p-4 md:p-5",
         className,
       )}
-      aria-label="Glasses Advisor recommendation"
+      aria-label={t("Glasses Advisor recommendation")}
     >
       <div className={cn("flex gap-4", isPost ? "flex-col sm:flex-row sm:items-start" : "items-start")}>
         <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
@@ -117,10 +120,10 @@ export function FaceAnalysisNudge({
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-bold uppercase tracking-normal text-blue-700">
-                {content.eyebrow}
+                {t(content.eyebrow)}
               </p>
               <h2 className={cn("mt-1 font-bold leading-snug text-gray-950", isPost ? "text-xl" : "text-base")}>
-                {content.title}
+                {t(content.title)}
               </h2>
             </div>
             {onDismiss ? (
@@ -128,7 +131,7 @@ export function FaceAnalysisNudge({
                 type="button"
                 onClick={onDismiss}
                 className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-white hover:text-gray-700"
-                aria-label="Dismiss Glasses Advisor recommendation"
+                aria-label={t("Dismiss Glasses Advisor recommendation")}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -136,14 +139,14 @@ export function FaceAnalysisNudge({
           </div>
 
           <p className={cn("mt-2 text-gray-600", isPost ? "text-sm leading-6" : "text-sm leading-6")}>
-            {content.description}
+            {t(content.description)}
           </p>
 
           <div className={cn("mt-4 grid gap-2", isPost ? "sm:grid-cols-3" : "sm:grid-cols-3")}>
             {content.points.map((point) => (
               <div key={point} className="flex items-center gap-2 text-xs font-semibold text-gray-700">
                 <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-green-600" />
-                <span>{point}</span>
+                <span>{t(point)}</span>
               </div>
             ))}
           </div>
@@ -154,12 +157,12 @@ export function FaceAnalysisNudge({
               onClick={onCtaClick}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700"
             >
-              {content.cta}
-              <ArrowRight className="h-4 w-4" />
+              {t(content.cta)}
+              <ArrowRight className="rtl:rotate-180 h-4 w-4" />
             </Link>
             <span className="inline-flex items-center gap-2 text-xs font-semibold text-gray-500">
               <Gift className="h-4 w-4 text-blue-500" />
-              {content.supporting}
+              {t(content.supporting)}
             </span>
           </div>
         </div>

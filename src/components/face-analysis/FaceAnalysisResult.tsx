@@ -1,5 +1,7 @@
 'use client'
 
+import { reportCopy } from './reportCopy'
+
 import ui from './FaceStudio.module.css'
 import { FaceMeasurements } from './FaceMeasurements'
 import { ArrowRight } from 'lucide-react'
@@ -62,6 +64,7 @@ export function FaceAnalysisResult({
 }: FaceAnalysisResultProps) {
   const params = useParams()
   const locale = (params.locale as string) || 'en'
+  const labels = reportCopy(locale)
   const t = useTranslations('faceAnalysis.result')
   const basic = task.basicResult
   const full = task.reportUnlocked ? task.fullResult : null
@@ -199,11 +202,11 @@ export function FaceAnalysisResult({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-semibold tracking-tight text-gray-950 sm:text-xl">
-              {isAlgorithmOnly ? 'Your Face Shape Report' : 'Your AI Face Shape Report'}
+              {isAlgorithmOnly ? labels?.shape : labels?.title}
             </h2>
             <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 sm:px-2.5 sm:py-1 sm:text-xs">
               <Sparkles className="mr-1 h-3.5 w-3.5" />
-              {isAlgorithmOnly ? 'Landmark-only result' : hasMeasuredGeometry ? 'Landmark measured' : 'AI-powered'}
+              {isAlgorithmOnly ? labels?.landmarks : hasMeasuredGeometry ? labels?.measured : labels?.ai}
             </span>
             {task.status === 'completed' && (
               <span className="inline-flex items-center rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-700 sm:px-2.5 sm:py-1 sm:text-xs">
@@ -213,11 +216,9 @@ export function FaceAnalysisResult({
             )}
           </div>
           <p className="mt-1 max-w-2xl text-xs leading-5 text-gray-500 sm:text-sm">
-            {isAlgorithmOnly
-              ? 'AI analysis was unavailable. Your face shape is based on on-device landmark measurements; styling tips are general guidance, not AI interpretation or medical advice.'
-              : hasMeasuredGeometry
-                ? 'Landmark-assisted proportions with AI styling guidance. Not medical or biometric advice.'
-                : 'Style guidance for frame selection and AI try-on. Not medical or biometric advice.'}
+            {isAlgorithmOnly ? labels?.offline : (
+              <>{hasMeasuredGeometry && labels?.proportions} {labels?.disclaimer}</>
+            )}
           </p>
         </div>
       </div>
@@ -253,34 +254,34 @@ export function FaceAnalysisResult({
               </>
             ) : (
               <div className="flex h-full items-center justify-center px-4 text-center text-xs text-gray-500">
-                Photo available after the report is unlocked.
+                {isUnlocked ? labels?.noPhoto : labels?.lockedPhoto}
               </div>
             )}
           </div>
           <p className="mt-2 text-center text-[11px] text-gray-500 sm:text-xs">
-            {hasMeasuredGeometry ? 'Live landmark mesh overlay' : t('wireframeCaption')}
+            {hasMeasuredGeometry ? labels?.mesh : t('wireframeCaption')}
           </p>
         </div>
 
         <div className={cn(FACE_ANALYSIS_LAYOUT.card, 'p-4 sm:p-5')}>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Your Face Shape</p>
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">{labels?.shape}</p>
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-600 sm:h-[52px] sm:w-[52px]">
               <ShapeIcon className="h-6 w-6 sm:h-7 sm:w-7" />
             </div>
             <div>
               <h3 className="text-2xl font-bold leading-tight capitalize text-gray-950 sm:text-3xl">
-                {basic.faceShapeDisplayName?.replace(' Face', '') || basic.faceShape}
+                {labels?.shapes[basic.faceShape.toLowerCase()] || basic.faceShapeDisplayName?.replace(' Face', '') || basic.faceShape}
               </h3>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {confidencePercent !== null && (
                   <span className="inline-flex items-center rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-700">
-                    {confidencePercent}% confidence
+                    {t('confidence', { percent: confidencePercent })}
                   </span>
                 )}
                 {hasMeasuredGeometry && (
                   <span className="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
-                    {geometry.qualityScore}% photo quality
+                    {labels?.quality} · {geometry.qualityScore}%
                   </span>
                 )}
               </div>
@@ -290,7 +291,7 @@ export function FaceAnalysisResult({
             {full?.overview?.summary || basic.summary}
           </p>
           <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-gray-100 pt-4">
-            {(metrics.length > 0 ? metrics.slice(1, 5) : fallbackMetricSummary(basic.keyFeatures)).map((metric) => (
+            {(metrics.length > 0 ? metrics.slice(1, 5).map(metric => ({ ...metric, label: labels?.metrics[metric.id] ?? metric.label })) : fallbackMetricSummary(basic.keyFeatures, labels?.summary)).map((metric) => (
               <div key={metric.label}>
                 <p className="text-xs text-gray-500">{metric.label}</p>
                 <p className="text-sm font-semibold text-gray-900">{metric.value}</p>
@@ -319,18 +320,20 @@ export function FaceAnalysisResult({
         <>
           <div id="recommendations" className={studio ? cn(ui.block, 'scroll-mt-28') : 'scroll-mt-28 grid items-start gap-5 xl:grid-cols-2'}>
             <FrameRecommendationPanel
+              labels={labels}
               studio={studio}
-              title="Frames to Wear"
-              subtitle="Best frame shapes that complement your face shape."
-              badge="Top picks"
+              title={labels ? t('bestFrames') : 'Frames to Wear'}
+              subtitle={labels?.wear ?? 'Best frame shapes that complement your face shape.'}
+              badge={labels?.best ?? 'Top picks'}
               badgeClassName="bg-green-50 text-green-700"
               recommendations={recommended}
             />
             <FrameRecommendationPanel
+              labels={labels}
               studio={studio}
-              title="Frames to Avoid"
-              subtitle="Frame shapes that may not flatter your proportions."
-              badge="Avoid"
+              title={labels ? t('framesToAvoid') : 'Frames to Avoid'}
+              subtitle={labels?.avoid ?? 'Frame shapes that may not flatter your proportions.'}
+              badge={labels?.skip ?? 'Avoid'}
               badgeClassName="bg-red-50 text-red-700"
               recommendations={avoid}
               isAvoid
@@ -348,6 +351,7 @@ export function FaceAnalysisResult({
 
           {metrics.length > 0 && (
             <MetricsSection
+              labels={labels}
               studio={studio}
               metrics={metrics}
               geometry={geometry}
@@ -356,12 +360,12 @@ export function FaceAnalysisResult({
           )}
 
           <div id="style-guide" className="scroll-mt-28">
-            <StyleGuidePanel tips={styleTips} studio={studio} />
+            <StyleGuidePanel labels={labels} tips={styleTips} studio={studio} />
           </div>
 
           <div className={studio ? ui.note : "rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900"}>
             <AlertTriangle className="mr-2 inline h-4 w-4 align-text-bottom" />
-            {full?.overview?.disclaimer ||
+            {full?.overview?.disclaimer || labels?.disclaimer ||
               'AI-estimated style guidance based on the uploaded photo. Results are not medical or biometric measurements.'}
           </div>
         </>
@@ -372,6 +376,7 @@ export function FaceAnalysisResult({
         />
       ) : locale === 'en' && isAlgorithmOnly ? null : (
         <LockedPremiumPreview
+          localized={!!labels}
           bestFrames={teaser?.bestFrames ?? []}
           framesToAvoid={teaser?.framesToAvoid ?? []}
         />
@@ -391,11 +396,13 @@ export function FaceAnalysisResult({
 }
 
 function MetricsSection({
+  labels,
   studio,
   metrics,
   geometry,
   imageUrl,
 }: {
+  labels: ReturnType<typeof reportCopy>
   studio: boolean
   metrics: FaceAnalysisMetric[]
   geometry?: FaceGeometryAnalysis
@@ -428,24 +435,22 @@ function MetricsSection({
             <Sparkles className="h-3.5 w-3.5" />
           </span>
           <h3 className="text-sm font-semibold text-gray-950">
-            {isMeasured ? 'Measured Face Analysis Details' : 'Face Analysis Details'}
+            {labels?.analysis}
           </h3>
         </div>
         <div className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
           <Info className="h-3.5 w-3.5" />
-          {isMeasured
-            ? 'On-device landmarks estimate facial proportions before AI styling review.'
-            : 'AI analyzes your facial structure and proportions.'}
+          {isMeasured ? labels?.proportions : labels?.ai}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
         {metrics.map((metric) => (
           <div key={metric.id} className="rounded-lg border border-gray-200 bg-white p-3 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-4">
-            <p className="text-xs font-semibold text-gray-950">{metric.label}</p>
+            <p className="text-xs font-semibold text-gray-950">{labels?.metrics[metric.id] ?? metric.label}</p>
             <MetricVisual metric={metric} landmarkDetection={landmarkDetection} />
             <p className="mt-2 text-xs font-semibold text-blue-700 sm:mt-3 sm:text-sm">{metric.value}</p>
             {metric.id === 'faceShape' ? (
-              <p className="mt-1 text-[11px] font-semibold text-green-600 sm:text-xs">{metric.score}% Match</p>
+              <p className="mt-1 text-[11px] font-semibold text-green-600 sm:text-xs">{labels?.match} · {metric.score}%</p>
             ) : (
               <p className="mt-1 text-[11px] font-semibold text-gray-950 sm:text-xs">{metric.caption}</p>
             )}
@@ -454,9 +459,7 @@ function MetricsSection({
       </div>
       <div className="mt-4 flex items-center gap-1.5 text-xs text-gray-500">
         <Info className="h-3.5 w-3.5 shrink-0" />
-        {isMeasured
-          ? 'Measurements are estimated from a single uploaded photo and can vary with angle, lighting, and pose.'
-          : 'These measurements are estimated by AI and may not be 100% accurate.'}
+        {isMeasured ? labels?.estimate : labels?.uncertainty}
       </div>
       {isMeasured && geometry.warnings.length > 0 && (
         <div className="mt-3 rounded-lg border border-amber-100 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
@@ -474,6 +477,7 @@ function hasPresetImage(name: string) {
 }
 
 function FrameRecommendationPanel({
+  labels,
   studio,
   title,
   subtitle,
@@ -482,6 +486,7 @@ function FrameRecommendationPanel({
   recommendations,
   isAvoid = false,
 }: {
+  labels: ReturnType<typeof reportCopy>
   studio: boolean
   title: string
   subtitle: string
@@ -553,7 +558,7 @@ function FrameRecommendationPanel({
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold text-gray-950">{item.displayName}</p>
                       <span className="shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700">
-                        {item.score}% match
+                        {labels?.match} · {item.score}%
                       </span>
                     </div>
                     <p className="mt-1 text-xs leading-5 text-gray-600">{item.reason}</p>
@@ -568,7 +573,7 @@ function FrameRecommendationPanel({
                 />
                 <div className="mt-3">
                   <p className="text-sm font-semibold text-gray-950">{item.displayName}</p>
-                  <p className="mt-1 text-xs font-semibold text-green-600">{item.score}% Match</p>
+                  <p className="mt-1 text-xs font-semibold text-green-600">{labels?.match} · {item.score}%</p>
                   <p className="mt-1.5 text-xs leading-5 text-gray-600">{item.reason}</p>
                 </div>
               </>
@@ -580,7 +585,7 @@ function FrameRecommendationPanel({
   )
 }
 
-function StyleGuidePanel({ tips, studio }: { tips: StyleTip[]; studio: boolean }) {
+function StyleGuidePanel({ tips, studio, labels }: { tips: StyleTip[]; studio: boolean; labels: ReturnType<typeof reportCopy> }) {
   if (studio) {
     if (!tips.length) return null
     return (
@@ -601,8 +606,8 @@ function StyleGuidePanel({ tips, studio }: { tips: StyleTip[]; studio: boolean }
 
   return (
     <section className={cn(FACE_ANALYSIS_LAYOUT.card, 'p-4 sm:p-5')}>
-      <h3 className="text-base font-semibold text-gray-950">Personal Style Guide</h3>
-      <p className="mt-1 text-sm text-gray-500">Practical styling advice for your frame search.</p>
+      <h3 className="text-base font-semibold text-gray-950">{labels?.guide}</h3>
+      <p className="mt-1 text-sm text-gray-500">{labels?.wear}</p>
       <div className="mt-4 grid gap-3">
         {tips.map((tip) => (
           <div key={tip.title} className="rounded-xl border border-blue-100 bg-blue-50/40 p-3 sm:p-4">
@@ -840,17 +845,23 @@ function TryOnTopPicksPanel({
     }
   }
 
-  const heading = isComplete
+  const labels = reportCopy(locale)
+  const t = useTranslations('faceAnalysis')
+  const heading = labels ? (isComplete ? labels.compare : isPartial ? labels.complete : labels.tryOn) : isComplete
     ? 'Compare your top picks'
     : isPartial
       ? 'Complete your top picks'
       : 'Try On Your Top Picks'
-  const supportingCopy = isComplete
+  const supportingCopy = labels
+    ? (isComplete ? labels.compareHint : isPartial ? `${completedCount} / ${expectedCount} · ${labels.complete}` : note || labels.tryHint)
+    : isComplete
     ? 'Your recommended directions are ready side by side. Compare shape, visual weight, and overall balance.'
     : isPartial
       ? `${completedCount} of ${expectedCount} looks are ready. Retry only the missing directions to complete your comparison.`
       : note || 'See your four recommended frame directions on the photo you already uploaded.'
-  const resultStatusCopy = isProcessing
+  const resultStatusCopy = labels
+    ? `${completedCount}/${expectedCount} · ${t('result.completed')}${isProcessing ? ' · ' + processingCount + ' ' + t('analyze.analyzing') : isPartial ? ' · ' + incompleteCount + ' ' + t('failed.retry') : ''}`
+    : isProcessing
     ? `${completedCount}/${expectedCount} ready · ${processingCount} generating`
     : isPartial
       ? `${completedCount}/${expectedCount} ready · ${incompleteCount} ${incompleteCount === 1 ? 'needs' : 'need'} retry`
@@ -877,7 +888,7 @@ function TryOnTopPicksPanel({
         </div>
         {!isComplete && !isRecovering && generatedTasks.length === 0 && (
           <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
-            Uses {expectedCount} credits
+            {labels ? t('analyze.creditNote', { count: expectedCount }) : `Uses ${expectedCount} credits`}
           </span>
         )}
       </div>
@@ -899,7 +910,7 @@ function TryOnTopPicksPanel({
               <div className="mb-3 flex items-center justify-between gap-3">
                 <FramePresetThumbnail preset={preset} alt={`${preset.style} glasses`} />
                 <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
-                  Direction
+                  {labels?.guide ?? 'Direction'}
                 </span>
               </div>
               <p className="text-sm font-semibold text-gray-950">{preset.style}</p>
@@ -912,7 +923,7 @@ function TryOnTopPicksPanel({
         <div className="mt-5">
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="text-sm font-semibold text-gray-950">
-              {isComplete ? 'Your four looks' : 'Preparing your four looks'}
+              {labels ? labels.recommendations : isComplete ? 'Your four looks' : 'Preparing your four looks'}
             </p>
             <span className={cn(
               'rounded-full px-2 py-0.5 text-xs font-semibold',
@@ -941,7 +952,7 @@ function TryOnTopPicksPanel({
                       ) : (
                         <Loader2 className="mb-2 h-5 w-5 animate-spin text-blue-600" />
                       )}
-                      {task.status === 'failed' ? 'Needs another try' : 'Generating…'}
+                      {labels ? t(task.status === 'failed' ? 'failed.retry' : 'analyze.analyzing') : task.status === 'failed' ? 'Needs another try' : 'Generating…'}
                     </div>
                   )}
                 </div>
@@ -955,7 +966,7 @@ function TryOnTopPicksPanel({
                         ? 'text-blue-700'
                         : 'text-red-600'
                   )}>
-                    {task.status === 'completed' ? 'Ready' : task.status}
+                    {labels ? t(task.status === 'completed' ? 'result.completed' : task.status === 'failed' ? 'failed.retry' : 'analyze.analyzing') : task.status === 'completed' ? 'Ready' : task.status}
                   </p>
                 </div>
               </div>
@@ -976,7 +987,7 @@ function TryOnTopPicksPanel({
           onClick={() => analytics.trackFaceAnalysisExploreMoreStyles(faceAnalysisTaskId, batchResult?.batchId)}
           className="mt-5 inline-flex items-center text-sm font-semibold text-blue-700 transition-colors hover:text-blue-900"
         >
-          Explore more styles →
+          {labels?.explore ?? 'Explore more styles'} →
         </Link>
       ) : isRecovering || isSubmitting || isProcessing ? (
         <button
@@ -985,7 +996,7 @@ function TryOnTopPicksPanel({
           className="mt-5 inline-flex w-full cursor-not-allowed items-center justify-center rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white opacity-75"
         >
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          {isRecovering ? 'Restoring your top picks…' : 'Generating your top picks…'}
+          {labels ? (isRecovering ? labels.restoring : t('analyze.analyzing')) : isRecovering ? 'Restoring your top picks…' : 'Generating your top picks…'}
         </button>
       ) : hasCredits ? (
         <button
@@ -994,7 +1005,7 @@ function TryOnTopPicksPanel({
           className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
         >
           <Glasses className="mr-2 h-4 w-4" />
-          {isPartial ? 'Complete your top picks' : 'Try top picks on your photo'}
+          {labels ? (isPartial ? labels.complete : labels.tryOn) : isPartial ? 'Complete your top picks' : 'Try top picks on your photo'}
         </button>
       ) : (
         <div className="mt-5">
@@ -1008,10 +1019,10 @@ function TryOnTopPicksPanel({
             className="inline-flex w-full items-center justify-center rounded-lg border border-amber-200 bg-white px-4 py-3 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-50"
           >
             <Glasses className="mr-2 h-4 w-4" />
-            {isPartial ? 'Complete my top picks' : 'Continue with my top picks'}
+            {labels ? t('footer.getCredits') : isPartial ? 'Complete my top picks' : 'Continue with my top picks'}
           </Link>
           <p className="mt-2 text-center text-xs leading-5 text-gray-500">
-            {isPartial
+            {labels ? `${isPartial ? labels.complete : labels.tryHint} · ${labels.credits} · ${requiredCredits}` : isPartial
               ? `Finish the missing directions to complete your comparison · requires ${requiredCredits} ${requiredCredits === 1 ? 'credit' : 'credits'}.`
               : `Generate all four recommended looks, then compare them side by side · requires ${requiredCredits} credits.`}
           </p>
@@ -1152,36 +1163,39 @@ function AdvisorPreview({
 }
 
 function LockedPremiumPreview({
+  localized,
   bestFrames,
   framesToAvoid,
 }: {
+  localized: boolean
   bestFrames: string[]
   framesToAvoid: string[]
 }) {
+  const t = useTranslations('faceAnalysis.result')
   return (
     <div className="space-y-5">
       <section className={cn(FACE_ANALYSIS_LAYOUT.card, 'relative overflow-hidden p-5')}>
-        <div className="grid gap-5 md:grid-cols-3">
+        <div aria-hidden={localized || undefined} className="grid gap-5 md:grid-cols-3">
           <PremiumPreviewCard title="Face metrics" lines={['Face length', 'Face width', 'Jawline', 'Symmetry']} />
           <PremiumPreviewCard title="Best frames" lines={bestFrames.length ? bestFrames : ['Round frames', 'Aviator frames']} />
           <PremiumPreviewCard title="Style guide" lines={['Personalized frame notes', 'Fit and sizing tips', 'Try-on guidance']} />
         </div>
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/70 p-6 text-center backdrop-blur-[2px]">
           <Lock className="mb-3 h-9 w-9 text-blue-600" />
-          <h3 className="text-lg font-semibold text-gray-950">Unlock your complete report</h3>
+          <h3 className="text-lg font-semibold text-gray-950">{localized ? t('lockedTitle') : 'Unlock your complete report'}</h3>
           <p className="mt-2 max-w-md text-sm leading-6 text-gray-600">
-            See detailed metrics, frame scores, styles to avoid, and a personal style guide built for your face shape.
+            {localized ? t('lockedDescription') : 'See detailed metrics, frame scores, styles to avoid, and a personal style guide built for your face shape.'}
           </p>
         </div>
       </section>
 
       <div className="grid gap-5 md:grid-cols-2">
         <div className={cn(FACE_ANALYSIS_LAYOUT.card, 'p-5')}>
-          <p className="mb-3 text-sm font-semibold text-gray-900">Preview: best frame directions</p>
+          <p className="mb-3 text-sm font-semibold text-gray-900">{localized ? t('bestFrames') : 'Preview: best frame directions'}</p>
           <p className="text-sm leading-6 text-gray-600">{bestFrames.join(' · ')}</p>
         </div>
         <div className={cn(FACE_ANALYSIS_LAYOUT.card, 'p-5')}>
-          <p className="mb-3 text-sm font-semibold text-gray-900">Preview: styles to avoid</p>
+          <p className="mb-3 text-sm font-semibold text-gray-900">{localized ? t('framesToAvoid') : 'Preview: styles to avoid'}</p>
           <p className="text-sm leading-6 text-gray-600">{framesToAvoid.join(' · ')}</p>
         </div>
       </div>
@@ -1589,9 +1603,9 @@ function getFaceShapeMetricPath(value: string) {
   return 'M60 13c18 0 30 14 31 36 1 26-10 45-24 56-3 2.5-5.5 3.5-7 3.5s-4-1-7-3.5C39 94 28 75 29 49c1-22 13-36 31-36Z'
 }
 
-function fallbackMetricSummary(features: string[]) {
+function fallbackMetricSummary(features: string[], names?: string[]) {
   return features.slice(0, 4).map((feature, index) => ({
-    label: ['Structure', 'Balance', 'Frame Fit', 'Style'][index] ?? 'Feature',
+    label: names?.[index] ?? ['Structure', 'Balance', 'Frame Fit', 'Style'][index] ?? 'Feature',
     value: feature,
   }))
 }
