@@ -1,3 +1,4 @@
+import { sampleCopy } from '@/components/marketing/sampleCopy'
 import { GlassesMerchantDemo } from '@/components/business/BuyerGuideDemoLink'
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
 import { notFound } from "next/navigation"
@@ -52,9 +53,14 @@ export async function generateMetadata({ params }: TryOnPageProps): Promise<Meta
         description: marketingT('ogDescription'),
         url: `https://www.visutry.com/${params.locale}/try-on/glasses`,
         type: "website",
-        ...(params.locale === 'en' && {
-          images: [{ url: 'https://www.visutry.com/assets/consumer15/wire.webp', width: 768, height: 768, alt: 'Sample virtual try-on with thin gold frames' }],
-        }),
+        images: [{
+          url: 'https://www.visutry.com/assets/consumer15/wire.webp',
+          width: 768,
+          height: 768,
+          alt: params.locale === 'en'
+            ? 'Sample virtual try-on with thin gold frames'
+            : `${sampleCopy(params.locale).example} · ${sampleCopy(params.locale).wire}`,
+        }],
       },
     }
   }
@@ -320,7 +326,7 @@ async function PublicTryOnLanding({
         {isGlasses && <h1 className="sr-only">{t('srOnlyTitle')}</h1>}
         {isGlasses && (
           <div className="mb-8">
-            <RouteMessagesProvider namespaces={['marketing.modelTryOnSlides']}>
+            <RouteMessagesProvider locale={locale} namespaces={['marketing.modelTryOnSlides']}>
               <ModelTryOnSlides locale={locale} mode="glasses" prefetch={false} signInOnGlassesStart />
             </RouteMessagesProvider>
           </div>

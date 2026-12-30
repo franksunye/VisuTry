@@ -1,5 +1,9 @@
 'use client'
 
+import { accountCopy } from '@/components/dashboard/accountCopy'
+import { historyCopy } from '@/components/dashboard/historyCopy'
+import { balanceCopy } from '@/components/dashboard/balanceCopy'
+
 import { useRef, useState } from 'react'
 import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Mail } from 'lucide-react'
 import Link from 'next/link'
@@ -48,6 +52,9 @@ function Transaction({ payment, locale }: { payment: Payment; locale: string }) 
 }
 
 export function PaymentsPageClient({ locale }: { locale: string }) {
+  const t = accountCopy(locale)
+  const b = balanceCopy(locale)
+  const h = historyCopy(locale)
   const user = useAccountUser(locale)
   const quota = useAccountQuota(user?.id)
   const [page, setPage] = useState(1)
@@ -59,58 +66,59 @@ export function PaymentsPageClient({ locale }: { locale: string }) {
     setPage(target)
     transactions.current?.scrollIntoView({ block: 'start' })
   }
-  if (!user?.id) return <RequestStatus />
+  if (!user?.id) return <RequestStatus locale={locale} />
   const plans = localizedPath(locale, '/pricing')
   const { balance, isPremiumActive, creditsPurchased, creditsRemaining, period, limit } = quota
-  const expiry = user.premiumExpiresAt ? ` · Expires ${displayDate(user.premiumExpiresAt, locale)}` : ''
+  const localizedPeriod = quota.isYearlySubscription ? b.year : b.month
+  const expiry = user.premiumExpiresAt ? ` · ${b.expires} ${displayDate(user.premiumExpiresAt, locale)}` : ''
   return (
     <AutoRefreshWrapper>
-      <AccountShell locale={locale} current="/payments" title={<>Payments<i>.</i></>}
+      <AccountShell locale={locale} current="/payments" title={locale === 'en' ? <>Payments<i>.</i></> : t.payments}
         action={isPremiumActive ? <ManageSubscriptionButton className={styles.action} />
-          : <Action href={plans}>View plans</Action>}>
-        {balance.data === undefined ? <RequestStatus /> : (
+          : <Action href={plans}>{b.plans}</Action>}>
+        {balance.data === undefined ? <RequestStatus locale={locale} /> : (
           <div className={styles.tiles}>
-            <Tile label="Membership" value={isPremiumActive ? 'Standard' : 'Free plan'}
-              text={isPremiumActive ? period + expiry : 'No recurring payment'} />
-            <Tile label="Credits" value={creditsPurchased ? `${creditsRemaining} / ${creditsPurchased}` : '0'}
-              text="Purchased credits never expire" />
-            <Tile label={isPremiumActive ? `${period} quota` : 'Free trial'}
+            <Tile label={b.membership} value={isPremiumActive ? 'Standard' : b.free}
+              text={isPremiumActive ? localizedPeriod + expiry : b.noPayment} />
+            <Tile label={b.credits} value={creditsPurchased ? `${creditsRemaining} / ${creditsPurchased}` : '0'}
+              text={b.permanent} />
+            <Tile label={isPremiumActive ? (locale === 'en' ? `${period} quota` : `${b.credits} · ${localizedPeriod}`) : b.trial}
               value={`${quota.subscriptionRemaining} / ${limit}`}
-              text={isPremiumActive ? `${quota.premiumUsageCount} used this ${quota.isYearlySubscription ? 'year' : 'month'}`
-                : quota.subscriptionRemaining ? 'Ready to use' : 'Trial used'} />
+              text={isPremiumActive ? locale !== 'en' ? `${b.used} · ${quota.premiumUsageCount}` : `${quota.premiumUsageCount} used this ${quota.isYearlySubscription ? 'year' : 'month'}`
+                : quota.subscriptionRemaining ? b.available : b.tried} />
           </div>
         )}
-        {balance.data === null && <button className={styles.link} onClick={balance.retry}>Showing last known balance · Refresh</button>}
+        {balance.data === null && <button className={styles.link} onClick={balance.retry}>{b.refresh}</button>}
         {isPremiumActive && (
           <div className={styles.tip}>
             <ExternalLink aria-hidden />
-            <div><b>Manage in Stripe</b><p>Update your payment method or cancel your plan in the billing portal.</p></div>
+            <div><b>{b.stripe}</b><p>{b.portal}</p></div>
           </div>
         )}
         <section ref={transactions} className={styles.section}>
           <div className={styles.heading}>
-            <h2>Transaction history</h2>
-            {count !== undefined && count > 0 && <p>{count} {count === 1 ? 'transaction' : 'transactions'}</p>}
+            <h2>{b.transactions}</h2>
+            {count !== undefined && count > 0 && <p>{count} {locale === 'en' && (count === 1 ? 'transaction' : 'transactions')}</p>}
           </div>
-          {!data ? <RequestStatus failed={data === null} retry={retry} /> : !data.length ? (
+          {!data ? <RequestStatus locale={locale} failed={data === null} retry={retry} /> : !data.length ? (
             <div className={styles.blank}>
-              <h3>No payments yet.</h3>
-              <p>Your first payment will appear here.</p>
-              <Action href={plans}>See plans</Action>
+              <h3>{b.empty}</h3>
+              <p>{b.first}</p>
+              <Action href={plans}>{locale === 'en' ? 'See plans' : b.plans}</Action>
             </div>
           ) : data.map(payment => <Transaction key={payment.id} payment={payment} locale={locale} />)}
           {pagination && pagination.totalPages > 1 && (
-            <nav className={styles.pages} aria-label="Payment pages">
-              {page > 1 && <button aria-label="Previous page" onClick={() => goToPage(page - 1)}><ChevronLeft /></button>}
-              <span>Page {page} of {pagination.totalPages}</span>
-              {page < pagination.totalPages && <button aria-label="Next page" onClick={() => goToPage(page + 1)}><ChevronRight /></button>}
+            <nav className={styles.pages} aria-label={locale === 'en' ? 'Payment pages' : t.payments}>
+              {page > 1 && <button aria-label={h.previous} onClick={() => goToPage(page - 1)}><ChevronLeft /></button>}
+              <span>{locale === 'en' ? `Page ${page} of ${pagination.totalPages}` : `${page} / ${pagination.totalPages}`}</span>
+              {page < pagination.totalPages && <button aria-label={h.next} onClick={() => goToPage(page + 1)}><ChevronRight /></button>}
             </nav>
           )}
         </section>
         <section className={styles.section}>
-          <div className={styles.heading}><h2>Need help?</h2></div>
-          <Row href="mailto:support@visutry.com" icon={<Mail aria-hidden />} title="Contact support" caption="Questions about billing or a payment" />
-          <Link className={styles.link} href={plans}>View pricing plans <ArrowRight size={18} aria-hidden /></Link>
+          <div className={styles.heading}><h2>{b.help}</h2></div>
+          <Row href="mailto:support@visutry.com" icon={<Mail aria-hidden />} title={b.contact} caption={b.questions} />
+          <Link className={styles.link} href={plans}>{locale === 'en' ? 'View pricing plans' : b.plans} <ArrowRight size={18} aria-hidden /></Link>
         </section>
       </AccountShell>
     </AutoRefreshWrapper>

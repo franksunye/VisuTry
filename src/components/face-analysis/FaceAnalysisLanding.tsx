@@ -16,7 +16,7 @@ interface FaceAnalysisLandingProps {
 }
 
 export async function FaceAnalysisLanding({ locale }: FaceAnalysisLandingProps) {
-  const t = await getTranslations('faceAnalysis.landing')
+  const t = await getTranslations({ locale, namespace: 'faceAnalysis.landing' })
   const tm = await getTranslations({ locale, namespace: 'marketing.faceAnalysisLanding' })
   const heroTitle = t('title')
   const heroDescription = t('description')
@@ -263,7 +263,7 @@ export async function FaceAnalysisLanding({ locale }: FaceAnalysisLandingProps) 
           </div>
 
           <div className="mx-auto w-full max-w-[720px]">
-            <FaceAnalysisLandingSlides />
+            <FaceAnalysisLandingSlides locale={locale} />
           </div>
         </section>
       </div>

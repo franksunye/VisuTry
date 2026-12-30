@@ -9,6 +9,7 @@ import { useTestSession } from '@/hooks/useTestSession'
 import { isConsumerPage } from '@/components/consumer/ConsumerShell'
 import { useQuota } from '@/hooks/useQuota'
 import styles from './AccountMenu.module.css'
+import { accountCopy } from '@/components/dashboard/accountCopy'
 import { localizedPath } from '@/lib/localized-path'
 
 export function UserMenu() {
@@ -97,6 +98,11 @@ export function UserMenu() {
     )
   }
 
+  const t = accountCopy(locale ?? 'en')
+  const signOutLabel: Record<string, string> = {
+    en: 'Sign Out', ar: 'تسجيل الخروج', de: 'Abmelden', es: 'Cerrar sesión', fr: 'Se déconnecter',
+    id: 'Keluar', ja: 'ログアウト', pt: 'Sair', ru: 'Выйти',
+  }
   return (
     <div className="relative" ref={menuRef}>
       <button
@@ -104,7 +110,7 @@ export function UserMenu() {
         className="flex items-center gap-x-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
         aria-expanded={isOpen}
         aria-haspopup="true"
-        aria-label="User menu"
+        aria-label={locale && locale !== 'en' ? t.account : 'User menu'}
       >
         {user?.image ? (
           <img
@@ -117,9 +123,9 @@ export function UserMenu() {
             <User className="w-4 h-4 text-gray-500" />
           </div>
         )}
-        <div className="hidden sm:block text-start">
+        <div className="hidden max-w-32 truncate sm:block text-start">
           <div className="text-sm font-medium text-gray-700">
-            {user?.name || 'User'}
+            {user?.name || t.account}
           </div>
           {isTestMode && (
             <div className="text-xs text-orange-600">Test Mode</div>
@@ -130,12 +136,12 @@ export function UserMenu() {
       
       {isOpen && (
         <div 
-          className="absolute end-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-1"
+          className="absolute end-0 z-50 mt-2 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-1"
           role="menu"
         >
           {/* User Info */}
           <div className="px-4 py-3 border-b border-gray-100">
-            <div className="text-sm font-medium text-gray-900">{user?.name || 'User'}</div>
+            <div className="truncate text-sm font-medium text-gray-900">{user?.name || t.account}</div>
             <div className="text-xs text-gray-500 truncate">{user?.email}</div>
             {isTestMode && (
               <div className="text-xs text-orange-600 mt-1">🧪 Test Mode Active</div>
@@ -150,7 +156,7 @@ export function UserMenu() {
             role="menuitem"
           >
             <LayoutDashboard className="w-4 h-4 me-3 text-gray-500" />
-            Dashboard
+            {t.dashboard}
           </Link>
 
           <Link
@@ -160,7 +166,7 @@ export function UserMenu() {
             role="menuitem"
           >
             <History className="w-4 h-4 me-3 text-gray-500" />
-            History
+            {locale && locale !== 'en' ? t.history : 'History'}
           </Link>
 
           <Link
@@ -170,7 +176,7 @@ export function UserMenu() {
             role="menuitem"
           >
             <CreditCard className="w-4 h-4 me-3 text-gray-500" />
-            Payments
+            {t.payments}
           </Link>
           
           {/* Divider */}
@@ -190,7 +196,7 @@ export function UserMenu() {
             role="menuitem"
           >
             <LogOut className="w-4 h-4 me-3" />
-            Sign Out
+            {signOutLabel[locale ?? 'en'] ?? signOutLabel.en}
           </button>
         </div>
       )}

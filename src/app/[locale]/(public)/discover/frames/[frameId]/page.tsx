@@ -1,11 +1,10 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { ShopperImage } from '@/components/store/ShopperImage'
 import { notFound } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
 import Link from '@/components/layout/PublicLink'
 import { getCanaryDiscoveryFrame, type CanaryDiscoveryFrame } from '@/modules/store/application/get-canary-discovery-frames'
 import { buildMerchantExperienceHref } from '@/lib/commerce-handoff/merchant-experience-href'
-import { shouldBypassMerchantImageOptimization } from '@/lib/is-loopback-image-url'
 
 type CanaryFramePageProps = { params: { locale: string; frameId: string } }
 
@@ -62,14 +61,14 @@ export default async function CanaryFramePage({ params }: CanaryFramePageProps) 
         <section className="grid gap-8 rounded-[2rem] border border-slate-200 bg-white p-5 shadow-[0_28px_70px_-42px_rgba(15,23,42,0.45)] sm:p-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:p-10">
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-slate-50">
             {frame.imageUrl ? (
-              <Image src={frame.imageUrl} alt={`${frame.name} from ${frame.merchantName}`} fill priority sizes="(max-width: 1024px) 100vw, 52vw" className="object-contain p-8" unoptimized={shouldBypassMerchantImageOptimization(frame.imageUrl)} />
+              <ShopperImage src={frame.imageUrl} alt={`${frame.name} from ${frame.merchantName}`} priority sizes="(max-width: 1024px) 100vw, 52vw" className="object-contain p-8" />
             ) : (
               <p className="flex h-full items-center justify-center p-8 text-sm text-slate-500">Frame image unavailable.</p>
             )}
           </div>
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">VisuTry discovery collection</p>
-            <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{frame.name}</h1>
+            <h1 className="[overflow-wrap:anywhere] mt-3 font-serif text-4xl font-semibold tracking-tight sm:text-5xl">{frame.name}</h1>
             <p className="mt-5 text-base leading-7 text-slate-600">{description(frame)}</p>
             {frame.shape ? <p className="mt-5 border-y border-slate-200 py-4 text-sm text-slate-700"><span className="font-semibold text-slate-950">Shape:</span> {frame.shape}</p> : null}
             <div className="mt-6 flex flex-wrap gap-3">

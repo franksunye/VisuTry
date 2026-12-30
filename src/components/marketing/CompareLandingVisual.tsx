@@ -50,7 +50,7 @@ export async function CompareLandingVisual({
         </div>
 
         <div className="bg-[#eef5ff] p-3 lg:p-5">
-          <CompareLandingSlides />
+          <CompareLandingSlides locale={locale} />
         </div>
       </div>
     </section>

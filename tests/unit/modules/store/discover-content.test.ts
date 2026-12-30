@@ -262,3 +262,29 @@ describe('Discover content contract', () => {
     expect(content.demo.href).toContain('/ja/store/visutry-demo-optical')
   })
 })
+
+describe('Discover artwork and localization', () => {
+  it.each(['en', 'ar', 'ja', 'id', 'de', 'es', 'fr', 'pt', 'ru'] as const)('keeps active collections with missing or unsafe artwork for %s', async locale => {
+    const runtime: DiscoverRuntime = {
+      merchants: { findBySlug: async slug => slug === 'ello-sunglasses' ? makeMerchant(slug) : null },
+      experiences: {
+        findActiveCampaignByMerchantAndSlug: async (merchantId, slug) => ({
+          ...makeExperience(merchantId, slug), heroAssetUrl: 'https://10.0.0.1/private',
+        }),
+        findDefaultStore: async () => null,
+      },
+      frames: {
+        findActiveByMerchantAndExperience: async merchantId => [
+          { ...makeFrame(merchantId, 'petite-fit'), imageUrl: '' },
+        ],
+      },
+    }
+    const result = await getDiscoverContent(locale, runtime)
+    expect(result.featured).toHaveLength(1)
+    const [item] = result.featured
+    expect(item.heroAssetUrl).toBeNull()
+    expect(item.href).toContain(`/${locale}/c/ello-sunglasses/petite-fit?source=visutry&medium=internal&surface=discover&campaign=discover-featured`)
+    expect(item.intentLabel).toBeTruthy()
+    if (locale !== 'en') expect(result.copy.featuredTitle).not.toBe('Featured collections')
+  })
+})

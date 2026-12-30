@@ -76,7 +76,7 @@ export default function SunglassesGuidePage({ params }: SunglassesGuidePageProps
   ]
   const faqSchema = generateStructuredData('faqPage', { questions: faqContent })
   const breadcrumbSchema = generateBreadcrumbSchema([
-    { name: 'Home', url: `https://www.visutry.com/${locale}` },
+    { name: locale === 'en' ? 'Home' : 'VisuTry', url: `https://www.visutry.com/${locale}` },
     { name: copy.sunglasses.title, url: `https://www.visutry.com/${locale}/sunglasses-for-face-shape` },
     { name: shapeName, url: `https://www.visutry.com/${locale}/sunglasses-for/${guide.slug}` },
   ])
@@ -94,8 +94,8 @@ export default function SunglassesGuidePage({ params }: SunglassesGuidePageProps
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionSchema) }} />
 
       <main className="mx-auto max-w-6xl px-4 py-8 md:py-12">
-        <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm text-gray-600" aria-label="Breadcrumb">
-          <Link href={`/${locale}`} className="hover:text-gray-950">Home</Link>
+        <nav className="mb-6 flex font-sans flex-wrap items-center gap-2 text-sm text-gray-600" aria-label="Breadcrumb">
+          <Link href={`/${locale}`} className="hover:text-gray-950">{locale === 'en' ? 'Home' : 'VisuTry'}</Link>
           <span aria-hidden="true">/</span>
           <Link href={`/${locale}/sunglasses-for-face-shape`} className="hover:text-gray-950">{copy.sunglasses.title}</Link>
           <span aria-hidden="true">/</span>

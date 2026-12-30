@@ -59,7 +59,7 @@ export default async function LocaleLayout(props: Props) {
   // Enable static rendering for this locale (next-intl requirement)
   setRequestLocale(locale)
 
-  const messages = await getMessages()
+  const messages = await getMessages({ locale })
 
   // Keep only the navigation shell in the root client provider. Route-specific
   // client components add their own namespaces at the page boundary, so a blog

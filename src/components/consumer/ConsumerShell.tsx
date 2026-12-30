@@ -1,9 +1,12 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
+import { hasConsumerNavigation, navigationCopy } from './navigation'
 import { usePathname } from 'next/navigation'
 import { ChevronDown, Glasses, Menu, Shirt, Footprints, Watch, ChevronRight, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import Link from '@/components/layout/PublicLink'
+import { useSampleReady } from './useSampleReady'
 import './consumer15.css'
 
 export function isConsumerPage(path: string | null) {
@@ -18,7 +21,7 @@ export function ConsumerShell({ children }: { children: ReactNode }) {
     <div
       className={
         'min-h-screen flex flex-col ' +
-        (isConsumerPage(path) ? 'consumer15' : 'bg-gradient-to-br from-blue-50 to-indigo-100')
+        (hasConsumerNavigation(path) ? 'consumer15' : 'bg-gradient-to-br from-blue-50 to-indigo-100')
       }
     >
       {children}
@@ -41,10 +44,25 @@ const extras = [
 
 export function ConsumerNav({ account }: { account: ReactNode }) {
   const path = usePathname()
+  const locale = path?.split('/')[1] || 'en'
+  const local = locale !== 'en'
+  const t = useTranslations('nav')
+  const labels = navigationCopy(locale)
+  const ready = useSampleReady()
+  const explorer = local ? t('explorerShort') : 'Style Explorer'
+  const localizedTools = local
+    ? [
+        [t('detectorShort'), '/' + locale + '/face-shape-detector'],
+        [t('advisorShort'), '/' + locale + '/face-analysis'],
+        [t('tryOnShort'), '/' + locale + '/try-on/glasses'],
+        [t('compareShort'), '/' + locale + '/try-on/glasses/compare'],
+        [t('pricing'), '/' + locale + '/pricing'],
+      ]
+    : tools
   const more = useRef<HTMLDialogElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
-  const links = tools.map(([label, href]) => (
+  const links = localizedTools.map(([label, href]) => (
     <Link key={href} href={href} aria-current={path === href ? 'page' : undefined} onClick={() => setOpen(false)}>
       {label}
     </Link>
@@ -52,12 +70,13 @@ export function ConsumerNav({ account }: { account: ReactNode }) {
   const expand = (
     <button
       type="button"
+      disabled={!ready}
       onClick={() => {
         setOpen(false)
         more.current?.showModal()
       }}
     >
-      More try-ons <ChevronDown size={14} />
+      {labels.more} <ChevronDown size={14} />
     </button>
   )
   return (
@@ -70,11 +89,16 @@ export function ConsumerNav({ account }: { account: ReactNode }) {
         }
       }}
     >
-      <Link href="/en" aria-label="VisuTry Home" className="vt-brand" onClick={() => setOpen(false)}>
+      <Link
+        href={`/${locale}`}
+        aria-label={local ? 'VisuTry' : 'VisuTry Home'}
+        className="vt-brand"
+        onClick={() => setOpen(false)}
+      >
         <Glasses />
         VisuTry
       </Link>
-      <nav aria-label="Main navigation">
+      <nav aria-label={local ? 'VisuTry' : 'Main navigation'}>
         {links}
         {expand}
       </nav>
@@ -82,9 +106,10 @@ export function ConsumerNav({ account }: { account: ReactNode }) {
         {account}
         <button
           type="button"
+          disabled={!ready}
           ref={toggle}
           className="vt-toggle"
-          aria-label="Toggle menu"
+          aria-label={local ? t('toggleMenu') : 'Toggle menu'}
           aria-expanded={open}
           aria-controls="vt-links"
           onClick={() => setOpen(!open)}
@@ -93,39 +118,39 @@ export function ConsumerNav({ account }: { account: ReactNode }) {
         </button>
       </div>
       {open && (
-        <nav id="vt-links" aria-label="Mobile navigation">
+        <nav id="vt-links" aria-label={local ? 'VisuTry' : 'Mobile navigation'}>
           {links}
-          <Link href="/en/style-explorer" onClick={() => setOpen(false)}>
-            Style Explorer
+          <Link href={`/${locale}/style-explorer`} onClick={() => setOpen(false)}>
+            {explorer}
           </Link>
           {expand}
         </nav>
       )}
       <dialog ref={more} className="vt-panel" aria-labelledby="vt-beyond">
-        <button type="button" className="vt-close" aria-label="Close" onClick={() => more.current?.close()}>
+        <button type="button" className="vt-close" aria-label={labels.close} onClick={() => more.current?.close()}>
           <X />
         </button>
         <div className="vt-feature">
           <div>
-            <span className="vt-k">More try-ons</span>
-            <h2 id="vt-beyond">Beyond eyewear.</h2>
+            <span className="vt-k">{labels.more}</span>
+            <h2 id="vt-beyond">{labels.heading}</h2>
             {extras.map(({ icon: Icon, name, url, hint }) => (
               <Link
                 key={name}
                 className="vt-extra"
-                href={'/en/try-on/' + url}
+                href={'/' + locale + '/try-on/' + url}
                 onClick={() => more.current?.close()}
               >
                 <Icon />
                 <span>
-                  {name}
-                  <small>{hint}</small>
+                  {local ? labels[url as 'outfit' | 'shoes' | 'accessories'] : name}
+                  {!local && <small>{hint}</small>}
                 </span>
                 <ChevronRight />
               </Link>
             ))}
-            <Link href="/en/style-explorer" className="vt-text" onClick={() => more.current?.close()}>
-              Explore eyewear styles →
+            <Link href={`/${locale}/style-explorer`} className="vt-text" onClick={() => more.current?.close()}>
+              {local ? explorer : 'Explore eyewear styles →'}
             </Link>
           </div>
           <div className="vt-portrait" style={{ backgroundImage: 'url(/assets/consumer15/pink.webp)' }} />

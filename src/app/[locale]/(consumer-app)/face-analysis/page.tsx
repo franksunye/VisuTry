@@ -20,19 +20,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale: params.locale as Locale,
     title: t('title'),
     description: t('description'),
-    ...(params.locale === 'en'
-      ? { image: '/assets/consumer15/amber.webp', imageWidth: 768, imageHeight: 768 }
-      : { image: '/assets/marketing/face-analysis-landing-art.jpg', imageWidth: 1536, imageHeight: 1024 }),
+    image: '/assets/consumer15/amber.webp',
+    imageWidth: 768,
+    imageHeight: 768,
     pathname: '/face-analysis',
   })
 }
 
 export default async function FaceAnalysisPage({ params }: Props) {
   setRequestLocale(params.locale)
-  const t = await getTranslations('common')
+  const t = await getTranslations({ locale: params.locale, namespace: 'common' })
 
   return (
-    <RouteMessagesProvider namespaces={['faceAnalysis']}>
+    <RouteMessagesProvider locale={params.locale} namespaces={['faceAnalysis']}>
       <FaceAnalysisGate
         locale={params.locale}
         landing={<FaceAnalysisLanding locale={params.locale} />}

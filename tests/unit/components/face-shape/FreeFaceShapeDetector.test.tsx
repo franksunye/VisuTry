@@ -1,6 +1,7 @@
 import React from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { FreeFaceShapeDetector } from '@/components/face-shape/FreeFaceShapeDetector'
+import { detectorLabels } from '@/components/face-shape/detectorLabels'
 import { analytics } from '@/lib/analytics'
 import type { FaceGeometryAnalysis, FaceLandmarkPoint } from '@/types/face-analysis'
 
@@ -99,6 +100,32 @@ describe('FreeFaceShapeDetector', () => {
   afterEach(() => {
     jest.restoreAllMocks()
   })
+
+  it.each(['ar', 'de', 'es', 'fr', 'id', 'ja', 'pt', 'ru'] as const)(
+    'keeps all six measurements free and both continuations localized for %s', async locale => {
+      const copy = detectorLabels(locale)
+      const { container } = render(<FreeFaceShapeDetector locale={locale} />)
+      const photo = new File(['portrait'], 'test.jpg', { type: 'image/jpeg' })
+      fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [photo] } })
+      const summary = await screen.findByTestId('face-shape-result-summary')
+      expect(summary).toHaveTextContent(copy.oval)
+      expect(summary).toHaveTextContent(copy.oblong)
+      expect(summary).toHaveTextContent('92%')
+      expect(summary).toHaveTextContent(copy.likelyMatch)
+      await screen.findByText(copy.meaning)
+      for (const name of ['faceShape', 'faceLength', 'faceWidth', 'jawline', 'cheekbones', 'symmetry'] as const) {
+        expect(container).toHaveTextContent(copy[name + 'Detail' as keyof typeof copy])
+      }
+      expect(container).not.toHaveTextContent(/photo quality|Jawline has|cheek span|of cheek width|geometry match|preparing your photo/i)
+      expect(screen.getAllByRole('button', { name: copy.tryOn })).toHaveLength(2)
+      expect(mockFetch).not.toHaveBeenCalled()
+      fireEvent.click(screen.getAllByRole('button', { name: copy.advice })[0])
+      await waitFor(() => expect(mockRouterPush).toHaveBeenCalledWith(
+        `/${locale}/face-analysis?source=free-face-shape-detector&faceShape=oval&photoHandoff=handoff-1`,
+      ))
+      expect(mockFetch).not.toHaveBeenCalled()
+    },
+  )
 
   it('offers Japanese selfie capture and keeps photo selection available after cancellation or an invalid image', async () => {
     const start = jest.spyOn(analytics, 'trackFaceShapeDetectorStart')

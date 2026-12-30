@@ -1,207 +1,123 @@
-import Image from 'next/image'
 import Link from '@/components/layout/PublicLink'
-import { ArrowRight, Compass, Glasses, Store } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
+import { ShopperImage } from '@/components/store/ShopperImage'
 import type { DiscoverContent } from '@/modules/store/application/get-discover-content'
 
+const linkStyle = 'group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-[#dae1ed] bg-white motion-safe:transition-colors hover:border-[#154fe4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#154fe4]'
+function columns(count: number) {
+  if (count === 1) return 'grid-cols-1'
+  return count === 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 xl:grid-cols-3'
+}
+
+const arrow = <ArrowRight className="h-5 w-5 shrink-0 rtl:rotate-180" aria-hidden="true" />
+
 export function DiscoverPage({ content }: { content: DiscoverContent }) {
-  const { copy, featured, merchants } = content
-  const heroImages = featured.slice(0, 3)
+  const { copy, featured, merchants, demo, learningExample } = content
+  const images = new Set<string>()
 
   return (
-    <main className="overflow-hidden bg-[#f7f8fb] text-slate-950">
-      <section className="border-b border-slate-200/80 bg-[radial-gradient(circle_at_78%_20%,rgba(186,230,253,0.6),transparent_34%),linear-gradient(135deg,#f8fbff_0%,#ffffff_58%,#f4f7fb_100%)]">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8 lg:py-24">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-blue-700 shadow-sm">
-              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-              {copy.eyebrow}
-            </div>
-            <h1 className="mt-6 max-w-xl text-4xl font-semibold tracking-[-0.045em] text-slate-950 sm:text-5xl lg:text-[4.2rem] lg:leading-[1.02]">
-              {copy.title}
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
-              {copy.description}
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3 text-sm text-slate-600">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-2 shadow-sm">
-                <Glasses className="h-4 w-4 text-blue-600" aria-hidden="true" />
-                Fit-led edits
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-2 shadow-sm">
-                <Store className="h-4 w-4 text-blue-600" aria-hidden="true" />
-                Real Store journeys
-              </span>
+    <main className="consumer15 [overflow-wrap:anywhere]">
+      <div className="mx-auto max-w-[1440px] px-[5.55%] py-8 sm:py-14">
+        <section className="grid items-center gap-7 lg:grid-cols-2 lg:gap-12">
+          <div>
+            <p className="text-sm font-semibold text-[#154fe4]">VisuTry Discover</p>
+            <h1 className="mt-3 text-balance text-[clamp(2rem,4vw,4rem)] font-semibold leading-[1.12] ltr:tracking-[-0.04em]">{copy.title}</h1>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 lg:text-lg">{copy.metaDescription}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {featured.length > 0 && <a href="#collections" className="rounded-full bg-[#154fe4] px-5 py-3 text-sm font-semibold text-white hover:bg-[#103bb0]">{copy.featuredTitle}</a>}
+              <a href="#stores" className="rounded-full border border-current px-5 py-3 text-sm font-semibold hover:text-[#154fe4]">{merchants.length ? copy.merchantsTitle : demo.name}</a>
             </div>
           </div>
-
-          <div className="relative mx-auto w-full max-w-2xl">
-            <div className="absolute -inset-8 rounded-[3rem] bg-blue-200/35 blur-3xl" aria-hidden="true" />
-            <div className="relative grid grid-cols-[1.1fr_0.9fr] gap-3 sm:gap-4">
-              {heroImages[0] && (
-                <div className="relative row-span-2 aspect-[0.82] overflow-hidden rounded-[2rem] bg-slate-200 shadow-[0_30px_70px_-35px_rgba(15,23,42,0.55)]">
-                  <Image
-                    src={heroImages[0].heroAssetUrl}
-                    alt={`${heroImages[0].experienceName} eyewear edit`}
-                    fill
-                    priority
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 52vw, 36vw"
-                  />
-                  <div className="absolute inset-x-3 bottom-3 rounded-xl bg-white/90 p-3 backdrop-blur sm:inset-x-4 sm:bottom-4 sm:p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">{heroImages[0].intentLabel}</p>
-                    <p className="mt-1 text-sm font-semibold text-slate-950">{heroImages[0].merchantName}</p>
-                  </div>
-                </div>
-              )}
-              {heroImages.slice(1, 3).map((item) => (
-                <div key={`${item.merchantSlug}-${item.experienceSlug}`} className="relative aspect-[1.15] overflow-hidden rounded-[1.5rem] bg-slate-200 shadow-[0_24px_55px_-35px_rgba(15,23,42,0.55)]">
-                  <Image
-                    src={item.heroAssetUrl}
-                    alt={`${item.experienceName} eyewear edit`}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 38vw, 25vw"
-                  />
-                  <div className="absolute inset-x-2 bottom-2 rounded-lg bg-white/90 px-2.5 py-2 backdrop-blur sm:inset-x-3 sm:bottom-3 sm:px-3">
-                    <p className="truncate text-xs font-semibold text-slate-950">{item.experienceName}</p>
-                    <p className="mt-0.5 truncate text-[11px] text-slate-600">{item.merchantName}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="relative aspect-[3/2] overflow-hidden rounded-3xl bg-slate-50">
+            <ShopperImage src="/assets/consumer15/sun.webp" alt="" priority sizes="(max-width: 1024px) 90vw, 44vw" className="object-cover" />
           </div>
-        </div>
-      </section>
+        </section>
 
-      {content.learningExample ? (
-        <section className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8" aria-labelledby="frame-comparison-example">
-          <Link
-            href={content.learningExample.href}
-            className="group flex max-w-3xl items-center justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:p-6"
-          >
+        {learningExample && (
+          <Link href={learningExample.href} className="mt-8 flex items-center justify-between gap-4 rounded-2xl bg-[#f0f5ff] p-6 hover:text-[#154fe4]">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">Frame comparison example</p>
-              <h2 id="frame-comparison-example" className="mt-2 text-xl font-semibold text-slate-950">{content.learningExample.headline}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{content.learningExample.description}</p>
+              <p className="text-sm font-semibold text-[#154fe4]">Frame comparison example</p>
+              <h2 className="mt-1 text-xl font-semibold">{learningExample.headline}</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{learningExample.description}</p>
             </div>
-            <ArrowRight className="h-5 w-5 shrink-0 text-blue-600 transition group-hover:translate-x-1" aria-hidden="true" />
+            {arrow}
+          </Link>
+        )}
+
+        {featured.length > 0 && (
+          <section id="collections" className="scroll-mt-24 pt-12 sm:pt-16">
+            <h2 className="text-3xl font-semibold sm:text-4xl">{copy.featuredTitle}</h2>
+            <div className={`mt-6 grid gap-5 ${columns(featured.length)}`}>
+              {featured.map(item => {
+                // Preserve every collection and its attribution. Reused pilot photos get a type-only card.
+                const src = item.heroAssetUrl
+                const duplicate = src && images.has(src)
+                if (src) images.add(src)
+                return (
+                  <Link key={item.href} href={item.href} className={featured.length === 1 ? linkStyle + ' md:flex-row md:items-center' : linkStyle}>
+                    <div className={`relative grid aspect-[16/10] place-items-center overflow-hidden bg-[#f1f5fc] ${featured.length === 1 ? 'md:w-1/2 lg:w-2/5' : ''}`}>
+                      {duplicate
+                        ? <span className="px-5 text-center text-2xl font-semibold text-[#154fe4]">{item.intentLabel}</span>
+                        : <ShopperImage src={src} alt="" className={item.isProductImage ? 'object-contain p-5' : 'object-cover'} sizes={featured.length > 2 ? '(max-width: 768px) 90vw, (max-width: 1280px) 45vw, 30vw' : '(max-width: 768px) 90vw, 45vw'} />}
+                    </div>
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-600">
+                        <span>{item.merchantName}</span>
+                        {item.referenceData && <span className="rounded-full bg-slate-100 px-3 py-1">{copy.referenceLabel}</span>}
+                      </div>
+                      <h3 className="mt-3 text-xl font-semibold">{item.headline}</h3>
+                      <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{item.description}</p>
+                      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-sm">
+                        <span>{copy.frames} · {item.catalogCount}</span>
+                        <span className="inline-flex items-center gap-2 font-semibold text-[#154fe4]">{copy.exploreEdit}{arrow}</span>
+                      </div>
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        <section id="stores" className="scroll-mt-24 pt-12 sm:pt-16">
+          {merchants.length > 0 && (
+            <>
+              <h2 className="text-3xl font-semibold sm:text-4xl">{copy.merchantsTitle}</h2>
+              <div className={`mt-6 grid gap-4 ${columns(merchants.length)}`}>
+                {merchants.map(merchant => (
+                  <Link key={merchant.slug} href={merchant.href} className={linkStyle + ' justify-between gap-5 p-5' + (merchants.length === 1 ? ' md:flex-row md:items-center' : '')}>
+                    <div className="flex items-center gap-3">
+                      <div className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-100 text-xl font-semibold">
+                        {merchant.logoUrl
+                          ? <ShopperImage src={merchant.logoUrl} alt="" sizes="48px" className="object-contain p-1" />
+                          : <span aria-hidden="true">{merchant.name.slice(0, 1)}</span>}
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold">{merchant.name}</h3>
+                        {merchant.storeName && <p className="text-sm text-slate-600">{merchant.storeName}</p>}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <span className="text-slate-600">{merchant.referenceData ? copy.referenceLabel : copy.liveLabel}</span>
+                      <span className="inline-flex items-center gap-2 font-semibold text-[#154fe4]">{copy.openStore}{arrow}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
+          {(featured.some(item => item.referenceData) || merchants.some(item => item.referenceData)) && (
+            <p className="mt-5 text-sm leading-relaxed text-slate-600">{copy.referenceDisclosure}</p>
+          )}
+          <Link href={demo.href} className="mt-7 flex items-center justify-between gap-4 rounded-3xl bg-[#091e3e] p-6 text-white hover:bg-[#113674] sm:p-8">
+            <div>
+              <h3 className="text-xl font-semibold">{demo.name}</h3>
+              <p className="mt-2 text-sm leading-6 text-blue-100">{demo.description}</p>
+            </div>
+            {arrow}
           </Link>
         </section>
-      ) : null}
-
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Featured Experiences</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">{copy.featuredTitle}</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{copy.featuredDescription}</p>
-          </div>
-          <p className="text-sm text-slate-500">{featured.length} focused edits</p>
-        </div>
-
-        <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {featured.map((item, index) => (
-            <Link
-              key={`${item.merchantSlug}-${item.experienceSlug}`}
-              href={item.href}
-              className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_16px_40px_-30px_rgba(15,23,42,0.6)] transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_22px_45px_-28px_rgba(37,99,235,0.32)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${index === 0 ? 'md:col-span-2 xl:col-span-2' : ''}`}
-            >
-              <div className={`relative overflow-hidden bg-slate-100 ${index === 0 ? 'aspect-[2.1] sm:aspect-[2.35]' : 'aspect-[1.45]'}`}>
-                <Image
-                  src={item.heroAssetUrl}
-                  alt={`${item.experienceName} from ${item.merchantName}`}
-                  fill
-                  className="object-cover transition duration-500 group-hover:scale-[1.03]"
-                  sizes={index === 0 ? '(max-width: 768px) 100vw, 66vw' : '(max-width: 1200px) 50vw, 33vw'}
-                />
-                <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2 sm:inset-x-4 sm:top-4">
-                  <span className="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-blue-700 shadow-sm backdrop-blur">
-                    {item.intentLabel}
-                  </span>
-                  {item.referenceData && (
-                    <span className="rounded-full bg-slate-950/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
-                      {copy.referenceLabel}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{item.merchantName}</p>
-                    <h3 className="mt-2 text-xl font-semibold tracking-tight text-slate-950">{item.headline}</h3>
-                  </div>
-                  <ArrowRight className="mt-1 h-5 w-5 shrink-0 text-blue-600 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </div>
-                <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">{item.description}</p>
-                <div className="mt-5 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                  <span>{item.catalogCount} {copy.frames}</span>
-                  <span className="font-semibold text-blue-700">{copy.exploreEdit}</span>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        <p className="mt-8 max-w-3xl rounded-xl border border-slate-200 bg-white/70 px-4 py-3 text-xs leading-5 text-slate-500">
-          {copy.referenceDisclosure}
-        </p>
-      </section>
-
-      <section className="border-y border-slate-200/80 bg-white/70">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Secondary discovery</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">{copy.merchantsTitle}</h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{copy.merchantsDescription}</p>
-          </div>
-
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {merchants.map((merchant) => (
-              <Link
-                key={merchant.slug}
-                href={merchant.href}
-                className="group flex min-h-36 flex-col justify-between rounded-2xl border border-slate-200 bg-[#fafbfc] p-5 transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <span
-                      className="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold text-white"
-                      style={{ backgroundColor: merchant.accentColor || '#334155' }}
-                      aria-hidden="true"
-                    >
-                      {merchant.name.slice(0, 1)}
-                    </span>
-                    <div>
-                      <h3 className="font-semibold text-slate-950">{merchant.name}</h3>
-                      <p className="mt-1 text-xs text-slate-500">{merchant.storeName}</p>
-                    </div>
-                  </div>
-                  <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-600" aria-hidden="true" />
-                </div>
-                <div className="mt-5 flex items-center justify-between gap-3 text-xs">
-                  <span className={merchant.referenceData ? 'text-slate-500' : 'font-semibold text-emerald-700'}>
-                    {merchant.referenceData ? copy.referenceLabel : copy.liveLabel}
-                  </span>
-                  <span className="font-semibold text-blue-700">{copy.openStore}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          <Link
-            href={content.demo.href}
-            className="group mt-5 flex max-w-2xl items-center justify-between gap-5 rounded-2xl border border-blue-200 bg-blue-50/70 p-5 transition hover:border-blue-300 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
-          >
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">First-party demo</p>
-              <h3 className="mt-1 text-lg font-semibold text-slate-950">{content.demo.name}</h3>
-              <p className="mt-1 text-sm leading-6 text-slate-600">{content.demo.description}</p>
-            </div>
-            <ArrowRight className="h-5 w-5 shrink-0 text-blue-600 transition group-hover:translate-x-1" aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+      </div>
     </main>
   )
 }

@@ -22,7 +22,7 @@ const copies: Record<Exclude<Locale, 'en'>, NativeEditorialCopy> = {
       {
         "heading": "Observa primero el borde superior",
         "paragraphs": [
-          "En la imagen, la montura oscura tiene una línea superior marcada, mientras que los aros claros y redondeados se notan menos en los laterales. Aquí cambian tanto el color como la forma: para saber qué factor te gusta más, prueba después la misma montura en dos colores. Puedes comparar otras siluetas en la guía de monturas por rostro."
+          "En la imagen, la montura oscura tiene una línea superior marcada, mientras que los aros dorados y redondeados se notan menos en los laterales. Aquí cambian tanto el color como la forma: para saber qué factor te gusta más, prueba después la misma montura en dos colores. Puedes comparar otras siluetas en la guía de monturas por rostro."
         ]
       },
       {
@@ -45,7 +45,7 @@ const copies: Record<Exclude<Locale, 'en'>, NativeEditorialCopy> = {
     "category": "Guía de monturas",
     "readTime": "4 min de lectura",
     "imageAlt": "Ejemplo de dos contornos y colores de montura sobre el rostro.",
-    "imageCaption": "Compara cómo el borde oscuro sigue las cejas y cómo los aros claros dejan ver más la cara.",
+    "imageCaption": "Compara cómo el borde oscuro sigue las cejas y cómo los aros dorados dejan ver más la cara.",
     "publishedLabel": "Publicado el 15 de octubre de 2025",
     "updatedLabel": "Actualizado el 16 de noviembre de 2026",
     "tryOnLabel": "Probar monturas en mi foto",
@@ -98,7 +98,7 @@ const copies: Record<Exclude<Locale, 'en'>, NativeEditorialCopy> = {
     "category": "Conseils montures",
     "readTime": "4 min de lecture",
     "imageAlt": "Exemple de deux contours et couleurs de montures sur un visage.",
-    "imageCaption": "Observez la ligne sombre près des sourcils et les contours pâles qui dégagent davantage le visage.",
+    "imageCaption": "Observez la ligne sombre près des sourcils et les fines montures dorées qui dégagent davantage le visage.",
     "publishedLabel": "Publié le 15 octobre 2025",
     "updatedLabel": "Mis à jour le 16 novembre 2026",
     "tryOnLabel": "Essayer des montures sur ma photo",
@@ -128,7 +128,7 @@ const copies: Record<Exclude<Locale, 'en'>, NativeEditorialCopy> = {
       {
         "heading": "Сначала посмотрите на верхний край",
         "paragraphs": [
-          "На изображении тёмный верхний край отчётливо виден вдоль бровей, а светлые закруглённые ободки почти исчезают по бокам. Здесь одновременно меняются форма и цвет. Чтобы понять, что важнее, затем примерьте ту же модель в двух цветах. Дополнительные варианты по форме лица можно найти в каталоге стилевых советов."
+          "На изображении тёмный верхний край отчётливо виден вдоль бровей, а тонкую золотистую оправу почти исчезают по бокам. Здесь одновременно меняются форма и цвет. Чтобы понять, что важнее, затем примерьте ту же модель в двух цветах. Дополнительные варианты по форме лица можно найти в каталоге стилевых советов."
         ]
       },
       {
@@ -151,7 +151,7 @@ const copies: Record<Exclude<Locale, 'en'>, NativeEditorialCopy> = {
     "category": "Советы по выбору оправ",
     "readTime": "4 мин чтения",
     "imageAlt": "Пример оправ разных очертаний и цветов на одном лице.",
-    "imageCaption": "Сравните тёмный край вдоль бровей и светлые закруглённые ободки.",
+    "imageCaption": "Сравните тёмный край вдоль бровей и тонкую золотистую оправу.",
     "publishedLabel": "Опубликовано 15 октября 2025 г.",
     "updatedLabel": "Обновлено 16 ноября 2026 г.",
     "tryOnLabel": "Примерить оправы на своём фото",
@@ -204,7 +204,7 @@ const copies: Record<Exclude<Locale, 'en'>, NativeEditorialCopy> = {
     "category": "フレーム選びのガイド",
     "readTime": "約4分",
     "imageAlt": "顔写真に重ねた異なる形と色のメガネの比較例。",
-    "imageCaption": "眉に沿った濃い上側のラインと、顔になじむ明るい丸型フレームを比べましょう。",
+    "imageCaption": "眉に沿った濃い上側のラインと、顔になじむ細いゴールドのフレームを比べましょう。",
     "publishedLabel": "公開：2025年10月15日",
     "updatedLabel": "更新：2026年11月16日",
     "tryOnLabel": "自分の写真でメガネを試す",
@@ -257,7 +257,7 @@ const copies: Record<Exclude<Locale, 'en'>, NativeEditorialCopy> = {
     "category": "دليل اختيار الإطارات",
     "readTime": "4 دقائق قراءة",
     "imageAlt": "مثال على اختلاف شكل الإطار ولونه على صورة الوجه نفسها.",
-    "imageCaption": "قارن الحافة الداكنة عند الحاجبين بالإطار الفاتح المستدير.",
+    "imageCaption": "قارن الحافة الداكنة عند الحاجبين بالإطار الذهبي الرفيع.",
     "publishedLabel": "نُشر في 15 أكتوبر 2025",
     "updatedLabel": "حُدّث في 16 نوفمبر 2026",
     "tryOnLabel": "تجربة الإطارات على صورتي",
@@ -310,7 +310,7 @@ const copies: Record<Exclude<Locale, 'en'>, NativeEditorialCopy> = {
     "category": "Guia de armações",
     "readTime": "4 min de leitura",
     "imageAlt": "Exemplo de armações com contornos e cores diferentes sobre o rosto.",
-    "imageCaption": "Compare o rebordo escuro junto às sobrancelhas com aros claros arredondados.",
+    "imageCaption": "Compare o rebordo escuro junto às sobrancelhas com aros dourados finos.",
     "publishedLabel": "Publicado em 15 de outubro de 2025",
     "updatedLabel": "Atualizado em 16 de novembro de 2026",
     "tryOnLabel": "Experimentar armações na minha fotografia",
@@ -363,7 +363,7 @@ const copies: Record<Exclude<Locale, 'en'>, NativeEditorialCopy> = {
     "category": "Panduan bingkai",
     "readTime": "4 menit baca",
     "imageAlt": "Contoh bentuk dan warna bingkai yang berbeda pada wajah.",
-    "imageCaption": "Bandingkan garis atas gelap di alis dengan bingkai terang berbentuk bulat.",
+    "imageCaption": "Bandingkan garis atas gelap di alis dengan bingkai tipis berwarna emas.",
     "publishedLabel": "Terbit 15 Oktober 2025",
     "updatedLabel": "Diperbarui 16 November 2026",
     "tryOnLabel": "Coba bingkai pada foto saya",
@@ -416,7 +416,7 @@ const copies: Record<Exclude<Locale, 'en'>, NativeEditorialCopy> = {
     "category": "Fassungsratgeber",
     "readTime": "4 Min. Lesezeit",
     "imageAlt": "Beispiel mit unterschiedlichen Fassungsformen und Farben auf einem Gesicht.",
-    "imageCaption": "Vergleichen Sie den dunklen Brauenrand mit der hellen abgerundeten Fassung.",
+    "imageCaption": "Vergleichen Sie den dunklen Brauenrand mit der dünnen goldfarbenen Fassung.",
     "publishedLabel": "Veröffentlicht am 15. Oktober 2025",
     "updatedLabel": "Aktualisiert am 16. November 2026",
     "tryOnLabel": "Fassungen auf meinem Foto probieren",
