@@ -1,6 +1,7 @@
 'use client'
 
-import { ConsumerNav, isConsumerPage } from '@/components/consumer/ConsumerShell'
+import { hasConsumerNavigation, navigationCopy } from '@/components/consumer/navigation'
+import { ConsumerNav } from '@/components/consumer/ConsumerShell'
 import { User } from 'lucide-react'
 
 import { useCallback, useMemo, useState } from 'react'
@@ -39,7 +40,7 @@ export function PublicHeader() {
     { href: `/${locale}/style-explorer`, label: t('explorerShort') },
   ], [locale, t, translateNav])
 
-  if (isConsumerPage(pathname)) return <ConsumerNav key={pathname} account={<Link className="vt-sign" href={signInHref}><User size={17}/> Sign in</Link>}/>
+  if (hasConsumerNavigation(pathname)) return <ConsumerNav key={pathname} account={<Link className="vt-sign" href={signInHref}><User size={17}/> {navigationCopy(locale).signIn}</Link>}/>
 
   return (
     <header className="border-b border-gray-200 sticky top-0 z-50 transition-all bg-white/80 backdrop-blur-sm">

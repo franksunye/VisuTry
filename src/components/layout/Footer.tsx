@@ -4,21 +4,28 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { Glasses, Mail, Twitter, Github } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { getValidLocale } from '@/i18n'
+import { footerNavigation } from './footer-navigation'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 
 export function Footer() {
   const params = useParams()
-  const locale = params.locale as string
+  const locale = getValidLocale(typeof params?.locale === 'string' ? params.locale : undefined)
+  const labels = footerNavigation[locale]
   const currentYear = new Date().getFullYear()
   const t = useTranslations('footer')
-  const translateFooter = (key: string, fallback: string) => t.has(key) ? t(key) : fallback
+  const linkLabel = (key: keyof typeof labels) => {
+    const message = `links.${key}`
+    const translated = t.has(message) ? t(message).trim() : ''
+    return translated || labels[key]
+  }
 
   return (
     <footer className="bg-white/80 backdrop-blur-sm border-t border-gray-200 mt-auto">
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-8 mb-8">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-7 mb-8 [overflow-wrap:anywhere] md:grid-cols-4 lg:grid-cols-6 lg:gap-8">
           {/* Brand Section */}
-          <div className="col-span-1 md:col-span-2">
+          <div className="col-span-full lg:col-span-2">
             <div className="flex items-center mb-4">
               <Glasses className="w-8 h-8 text-blue-600 me-2" />
               <span className="text-xl font-bold text-gray-800">VisuTry</span>
@@ -48,43 +55,43 @@ export function Footer() {
               <a
                 href="mailto:support@visutry.com"
                 className="text-gray-600 hover:text-blue-600 transition-colors"
-                aria-label="Email"
+                aria-label={labels.email}
               >
                 <Mail className="w-5 h-5" />
               </a>
             </div>
             <div className="mt-5 max-w-fit">
-              <LanguageSwitcher />
+              {typeof params?.locale === 'string' && <LanguageSwitcher />}
             </div>
           </div>
 
           {/* Products */}
           <div>
-            <h3 className="font-semibold text-gray-900 mb-4">{translateFooter('links.products', 'Products')}</h3>
+            <h3 className="font-semibold text-gray-900 mb-4">{linkLabel('products')}</h3>
             <ul className="flex flex-col gap-y-2">
               <li>
                 <Link href={`/${locale}/face-shape-detector`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {translateFooter('links.faceShapeDetectorShort', 'Face Shape Detector')}
+                  {linkLabel('faceShapeDetectorShort')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/face-analysis`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {translateFooter('links.faceAnalysisShort', 'Face Analysis')}
+                  {linkLabel('faceAnalysisShort')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/try-on/glasses`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {translateFooter('links.virtualTryOnShort', 'Virtual Try-On')}
+                  {linkLabel('virtualTryOnShort')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/try-on/glasses/compare`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {translateFooter('links.frameCompareShort', 'Frame Compare')}
+                  {linkLabel('frameCompareShort')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/style-explorer`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {translateFooter('links.styleExplorerShort', 'Style Explorer')}
+                  {linkLabel('styleExplorerShort')}
                 </Link>
               </li>
             </ul>
@@ -92,26 +99,26 @@ export function Footer() {
 
           {/* Explore */}
           <div>
-            <h3 className="font-semibold text-gray-900 mb-4">{translateFooter('links.explore', 'Explore')}</h3>
+            <h3 className="font-semibold text-gray-900 mb-4">{linkLabel('explore')}</h3>
             <ul className="flex flex-col gap-y-2">
               <li>
                 <Link href={`/${locale}/discover`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {translateFooter('links.discoverBrands', 'Discover Brands')}
+                  {linkLabel('discoverBrands')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/blog`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {t('links.blog')}
+                  {linkLabel('blog')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/glasses-for-face-shape`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {t('links.faceShapeGuide')}
+                  {linkLabel('faceShapeGuide')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/faq`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {t('links.faq')}
+                  {linkLabel('faq')}
                 </Link>
               </li>
             </ul>
@@ -119,16 +126,16 @@ export function Footer() {
 
           {/* Business */}
           <div>
-            <h3 className="font-semibold text-gray-900 mb-4">{translateFooter('links.businessSection', 'Business')}</h3>
+            <h3 className="font-semibold text-gray-900 mb-4">{linkLabel('businessSection')}</h3>
             <ul className="flex flex-col gap-y-2">
               <li>
                 <Link href={`/${locale}/business`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {translateFooter('links.forEyewearBusinesses', 'For Eyewear Businesses')}
+                  {linkLabel('forEyewearBusinesses')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/business/store`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {translateFooter('links.visutryStore', 'VisuTry Store')}
+                  {linkLabel('visutryStore')}
                 </Link>
               </li>
             </ul>
@@ -136,21 +143,21 @@ export function Footer() {
 
           {/* Legal */}
           <div>
-            <h3 className="font-semibold text-gray-900 mb-4">{t('links.legal')}</h3>
+            <h3 className="font-semibold text-gray-900 mb-4">{linkLabel('legal')}</h3>
             <ul className="flex flex-col gap-y-2">
               <li>
                 <Link href={`/${locale}/privacy`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {translateFooter('links.privacyShort', 'Privacy')}
+                  {linkLabel('privacyShort')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/terms`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {translateFooter('links.termsShort', 'Terms')}
+                  {linkLabel('termsShort')}
                 </Link>
               </li>
               <li>
                 <Link href={`/${locale}/refund`} prefetch={false} className="text-gray-600 hover:text-blue-600 text-sm transition-colors">
-                  {translateFooter('links.refundsShort', 'Refunds')}
+                  {linkLabel('refundsShort')}
                 </Link>
               </li>
             </ul>
