@@ -66,7 +66,9 @@ export function NativeEditorialArticle({
     : null
 
   return (
-    <main className="bg-white">
+    // Keep narrow article headlines and breadcrumbs on a stable local font.
+    // A late display-font swap can rewrap both, shifting the entire first screen.
+    <main className="bg-white max-sm:font-sans">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(article) }} />
       {faq && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq) }} />}
       <div className="mx-auto max-w-3xl px-5 py-8 sm:px-8 sm:py-12">

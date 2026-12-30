@@ -456,6 +456,66 @@ describe('ConversionPaywallBoundary', () => {
     expect(await screen.findByText('Credits added')).toBeInTheDocument()
   })
 
+  it.each(['de', 'en'])('resumes the %s start button once after verified checkout and exact upload restoration', async locale => {
+    mockLocale = locale
+    const pathname = `/${locale}/try-on/glasses`
+    window.history.replaceState({}, '', `${pathname}?payment=success&conversion=try_on&session_id=cs_verified`)
+    const context = {
+      source: 'try_on', pathname, createdAt: Date.now(), creditsBalanceBefore: 0, selectedFrameIds: [],
+      uploads: [0, 1].map(index => ({ index, file: new File(['fixture'], `${index}.png`, { type: 'image/png' }) })),
+    }
+    function read<T>(result: T) {
+      const request = { result, onsuccess: () => {} }
+      queueMicrotask(() => request.onsuccess())
+      return request
+    }
+    const db = {
+      close: jest.fn(),
+      transaction: () => {
+        const transaction = {
+          objectStore: () => ({ get: () => read(context), delete: jest.fn() }),
+          oncomplete: () => {},
+        }
+        queueMicrotask(() => transaction.oncomplete())
+        return transaction
+      },
+    }
+    Object.defineProperty(window, 'indexedDB', { configurable: true, value: { open: () => read(db) } })
+    const transfer = window.DataTransfer
+    class Transfer {
+      files: File[] = []
+      items = { add: (file: File) => this.files.push(file) }
+    }
+    Object.defineProperty(window, 'DataTransfer', { configurable: true, value: Transfer })
+    try {
+      const start = jest.fn()
+      const recover = jest.fn()
+      const changed = jest.fn()
+      updateSession.mockResolvedValue({ user: { creditsPurchased: 20, creditsUsed: 0, remainingTrials: 20 } })
+      ;(global.fetch as jest.Mock).mockResolvedValue(response(true, {
+        success: true, status: 'completed', data: { transactionId: 'cs_verified', productType: 'CREDITS_PACK' },
+      }))
+      const { container } = render(
+        <ConversionPaywallBoundary source="try_on">
+          <input type="file" onChange={changed} />
+          <input type="file" onChange={changed} />
+          <button onClick={recover}>Laufende Anprobe prüfen</button>
+          <button disabled data-try-on-action="start" onClick={recover}>Disabled</button>
+          {locale === 'en' ? <button onClick={start}>Try On</button> : <button data-try-on-action="start" onClick={start}>Anprobieren</button>}
+        </ConversionPaywallBoundary>,
+      )
+      container.querySelectorAll('input').forEach(input => Object.defineProperty(input, 'files', { writable: true, value: [] }))
+      expect(start).not.toHaveBeenCalled()
+      await waitFor(() => expect(start).toHaveBeenCalledTimes(1), { timeout: 3000 })
+      expect(recover).not.toHaveBeenCalled()
+      expect(changed).toHaveBeenCalledTimes(2)
+      expect(trackPaywallCheckoutReturnVerified).toHaveBeenCalledTimes(1)
+      expect(trackCustomEvent).toHaveBeenCalledWith('original_action_resumed', { source: 'try_on', product_type: 'CREDITS_PACK' })
+    } finally {
+      Object.defineProperty(window, 'DataTransfer', { configurable: true, value: transfer })
+    }
+  })
+
   it('never auto-starts Frame Compare after payment verification', async () => {
     window.sessionStorage.setItem(
       'visutry_conversion_context_frame_compare',

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { tryOnText } from './try-on-text'
 import { stageIfEnabled } from '@/lib/private-upload-client'
 import { useSession } from "next-auth/react"
 import { useParams, useSearchParams } from "next/navigation"
@@ -47,6 +48,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
   const params = useParams()
   const searchParams = useSearchParams()
   const locale = (params.locale as string) || 'en'
+  const t = tryOnText(locale)
   const { data: session, status: sessionStatus, update } = useSession()
   const quota = useQuota()
   const [userImage, setUserImage] = useState<{ file: File; preview: string } | null>(null)
@@ -555,12 +557,12 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
               <div className="flex items-center gap-2">
                 <AlertCircle className={`w-5 h-5 ${isQuotaError ? 'text-red-600' : 'text-orange-600'}`} />
                 <h3 id="try-on-failure" className={`font-semibold ${isQuotaError ? 'text-red-900' : 'text-orange-900'}`}>
-                  {isQuotaError ? 'No Try-Ons Available' : isUnconfirmed ? 'Try-On Status Unconfirmed' : 'Try-On Failed'}
+                  {t(isQuotaError ? 'No Try-Ons Available' : isUnconfirmed ? 'Try-On Status Unconfirmed' : 'Try-On Failed')}
                 </h3>
               </div>
               <button
                 onClick={() => setError(null)}
-                aria-label="Dismiss message" className="text-gray-500 hover:text-gray-700"
+                aria-label={t("Dismiss message")} className="text-gray-500 hover:text-gray-700"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -570,13 +572,13 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
           {/* Body */}
           <div className="p-6">
             <p className={`text-sm mb-4 ${isQuotaError ? 'text-red-800' : 'text-gray-700'}`}>
-              {error.message}
+              {t(error.message)}
             </p>
 
             {isQuotaError && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
                 <p className="text-xs text-blue-800">
-                  <strong>💡 Tip:</strong> You can purchase Credits or upgrade to Standard membership to continue using try-ons.
+                  <strong>💡 {t('Tip:')}</strong> {t('You can purchase Credits or upgrade to Standard membership to continue using try-ons.')}
                 </p>
               </div>
             )}
@@ -588,7 +590,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
               onClick={() => setError(null)}
               className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              Close
+              {t("Close")}
             </button>
             {isQuotaError && (
               <Link
@@ -599,7 +601,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
                 }}
                 className="flex-1 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors text-center"
               >
-                View Plans
+                {t("View Plans")}
               </Link>
             )}
           </div>
@@ -729,49 +731,49 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
   }
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="max-w-6xl mx-auto [overflow-wrap:anywhere]">
       {/* Error Modal */}
       <ErrorModal />
       {/* Step Indicator */}
       <div className="flex items-center justify-center mb-8">
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center gap-2 text-sm sm:gap-4 sm:text-base">
           <div className={`flex items-center ${currentStep !== "upload" ? "text-green-600" : "text-blue-600"}`}>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+            <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${
               currentStep !== "upload" ? "bg-green-100" : "bg-blue-100"
             }`}>
               <User className="w-4 h-4" />
             </div>
-            <span className="ml-2 font-medium">Photo</span>
+            <span className="ms-1 font-medium sm:ms-2">{t('Photo')}</span>
           </div>
 
-          <ArrowRight className="w-4 h-4 text-gray-400" />
+          <ArrowRight className="w-4 h-4 shrink-0 text-gray-400 rtl:rotate-180" />
 
           <div className={`flex items-center ${
             currentStep === "select" ? "text-blue-600" :
             ["process", "result"].includes(currentStep) ? "text-green-600" : "text-gray-400"
           }`}>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+            <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${
               currentStep === "select" ? "bg-blue-100" :
               ["process", "result"].includes(currentStep) ? "bg-green-100" : "bg-gray-100"
             }`}>
               {getItemIcon()}
             </div>
-            <span className="ml-2 font-medium">{config.name}</span>
+            <span className="ms-1 font-medium sm:ms-2">{t(config.name)}</span>
           </div>
 
-          <ArrowRight className="w-4 h-4 text-gray-400" />
+          <ArrowRight className="w-4 h-4 shrink-0 text-gray-400 rtl:rotate-180" />
 
           <div className={`flex items-center ${
             currentStep === "process" ? "text-blue-600" :
             currentStep === "result" ? "text-green-600" : "text-gray-400"
           }`}>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+            <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${
               currentStep === "process" ? "bg-blue-100" :
               currentStep === "result" ? "bg-green-100" : "bg-gray-100"
             }`}>
               <Sparkles className="w-4 h-4" />
             </div>
-            <span className="ml-2 font-medium">Try-On</span>
+            <span className="ms-1 font-medium sm:ms-2">{t('Try-On')}</span>
           </div>
         </div>
       </div>
@@ -799,8 +801,11 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
             onImageSelect={handleUserImageSelect}
             onImageRemove={handleUserImageRemove}
             currentImage={userImage?.preview}
-            label="Your Photo"
-            description="Clear front-facing photo"
+            label={t("Your Photo")}
+            description={t("Clear front-facing photo")}
+            loadingText={t('Processing image...')}
+            uploadText={t('Click or drag to upload')}
+            dropText={t('Drop to upload')}
             loading={isProcessing}
             height="h-[300px]"
             iconType="user"
@@ -811,8 +816,11 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
             onImageSelect={handleItemImageSelect}
             onImageRemove={handleItemImageRemove}
             currentImage={itemImage?.preview}
-            label={config.itemImageLabel}
-            description={config.itemImagePlaceholder}
+            label={t(config.itemImageLabel)}
+            description={t(config.itemImagePlaceholder)}
+            loadingText={t('Processing image...')}
+            uploadText={t('Click or drag to upload')}
+            dropText={t('Drop to upload')}
             loading={isProcessing}
             height="h-[180px]"
             iconType={config.iconType}
@@ -823,29 +831,30 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
         <div className="order-2 lg:order-3 lg:col-span-2 sticky bottom-0 lg:static bg-white py-4 lg:py-0 -mx-4 px-4 lg:mx-0 lg:px-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] lg:shadow-none z-10">
           {(hasQuota || Boolean(currentTaskId) || (error?.type === 'processing' && Boolean(submissionAttemptRef.current))) ? (
             // Normal state: Clean action bar
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 text-sm text-gray-600">
                 <span className="inline-flex items-center px-2.5 py-1 bg-gray-100 rounded-full font-medium">
-                  {session?.user?.isPremiumActive ? "Standard" : "Free"}
+                  {session?.user?.isPremiumActive ? "Standard" : t("Free")}
                 </span>
                 <span>
-                  Remaining: <strong className="text-gray-900">{remainingTrials}</strong>
+                  {t('Remaining:')} <strong className="text-gray-900">{remainingTrials}</strong>
                 </span>
               </div>
               <button
+                data-try-on-action={!currentTaskId && !(error?.type === 'processing' && submissionAttemptRef.current) && !isProcessing ? 'start' : undefined}
                 onClick={handleStartTryOn}
                 disabled={!canProceed || isProcessing}
                 className="flex items-center px-8 py-3 text-white transition-colors bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isProcessing ? (
                   <>
-                    <div className="w-5 h-5 mr-2 border-2 border-white rounded-full border-t-transparent animate-spin" />
-                    {processingMessage}
+                    <div className="w-5 h-5 me-2 border-2 border-white rounded-full border-t-transparent animate-spin" />
+                    {t(processingMessage)}
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-5 h-5 mr-2" />
-                    {currentTaskId ? "Check Existing Try-On" : error?.type === 'processing' && submissionAttemptRef.current ? "Resume Safe Request" : "Try On"}
+                    <Sparkles className="w-5 h-5 me-2" />
+                    {t(currentTaskId ? "Check Existing Try-On" : error?.type === 'processing' && submissionAttemptRef.current ? "Resume Safe Request" : "Try On")}
                   </>
                 )}
               </button>
@@ -860,10 +869,10 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-gray-900">
-                      You&apos;ve used all your try-ons!
+                      {t("You've used all your try-ons!")}
                     </p>
                     <p className="text-xs text-gray-600">
-                      Review the available plans to continue with more try-ons.
+                      {t('Review the available plans to continue with more try-ons.')}
                     </p>
                   </div>
                 </div>
@@ -873,9 +882,9 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
                     const userType = quota.userType
                     analytics.trackQuotaExhaustedCTA('try_on', userType)
                   }}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-medium text-sm hover:from-blue-700 hover:to-indigo-700 transition-all shadow-md hover:shadow-lg animate-pulse"
+                  className="flex shrink-0 items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-medium text-sm hover:from-blue-700 hover:to-indigo-700 transition-all shadow-md hover:shadow-lg"
                 >
-                  View Plans
+                  {t("View Plans")}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -890,7 +899,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
           result || isProcessing ? "h-[500px]" : "h-[200px] lg:h-[500px]"
         )}>
           {isProcessing ? (
-            <LoadingState message={processingMessage} type={type} />
+            <LoadingState message={t(processingMessage)} type={type} />
           ) : result ? (
             <div className="p-6 h-full flex flex-col">
               <ResultDisplay
@@ -900,7 +909,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
               />
             </div>
           ) : (
-            <EmptyState type={type} />
+            <EmptyState type={type} message={t(config.emptyStateMessage)} />
           )}
         </div>
 

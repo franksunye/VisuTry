@@ -441,7 +441,9 @@ async function resumeTryOnAction(container: HTMLElement | null) {
 
   for (let attempt = 0; attempt < 20; attempt += 1) {
     const action = Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
-      .find((button) => (button.textContent?.trim() || '') === 'Try On' && !button.disabled)
+      .find((button) => !button.disabled && (
+        button.dataset.tryOnAction === 'start' || (button.textContent?.trim() || '') === 'Try On'
+      ))
     if (action) {
       action.click()
       return true

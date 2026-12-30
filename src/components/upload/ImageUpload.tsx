@@ -12,6 +12,8 @@ interface ImageUploadProps {
   currentImage?: string
   loading?: boolean
   loadingText?: string
+  uploadText?: string
+  dropText?: string
   className?: string
   label?: string
   description?: string
@@ -31,6 +33,8 @@ export function ImageUpload({
   currentImage,
   loading = false,
   loadingText = "Processing image...",
+  uploadText = "Click or drag to upload",
+  dropText = "Drop to upload",
   className,
   label = "Upload Image",
   description = "JPEG, PNG, or WebP",
@@ -286,7 +290,7 @@ export function ImageUpload({
                   <p className="text-lg font-semibold text-gray-900 mb-1">{description}</p>
                 )}
                 <p className="text-base font-medium text-gray-600">
-                  {dragOver ? "Drop to upload" : "Click or drag to upload"}
+                  {dragOver ? dropText : uploadText}
                 </p>
               </div>
             )}
