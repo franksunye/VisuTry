@@ -254,16 +254,16 @@
         "cta": "Jelajahi VisuTry Store"
       },
       "faq": {
-        "q1Question": "Bagaimana cara kerja AI try-on VisuTry?",
+        "q1Question": "Bagaimana cara kerja fitur coba virtual dengan AI di VisuTry?",
         "q1Answer": "VisuTry menggunakan AI untuk menganalisis fitur wajah yang terlihat dan menampilkan kacamata secara realistis pada foto dengan mempertimbangkan cahaya dan perspektif.",
-        "q2Question": "Is my photo data safe and private?",
-        "q2Answer": "Absolutely! Your photos are encrypted during upload and processing. We never share your images publicly or use them for AI training without explicit permission. Free users' data is stored for 7 days, Credits users for 90 days, and Premium members for 1 year.",
-        "q3Question": "What's the difference between free and Premium quality?",
-        "q3Answer": "Free users get standard quality images (800×800 pixels) with a small watermark. Premium users receive high-quality images (1200×1200 pixels) without watermarks, plus priority processing and longer data retention (1 year vs 7 days).",
-        "q4Question": "Can I use the generated images commercially?",
-        "q4Answer": "Yes! Premium and Credits Pack users can use their watermark-free images for any purpose, including commercial use. Free users receive images with a watermark for personal use only.",
-        "q5Question": "How long does it take to generate a try-on?",
-        "q5Answer": "Most try-ons complete in 10-30 seconds. Premium users enjoy priority processing, which means faster results even during peak times. The exact time depends on server load and image complexity."
+        "q2Question": "Apakah foto saya aman dan pribadi?",
+        "q2Answer": "Foto dienkripsi saat diunggah dan diproses. Kami tidak memublikasikannya atau memakainya untuk melatih AI tanpa izin tegas. Data disimpan 7 hari untuk pengguna gratis, 90 hari untuk pengguna kredit, dan 1 tahun untuk Premium.",
+        "q3Question": "Apa perbedaan kualitas gratis dan Premium?",
+        "q3Answer": "Gambar gratis berukuran 800 × 800 piksel dengan tanda air kecil. Premium menawarkan 1200 × 1200 tanpa tanda air, pemrosesan prioritas, dan penyimpanan 1 tahun alih-alih 7 hari.",
+        "q4Question": "Bolehkah gambar digunakan secara komersial?",
+        "q4Answer": "Pengguna Premium dan paket kredit dapat memakai gambar tanpa tanda air untuk tujuan komersial. Gambar gratis bertanda air hanya untuk penggunaan pribadi.",
+        "q5Question": "Berapa lama prosesnya?",
+        "q5Answer": "Biasanya 10–30 detik. Pengguna Premium mendapat prioritas. Waktunya bergantung pada beban server dan kerumitan gambar."
       }
     },
     "pricing": {
@@ -378,8 +378,8 @@
       "metaTitle": "Coba Kacamata Virtual Online dari Foto | VisuTry",
       "metaDescription": "Coba kacamata online dari foto wajah dan gambar produk atau screenshot kacamata Anda.",
       "howItWorks": "Cara kerja",
-      "title": "Dari gambar produk ke preview try-on",
-      "description": "Gunakan Glasses saat Anda sudah punya foto bingkai atau screenshot. VisuTry mengubah gambar produk itu menjadi preview di browser pada potret Anda.",
+      "title": "Dari gambar produk ke pratinjau virtual",
+      "description": "Unggah potret dan gambar bingkai. Pratinjau di peramban membantu Anda menilai bentuk, ukuran, dan gaya.",
       "startButton": "Mulai coba kacamata gratis",
       "pricingButton": "30 try-on seharga USD 2.99",
       "guideLink": "Baca panduan pembelian",
@@ -413,7 +413,7 @@
       },
       "valuePoints": {
         "p1": "Unggah satu potret dan satu gambar kacamata",
-        "p2": "Lihat preview bingkai di wajah sebelum membeli",
+        "p2": "Lihat bingkai pada wajah Anda sebelum membeli",
         "p3": "Gunakan Face atau Compare saat butuh bantuan memilih"
       },
       "steps": {
@@ -427,12 +427,12 @@
         "s4Description": "Mulai dari satu try-on gratis, lalu gunakan Credits Pack sekali beli untuk membandingkan lebih banyak bingkai."
       },
       "questionsEyebrow": "Pertanyaan yang sering ditanyakan pembeli",
-      "srOnlyTitle": "Try on glasses online from a photo"
+      "srOnlyTitle": "Coba kacamata dari foto produk atau tangkapan layar"
     },
     "compareLanding": {
       "metaTitle": "Bandingkan Bingkai Kacamata Online | VisuTry",
       "metaDescription": "Unggah foto wajah, pilih preset bingkai kacamata bawaan, dan bandingkan hasil AI try-on berdampingan.",
-      "startCreditTitle": "Mulai dengan satu kredit",
+      "startCreditTitle": "Satu kredit per bingkai",
       "upToFourTitle": "Hingga empat bingkai",
       "savedTitle": "Tersimpan di riwayat",
       "compareBefore": "Bandingkan sebelum membeli",
@@ -441,7 +441,7 @@
       "ogDescription": "Bandingkan preset bingkai kacamata bawaan di foto Anda dengan AI try-on secara cepat.",
       "srOnlyTitle": "Bandingkan bingkai kacamata di foto Anda",
       "cards": {
-        "c1Description": "Pengguna trial bisa membandingkan satu preset bingkai dulu, lalu menambah kredit saat ingin papan penuh.",
+        "c1Description": "Anda perlu 4 kredit untuk membuka perbandingan. Untuk satu bingkai, gunakan fitur coba virtual.",
         "c2Description": "Kredit dipakai sesuai jumlah bingkai yang dihasilkan, jadi perbandingan 4 bingkai memakai hingga 4 kredit.",
         "c3Description": "Hasil selesai disimpan di Dashboard History sesuai rencana retensi akun Anda."
       },
@@ -469,7 +469,7 @@
       "valuePoints": {
         "p1": "Detektor bentuk wajah AI untuk kacamata",
         "p2": "Pilihan bingkai dengan alasan yang jelas",
-        "p3": "Lanjut ke virtual try-on"
+        "p3": "Lanjutkan ke percobaan virtual"
       },
       "links": {
         "compareByShape": "Bandingkan kacamata berdasarkan bentuk wajah",
@@ -506,7 +506,7 @@
         "q2Answer": "Ya. Analisis wajah AI dapat merekomendasikan arah bingkai untuk wajah bulat, persegi, oval, hati, diamond, oblong, dan segitiga. Gunakan virtual try-on sebagai validasi visual akhir.",
         "q3Question": "Bisakah saya pakai detektor bentuk wajah online gratis sebelum beli kacamata?",
         "q3Answer": "Ya. VisuTry memungkinkan Anda memulai dari detektor bentuk wajah AI online gratis agar memahami kemungkinan bentuk wajah sebelum memilih kacamata. Gunakan hasilnya sebagai shortlist awal, lalu konfirmasi dengan virtual try-on.",
-        "q4Question": "Apa itu face shape finder untuk kacamata?",
+        "q4Question": "Apa itu pendeteksi bentuk wajah untuk kacamata?",
         "q4Answer": "Face shape finder memperkirakan apakah wajah Anda lebih dekat ke bulat, persegi, oval, hati, diamond, oblong, atau segitiga, lalu mengubahnya menjadi rekomendasi gaya bingkai untuk dicoba lebih dulu.",
         "q5Question": "Apakah analisis wajah saya privat?",
         "q5Answer": "Foto dan hasil analisis Anda tetap privat di akun. VisuTry menggunakan gambar hanya untuk menghasilkan laporan bentuk wajah dan rekomendasi kacamata.",
@@ -516,29 +516,29 @@
       "schema": {
         "appName": "Penasihat Kacamata AI VisuTry",
         "appDescription": "Rekomendasi kacamata pribadi berdasarkan bentuk wajah dan fitur yang terlihat, terhubung ke coba virtual.",
-        "feature1": "AI face shape detection",
-        "feature2": "Personalized glasses recommendations",
-        "feature3": "Frame styles to try and avoid",
-        "feature4": "Virtual glasses try-on workflow",
-        "howToName": "How to choose glasses with AI face analysis",
-        "howToDescription": "Use one clear photo to estimate your face shape, shortlist glasses styles, and validate the look with AI virtual try-on.",
-        "howToStep1Name": "Upload a front-facing photo",
-        "howToStep1Text": "Use a clear photo with your face visible and good lighting.",
-        "howToStep2Name": "Review your AI face shape report",
-        "howToStep2Text": "Check the estimated face shape, confidence score, and visible style features.",
-        "howToStep3Name": "Try recommended glasses styles",
-        "howToStep3Text": "Use the suggested frame directions as your first virtual try-on shortlist."
+        "feature1": "Deteksi bentuk wajah dengan AI",
+        "feature2": "Rekomendasi kacamata pribadi",
+        "feature3": "Model yang disarankan dan sebaiknya dihindari",
+        "feature4": "Coba kacamata secara virtual",
+        "howToName": "Memilih kacamata dengan analisis wajah AI",
+        "howToDescription": "Gunakan foto yang jelas untuk memperkirakan bentuk wajah, memilih model, dan mencobanya secara virtual.",
+        "howToStep1Name": "Unggah foto dari depan",
+        "howToStep1Text": "Gunakan foto yang jelas dengan wajah terlihat dan pencahayaan baik.",
+        "howToStep2Name": "Tinjau laporan wajah dari AI",
+        "howToStep2Text": "Periksa perkiraan bentuk wajah, tingkat keyakinan, dan ciri yang terlihat.",
+        "howToStep3Name": "Coba kacamata yang disarankan",
+        "howToStep3Text": "Mulai dari rekomendasi bingkai untuk percobaan virtual."
       }
     },
     "compareLandingVisual": {
-      "badge": "Preset Frame Compare",
-      "title": "Compare preset frames in one clean board",
-      "description": "Pick built-in frame shapes, generate each look from the same portrait, and review the results side by side before shopping for a specific product.",
-      "bullet1": "16 common frame presets",
-      "bullet2": "One credit per generated frame",
-      "bullet3": "Desktop and mobile comparison views",
-      "ctaPrimary": "Start comparing",
-      "ctaSecondary": "View credits"
+      "badge": "Perbandingan bingkai",
+      "title": "Bandingkan beberapa model dalam satu tampilan",
+      "description": "Pilih model yang tersedia dan buat pratinjau dari potret yang sama untuk membandingkannya sebelum membeli.",
+      "bullet1": "16 model bingkai",
+      "bullet2": "Satu kredit per bingkai yang dibuat",
+      "bullet3": "Bandingkan di komputer atau ponsel",
+      "ctaPrimary": "Mulai membandingkan",
+      "ctaSecondary": "Lihat kredit"
     },
     "modelTryOnSlides": {
       "slides": {
@@ -569,14 +569,14 @@
           "comparePhase": "Langkah 4 · Bandingkan Bingkai"
         },
         "glasses": {
-          "eyebrow": "Virtual glasses try-on",
-          "title": "Try glasses from product photos or screenshots",
-          "description": "Upload a portrait and a frame image. VisuTry creates a browser-based preview that helps you judge shape, scale, and style.",
-          "ctaLabel": "Start glasses try-on",
-          "secondaryLabel": "Compare presets",
-          "step1": "Upload product image",
-          "step2": "AI fits the frame",
-          "step3": "Save to history"
+          "eyebrow": "Coba kacamata secara virtual",
+          "title": "Coba kacamata dari foto produk atau tangkapan layar",
+          "description": "Unggah potret dan gambar bingkai. Pratinjau di peramban membantu Anda menilai bentuk, ukuran, dan gaya.",
+          "ctaLabel": "Coba kacamata",
+          "secondaryLabel": "Bandingkan model",
+          "step1": "Unggah gambar produk",
+          "step2": "AI menyesuaikan bingkai",
+          "step3": "Simpan ke riwayat"
         },
         "compare": {
           "eyebrow": "Quick frame compare",
@@ -589,21 +589,21 @@
           "step3": "Review in one board"
         },
         "face": {
-          "eyebrow": "Face analysis for glasses",
-          "title": "Find frame directions before you start trying glasses",
-          "description": "Get face-shape guidance, recommended frame styles, and a clearer shortlist before spending credits on try-on images.",
-          "ctaLabel": "Analyze my face",
-          "secondaryLabel": "Try glasses",
-          "step1": "Detect face shape",
-          "step2": "Shortlist frame styles",
-          "step3": "Continue to try-on"
+          "eyebrow": "Analisis wajah untuk kacamata",
+          "title": "Pilih bingkai sebelum mencoba",
+          "description": "Lihat bentuk wajah dan rekomendasi bingkai sebelum menggunakan kredit untuk mencoba.",
+          "ctaLabel": "Analisis wajah saya",
+          "secondaryLabel": "Coba kacamata",
+          "step1": "Kenali bentuk wajah",
+          "step2": "Pilih model bingkai",
+          "step3": "Lanjutkan untuk mencoba"
         }
       },
       "a11y": {
-        "previous": "Previous slide",
-        "next": "Next slide",
-        "show": "Show {name}",
-        "alt": "{name} using VisuTry {mode} workflow"
+        "previous": "Contoh sebelumnya",
+        "next": "Contoh berikutnya",
+        "show": "Tampilkan {name}",
+        "alt": "{name} memakai VisuTry dalam mode {mode}"
       }
     },
     "styleExplorer": {

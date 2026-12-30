@@ -58,18 +58,18 @@ export default function FaceShapeDetectorPage({ params }: FaceShapeDetectorPageP
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
-      <main className={locale === 'en' ? 'bg-white' : 'bg-gradient-to-b from-blue-50 via-white to-white'}>
+      <main className={locale === 'en' ? 'bg-white' : 'bg-white text-[#091e3e] [overflow-wrap:anywhere] [&_article]:rounded-2xl [&_article]:bg-white [&_h2]:text-[#091e3e] [&_h3]:text-[#091e3e]'}>
         {locale === 'en' && <FreeFaceShapeDetector locale={locale} />}
-        <section className={locale === 'en' ? ui.guides : 'mx-auto max-w-6xl px-4 py-10 md:py-14'}>
+        <section className={locale === 'en' ? ui.guides : 'mx-auto max-w-[1328px] px-5 py-6 md:px-10 md:py-12'}>
           <div className="mx-auto mb-9 max-w-4xl text-center">
-            <p className="mb-3 inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-1 text-sm font-semibold text-blue-700 shadow-sm">
+            <p className={locale === 'en' ? 'mb-3 inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-white px-3 py-1 text-sm font-semibold text-blue-700 shadow-sm' : 'mb-3 inline-flex items-center gap-2 text-sm font-semibold text-[#154fe4]'}>
               <ScanFace className="h-4 w-4" />
               {copy.detector.badge}
             </p>
-            <h1 className="mb-4 text-4xl font-bold leading-tight text-gray-950 md:text-6xl">
+            <h1 className={locale === 'en' ? 'mb-4 text-4xl font-bold leading-tight text-gray-950 md:text-6xl' : 'mb-4 text-balance text-3xl font-semibold leading-tight text-[#091e3e] sm:text-4xl lg:text-6xl'}>
               {copy.detector.title}
             </h1>
-            <p className="mx-auto max-w-3xl text-lg leading-8 text-gray-600">
+            <p className={locale === 'en' ? 'mx-auto max-w-3xl text-lg leading-8 text-gray-600' : 'mx-auto max-w-3xl text-base leading-6 text-[#465972] sm:text-lg sm:leading-8'}>
               {copy.detector.intro}
             </p>
           </div>

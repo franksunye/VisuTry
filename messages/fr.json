@@ -386,7 +386,7 @@
       "metaDescription": "Essayez des lunettes en ligne avec une photo de visage et votre image produit ou capture.",
       "howItWorks": "Comment ça marche",
       "title": "De l’image produit à l’aperçu d’essayage",
-      "description": "Utilisez Glasses quand vous avez déjà une photo de monture ou une capture. VisuTry transforme cette image en aperçu navigateur sur votre portrait.",
+      "description": "Importez votre portrait et une image de la monture. L’aperçu dans votre navigateur vous permet de juger la forme, la taille et le style.",
       "startButton": "Démarrer essai gratuit",
       "pricingButton": "30 essais pour 2,99 USD",
       "guideLink": "Lire le guide d'achat",
@@ -434,12 +434,12 @@
         "s4Description": "Commencez gratuitement, puis utilisez Credits Pack pour comparer davantage de montures."
       },
       "questionsEyebrow": "Questions fréquentes des acheteurs",
-      "srOnlyTitle": "Try on glasses online from a photo"
+      "srOnlyTitle": "Essayez des lunettes à partir d’une photo ou d’une capture d’écran"
     },
     "compareLanding": {
       "metaTitle": "Comparer des montures de lunettes en ligne | VisuTry",
       "metaDescription": "Importez une photo de visage, choisissez des montures prédéfinies et comparez les résultats IA côte à côte.",
-      "startCreditTitle": "Commencez avec un crédit",
+      "startCreditTitle": "Un crédit par monture",
       "upToFourTitle": "Jusqu’à quatre montures",
       "savedTitle": "Enregistré dans l’historique",
       "compareBefore": "Comparer avant d’acheter",
@@ -448,7 +448,7 @@
       "ogDescription": "Comparez rapidement des montures prédéfinies sur votre photo avec l’essayage IA.",
       "srOnlyTitle": "Comparer des montures sur votre photo",
       "cards": {
-        "c1Description": "Les utilisateurs d’essai peuvent d’abord comparer une monture puis ajouter des crédits.",
+        "c1Description": "Il faut 4 crédits pour ouvrir la comparaison. Pour une seule monture, utilisez l’essayage virtuel.",
         "c2Description": "Les crédits sont consommés par monture générée ; 4 montures peuvent utiliser jusqu’à 4 crédits.",
         "c3Description": "Les résultats terminés sont conservés dans l’historique selon votre plan."
       },
@@ -513,7 +513,7 @@
         "q2Answer": "Oui, pour les formes rondes, carrées, ovales, cœur, diamant, oblongues et triangulaires.",
         "q3Question": "Puis-je utiliser un détecteur de forme de visage gratuit avant achat ?",
         "q3Answer": "Oui. Commencez avec le détecteur IA pour créer une présélection, puis validez avec l’essayage.",
-        "q4Question": "Qu’est-ce qu’un face shape finder pour lunettes ?",
+        "q4Question": "À quoi sert un détecteur de forme du visage pour les lunettes ?",
         "q4Answer": "Un outil qui estime votre forme de visage et la convertit en styles de monture à essayer.",
         "q5Question": "Mon analyse du visage est-elle privée ?",
         "q5Answer": "Oui. Votre photo et vos résultats restent privés à votre compte.",
@@ -523,18 +523,18 @@
       "schema": {
         "appName": "Conseiller lunettes IA VisuTry",
         "appDescription": "Recommandations personnalisées selon la forme du visage et les traits visibles, avec un accès direct à l’essayage virtuel.",
-        "feature1": "AI face shape detection",
-        "feature2": "Personalized glasses recommendations",
-        "feature3": "Frame styles to try and avoid",
-        "feature4": "Virtual glasses try-on workflow",
-        "howToName": "How to choose glasses with AI face analysis",
-        "howToDescription": "Use one clear photo to estimate your face shape, shortlist glasses styles, and validate the look with AI virtual try-on.",
-        "howToStep1Name": "Upload a front-facing photo",
-        "howToStep1Text": "Use a clear photo with your face visible and good lighting.",
-        "howToStep2Name": "Review your AI face shape report",
-        "howToStep2Text": "Check the estimated face shape, confidence score, and visible style features.",
-        "howToStep3Name": "Try recommended glasses styles",
-        "howToStep3Text": "Use the suggested frame directions as your first virtual try-on shortlist."
+        "feature1": "Détection de la forme du visage par IA",
+        "feature2": "Recommandations de lunettes personnalisées",
+        "feature3": "Montures à essayer et à éviter",
+        "feature4": "Essayage virtuel de lunettes",
+        "howToName": "Choisir des lunettes grâce à l’analyse du visage par IA",
+        "howToDescription": "À partir d’une photo nette, estimez la forme du visage et sélectionnez des montures à essayer virtuellement.",
+        "howToStep1Name": "Importez une photo de face",
+        "howToStep1Text": "Utilisez une photo nette et bien éclairée qui montre votre visage.",
+        "howToStep2Name": "Consultez le rapport de l’IA",
+        "howToStep2Text": "Vérifiez la forme estimée, le degré de confiance et les traits visibles.",
+        "howToStep3Name": "Essayez les modèles recommandés",
+        "howToStep3Text": "Commencez l’essayage virtuel par les montures suggérées."
       }
     },
     "compareLandingVisual": {
@@ -576,14 +576,14 @@
           "comparePhase": "Étape 4 · Comparaison de montures"
         },
         "glasses": {
-          "eyebrow": "Virtual glasses try-on",
-          "title": "Try glasses from product photos or screenshots",
-          "description": "Upload a portrait and a frame image. VisuTry creates a browser-based preview that helps you judge shape, scale, and style.",
-          "ctaLabel": "Start glasses try-on",
-          "secondaryLabel": "Compare presets",
-          "step1": "Upload product image",
-          "step2": "AI fits the frame",
-          "step3": "Save to history"
+          "eyebrow": "Essayage virtuel",
+          "title": "Essayez des lunettes à partir d’une photo ou d’une capture d’écran",
+          "description": "Importez votre portrait et une image de la monture. L’aperçu dans votre navigateur vous permet de juger la forme, la taille et le style.",
+          "ctaLabel": "Essayer des lunettes",
+          "secondaryLabel": "Comparer les modèles",
+          "step1": "Importez la photo du produit",
+          "step2": "L’IA ajuste la monture",
+          "step3": "Enregistrez dans l’historique"
         },
         "compare": {
           "eyebrow": "Comparaison rapide de montures",
@@ -596,14 +596,14 @@
           "step3": "Vérifier dans un seul tableau"
         },
         "face": {
-          "eyebrow": "Face analysis for glasses",
-          "title": "Find frame directions before you start trying glasses",
-          "description": "Get face-shape guidance, recommended frame styles, and a clearer shortlist before spending credits on try-on images.",
-          "ctaLabel": "Analyze my face",
-          "secondaryLabel": "Try glasses",
-          "step1": "Detect face shape",
-          "step2": "Shortlist frame styles",
-          "step3": "Continue to try-on"
+          "eyebrow": "Analyse du visage pour les lunettes",
+          "title": "Sélectionnez vos montures avant l’essayage",
+          "description": "Découvrez la forme de votre visage et les montures suggérées avant de dépenser des crédits pour les essayer.",
+          "ctaLabel": "Analyser mon visage",
+          "secondaryLabel": "Essayer des lunettes",
+          "step1": "Identifier la forme du visage",
+          "step2": "Sélectionner les montures",
+          "step3": "Passer à l’essayage"
         }
       },
       "a11y": {
