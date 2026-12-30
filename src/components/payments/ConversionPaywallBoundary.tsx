@@ -720,17 +720,17 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
       if (!active()) return
 
       const paid = verification === 'completed'
-      if (paid) {
+      const replay = paid && !followVerifiedReturn(conversion, sessionId, report ? returnUnlockTaskId : undefined)
+      if (paid && !replay) {
         analytics.trackPaywallCheckoutReturnVerified({
           source: conversion,
           product_type: product || 'CREDITS_PACK',
           checkout_session_id: sessionId,
         })
-        followVerifiedReturn(conversion, report ? returnUnlockTaskId : undefined)
       }
 
       const record = (status: string) => analytics.trackCustomEvent('checkout_context_result', {
-        product_path: conversion, journey_type: verification, completion_status: status,
+        product_path: conversion, journey_type: replay ? 'replay' : verification, completion_status: status,
         success: paid,
       })
 
@@ -812,7 +812,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
       if (cancelled && !product) {
         analytics.trackCustomEvent('checkout_cancelled', { ...details, value: PRICE_CONFIG.CREDITS_PACK / 100 })
       } else {
-        analytics.trackCustomEvent(paid ? 'conversion_context_restored' : 'checkout_context_checked', details)
+        analytics.trackCustomEvent(paid && !replay ? 'conversion_context_restored' : 'checkout_context_checked', details)
       }
       if (resumed) {
         analytics.trackCustomEvent('original_action_resumed', { source: conversion, product_type: 'CREDITS_PACK' })

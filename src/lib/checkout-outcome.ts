@@ -14,17 +14,24 @@ const completions: Record<string, string> = {
   face_analysis_unlock: 'face_analysis_unlock_success',
 }
 
-export function followVerifiedReturn(source: string, taskId?: string) {
+export function followVerifiedReturn(source: string, sessionId: string, taskId?: string) {
   try {
+    // Match the purchase tracker's per-transaction semantics without changing
+    // the purchase event. Refreshes must not restart the ten-minute window.
+    const seen = KEY + ':' + sessionId
+    if (sessionStorage.getItem(seen)) return false
+    sessionStorage.setItem(seen, '1')
     sessionStorage.removeItem(KEY)
-    if (!completions[source]) return
+    if (!completions[source]) return true
     sessionStorage.setItem(KEY, JSON.stringify({
       source, taskId, path: location.pathname, verified: Date.now(),
     }))
   } catch { /* Storage restrictions must never interrupt payment. */ }
+  return true
 }
 
 export function checkoutOutcome(event: string, params: Record<string, unknown>) {
+  if (!Object.values(starts).includes(event) && !Object.values(completions).includes(event)) return
   try {
     const raw = sessionStorage.getItem(KEY)
     if (!raw) return
