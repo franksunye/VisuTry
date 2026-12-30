@@ -799,6 +799,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
         <div className="space-y-5 order-1 lg:order-1">
           {/* User Photo Upload */}
           <ImageUpload
+            selectedFile={userImage?.file}
             onImageSelect={handleUserImageSelect}
             onImageRemove={handleUserImageRemove}
             currentImage={userImage?.preview}
@@ -814,6 +815,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
 
           {/* Item Photo Upload (Glasses, Outfit, etc.) */}
           <ImageUpload
+            selectedFile={itemImage?.file}
             onImageSelect={handleItemImageSelect}
             onImageRemove={handleItemImageRemove}
             currentImage={itemImage?.preview}

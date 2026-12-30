@@ -2,7 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { CheckoutFrames } from '@/components/payments/checkout-workspace'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
@@ -87,6 +88,21 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   const compareStartedAtRef = useRef<number | null>(null)
   const dismissedBatch = useRef<string | null>(null)
   const sawActiveBatchRef = useRef(false)
+
+  const checkoutFrames = useContext(CheckoutFrames)
+  useEffect(() => {
+    if (!checkoutFrames) return
+    checkoutFrames.current = {
+      ids: selectedIds,
+      restore(ids) {
+        if (batchResult || isSubmitting || isRetryingFailed || ids.length > selectionLimit ||
+            new Set(ids).size !== ids.length || ids.some(id => !TOP_PICK_GLASSES_PRESETS.some(p => p.id === id))) return false
+        setSelectedIds(ids)
+        return true
+      },
+    }
+    return () => { checkoutFrames.current = null }
+  }, [checkoutFrames, selectedIds, batchResult, isSubmitting, isRetryingFailed, selectionLimit])
 
   const selectedPresets = useMemo(
     () => locale === 'en'

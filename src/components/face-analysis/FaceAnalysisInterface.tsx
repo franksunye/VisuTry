@@ -667,6 +667,7 @@ export function FaceAnalysisInterface() {
                 <ImageUpload
                   compact={studio}
                   inputId="advisor-photo"
+                  selectedFile={userImage?.file}
                   onImageSelect={(file, preview) => {
                     if (handoffPreviewUrlRef.current) {
                       URL.revokeObjectURL(handoffPreviewUrlRef.current)
@@ -760,6 +761,7 @@ export function FaceAnalysisInterface() {
                   </button>
                 ) : (
                   <Link
+                    data-analysis-start=""
                     href={`/${locale}/pricing`}
                     className={cn(studio ? ui.primary : FACE_ANALYSIS_LAYOUT.primaryButton, 'w-full')}
                     onClick={() => analytics.trackViewPricing('face_analysis', userType, remainingTrials)}

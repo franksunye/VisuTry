@@ -4,6 +4,7 @@ import { useState, useRef, useCallback, useEffect } from "react"
 import { Upload, X, Image as ImageIcon, Loader2, User, Glasses, Shirt, Footprints, Watch } from "lucide-react"
 import { validateImageFile, compressImage, createImagePreview } from "@/utils/image"
 import { cn } from "@/utils/cn"
+import { checkoutInputs } from "@/components/payments/checkout-workspace"
 import { logger } from "@/lib/logger"
 
 interface ImageUploadProps {
@@ -50,6 +51,25 @@ export function ImageUpload({
   const [dragOver, setDragOver] = useState(false)
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const input = fileInputRef.current
+    if (!input) return
+    const binding = {
+      unavailable: Boolean(loading || uploading || currentImage),
+      file: selectedFile,
+      restore: async (file: File): Promise<boolean> => {
+        if (loading || uploading || currentImage || !validateImageFile(file).valid) return false
+        const preview = await createImagePreview(file)
+        const current = checkoutInputs.get(input)
+        if (!input.isConnected || input.files?.length || !current || current.unavailable || current.file) return false
+        onImageSelect(file, preview)
+        return true
+      },
+    }
+    checkoutInputs.set(input, binding)
+    return () => { checkoutInputs.delete(input) }
+  }, [currentImage, loading, uploading, selectedFile, onImageSelect])
 
   // Contextual checkout reads FileList. Restore the accepted file for photos
   // handed off from the detector, dropped, or retained after a result.

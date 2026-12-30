@@ -34,6 +34,7 @@ import { sanitizeAcquisitionAttribution } from '@/lib/acquisition-attribution'
 import { AnalyticsEvent } from '@/lib/analytics-events'
 import type { JourneyDestination, StoreLeadType } from '@/lib/analytics-events'
 import { setCampaignAnalyticsContext, trackCampaignEvent } from '@/lib/analytics-v2'
+import { checkoutOutcome } from './checkout-outcome'
 import { isValidLocale } from '@/i18n'
 
 export type BusinessPilotGoal = 'store' | 'campaign' | 'demo' | 'partnership' | 'not-sure' | 'enterprise'
@@ -390,6 +391,9 @@ export function trackLocaleChanged(fromLocale: string, toLocale: string) {
 
 function sendEvent(eventName: string, parameters: Record<string, any> = {}) {
   if (typeof window === 'undefined') return
+
+  const completed = checkoutOutcome(eventName, parameters)
+  if (completed) trackCampaignEvent('checkout_task_completed_10m', completed)
 
   // Route through Campaign Event Layer — single emission to GA4 + dataLayer.
   trackCampaignEvent(eventName, {
