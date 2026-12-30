@@ -158,8 +158,6 @@ export default async function StoreLandingPage({ params }: StorePageProps) {
           <StoreMarketingVisual
             src="/images/store/store-hero-shopper.png"
             alt={t('heroImageAlt')}
-            label="Hero shopper visual"
-            description="Upload the approved Asset A as public/images/store/store-hero-shopper.png."
             aspectClass="aspect-[4/3]"
             priority
           />
@@ -218,8 +216,6 @@ export default async function StoreLandingPage({ params }: StorePageProps) {
           <StoreMarketingVisual
             src="/images/store/store-shopper-experience.png"
             alt={t('shopperImageAlt')}
-            label="Shopper experience visual"
-            description="Upload the approved Asset B as public/images/store/store-shopper-experience.png."
             aspectClass="aspect-[16/10]"
           />
         </div>
@@ -230,8 +226,6 @@ export default async function StoreLandingPage({ params }: StorePageProps) {
           <StoreMarketingVisual
             src="/images/store/store-owner-dashboard.png"
             alt={t('merchantImageAlt')}
-            label="Store owner dashboard visual"
-            description="Upload the approved Asset C as public/images/store/store-owner-dashboard.png."
             aspectClass="aspect-[4/3]"
           />
 
