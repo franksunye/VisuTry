@@ -142,7 +142,7 @@ export function ModelTryOnSlides({
         </div>
       </div>
 
-      <PortraitSample locale={locale} priority={preloadFirstImage} />
+      <PortraitSample locale={locale} priority={preloadFirstImage} home={mode === 'home'} />
     </section>
   )
 }

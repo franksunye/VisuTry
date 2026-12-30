@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url'
 
 const sharp = createRequire(import.meta.url)('sharp')
 const widths = [64, 96, 128, 256, 384, 640, 828, 1080, 1200]
-const sources = ['blog-covers', 'home', 'images/seo', 'assets/glasses-presets', 'assets/marketing', 'assets/face-analysis']
+const sources = ['blog-covers', 'home', 'images/seo', 'assets/glasses-presets', 'assets/marketing', 'assets/face-analysis', 'assets/consumer15']
 
 // Generate only the reviewed local PNG imports in the editorial registry.
 // The same content hash, resize policy and encoder run on both platforms.
@@ -52,6 +52,7 @@ export async function buildLocalMedia(root, directory) {
   for (const folder of sources) {
     const base = path.join(root, folder)
     for (const name of (await fs.readdir(base, { recursive: true })).sort()) {
+      if (folder === 'assets/consumer15' && !/^(hero|self|amber|noir|wire|rose)\.webp$/.test(name)) continue
       const src = '/' + folder + '/' + name.split(path.sep).join('/')
       if (!/^\/[a-zA-Z0-9_/-]+\.(jpe?g|webp|png)$/i.test(src)) continue
       if (src.includes('/demo-v1/') || src.endsWith('/visutry-new-logo.png')) continue
