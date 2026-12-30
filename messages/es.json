@@ -194,6 +194,18 @@
       "heroTitle": "Encuentra gafas que realmente favorezcan tu rostro",
       "heroSubtitle": "Descubre qué te favorece y compara tus mejores opciones antes de comprar.",
       "trustLine": "Comprobación gratis · Privada · Sin iniciar sesión",
+      "journey": {
+        "understand": "Conoce tu rostro",
+        "explore": "Explora monturas",
+        "try": "Prueba una montura",
+        "compare": "Compara opciones"
+      },
+      "discover": {
+        "eyebrow": "Sigue explorando",
+        "title": "Encuentra gafas para cada ocasión",
+        "description": "Explora selecciones de gafas según el ajuste, el estilo o la actividad.",
+        "cta": "Descubrir gafas"
+      },
       "recommendedWorkflow": "Flujo recomendado",
       "workflowPath": "Detectar → Asesorar → Probar → Comparar",
       "bestPlaceToStart": "El mejor punto de partida",

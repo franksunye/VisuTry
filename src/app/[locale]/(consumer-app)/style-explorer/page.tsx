@@ -1,3 +1,4 @@
+import { sampleCopy } from '@/components/marketing/sampleCopy'
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { StyleExplorerHandoffGate } from '@/components/style-explorer/StyleExplorerHandoffGate'
@@ -25,19 +26,14 @@ export async function generateMetadata({ params }: StyleExplorerPageProps): Prom
       url: canonical,
       type: 'website',
       images: [
-        params.locale === 'en'
-          ? {
-              url: 'https://www.visutry.com/assets/consumer15/rose.webp',
-              width: 768,
-              height: 768,
-              alt: 'Style Explorer sample portrait with pink cat-eye frames',
-            }
-          : {
-              url: 'https://www.visutry.com/assets/marketing/style-explorer-female-results.jpg',
-              width: 1536,
-              height: 1024,
-              alt: t('ogImageAlt'),
-            },
+        {
+          url: 'https://www.visutry.com/assets/consumer15/rose.webp',
+          width: 768,
+          height: 768,
+          alt: params.locale === 'en'
+            ? 'Style Explorer sample portrait with pink cat-eye frames'
+            : `${sampleCopy(params.locale).example} · ${sampleCopy(params.locale).rose}`,
+        },
       ],
     },
   }
@@ -46,7 +42,7 @@ export async function generateMetadata({ params }: StyleExplorerPageProps): Prom
 export default function StyleExplorerPage({ params }: StyleExplorerPageProps) {
   setRequestLocale(params.locale)
   return (
-    <RouteMessagesProvider namespaces={['marketing.styleExplorer']}>
+    <RouteMessagesProvider locale={params.locale} namespaces={['marketing.styleExplorer']}>
       <StyleExplorerHandoffGate locale={params.locale} />
     </RouteMessagesProvider>
   )

@@ -194,6 +194,18 @@
       "heroTitle": "Encontre óculos que realmente combinam com o seu rosto",
       "heroSubtitle": "Descubra o que combina com você e compare suas melhores opções antes de comprar.",
       "trustLine": "Verificação grátis · Privada · Sem login",
+      "journey": {
+        "understand": "Conheça seu rosto",
+        "explore": "Explore armações",
+        "try": "Experimente uma armação",
+        "compare": "Compare opções"
+      },
+      "discover": {
+        "eyebrow": "Continue explorando",
+        "title": "Óculos para cada ocasião",
+        "description": "Explore seleções de óculos por ajuste, estilo ou atividade.",
+        "cta": "Descobrir óculos"
+      },
       "recommendedWorkflow": "Fluxo recomendado",
       "workflowPath": "Detectar → Recomendar → Provar → Comparar",
       "bestPlaceToStart": "Melhor ponto de partida",

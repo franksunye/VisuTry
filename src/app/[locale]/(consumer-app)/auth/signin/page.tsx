@@ -1,3 +1,4 @@
+import { shopperCopy } from '@/components/auth/shopperCopy'
 import { Check, KeyRound, ShieldCheck, Sparkles, Store } from "lucide-react"
 import { MerchantAuthActions } from '@/components/auth/MerchantAuthActions'
 import { ShopperAuthActions } from '@/components/auth/ShopperAuthActions'
@@ -42,16 +43,17 @@ export default async function SignInPage(props: Props) {
   const isMerchantAcquisition = authMode === 'merchant'
   const showLocalQa = process.env.APP_ENV === 'local' && process.env.ENABLE_MOCKS === 'true' && !process.env.VERCEL_ENV
 
-  if (params.locale === 'en' && !isMerchantAcquisition && !getMerchantContinuationFromUrl(shopperCallback)) {
+  if (!isMerchantAcquisition && !getMerchantContinuationFromUrl(shopperCallback)) {
+    const t = shopperCopy(params.locale)
     return (
       <main className="vt-feature vt-stage vt-auth" data-auth-surface={authMode}>
         <div>
-          <span className="vt-k">Shopper account</span>
-          <h1>Pick up where<br/>you left off.</h1>
-          <p>Sign in to keep your reports and try-ons together. {isShopperContinuation && 'We’ll bring you back after sign-in.'}</p>
-          <ShopperAuthActions callbackUrl={callbackUrl} />
+          <span className="vt-k">{t.account}</span>
+          <h1 className="[overflow-wrap:anywhere]">{params.locale === 'en' ? <>Pick up where<br/>you left off.</> : t.heading}</h1>
+          <p>{t.description} {isShopperContinuation && t.back}</p>
+          <ShopperAuthActions callbackUrl={callbackUrl} locale={params.locale} />
           {showLocalQa && <LocalQaActions callbackUrl={callbackUrl} />}
-          <small>By continuing, you agree to our <a href="/en/terms">Terms</a> and <a href="/en/privacy">Privacy Policy</a>.</small>
+          <small>{t.agree} <a href={localizedPath(params.locale, '/terms')}>{t.terms}</a> {t.and} <a href={localizedPath(params.locale, '/privacy')}>{t.privacy}</a></small>
         </div>
         <div className="vt-portrait" />
       </main>
@@ -74,7 +76,7 @@ export default async function SignInPage(props: Props) {
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-slate-400"><ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" /> {isMerchantAcquisition ? 'Secure merchant access' : 'Secure shopper access'}</div>
           <h2 className="mt-5 text-2xl font-semibold tracking-tight text-slate-950">{isShopperContinuation ? 'Continue to your Store' : isMerchantAcquisition ? 'Start your private Store preview' : 'Sign in to continue'}</h2>
           <p className="mt-3 text-sm leading-6 text-slate-600">{isShopperContinuation ? 'Your sign-in will return you to the Store or Campaign that started this journey.' : isMerchantAcquisition ? 'Use a work email for your brand. New accounts go to workspace setup; existing accounts can continue with a workspace or create their first one.' : 'Use your VisuTry account to continue to the shopper experience.'}</p>
-          <div className="mt-8">{isMerchantAcquisition ? <MerchantAuthActions callbackUrl={callbackUrl} /> : <ShopperAuthActions callbackUrl={callbackUrl} />}</div>
+          <div className="mt-8">{isMerchantAcquisition ? <MerchantAuthActions callbackUrl={callbackUrl} /> : <ShopperAuthActions callbackUrl={callbackUrl} locale={params.locale} />}</div>
           {showLocalQa ? <LocalQaActions callbackUrl={callbackUrl} /> : null}
           <div className="mt-8 rounded-2xl border border-blue-100 bg-blue-50/60 p-4"><div className="flex items-start gap-3">{isMerchantAcquisition ? <Store className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" aria-hidden="true" /> : <KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" aria-hidden="true" />}<p className="text-sm leading-6 text-slate-700"><span className="font-semibold text-slate-900">What happens next?</span><br />{isShopperContinuation ? 'After sign-in, your Store or Campaign context remains available for the next step.' : isMerchantAcquisition ? 'Set up or choose a workspace, add one product, then review your private Store preview. Your Store stays private unless you publish it.' : 'After sign-in, VisuTry returns you to the safe Consumer destination.'}</p></div></div>
           <p className="mt-8 text-center text-xs leading-5 text-slate-500">By continuing, you agree to our <a href={localizedPath(params.locale, '/terms')} className="text-blue-700 hover:underline">Terms</a> and <a href={localizedPath(params.locale, '/privacy')} className="text-blue-700 hover:underline">Privacy Policy</a>.</p>

@@ -1,8 +1,17 @@
+import { setRequestLocale } from 'next-intl/server'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import Home from '@/app/[locale]/(public)/page'
 import { TOP_PICK_GLASSES_PRESETS } from '@/config/glasses-presets'
 
 jest.mock('lucide-react', () => ({ ...jest.requireActual('lucide-react'), Database: () => null }))
+jest.mock('next-intl/server', () => ({
+  setRequestLocale: jest.fn(),
+  getTranslations: async ({ locale }: { locale: string }) => {
+    const home = require(`../../../../messages/${locale}.json`).marketing.home
+    const translate = (key: string) => key.split('.').reduce((value, field) => value[field], home)
+    return Object.assign(translate, { has: (key: string) => Boolean(translate(key)) })
+  },
+}))
 jest.mock('next-intl', () => ({ useTranslations: () => Object.assign((key: string) => key, { has: () => true }) }))
 jest.mock('@/components/face-analysis/FaceAnalysisPreviewVisual', () => ({
   FaceAnalysisPreviewVisual: () => <div>Legacy analysis preview</div>,
@@ -14,8 +23,8 @@ jest.mock('@/components/i18n/RouteMessagesProvider', () => ({
   RouteMessagesProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }))
 
-it('keeps both entry points and the full editorial shelf, without the legacy home underneath', () => {
-  const { container } = render(<Home params={{ locale: 'en' }} />)
+it('keeps both entry points and the full editorial shelf, without the legacy home underneath', async () => {
+  const { container } = render(await Home({ params: { locale: 'en' } }))
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   expect(screen.getByRole('link', { name: 'Try on glasses' })).toHaveAttribute('href', '/en/try-on/glasses')
   expect(screen.getByRole('link', { name: 'Glasses Advisor' })).toHaveAttribute('href', '/en/face-analysis')
@@ -37,8 +46,8 @@ it('keeps both entry points and the full editorial shelf, without the legacy hom
   })
 })
 
-it('only removes glasses on the selected example and restores both on a second click', () => {
-  render(<Home params={{ locale: 'en' }} />)
+it('only removes glasses on the selected example and restores both on a second click', async () => {
+  render(await Home({ params: { locale: 'en' } }))
   const [amber, muse] = screen.getAllByRole('button', { name: /Show original/ })
   fireEvent.click(amber)
   expect(amber).toHaveTextContent('Original')
@@ -49,8 +58,15 @@ it('only removes glasses on the selected example and restores both on a second c
   expect(muse).toHaveTextContent('Muse')
 })
 
-it('leaves the translated workflow in other locales', () => {
-  render(<Home params={{ locale: 'fr' }} />)
+it.each(['ar', 'fr', 'ja', 'de', 'es', 'id', 'pt', 'ru'])('renders the %s workflow from its own locale', async locale => {
+  render(await Home({ params: { locale } }))
+  const home = require(`../../../../messages/${locale}.json`).marketing.home
+  expect(setRequestLocale).toHaveBeenLastCalledWith(locale)
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(home.heroTitle)
+  expect(screen.getByRole('link', { name: home.ctaPrimary })).toHaveAttribute('href', `/${locale}/face-shape-detector`)
+  expect(screen.getByRole('link', { name: home.ctaSecondary })).toHaveAttribute('href', `/${locale}/try-on/glasses`)
+  expect(screen.getByText(home.journey.understand)).toBeVisible()
+  expect(screen.getByText(home.discover.title)).toBeVisible()
   expect(screen.getByText('Legacy analysis preview')).toBeVisible()
   expect(screen.getByText('Legacy carousel')).toBeVisible()
   expect(screen.queryByText('Find your shape')).toBeNull()

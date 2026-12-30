@@ -1,5 +1,8 @@
 'use client'
 
+import { navigationCopy } from '@/components/consumer/navigation'
+import { accountCopy } from './accountCopy'
+
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -29,7 +32,16 @@ export interface HistoryPage {
   counts?: { total: number; completed: number; pending: number; processing: number; failed: number }
 }
 
-export function itemName(record: TryOnRecord) {
+const glasses: Record<string, string> = {
+  ar: 'نظارات', de: 'Brille', fr: 'Lunettes', es: 'Gafas', id: 'Kacamata', pt: 'Óculos', ja: 'メガネ', ru: 'Очки',
+}
+
+export function itemName(record: TryOnRecord, locale = 'en') {
+  if (locale !== 'en' && glasses[locale]) {
+    const { outfit, shoes, accessories } = navigationCopy(locale)
+    const names = { GLASSES: glasses[locale], OUTFIT: outfit, SHOES: shoes, ACCESSORIES: accessories }
+    return names[record.type ?? 'GLASSES'] ?? accountCopy(locale).history
+  }
   return getTryOnConfig(record.type ?? 'GLASSES')?.name ?? 'Try-on'
 }
 
@@ -97,23 +109,19 @@ export function useAccountQuota(userId?: string) {
   return { ...quota, limit, balance, period }
 }
 
-const tabs = {
-  '/dashboard': 'Dashboard',
-  '/dashboard/history': 'Try-on history',
-  '/payments': 'Payments',
-}
-
 export function AccountShell({ locale, current, title, action, children }: {
   locale: string
-  current: keyof typeof tabs
+  current: '/dashboard' | '/dashboard/history' | '/payments'
   title: ReactNode
   action: ReactNode
   children: ReactNode
 }) {
+  const t = accountCopy(locale)
+  const names = { '/dashboard': t.dashboard, '/dashboard/history': t.history, '/payments': t.payments }
   return (
     <div className={styles.account}>
-      <nav aria-label="My account" className={styles.nav}>
-        {Object.entries(tabs).map(([path, label]) => (
+      <nav aria-label={t.account} className={styles.nav}>
+        {Object.entries(names).map(([path, label]) => (
           <Link key={path} aria-current={current === path ? 'page' : undefined} href={localizedPath(locale, path)}>
             {label}
           </Link>
@@ -151,10 +159,11 @@ export function Row({ href, title, caption, photo, icon, onClick }: {
   )
 }
 
-export function RequestStatus({ failed = false, retry }: { failed?: boolean; retry?: () => void }) {
+export function RequestStatus({ failed = false, retry, locale = 'en' }: { failed?: boolean; retry?: () => void; locale?: string }) {
+  const t = accountCopy(locale)
   return (
     <div className={styles.blank} role="status">
-      {failed ? <>Couldn’t load your details. <button className={styles.link} onClick={retry}>Try again</button></> : 'Loading…'}
+      {failed ? <>{t.error} <button className={styles.link} onClick={retry}>{t.retry}</button></> : t.loading}
     </div>
   )
 }

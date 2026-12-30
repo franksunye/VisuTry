@@ -105,3 +105,15 @@ describe('auth boundary', () => {
     if (original.VERCEL_ENV === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = original.VERCEL_ENV
   })
 })
+
+it.each(['ar', 'de', 'es', 'fr', 'id', 'ja', 'pt', 'ru'])('%s keeps the shopper return and local legal links', async locale => {
+  const markup = renderToStaticMarkup(await SignInPage({
+    params: Promise.resolve({ locale }),
+    searchParams: Promise.resolve({ callbackUrl: `/${locale}/try-on` }),
+  }))
+  expect(markup).toContain(`data-shopper-callback="/${locale}/try-on"`)
+  expect(markup).toContain(`href="/${locale}/privacy"`)
+  expect(markup).toContain(`href="/${locale}/terms"`)
+  expect(markup).not.toContain('data-merchant-callback')
+  expect(markup).not.toContain('Shopper account')
+})

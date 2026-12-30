@@ -134,7 +134,7 @@ export default async function PricingPage({ params }: { params: { locale: string
       </div>
 
       {/* Pricing Section (Cards + Comparison + Promo Input) */}
-      <RouteMessagesProvider namespaces={['pricing']}>
+      <RouteMessagesProvider locale={params.locale} namespaces={['pricing']}>
         <PricingSection user={userForDisplay} quotas={quotas} />
       </RouteMessagesProvider>
 

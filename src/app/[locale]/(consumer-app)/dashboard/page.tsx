@@ -9,7 +9,7 @@ export const dynamic = 'force-static'
 
 export default function DashboardPage({ params }: DashboardPageProps) {
   return (
-    <RouteMessagesProvider namespaces={['faceAnalysis.dashboard']}>
+    <RouteMessagesProvider locale={params.locale} namespaces={['faceAnalysis.dashboard']}>
       <DashboardPageClient locale={params.locale} />
     </RouteMessagesProvider>
   )

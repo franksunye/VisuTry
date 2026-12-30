@@ -1,3 +1,4 @@
+import { sampleCopy } from '@/components/marketing/sampleCopy'
 import { GeoTaskFacts } from '@/components/seo/GeoTaskFacts'
 import { Metadata } from 'next'
 import Link from 'next/link'
@@ -24,7 +25,9 @@ export async function generateMetadata({ params }: FrameComparePageProps): Promi
     url: 'https://www.visutry.com/assets/consumer15/noir.webp',
     width: 768,
     height: 768,
-    alt: 'Frame Compare sample portrait wearing round black glasses',
+    alt: params.locale === 'en'
+      ? 'Frame Compare sample portrait wearing round black glasses'
+      : `${sampleCopy(params.locale).example} · ${sampleCopy(params.locale).noir}`,
   }
   return {
     title: t('metaTitle'),
@@ -37,7 +40,7 @@ export async function generateMetadata({ params }: FrameComparePageProps): Promi
       description: t('ogDescription'),
       url: `https://www.visutry.com/${params.locale}/try-on/glasses/compare`,
       type: 'website',
-      ...(params.locale === 'en' ? { images: [sample] } : {}),
+      images: [sample],
     },
     ...(params.locale === 'en' && {
       twitter: {
