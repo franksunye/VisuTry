@@ -1,5 +1,5 @@
 import { setRequestLocale } from 'next-intl/server'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import Home from '@/app/[locale]/(public)/page'
 import { TOP_PICK_GLASSES_PRESETS } from '@/config/glasses-presets'
 
@@ -70,4 +70,35 @@ it.each(['ar', 'fr', 'ja', 'de', 'es', 'id', 'pt', 'ru'])('renders the %s workfl
   expect(screen.getByText('Legacy analysis preview')).toBeVisible()
   expect(screen.getByText('Legacy carousel')).toBeVisible()
   expect(screen.queryByText('Find your shape')).toBeNull()
+})
+
+it('shares the initial hero, switches looks, and loads both comparison photos on approach', async () => {
+  const original = window.IntersectionObserver
+  const disconnect = jest.fn()
+  const observe = jest.fn()
+  let notify!: (entries: Partial<IntersectionObserverEntry>[]) => void
+  window.IntersectionObserver = jest.fn(callback => {
+    notify = callback
+    return { observe, disconnect }
+  }) as unknown as typeof IntersectionObserver
+  try {
+    const { container } = render(await Home({ params: { locale: 'en' } }))
+    const model = container.querySelector<HTMLElement>('.vt-model')!
+    const third = container.querySelector<HTMLElement>('.vt-grid button:last-child span')!
+    for (const prop of ['--vt-photo', '--vt-photo-hd', '--vt-photo-mobile', '--vt-photo-mobile-hd']) {
+      expect(model.style.getPropertyValue(prop)).toBe('url(/assets/consumer15/hero.webp)')
+      expect(third.style.getPropertyValue(prop)).toBe(model.style.getPropertyValue(prop))
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Crystal pink cat-eye' }))
+    expect(model.style.getPropertyValue('--vt-photo')).toContain('pink.webp')
+    const pair = container.querySelector('.vt-duet')
+    expect(observe).toHaveBeenCalledWith(pair)
+    act(() => notify([{ isIntersecting: false }]))
+    expect(pair).toHaveAttribute('data-deferred')
+    act(() => notify([{ isIntersecting: true }]))
+    expect(pair).not.toHaveAttribute('data-deferred')
+    expect(disconnect).toHaveBeenCalled()
+  } finally {
+    window.IntersectionObserver = original
+  }
 })

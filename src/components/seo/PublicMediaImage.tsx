@@ -6,6 +6,10 @@ import { publicImageLoader, type PublicMediaIndex } from '@/lib/public-image-loa
 // Only a successful production build populates this public, content-addressed index.
 const index: PublicMediaIndex = JSON.parse(process.env.NEXT_PUBLIC_MEDIA_INDEX || '{}')
 
+export function staticImageUrl(src: string, width: number) {
+  return publicImageLoader(index, src)?.({ width }) ?? src
+}
+
 export default function PublicMediaImage({ alt, staticOnly = false, ...props }: ImageProps & { staticOnly?: boolean }) {
   const loader = props.loader ?? (typeof props.src === 'string' && !props.unoptimized
     // Consumer 1.5 variants are opt-in. Keep the existing loader on other surfaces.
