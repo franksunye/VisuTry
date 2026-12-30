@@ -193,7 +193,7 @@
   .vt-home .vt-grid button:not(:last-child) span {
     background-image: var(--vt-photo);
   }
-  .vt-home .vt-sample {
+  .vt-home .vt-duet .vt-sample {
     background-image: var(--vt-photo-mobile-hd);
   }
 }
