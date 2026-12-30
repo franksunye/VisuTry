@@ -1,3 +1,4 @@
+import { blogArt } from '@/config/blog-art'
 import Link from '@/components/layout/PublicLink'
 import Image from '@/components/seo/PublicMediaImage'
 import { generateStructuredData } from '@/lib/seo'
@@ -12,7 +13,7 @@ const structuredData = generateStructuredData('article', {
   publishedAt: '2025-11-02T11:00:00Z',
   modifiedAt: '2026-06-12T10:00:00Z',
   author: 'VisuTry Team',
-  image: '/blog-covers/face-shape-guide.jpg',
+  image: blogArt['ai-face-analysis-for-glasses-guide'].src,
 })
 
 export const metadata = {
@@ -58,9 +59,9 @@ export default function BlogPostPage({ params }: { params: { locale: string } })
 
           <article className="max-w-3xl mx-auto bg-white rounded-lg shadow-lg overflow-hidden">
             {/* Cover Image */}
-            <div className="relative h-96 w-full overflow-hidden">
+            <div className="relative aspect-[1200/630] w-full overflow-hidden">
               <Image
-                src="/blog-covers/face-shape-guide.jpg"
+                src={blogArt['ai-face-analysis-for-glasses-guide'].src}
                 alt="Best Glasses for Different Face Shapes Guide"
                 fill
                 className="object-cover"

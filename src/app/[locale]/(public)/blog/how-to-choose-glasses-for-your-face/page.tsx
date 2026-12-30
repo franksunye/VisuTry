@@ -104,7 +104,7 @@ export default function BlogPostPage({ params: { locale } }: PageProps) {
               />
               <figcaption>
                 On the left, the dark top edge is easy to follow across the brows. On the right,
-                the pale, rounded rims nearly disappear at the sides. Both color and outline change
+                the fine gold rims nearly disappear at the sides. Both color and outline change
                 in this example. To see which you prefer, try the same frame in two colors next.
               </figcaption>
             </figure>

@@ -9,12 +9,14 @@ import { getAiGlassesAdvisorArticleCopy } from '@/config/ai-glasses-advisor-arti
 import { eyewearFaceShapeGuide } from '@/config/business-resources'
 import { FACE_SHAPE_SLUGS } from '@/config/face-shape-content'
 import { getFaceShapeSeoCopy } from '@/config/face-shape-seo-locales'
-import type { Locale } from '@/i18n'
+import { blogArt, faceGuideAlt } from '@/config/blog-art'
+import { getValidLocale, type Locale } from '@/i18n'
 import { generateI18nSEO, generateStructuredData } from '@/lib/seo'
 
 export const dynamic = 'force-static'
 
-const coverImage = '/blog-covers/face-shape-guide.jpg'
+const coverImage = blogArt['ai-face-analysis-for-glasses-guide'].src
+const comparison = blogArt['how-to-choose-glasses-for-your-face']
 const publishedAt = '2026-06-08T10:00:00Z'
 const modifiedAt = '2026-08-03T06:00:00Z'
 const pathname = '/blog/ai-face-analysis-for-glasses-guide'
@@ -29,6 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: article.metaTitle,
     description: article.metaDescription,
     image: coverImage,
+    imageAlt: faceGuideAlt[getValidLocale(params.locale)],
     pathname,
     type: 'article',
   })
@@ -103,10 +106,11 @@ export default function BlogPostPage({ params }: PageProps) {
           </div>
 
           <article className="mx-auto max-w-4xl overflow-hidden rounded-lg bg-white shadow-lg">
-            <div className="relative h-72 w-full overflow-hidden md:h-96">
+            <div className="relative aspect-[1200/630] w-full overflow-hidden">
               <Image
                 src={coverImage}
-                alt={article.title}
+                alt={faceGuideAlt[getValidLocale(locale)]}
+                sizes="(min-width: 896px) 896px, 100vw"
                 fill
                 className="object-cover"
                 priority
@@ -257,15 +261,15 @@ export default function BlogPostPage({ params }: PageProps) {
                   <h2 id="frame-comparison" className="text-2xl font-bold leading-tight text-gray-900">How two frames change the look of the same face</h2>
                   <figure className="mx-auto max-w-xl space-y-4">
                     <StaticContentImage
-                      src="/images/seo/core/glasses-frame-a-vs-b.webp"
-                      alt="Illustration comparing the same woman in dark frames with softly squared corners on the left and pale, rounded frames on the right."
-                      width={1448}
-                      height={1086}
+                      src={comparison.src}
+                      alt={comparison.alt}
+                      width={comparison.width}
+                      height={comparison.height}
                       className="h-auto w-full"
                     />
                     <figcaption className="space-y-2 text-base leading-6 text-slate-700">
                       <p><strong>Frame A (left).</strong> The darker rim and softly squared corners create a more defined outline around the eyes.</p>
-                      <p><strong>Frame B (right).</strong> The pale, rounded rims create a softer outline and draw less attention to the frame.</p>
+                      <p><strong>Frame B (right).</strong> The thin gold rims create a softer outline and draw less attention to the frame.</p>
                     </figcaption>
                   </figure>
                   <p className="text-base leading-7 text-gray-700">To check physical fit beyond this illustration, compare the frame’s total width with a pair that feels comfortable, then try it on in person to check the bridge and temples.</p>

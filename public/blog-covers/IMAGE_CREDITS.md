@@ -96,3 +96,15 @@ For more information, visit: https://unsplash.com/license
 ---
 
 **Last updated** November 16, 2026
+
+## Consumer 1.5 · December 30, 2026
+
+The text-free editorial compositions below reuse the synthetic Consumer 1.5 series from `public/assets/consumer15`. Run `node scripts/render-consumer-blog.cjs` to reproduce them. They illustrate visual comparisons without representing a customer, clinical result, or purchasable product.
+
+| File | Original assets |
+| --- | --- |
+| face-frame-c15.webp | self, frames |
+| rim-detail-c15.webp | amber, wire |
+| four-styles-c15.webp | amber, noir, rose, wire |
+| prescription-c15.webp | self, frames (upper-left example), amber |
+| visutry-consumer15.jpg | Existing Consumer 1.5 brand card, now the blog index share image |

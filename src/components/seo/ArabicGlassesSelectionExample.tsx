@@ -1,8 +1,8 @@
 import Link from '@/components/layout/PublicLink'
 import { StaticContentImage } from '@/components/seo/StaticContentImage'
-import { B03_VISUAL_SEO_ASSETS } from '@/config/visual-seo-assets'
+import { blogArt } from '@/config/blog-art'
 
-const comparisonImage = B03_VISUAL_SEO_ASSETS.find((asset) => asset.id === 'VSEO-020')!
+const comparisonImage = blogArt['how-to-choose-glasses-for-your-face']
 
 /** A short Arabic editorial comparison, independent of personalized reports. */
 export function ArabicGlassesSelectionExample() {
@@ -18,19 +18,14 @@ export function ArabicGlassesSelectionExample() {
       </div>
 
       <figure className="mx-auto max-w-4xl overflow-hidden rounded-xl border border-gray-200 bg-white p-3 sm:p-5">
-        {/* Focus on the two faces without the source artwork's English labels.
-            Keep the original immutable asset and its left/right orientation. */}
-        <div className="overflow-hidden rounded-lg" style={{ aspectRatio: '1448 / 560' }}>
-          <StaticContentImage
-            src={comparisonImage.publicPath}
-            alt="الوجه نفسه بإطار داكن شبه مستطيل يسار الصورة وإطار فاتح أكثر استدارة يمينها، مع التركيز على منطقة العينين"
-            width={comparisonImage.width}
-            height={comparisonImage.height}
-            sizes="(max-width: 768px) 100vw, 896px"
-            className="h-full w-full object-cover"
-            style={{ objectPosition: 'center 32.32%' }}
-          />
-        </div>
+        <StaticContentImage
+          src={comparisonImage.src}
+          alt="الوجه نفسه بإطار داكن شبه مستطيل يسار الصورة وإطار معدني رفيع يمينها، مع التركيز على منطقة العينين"
+          width={comparisonImage.width}
+          height={comparisonImage.height}
+          sizes="(max-width: 768px) 100vw, 896px"
+          className="h-auto w-full rounded-lg"
+        />
         <figcaption className="mt-3 text-sm leading-7 text-gray-600">
           مثال توضيحي للمقارنة على الوجه نفسه، وليس نتيجة تحليل شخصي أو تجربة مستخدم.
         </figcaption>
@@ -46,7 +41,7 @@ export function ArabicGlassesSelectionExample() {
         <article dir="rtl" className="rounded-lg border border-gray-200 bg-white p-5">
           <h3 className="font-semibold text-gray-950">الإطار الفاتح — يمين الصورة</h3>
           <p className="mt-2 text-sm leading-7 text-gray-700">
-            حافته العليا أكثر انحناءً وزواياه أكثر استدارة. اللون الفاتح يجعل الحواف أقل بروزًا، فيبدو الإطار أخف بصريًا.
+            حافته المعدنية رفيعة ولونها ذهبي فاتح. اللون الفاتح يجعل الحواف أقل بروزًا، فيبدو الإطار أخف بصريًا.
           </p>
         </article>
       </div>
