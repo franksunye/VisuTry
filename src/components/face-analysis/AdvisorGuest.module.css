@@ -72,7 +72,7 @@
 .toggle button:hover { color: var(--blue); }
 .toggle button[aria-pressed='true'] { color: white; background: var(--blue); }
 .mesh { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sample figure img {
+.sample figure > span[data-phase], .sample figure img {
   width: 100%;
   max-height: 112px;
   object-fit: contain;
@@ -160,7 +160,7 @@
   .toggle { width: 100%; }
   .toggle button { flex: 1 0 auto; padding-inline: 4px; font-size: clamp(13px,3.65vw,16px); }
   .head { margin-bottom: 14px; }
-  .sample figure img { max-height: 84px; }
+  .sample figure > span[data-phase], .sample figure img { max-height: 84px; }
   .faq { grid-template-columns: 1fr; }
   .faq summary { font-size: 17px; padding-block: 16px; }
 }
