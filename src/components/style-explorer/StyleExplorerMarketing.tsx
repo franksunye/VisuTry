@@ -69,7 +69,7 @@ function LocalizedMarketing({ locale, signInHref }: StyleExplorerMarketingProps)
   ]
 
   return (
-    <main className="overflow-hidden bg-[linear-gradient(180deg,#f6f9ff_0%,#ffffff_42%,#f8faff_100%)]">
+    <main className="overflow-hidden font-sans bg-[linear-gradient(180deg,#f6f9ff_0%,#ffffff_42%,#f8faff_100%)]">
       <section className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:px-8 lg:pb-20 lg:pt-16">
         <div className="grid items-center gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
           <div className="max-w-xl">
