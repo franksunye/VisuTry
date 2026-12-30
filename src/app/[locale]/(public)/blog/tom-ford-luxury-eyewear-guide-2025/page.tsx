@@ -51,7 +51,7 @@ export default function BlogPostPage({ params: { locale } }: PageProps) {
       <article lang="en" dir="ltr" className="mt-6">
         <header>
           <h1 className="text-3xl font-bold leading-tight text-slate-950 sm:text-5xl">{title}</h1>
-          <p className="mt-4 text-lg leading-8 text-slate-700">
+          <p className="mt-4 md:min-h-24 text-lg leading-8 text-slate-700">
             Two square black frames can look alike head-on. A side view, a model code and three measurements will tell you whether two sellers are showing the same Tom Ford frame.
           </p>
           <p className="mt-3 text-sm text-slate-600">

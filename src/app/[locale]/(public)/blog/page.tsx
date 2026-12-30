@@ -1,3 +1,4 @@
+import { NearbyImage } from '@/components/seo/NearbyImage'
 import { blogShareAlt } from '@/config/blog-art'
 import { getNativeBlogHubText } from '@/config/native-blog-hub'
 import { getValidLocale } from '@/i18n'
@@ -127,6 +128,16 @@ export default async function BlogPage({ params }: Props) {
           {/* Blog posts list */}
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">
             {posts.map((post, index) => {
+              const cover = (
+                <Image
+                  src={post.coverImage}
+                  alt={post.coverAlt ?? post.title}
+                  fill
+                  sizes="(min-width: 1152px) 363px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 95vw"
+                  className="object-contain"
+                  priority={index === 0}
+                />
+              )
               const articleHref = blogPostPath(params.locale, post.slug)
               const isEnglishFallback = params.locale !== 'en' && articleHref.startsWith('/en/')
 
@@ -137,14 +148,7 @@ export default async function BlogPage({ params }: Props) {
                 >
                   <Link href={articleHref} prefetch={false} aria-label={post.title} className="block">
                     <div className="relative aspect-[1.9] w-full overflow-hidden border-b border-slate-100">
-                      <Image
-                        src={post.coverImage}
-                        alt={post.coverAlt ?? post.title}
-                        fill
-                        sizes="(min-width: 1152px) 363px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 95vw"
-                        className="object-contain"
-                        priority={index < 3}
-                      />
+                      {index === 0 ? cover : <NearbyImage>{cover}</NearbyImage>}
                     </div>
                   </Link>
 

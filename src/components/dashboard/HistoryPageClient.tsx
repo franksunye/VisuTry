@@ -23,7 +23,7 @@ export function HistoryPageClient({ locale }: { locale: string }) {
   const status = filter === 'all' ? '' : `&status=${filter}`
   const { data, retry } = useAccountData<HistoryPage>(user?.id, `/api/try-on/history?page=${page}&limit=12${status}`)
   const counts = data?.counts
-  if (!user?.id) return <RequestStatus locale={locale} />
+  if (!user?.id) return <div className="min-h-screen"><RequestStatus locale={locale} /></div>
   return (
     <AccountShell locale={locale} current="/dashboard/history"
       title={locale === 'en' ? <>Try-on <i>history.</i></> : t.history}

@@ -43,7 +43,7 @@ export function CombinationVisualSeoSections({ locale, page }: CombinationVisual
     <div className="mt-12 space-y-12 sm:mt-14 sm:space-y-14" aria-label={`${page.title} visual guides`}>
       {assets.map((asset) => (
         <section key={asset.id}>
-          <VisualSeoAssetView asset={asset} variant="editorial" />
+          <VisualSeoAssetView asset={asset} variant="editorial" deferImage />
         </section>
       ))}
     </div>

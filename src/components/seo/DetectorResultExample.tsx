@@ -1,3 +1,4 @@
+import { NearbyImage } from '@/components/seo/NearbyImage'
 import { StaticContentImage } from '@/components/seo/StaticContentImage'
 import Link from '@/components/layout/PublicLink'
 import type { VisualSeoAsset } from '@/config/visual-seo-assets'
@@ -17,21 +18,23 @@ export function DetectorResultExample({ asset }: { asset: VisualSeoAsset }) {
       </h2>
       <div className="mt-4 grid gap-5 xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)] lg:items-center">
         <figure className="min-w-0">
-          <picture>
-            <source
-              media="(max-width: 639px)"
-              srcSet="/images/seo/core/detector-mobile-20261230.webp"
-              width={708}
-              height={1246}
-            />
-            <StaticContentImage
-              src={asset.publicPath}
-              alt={asset.alt}
-              width={asset.width}
-              height={asset.height}
-              className="mx-auto h-auto w-full max-w-[390px] rounded-2xl sm:max-w-none"
-            />
-          </picture>
+          <NearbyImage detector ratio={`${asset.width} / ${asset.height}`}>
+            <picture>
+              <source
+                media="(max-width: 639px)"
+                srcSet="/images/seo/core/detector-mobile-20261230.webp"
+                width={708}
+                height={1246}
+              />
+              <StaticContentImage
+                src={asset.publicPath}
+                alt={asset.alt}
+                width={asset.width}
+                height={asset.height}
+                className="mx-auto h-auto w-full max-w-[390px] rounded-2xl sm:max-w-none"
+              />
+            </picture>
+          </NearbyImage>
           <figcaption className="mt-3 text-sm leading-5 text-slate-600">
             Actual on-device result from a synthetic demo photo.
             Photo quality is not an accuracy score.

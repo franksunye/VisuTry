@@ -1,6 +1,7 @@
 'use client'
 
-import Image from 'next/image'
+import { NearbyImage } from '@/components/seo/NearbyImage'
+import Image from '@/components/seo/PublicMediaImage'
 import { useState } from 'react'
 import { useSampleReady } from '@/components/consumer/useSampleReady'
 import { FACE_ANALYSIS_CREDIT_COST } from '@/config/face-analysis'
@@ -55,7 +56,7 @@ export function AdvisorSample() {
       </div>
       <div className={`${ui.hero} ${full ? ui.full : ''}`}>
         <div className={ui.portrait}>
-          <Image src="/assets/consumer15/self.webp" fill unoptimized
+          <Image src="/assets/consumer15/self.webp" fill staticOnly sizes="(max-width: 760px) 90vw, 480px"
             alt="Front-facing sample portrait before trying on frames" />
           {!full && (
             <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice"
@@ -94,8 +95,10 @@ export function AdvisorSample() {
             <div className={full ? ui.strip : ui.teasers}>
               {picks.slice(0, full ? 4 : 2).map(([name]) => (
                 <figure key={name}>
-                  <Image src={`/assets/glasses-presets/${name.toLowerCase()}-classic.jpg`}
-                    width={300} height={200} sizes="(max-width: 760px) 40vw, 240px" alt="" />
+                  <NearbyImage ratio="3 / 2">
+                    <Image src={`/assets/glasses-presets/${name.toLowerCase()}-classic.jpg`}
+                      width={300} height={200} sizes="(max-width: 760px) 40vw, 240px" alt="" />
+                  </NearbyImage>
                   <figcaption className={full ? 'sr-only' : undefined}>{name}</figcaption>
                 </figure>
               ))}

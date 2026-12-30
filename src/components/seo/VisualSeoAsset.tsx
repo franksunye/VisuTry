@@ -1,3 +1,4 @@
+import { NearbyImage } from './NearbyImage'
 import Image from '@/components/seo/PublicMediaImage'
 import Link from '@/components/layout/PublicLink'
 import { isGovernedStaticSeoImagePath, StaticContentImage } from '@/components/seo/StaticContentImage'
@@ -10,6 +11,7 @@ export type VisualSeoRenderableAsset = Omit<VisualSeoAssetData, 'batch'> & {
 type VisualSeoAssetProps = {
   asset: VisualSeoRenderableAsset
   variant?: 'default' | 'compact' | 'editorial' | 'owner-editorial' | 'supporting-wide'
+  deferImage?: boolean
   headingDisplay?: 'visible' | 'sr-only'
 }
 
@@ -28,6 +30,7 @@ function VisualSeoImage({ src, alt, allowStaticDelivery = false, ...props }: Vis
 export function VisualSeoAsset({
   asset,
   variant = 'default',
+  deferImage = false,
   headingDisplay = 'visible',
 }: VisualSeoAssetProps) {
   const isCompact = variant === 'compact'
@@ -105,6 +108,18 @@ export function VisualSeoAsset({
   }
 
   if (isEditorial) {
+    const image = (
+      <VisualSeoImage
+        src={asset.publicPath}
+        alt={asset.alt}
+        width={asset.width}
+        height={asset.height}
+        priority={asset.priority}
+        allowStaticDelivery
+        sizes="(max-width: 768px) 100vw, 1120px"
+        className="h-auto w-full"
+      />
+    )
     return (
       <article id={asset.id.toLowerCase()} className={`mx-auto ${displayWidth}`}>
         <h2 className={headingClass('mb-4 text-2xl font-bold tracking-tight text-slate-950 md:text-3xl')}>
@@ -112,16 +127,9 @@ export function VisualSeoAsset({
         </h2>
         {asset.bodyPosition === 'before' ? <div className="mb-5">{body}</div> : null}
         <figure>
-          <VisualSeoImage
-            src={asset.publicPath}
-            alt={asset.alt}
-            width={asset.width}
-            height={asset.height}
-            priority={asset.priority}
-            allowStaticDelivery
-            sizes="(max-width: 768px) 100vw, 1120px"
-            className="h-auto w-full"
-          />
+          {deferImage && !asset.priority ? (
+            <NearbyImage ratio={`${asset.width} / ${asset.height}`}>{image}</NearbyImage>
+          ) : image}
           <figcaption className="pt-4">
             {asset.bodyPosition === 'before' ? null : body}
             {asset.link ? (
@@ -138,20 +146,23 @@ export function VisualSeoAsset({
     )
   }
 
+  const image = (
+    <VisualSeoImage
+      src={asset.publicPath}
+      alt={asset.alt}
+      width={asset.width}
+      height={asset.height}
+      sizes="(max-width: 768px) 100vw, 960px"
+      className="h-auto w-full rounded-xl border border-slate-100 bg-slate-50"
+    />
+  )
   return (
     <article id={asset.id.toLowerCase()} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       <h2 className={headingClass('mb-4 text-2xl font-bold tracking-tight text-slate-950 md:text-3xl')}>
         {asset.heading}
       </h2>
       <figure>
-        <VisualSeoImage
-          src={asset.publicPath}
-          alt={asset.alt}
-          width={asset.width}
-          height={asset.height}
-          sizes="(max-width: 768px) 100vw, 960px"
-          className="h-auto w-full rounded-xl border border-slate-100 bg-slate-50"
-        />
+        {deferImage ? <NearbyImage ratio={`${asset.width} / ${asset.height}`}>{image}</NearbyImage> : image}
         <figcaption className="pt-4">
           <p className="text-base leading-7 text-slate-600">{asset.body}</p>
           {asset.link ? (

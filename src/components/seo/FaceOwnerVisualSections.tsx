@@ -36,7 +36,7 @@ export function FaceOwnerVisualSections({ locale, pagePath, batch, stage }: Face
 
   return (
     <section className="mt-12 sm:mt-14" aria-label={label}>
-      <VisualSeoAssetView asset={asset} variant="owner-editorial" headingDisplay="sr-only" />
+      <VisualSeoAssetView asset={asset} variant="owner-editorial" deferImage={stage !== 'hero'} headingDisplay="sr-only" />
     </section>
   )
 }

@@ -24,8 +24,8 @@ export function PortraitSample({
     <figure className="mx-auto w-full min-w-0 max-w-[490px] overflow-hidden rounded-3xl border border-slate-200 bg-white">
       <Image
         src={`/assets/consumer15/${active}.webp`} alt={`${t.example} · ${t[active]}`}
-        staticOnly={home} unoptimized={!home}
-        sizes={home ? '(min-width: 568px) 488px, calc(100vw - 76px)' : undefined}
+        staticOnly
+        sizes={home ? '(min-width: 568px) 488px, calc(100vw - 76px)' : '(min-width: 522px) 488px, calc(100vw - 34px)'}
         priority={priority} width={768} height={768}
         className="aspect-square w-full"
       />
@@ -41,7 +41,7 @@ export function PortraitSample({
               className="overflow-hidden rounded-xl ring-offset-2 hover:ring-2 hover:ring-slate-300 focus-visible:outline-offset-4 aria-pressed:ring-2 aria-pressed:ring-blue-700"
             >
               <Image src={`/assets/consumer15/${id}.webp`} alt="" width={768} height={768}
-                staticOnly={home} unoptimized={!home} sizes={home ? '85px' : undefined} className="w-full" />
+                staticOnly sizes="85px" className="w-full" />
             </button>
           ))}
         </div>
@@ -57,7 +57,7 @@ export function CompareGrid({ locale }: { locale: string }) {
     <div className="mx-auto grid max-w-[680px] grid-cols-2 gap-2">
       {looks.map(id => (
         <figure key={id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <Image src={`/assets/consumer15/${id}.webp`} alt={`${t.example} · ${t[id]}`} width={768} height={768} unoptimized className="w-full" />
+          <Image src={`/assets/consumer15/${id}.webp`} alt={`${t.example} · ${t[id]}`} width={768} height={768} staticOnly sizes="(min-width: 720px) 334px, calc(50vw - 22px)" className="w-full" />
           <figcaption className="p-2 text-center text-sm font-semibold text-slate-900">{t[id]}</figcaption>
         </figure>
       ))}
