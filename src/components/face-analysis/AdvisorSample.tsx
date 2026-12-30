@@ -1,5 +1,6 @@
 'use client'
 
+import { NearbyImage } from '@/components/seo/NearbyImage'
 import Image from '@/components/seo/PublicMediaImage'
 import { useState } from 'react'
 import { useSampleReady } from '@/components/consumer/useSampleReady'
@@ -94,8 +95,10 @@ export function AdvisorSample() {
             <div className={full ? ui.strip : ui.teasers}>
               {picks.slice(0, full ? 4 : 2).map(([name]) => (
                 <figure key={name}>
-                  <Image src={`/assets/glasses-presets/${name.toLowerCase()}-classic.jpg`}
-                    width={300} height={200} sizes="(max-width: 760px) 40vw, 240px" alt="" />
+                  <NearbyImage ratio="3 / 2">
+                    <Image src={`/assets/glasses-presets/${name.toLowerCase()}-classic.jpg`}
+                      width={300} height={200} sizes="(max-width: 760px) 40vw, 240px" alt="" />
+                  </NearbyImage>
                   <figcaption className={full ? 'sr-only' : undefined}>{name}</figcaption>
                 </figure>
               ))}
