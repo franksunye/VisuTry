@@ -219,6 +219,22 @@ describe('PricingCard', () => {
       )
     })
 
+    it.each(['CREDITS_PACK', 'PREMIUM_MONTHLY'])('returns %s to the analysis draft without unlocking a report', async id => {
+      window.history.replaceState({}, '', '/en/pricing?resume=face_analysis_start&conversion_attempt=0123456789abcdef')
+      render(<PricingCard plan={{ ...mockPlan, id }} currentUser={mockUser} />)
+      await user.click(screen.getByRole('button', { name: 'Start Premium' }))
+      const body = JSON.parse(String(mockFetch.mock.calls[0][1]?.body))
+      expect(body.unlockTaskId).toBeUndefined()
+      for (const url of [new URL(body.successUrl), new URL(body.cancelUrl)]) {
+        expect(url.pathname).toBe('/en/face-analysis')
+        expect(url.searchParams.get('conversion_attempt')).toBe('0123456789abcdef')
+        expect(url.searchParams.get('conversion')).toBe('face_analysis_start')
+        expect(url.searchParams.get('checkout_product')).toBe(id)
+      }
+      expect(body.successUrl).toContain('session_id={CHECKOUT_SESSION_ID}')
+      expect(body.cancelUrl).toContain('payment=cancelled')
+    })
+
     it('preserves the Face Analysis report context on the full Pricing page', async () => {
       window.history.replaceState(
         {},

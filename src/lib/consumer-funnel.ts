@@ -15,6 +15,8 @@ export const CONSUMER_FUNNEL_EVENT_NAMES = [
   'tryon_completed',
   'comparison_created',
   'comparison_completed',
+  'checkout_context_result',
+  'checkout_task_completed_10m',
 ] as const
 
 export type ConsumerFunnelEventName = (typeof CONSUMER_FUNNEL_EVENT_NAMES)[number]

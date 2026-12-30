@@ -12,13 +12,20 @@ import {
 import { Check, Loader2, X } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
+import { followVerifiedReturn } from '@/lib/checkout-outcome'
 import { analytics, getCheckoutAttribution } from '@/lib/analytics'
 import { localizedPath } from '@/lib/localized-path'
 import { PRICE_CONFIG, QUOTA_CONFIG } from '@/config/pricing'
-import { TOP_PICK_GLASSES_PRESETS } from '@/config/glasses-presets'
+import { returnCopy as paymentCopy } from './returnCopy'
+import { CheckoutFrames, checkoutInputs, type FrameSelection } from './checkout-workspace'
+import {
+  consumeDraft, delay, draftKey, loadDraft, newAttempt, saveDraft,
+  type ReturnFlow, type Upload,
+} from './checkout-draft'
 import {
   type ConversionPurchaseContext,
   getPaywallCopy,
+  getRecoveryNotes,
   getShortfallCopy,
   isRtlLocale,
 } from '@/components/payments/conversion-paywall-copy'
@@ -32,31 +39,9 @@ interface ConversionPaywallBoundaryProps {
 
 type ReturnState = 'success' | 'cancelled' | 'pending' | 'failed' | null
 
-type PersistedUpload = {
-  index: number
-  ariaLabel: string | null
-  file: File
-}
-
-type PersistedConversionContext = {
-  source: ConversionPurchaseContext
-  pathname: string
-  createdAt: number
-  creditsBalanceBefore: number
-  uploads: PersistedUpload[]
-  selectedFrameIds: string[]
-}
-
-type PersistedConversionMetadata = Omit<PersistedConversionContext, 'uploads'>
-
-const CONTEXT_DB = 'visutry-conversion-context'
-const CONTEXT_STORE = 'contexts'
-const CONTEXT_VERSION = 1
-const CONTEXT_IO_TIMEOUT_MS = 250
 const CHECKOUT_REQUEST_TIMEOUT_MS = 15_000
 const PAYMENT_VERIFY_ATTEMPTS = 24
 const PAYMENT_VERIFY_DELAY_MS = 1250
-const CONTEXT_MAX_AGE_MS = 2 * 60 * 60 * 1000
 const PAYWALL_HISTORY_KEY = '__visutryConversionPaywall'
 
 function defaultContextForSource(source: ConversionPaywallSource): ConversionPurchaseContext | null {
@@ -109,9 +94,9 @@ function resolveContextForDestination(
   return null
 }
 
-function contextAllowedForSource(source: ConversionPaywallSource, context: ConversionPurchaseContext) {
+function contextAllowedForSource(source: ConversionPaywallSource, context: ReturnFlow) {
   if (source === 'face_analysis') {
-    return context === 'face_analysis_top_picks' || context === 'face_analysis_unlock'
+    return context === 'face_analysis_start' || context === 'face_analysis_top_picks' || context === 'face_analysis_unlock'
   }
   return source === context
 }
@@ -140,32 +125,6 @@ function inferRequiredCredits(
   return inferred ?? defaultRequiredCredits(context)
 }
 
-function conversionContextKey(source: ConversionPurchaseContext, attemptId?: string) {
-  return `visutry_conversion_context_${source}${attemptId ? `_${attemptId}` : ''}`
-}
-
-function createCheckoutAttemptId() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID()
-  }
-  return `${Date.now()}_${Math.random().toString(36).slice(2)}`
-}
-
-function isRestorableContext(
-  context: PersistedConversionContext | null,
-  source: ConversionPurchaseContext,
-  pathname: string,
-) {
-  if (!context) return false
-  return context.source === source
-    && context.pathname === pathname
-    && Date.now() - context.createdAt <= CONTEXT_MAX_AGE_MS
-}
-
-function delay(ms: number) {
-  return new Promise<void>((resolve) => window.setTimeout(resolve, ms))
-}
-
 function getCreditsBalance(session: ReturnType<typeof useSession>['data']) {
   if (!session?.user) return 0
   return Math.max(0, (session.user.creditsPurchased || 0) - (session.user.creditsUsed || 0))
@@ -178,196 +137,21 @@ function getAvailableCredits(session: ReturnType<typeof useSession>['data']) {
   return getCreditsBalance(session)
 }
 
-function openContextDb(): Promise<IDBDatabase | null> {
-  if (typeof window === 'undefined' || !window.indexedDB) return Promise.resolve(null)
-
-  return new Promise((resolve) => {
-    let settled = false
-    let request: IDBOpenDBRequest
-
-    const finish = (db: IDBDatabase | null) => {
-      if (settled) {
-        db?.close()
-        return
-      }
-      settled = true
-      window.clearTimeout(timeoutId)
-      resolve(db)
-    }
-
-    const timeoutId = window.setTimeout(() => finish(null), CONTEXT_IO_TIMEOUT_MS)
-
-    try {
-      request = window.indexedDB.open(CONTEXT_DB, CONTEXT_VERSION)
-    } catch {
-      finish(null)
-      return
-    }
-
-    request.onupgradeneeded = () => {
-      try {
-        const db = request.result
-        if (!db.objectStoreNames.contains(CONTEXT_STORE)) db.createObjectStore(CONTEXT_STORE)
-      } catch {
-        // Persistence is optional and must never affect Checkout.
-      }
-    }
-    request.onsuccess = () => finish(request.result)
-    request.onerror = () => finish(null)
-    request.onblocked = () => finish(null)
-  })
-}
-
-function writeSessionMetadata(key: string, context: PersistedConversionContext) {
-  const metadata: PersistedConversionMetadata = {
-    source: context.source,
-    pathname: context.pathname,
-    createdAt: context.createdAt,
-    creditsBalanceBefore: context.creditsBalanceBefore,
-    selectedFrameIds: context.selectedFrameIds,
-  }
-
-  try {
-    window.sessionStorage.setItem(key, JSON.stringify(metadata))
-  } catch {
-    // Best effort only.
-  }
-}
-
-async function writeContextToDb(key: string, context: PersistedConversionContext) {
-  const db = await openContextDb()
-  if (!db) return
-
-  await new Promise<void>((resolve) => {
-    let settled = false
-    const finish = () => {
-      if (settled) return
-      settled = true
-      window.clearTimeout(timeoutId)
-      resolve()
-    }
-    const timeoutId = window.setTimeout(finish, CONTEXT_IO_TIMEOUT_MS)
-
-    try {
-      const transaction = db.transaction(CONTEXT_STORE, 'readwrite')
-      transaction.objectStore(CONTEXT_STORE).put(context, key)
-      transaction.oncomplete = finish
-      transaction.onerror = finish
-      transaction.onabort = finish
-    } catch {
-      finish()
-    }
-  })
-
-  db.close()
-}
-
-async function readPersistedContext(key: string): Promise<PersistedConversionContext | null> {
-  const db = await openContextDb()
-  if (db) {
-    const value = await new Promise<PersistedConversionContext | null>((resolve) => {
-      let settled = false
-      const finish = (context: PersistedConversionContext | null) => {
-        if (settled) return
-        settled = true
-        window.clearTimeout(timeoutId)
-        resolve(context)
-      }
-      const timeoutId = window.setTimeout(() => finish(null), CONTEXT_IO_TIMEOUT_MS)
-
-      try {
-        const transaction = db.transaction(CONTEXT_STORE, 'readonly')
-        const request = transaction.objectStore(CONTEXT_STORE).get(key)
-        request.onsuccess = () => finish((request.result as PersistedConversionContext | undefined) || null)
-        request.onerror = () => finish(null)
-      } catch {
-        finish(null)
-      }
-    })
-    db.close()
-    if (value) return value
-  }
-
-  try {
-    const raw = window.sessionStorage.getItem(key)
-    if (!raw) return null
-    const metadata = JSON.parse(raw) as PersistedConversionMetadata
-    return { ...metadata, uploads: [] }
-  } catch {
-    return null
-  }
-}
-
-async function clearPersistedContext(key: string) {
-  try {
-    window.sessionStorage.removeItem(key)
-  } catch {
-    // Best effort only.
-  }
-
-  const db = await openContextDb()
-  if (!db) return
-
-  await new Promise<void>((resolve) => {
-    let settled = false
-    const finish = () => {
-      if (settled) return
-      settled = true
-      window.clearTimeout(timeoutId)
-      resolve()
-    }
-    const timeoutId = window.setTimeout(finish, CONTEXT_IO_TIMEOUT_MS)
-
-    try {
-      const transaction = db.transaction(CONTEXT_STORE, 'readwrite')
-      transaction.objectStore(CONTEXT_STORE).delete(key)
-      transaction.oncomplete = finish
-      transaction.onerror = finish
-      transaction.onabort = finish
-    } catch {
-      finish()
-    }
-  })
-
-  db.close()
-}
-
-function captureUploads(container: HTMLElement | null): PersistedUpload[] {
+function captureUploads(container: HTMLElement | null): Upload[] {
   if (!container) return []
 
   return Array.from(container.querySelectorAll<HTMLInputElement>('input[type="file"]'))
     .map((input, index) => {
-      const file = input.files?.[0]
+      const file = checkoutInputs.get(input)?.file ?? input.files?.[0]
       return file
         ? { index, ariaLabel: input.getAttribute('aria-label'), file }
         : null
     })
-    .filter((upload): upload is PersistedUpload => Boolean(upload))
+    .filter((upload): upload is Upload => Boolean(upload))
 }
 
-function getFrameButtonEntries(container: HTMLElement | null) {
-  if (!container) return []
-  const presetIdByAlt = new Map(
-    TOP_PICK_GLASSES_PRESETS.map((preset) => [`${preset.name} glasses`, preset.id]),
-  )
-
-  return Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
-    .map((button) => {
-      const alt = button.querySelector<HTMLImageElement>('img[alt$="glasses"]')?.alt
-      const presetId = alt ? presetIdByAlt.get(alt) : undefined
-      return presetId ? { button, presetId } : null
-    })
-    .filter((entry): entry is { button: HTMLButtonElement; presetId: string } => Boolean(entry))
-}
-
-function captureSelectedFrameIds(container: HTMLElement | null) {
-  return getFrameButtonEntries(container)
-    .filter(({ button }) => button.classList.contains('border-blue-500'))
-    .map(({ presetId }) => presetId)
-}
-
-async function restoreUploads(container: HTMLElement | null, uploads: PersistedUpload[]) {
-  if (!container || uploads.length === 0 || typeof DataTransfer === 'undefined') return 0
+async function restoreUploads(container: HTMLElement | null, uploads: Upload[]) {
+  if (!container || !uploads.length) return 0
 
   const inputs = Array.from(container.querySelectorAll<HTMLInputElement>('input[type="file"]'))
   let restored = 0
@@ -376,9 +160,14 @@ async function restoreUploads(container: HTMLElement | null, uploads: PersistedU
     const input = upload.ariaLabel
       ? inputs.find((candidate) => candidate.getAttribute('aria-label') === upload.ariaLabel) || inputs[upload.index]
       : inputs[upload.index]
-    if (!input) continue
+    if (!input || input.files?.length) continue
 
     try {
+      const binding = checkoutInputs.get(input)
+      if (binding) {
+        if (await binding.restore(upload.file)) restored += 1
+        continue
+      }
       const transfer = new DataTransfer()
       transfer.items.add(upload.file)
       input.files = transfer.files
@@ -394,52 +183,11 @@ async function restoreUploads(container: HTMLElement | null, uploads: PersistedU
   return restored
 }
 
-function sameStringSet(a: string[], b: string[]) {
-  if (a.length !== b.length) return false
-  const left = [...a].sort()
-  const right = [...b].sort()
-  return left.every((value, index) => value === right[index])
-}
-
-async function restoreExactFrameSelection(container: HTMLElement | null, desiredIds: string[]) {
-  if (!container || desiredIds.length === 0) return false
-  const desired = new Set(desiredIds)
-
-  let entries = getFrameButtonEntries(container)
-  if (entries.length === 0) return false
-
-  for (const { button, presetId } of entries) {
-    const selected = button.classList.contains('border-blue-500')
-    if (selected && !desired.has(presetId) && !button.disabled) button.click()
-  }
-
-  await delay(120)
-
-  for (const desiredId of desiredIds) {
-    entries = getFrameButtonEntries(container)
-    const entry = entries.find(({ presetId }) => presetId === desiredId)
-    if (!entry) return false
-    const selected = entry.button.classList.contains('border-blue-500')
-    if (!selected) {
-      if (entry.button.disabled) return false
-      entry.button.click()
-      await delay(90)
-    }
-  }
-
-  for (let attempt = 0; attempt < 12; attempt += 1) {
-    const selectedNow = captureSelectedFrameIds(container)
-    if (sameStringSet(selectedNow, desiredIds)) return true
-    await delay(80)
-  }
-
-  return false
-}
-
-async function resumeTryOnAction(container: HTMLElement | null) {
+async function resumeTryOnAction(container: HTMLElement | null, canResume: () => boolean) {
   if (!container) return false
 
   for (let attempt = 0; attempt < 20; attempt += 1) {
+    if (!canResume()) return false
     const action = Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
       .find((button) => !button.disabled && (
         button.dataset.tryOnAction === 'start' || (button.textContent?.trim() || '') === 'Try On'
@@ -456,27 +204,33 @@ async function resumeTryOnAction(container: HTMLElement | null) {
 
 type PaymentVerification = 'completed' | 'failed' | 'pending'
 
-async function verifyPayment(sessionId: string): Promise<PaymentVerification> {
-  for (let attempt = 0; attempt < PAYMENT_VERIFY_ATTEMPTS; attempt += 1) {
+async function verifyPayment(sessionId: string, pricingProduct: string | null): Promise<PaymentVerification> {
+  const deadline = Date.now() + 30_000
+  for (let attempt = 0; attempt < PAYMENT_VERIFY_ATTEMPTS && Date.now() < deadline; attempt += 1) {
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), Math.min(6500, deadline - Date.now()))
     try {
       const response = await fetch(
         `/api/payment/conversion?session_id=${encodeURIComponent(sessionId)}`,
-        { cache: 'no-store' },
+        { cache: 'no-store', signal: controller.signal },
       )
       const payload = await response.json().catch(() => null)
 
       if (response.ok && payload?.status === 'completed') {
         const productType = payload.data?.productType
         const verifiedProduct = productType === 'CREDITS_PACK' || productType === 'CREDITS_PACK_PROMO_60'
-        if (payload.data?.transactionId === sessionId && verifiedProduct) return 'completed'
+        const subscription = productType === pricingProduct && /^PREMIUM_(MONTHLY|YEARLY)(_PROMO)?$/.test(productType)
+        if (payload.data?.transactionId === sessionId && (verifiedProduct || subscription)) return 'completed'
         return 'failed'
       }
 
-      if (response.ok && (payload?.status === 'failed' || payload?.status === 'refunded')) {
+      if ([400, 404].includes(response.status) || (response.ok && ['failed', 'refunded', 'cancelled'].includes(payload?.status))) {
         return 'failed'
       }
     } catch {
       // Network and webhook propagation failures are retried below.
+    } finally {
+      window.clearTimeout(timeout)
     }
 
     if (attempt < PAYMENT_VERIFY_ATTEMPTS - 1) await delay(PAYMENT_VERIFY_DELAY_MS)
@@ -525,6 +279,10 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
   const locale = typeof params.locale === 'string' ? params.locale : 'en'
   const { data: session, update } = useSession()
   const boundaryRef = useRef<HTMLDivElement>(null)
+  const frames = useRef<FrameSelection | null>(null)
+  const edited = useRef(false)
+  const owner = useRef(session?.user?.id)
+  useEffect(() => { if (session?.user?.id) owner.current = session.user.id }, [session?.user?.id])
   const dialogRef = useRef<HTMLElement>(null)
   const primaryButtonRef = useRef<HTMLButtonElement>(null)
   const trackedPaywallKeysRef = useRef<Set<string>>(new Set())
@@ -550,6 +308,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
   const [returnMessage, setReturnMessage] = useState<string | null>(null)
 
   const effectiveContext = activeContext ?? defaultContextForSource(source) ?? 'face_analysis_top_picks'
+  const labels = useMemo(() => paymentCopy(locale), [locale])
   const copy = useMemo(() => getPaywallCopy(locale, effectiveContext), [effectiveContext, locale])
   const pricingHref = localizedPath(locale, '/pricing')
   const creditsCount = QUOTA_CONFIG.CREDITS_PACK
@@ -680,8 +439,30 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
     trackPaywallView(context, resolvedRequiredCredits)
   }, [trackPaywallView])
 
+  const persistCurrentContext = useCallback((key: string, context: ReturnFlow) => {
+    return saveDraft(key, {
+      source: context,
+      pathname: window.location.pathname,
+      owner: owner.current,
+      createdAt: Date.now(),
+      creditsBalanceBefore: currentCreditsBalance,
+      uploads: captureUploads(boundaryRef.current),
+      selectedFrameIds: frames.current?.ids ?? [],
+    })
+  }, [currentCreditsBalance])
+
+  const continueViaPricing = useCallback(async (flow: ReturnFlow) => {
+    const attempt = newAttempt()
+    const path = window.location.href
+    await Promise.race([persistCurrentContext(draftKey(flow, attempt), flow), delay(1800)])
+    if (boundaryRef.current && window.location.href === path) {
+      window.location.assign(`${pricingHref}?resume=${flow}&conversion_attempt=${attempt}`)
+    }
+  }, [persistCurrentContext, pricingHref])
+
   const handleBoundaryClickCapture = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
     if (typeof window === 'undefined') return
+    if (event.isTrusted) edited.current = true
     const target = event.target
     if (!(target instanceof Element)) return
     const anchor = target.closest<HTMLAnchorElement>('a[href]')
@@ -690,6 +471,18 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
     try {
       const destination = new URL(anchor.href, window.location.origin)
       if (destination.origin !== window.location.origin || destination.pathname !== pricingHref) return
+      if (returnState === 'pending' || (returnState === 'success' && new URLSearchParams(window.location.search).get('payment') === 'success')) {
+        event.preventDefault()
+        event.stopPropagation()
+        return
+      }
+      if (source === 'face_analysis' && anchor.hasAttribute('data-analysis-start')) {
+        if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+          event.preventDefault()
+          void continueViaPricing('face_analysis_start')
+        }
+        return
+      }
       const context = resolveContextForDestination(source, destination)
       if (!context) return
 
@@ -708,21 +501,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
     } catch {
       // Malformed links should fall through to normal browser handling.
     }
-  }, [pricingHref, showPaywall, source])
-
-  const persistCurrentContext = useCallback((contextKey: string, context: ConversionPurchaseContext) => {
-    const persisted: PersistedConversionContext = {
-      source: context,
-      pathname: window.location.pathname,
-      createdAt: Date.now(),
-      creditsBalanceBefore: currentCreditsBalance,
-      uploads: captureUploads(boundaryRef.current),
-      selectedFrameIds: context === 'frame_compare' ? captureSelectedFrameIds(boundaryRef.current) : [],
-    }
-
-    writeSessionMetadata(contextKey, persisted)
-    return writeContextToDb(contextKey, persisted).catch(() => undefined)
-  }, [currentCreditsBalance])
+  }, [pricingHref, showPaywall, source, continueViaPricing, returnState])
 
   const handleCheckout = useCallback(async () => {
     if (checkoutLoading || checkoutRequestRef.current || typeof window === 'undefined') return
@@ -737,8 +516,8 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
     setCheckoutLoading(true)
     setCheckoutError(null)
 
-    const checkoutAttemptId = createCheckoutAttemptId()
-    const contextKey = conversionContextKey(context, checkoutAttemptId)
+    const checkoutAttemptId = newAttempt()
+    const contextKey = draftKey(context, checkoutAttemptId)
     const controller = new AbortController()
     const checkoutRequest = { controller, reason: null as 'user' | 'timeout' | null }
     checkoutRequestRef.current = checkoutRequest
@@ -813,7 +592,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
         creditsNeeded: needed,
       })
 
-      await Promise.race([persistencePromise, delay(CONTEXT_IO_TIMEOUT_MS)])
+      await Promise.race([persistencePromise, delay(1800)])
       if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError')
 
       // History is a UX enhancement only. Never wait for popstate before entering Stripe.
@@ -889,18 +668,23 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
 
     const url = new URL(window.location.href)
     const payment = url.searchParams.get('payment')
-    const conversion = normalizeRequestedContext(url.searchParams.get('conversion'))
+    const requested = url.searchParams.get('conversion')
+    const conversion = requested === 'face_analysis_start' ? requested : normalizeRequestedContext(requested)
     if ((payment !== 'success' && payment !== 'cancelled') || !conversion) return
     if (!contextAllowedForSource(source, conversion)) return
 
     returnHandledRef.current = true
-    setActiveContext(conversion)
-    setActiveRequiredCredits(defaultRequiredCredits(conversion))
-    const returnCopy = getPaywallCopy(locale, conversion)
+    edited.current = false
+    const copyContext = conversion === 'face_analysis_start' ? 'try_on' : conversion
+    setActiveContext(copyContext)
+    setActiveRequiredCredits(defaultRequiredCredits(copyContext))
+    const returnCopy = getPaywallCopy(locale, copyContext)
+    const notes = getRecoveryNotes(locale)
+    const requestedProduct = url.searchParams.get('checkout_product')
+    const product = requestedProduct && /^(CREDITS_PACK(_PROMO_60)?|PREMIUM_(MONTHLY|YEARLY)(_PROMO)?)$/.test(requestedProduct)
+      ? requestedProduct : null
     const checkoutAttemptId = url.searchParams.get('conversion_attempt')?.trim() || ''
-    const contextKey = checkoutAttemptId
-      ? conversionContextKey(conversion, checkoutAttemptId)
-      : conversionContextKey(conversion)
+    const contextKey = draftKey(conversion, checkoutAttemptId)
     const returnUnlockTaskId = url.searchParams.get('conversion_task_id')?.trim()
       || url.searchParams.get('taskId')?.trim()
       || ''
@@ -914,155 +698,152 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
       url.searchParams.delete('conversion_attempt')
       url.searchParams.delete('conversion_task_id')
       url.searchParams.delete('session_id')
+      url.searchParams.delete('checkout_product')
+      url.searchParams.delete('checkout_value')
       window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
     }
 
     const restoreReturnContext = async () => {
-      const persistedContext = await readPersistedContext(contextKey)
-      const context = isRestorableContext(persistedContext, conversion, window.location.pathname)
-        ? persistedContext
-        : null
-      await delay(120)
+      const returnOwner = owner.current
+      const active = () => Boolean(boundaryRef.current) && owner.current === returnOwner &&
+        window.location.pathname === url.pathname
+      const sessionId = url.searchParams.get('session_id') || ''
+      const cancelled = payment === 'cancelled'
+      const report = conversion === 'face_analysis_unlock'
+      const draft = loadDraft(contextKey, conversion, returnOwner)
+      if (!cancelled) {
+        setReturnState('pending')
+        setReturnMessage(labels.checking)
+      }
+      const verification = cancelled ? 'cancelled' : !sessionId.startsWith('cs_')
+        ? 'pending' : await verifyPayment(sessionId, product)
+      if (!active()) return
 
-      if (payment === 'cancelled') {
-        const restoredUploads = await restoreUploads(boundaryRef.current, context?.uploads || [])
-        const framesRestored = conversion === 'frame_compare'
-          ? await restoreExactFrameSelection(boundaryRef.current, context?.selectedFrameIds || [])
-          : true
-
-        analytics.trackCustomEvent('checkout_cancelled', {
+      const paid = verification === 'completed'
+      const replay = paid && !followVerifiedReturn(conversion, sessionId, report ? returnUnlockTaskId : undefined)
+      if (paid && !replay) {
+        analytics.trackPaywallCheckoutReturnVerified({
           source: conversion,
-          product_type: 'CREDITS_PACK',
-          restored_uploads: restoredUploads,
-          restored_frames_exactly: framesRestored,
-          value: PRICE_CONFIG.CREDITS_PACK / 100,
+          product_type: product || 'CREDITS_PACK',
+          checkout_session_id: sessionId,
         })
-        setReturnState('cancelled')
-        setReturnMessage(returnCopy.cancelledBody)
-        await clearPersistedContext(contextKey)
-        cleanReturnParams()
-        return
       }
 
-      const sessionId = url.searchParams.get('session_id')?.trim() || ''
-      if (!sessionId.startsWith('cs_')) {
-        setReturnState('pending')
-        setReturnMessage('We could not verify this Checkout return yet. No automatic action was started. Your saved context is being kept for a retry.')
-        return
-      }
-
-      setReturnState('pending')
-      setReturnMessage('Confirming your payment with VisuTry. Your saved selections will only be resumed after the server verifies the purchase.')
-
-      const verification = await verifyPayment(sessionId)
-      if (verification === 'pending') {
-        setReturnState('pending')
-        setReturnMessage('Payment is still being confirmed. Your saved selections are safe. Refresh this page in a moment if the balance has not updated yet.')
-        return
-      }
-
-      if (verification === 'failed') {
-        const restoredUploads = await restoreUploads(boundaryRef.current, context?.uploads || [])
-        if (conversion === 'frame_compare') {
-          await restoreExactFrameSelection(boundaryRef.current, context?.selectedFrameIds || [])
-        }
-        setReturnState('failed')
-        setReturnMessage('This Checkout was not verified as a completed Credits Pack purchase. No automatic try-on or comparison was started.')
-        await clearPersistedContext(contextKey)
-        cleanReturnParams()
-        return
-      }
-
-      analytics.trackPaywallCheckoutReturnVerified({
-        source: conversion,
-        product_type: 'CREDITS_PACK',
-        checkout_session_id: sessionId,
-        value: PRICE_CONFIG.CREDITS_PACK / 100,
+      const record = (status: string) => analytics.trackCustomEvent('checkout_context_result', {
+        product_path: conversion, journey_type: replay ? 'replay' : verification, completion_status: status,
+        success: paid,
       })
 
-      if (conversion === 'face_analysis_unlock') {
+      if (paid && report) {
         if (!returnUnlockTaskId) {
           setReturnState('failed')
-          setReturnMessage('Payment was verified, but VisuTry could not identify which Face Analysis report to reopen. Your credits were still added. Please reopen your latest report from the dashboard.')
-          await clearPersistedContext(contextKey)
+          setReturnMessage('Payment confirmed. Reopen your latest report from the dashboard.')
+          record('missing_task')
           cleanReturnParams()
+          void consumeDraft(contextKey)
           return
         }
-
-        await clearPersistedContext(contextKey)
+        record('report_redirect')
+        await consumeDraft(contextKey)
+        if (!active()) return
+        cleanReturnParams()
         const next = new URL(window.location.href)
-        next.searchParams.delete('payment')
-        next.searchParams.delete('conversion')
-        next.searchParams.delete('conversion_attempt')
-        next.searchParams.delete('conversion_task_id')
-        next.searchParams.delete('session_id')
         next.searchParams.set('taskId', returnUnlockTaskId)
         next.searchParams.set('unlock', 'success')
         window.location.replace(next.toString())
         return
       }
 
+      const context = await draft
+      if (!active()) return
       const creditsBefore = context?.creditsBalanceBefore ?? currentCreditsBalance
       let sessionFresh = false
-      for (let attempt = 0; attempt < 3; attempt += 1) {
-        try {
-          const refreshed = await update()
-          if (getCreditsBalance(refreshed) > creditsBefore) {
-            sessionFresh = true
-            break
-          }
-        } catch {
-          // Payment is already verified. Session refresh failure only disables auto-resume.
+      if (paid) {
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          try {
+            const refreshed = await update()
+            if (getCreditsBalance(refreshed) > creditsBefore ||
+                (product?.startsWith('PREMIUM_') && refreshed?.user?.isPremiumActive && getAvailableCredits(refreshed) > 0)) {
+              sessionFresh = true
+              break
+            }
+          } catch { /* A stale balance must never authorize automatic submission. */ }
+          await delay(300)
+          if (!active()) return
         }
-        await delay(300)
       }
-
-      const expectedUploads = context?.uploads.length || 0
-      const restoredUploads = await restoreUploads(boundaryRef.current, context?.uploads || [])
-      const uploadsRestoredExactly = expectedUploads > 0 && restoredUploads === expectedUploads
-      const framesRestoredExactly = conversion === 'frame_compare'
-        ? await restoreExactFrameSelection(boundaryRef.current, context?.selectedFrameIds || [])
-        : true
-
+      if (!active()) return
+      const expected = context?.expectedUploads ?? context?.uploads.length
+      const restored = edited.current ? 0 : await restoreUploads(boundaryRef.current, context?.uploads ?? [])
+      if (!active()) return
+      const desired = context?.selectedFrameIds
+      const framesOK = conversion !== 'frame_compare' ||
+        (!edited.current && !!desired && Boolean(frames.current?.restore(desired)))
+      const missing = !edited.current && expected !== undefined && expected > restored
+      const pending = verification === 'pending'
+      const ready = paid && sessionFresh && conversion === 'try_on' && !product &&
+        expected === 2 && restored === 2 && context?.uploads.every((u, i) => u.index === i)
       let resumed = false
-      if (conversion === 'try_on' && sessionFresh && uploadsRestoredExactly) {
-        resumed = await resumeTryOnAction(boundaryRef.current)
+
+      // On a delayed balance update keep the attempt so refreshing cannot lose
+      // the recovered photos. Verification must run again before any auto-start.
+      if (!pending && !(paid && !sessionFresh && context)) {
+        // Consume once before a billable action. Old unkeyed returns predate the
+        // claim protocol. Keep them compatible with the existing checkout.
+        const claimed = await consumeDraft(contextKey, !!ready)
+        if (!active()) return
+        cleanReturnParams()
+        if (ready && (claimed || !checkoutAttemptId)) {
+          resumed = await resumeTryOnAction(boundaryRef.current, () => active() && !edited.current)
+        }
       }
 
-      analytics.trackCustomEvent('conversion_context_restored', {
-        source: conversion,
-        product_type: 'CREDITS_PACK',
-        payment_verified: true,
-        session_fresh: sessionFresh,
-        restored_uploads: restoredUploads,
-        expected_uploads: expectedUploads,
-        restored_frames_exactly: framesRestoredExactly,
-        original_action_resumed: resumed,
-        requires_confirmation: conversion !== 'try_on',
-      })
+      const status = !context ? 'unavailable' : edited.current ? 'edited' : missing ? 'missing_uploads' : !framesOK ? 'frames_changed'
+        : paid && !sessionFresh ? 'balance_pending'
+        : !expected ? 'no_uploads' : 'restored'
+      record(status)
+      const details = {
+        source: conversion, product_type: product || 'CREDITS_PACK',
+        payment_verified: paid, session_fresh: sessionFresh,
+        restored_uploads: restored, expected_uploads: expected ?? -1,
+        restored_frames_exactly: framesOK, original_action_resumed: resumed,
+        requires_confirmation: !resumed, completion_status: status,
+      }
+      if (cancelled && !product) {
+        analytics.trackCustomEvent('checkout_cancelled', { ...details, value: PRICE_CONFIG.CREDITS_PACK / 100 })
+      } else {
+        analytics.trackCustomEvent(paid && !replay ? 'conversion_context_restored' : 'checkout_context_checked', details)
+      }
       if (resumed) {
-        analytics.trackCustomEvent('original_action_resumed', {
-          source: conversion,
-          product_type: 'CREDITS_PACK',
-        })
+        analytics.trackCustomEvent('original_action_resumed', { source: conversion, product_type: 'CREDITS_PACK' })
       }
-
-      setReturnState('success')
-      setReturnMessage(returnCopy.successBody)
-      await clearPersistedContext(contextKey)
-      cleanReturnParams()
+      if (pending) {
+        setReturnMessage(labels.pending + ' ' + labels.caution)
+        return
+      }
+      if (cancelled) {
+        setReturnState('cancelled')
+        setReturnMessage(missing ? notes.missing : !context || !framesOK ? returnCopy.cancelledTitle : returnCopy.cancelledBody)
+      } else if (!paid) {
+        setReturnState('failed')
+        setReturnMessage(labels.caution + (missing ? ' ' + notes.missing : ''))
+      } else {
+        setReturnState('success')
+        setReturnMessage(!sessionFresh ? notes.refreshing : missing ? notes.missing :
+          !context || edited.current || !framesOK || !expected || conversion === 'face_analysis_start' ? notes.confirmed : returnCopy.successBody)
+      }
     }
 
     void restoreReturnContext()
-  }, [currentCreditsBalance, locale, source, update])
+  }, [currentCreditsBalance, labels, locale, source, update])
 
   const returnTitle = returnState === 'success'
-    ? copy.successTitle
+    ? returnMessage === getRecoveryNotes(locale).refreshing ? labels.payment : copy.successTitle
     : returnState === 'cancelled'
       ? copy.cancelledTitle
       : returnState === 'failed'
-        ? 'Payment not verified'
-        : 'Confirming payment'
+        ? locale === 'en' ? 'Payment not verified' : labels.error
+        : locale === 'en' ? 'Confirming payment' : labels.payment
 
   const returnTone = returnState === 'success'
     ? 'border-green-200 bg-green-50 text-green-900'
@@ -1072,14 +853,21 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
         ? 'border-red-200 bg-red-50 text-red-900'
         : 'border-blue-200 bg-blue-50 text-blue-900'
 
-  const handleViewPlans = useCallback(() => {
+  const handleViewPlans = (event: ReactMouseEvent<HTMLAnchorElement>) => {
     consumePaywallHistoryMarker()
-  }, [consumePaywallHistoryMarker])
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    if (source === 'frame_compare' || (source === 'try_on' && window.location.pathname === localizedPath(locale, '/try-on/glasses'))) {
+      event.preventDefault()
+      void continueViaPricing(source)
+    }
+  }
 
   return (
     <>
-      <div ref={boundaryRef} onClickCapture={handleBoundaryClickCapture}>
-        {children}
+      <div ref={boundaryRef} onClickCapture={handleBoundaryClickCapture}
+        onChangeCapture={event => { if (event.isTrusted) edited.current = true }}
+        onDropCapture={() => { edited.current = true }}>
+        <CheckoutFrames.Provider value={frames}>{children}</CheckoutFrames.Provider>
       </div>
 
       {returnState && returnMessage && (

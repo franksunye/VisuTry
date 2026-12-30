@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useRef } from "react"
+import { pricingReturn } from '@/components/payments/checkout-draft'
 import { pricingText } from './pricing-text'
 import { useParams } from "next/navigation"
 import { Check, Loader2 } from "lucide-react"
@@ -70,6 +71,9 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
     return url.searchParams.get('taskId')?.trim() || null
   })()
 
+  const resumePath = typeof window !== 'undefined' && !merchantContinuation && !reportUnlockTaskId
+    ? pricingReturn(locale, new URLSearchParams(window.location.search))
+    : null
   const submitting = useRef(false)
   const handlePurchase = async () => {
     if (submitting.current) return
@@ -79,6 +83,8 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
         ? merchantPricingPath(merchantContinuation)
         : reportUnlockTaskId
         ? `${pricingHref}?source=face-analysis-unlock&taskId=${encodeURIComponent(reportUnlockTaskId)}`
+        : resumePath
+        ? pricingHref + window.location.search
         : pricingHref
       window.location.href = `${signInHref}?callbackUrl=${encodeURIComponent(returnHref)}`
       return
@@ -103,6 +109,8 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
         ? `${window.location.origin}${appendMerchantContinuation(`${localizedPath(locale, '/success')}?session_id={CHECKOUT_SESSION_ID}`, merchantContinuation)}`
         : reportUnlockTaskId
         ? `${window.location.origin}${localizedPath(locale, '/face-analysis')}?unlock=success&taskId=${encodeURIComponent(reportUnlockTaskId)}&session_id={CHECKOUT_SESSION_ID}`
+        : resumePath
+        ? `${window.location.origin}${resumePath}&payment=success&checkout_product=${encodeURIComponent(plan.id)}&session_id={CHECKOUT_SESSION_ID}`
         : `${window.location.origin}${dashboardHref}?payment=success&checkout_product=${encodeURIComponent(plan.id)}&session_id={CHECKOUT_SESSION_ID}`
       const cancelUrl = merchantContinuation
         ? (() => {
@@ -114,6 +122,8 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
           })()
         : reportUnlockTaskId
         ? `${window.location.origin}${pricingHref}?source=face-analysis-unlock&taskId=${encodeURIComponent(reportUnlockTaskId)}&payment=cancelled&checkout_product=${encodeURIComponent(plan.id)}&checkout_value=${planPrice}`
+        : resumePath
+        ? `${window.location.origin}${resumePath}&payment=cancelled&checkout_product=${encodeURIComponent(plan.id)}&checkout_value=${planPrice}`
         : `${window.location.origin}${pricingHref}?payment=cancelled&checkout_product=${encodeURIComponent(plan.id)}&checkout_value=${planPrice}`
 
       const response = await fetch("/api/payment/create-session", {
@@ -155,7 +165,7 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
   const isCurrentPlan = currentUser?.isPremiumActive &&
     (plan.id === "PREMIUM_MONTHLY" || plan.id === "PREMIUM_YEARLY")
 
-  const isDisabled = loading || isCurrentPlan
+  const isDisabled = loading || isCurrentPlan || Boolean(resumePath && !currentUser && quota.loading)
 
   return (
     <div data-offer={creditsPack ? 'credits' : 'subscription'} className={cn(

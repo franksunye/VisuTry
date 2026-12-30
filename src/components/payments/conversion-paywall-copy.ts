@@ -598,3 +598,21 @@ export function getShortfallCopy(locale: string, needed: number, required: numbe
 export function isRtlLocale(locale: string) {
   return locale === 'ar'
 }
+
+// These notes deliberately make no claim that the user's files were restored.
+const recoveryNotes: Record<string, [string, string, string]> = {
+  en: ['Some images could not be restored. Please choose the missing images again.', 'Your payment is confirmed. Refresh to update your balance. Do not pay again.', 'Your payment is confirmed. Continue when you’re ready.'],
+  id: ['Pilih kembali gambar yang belum dipulihkan.', 'Pembayaran dikonfirmasi. Muat ulang untuk memperbarui saldo. Jangan bayar lagi.', 'Pembayaran dikonfirmasi. Lanjutkan saat siap.'],
+  ar: ['يرجى إعادة اختيار الصور التي لم تُستعد.', 'تم تأكيد الدفع. حدّث الصفحة لتحديث الرصيد. لا تدفع مجددًا.', 'تم تأكيد الدفع. تابع عندما تكون جاهزًا.'],
+  ru: ['Снова выберите изображения, которые не удалось восстановить.', 'Оплата подтверждена. Обновите страницу для проверки баланса. Не платите повторно.', 'Оплата подтверждена. Продолжите, когда будете готовы.'],
+  de: ['Bitte wählen Sie die fehlenden Bilder erneut aus.', 'Zahlung bestätigt. Laden Sie die Seite neu, um Ihr Guthaben zu aktualisieren. Bitte nicht erneut bezahlen.', 'Zahlung bestätigt. Sie können fortfahren.'],
+  ja: ['復元できなかった画像をもう一度選択してください。', 'お支払いを確認しました。再度支払わず、ページを更新して残高をご確認ください。', 'お支払いを確認しました。準備ができたら続けてください。'],
+  es: ['Vuelve a elegir las imágenes que faltan.', 'Pago confirmado. Actualiza la página para ver tu saldo. No vuelvas a pagar.', 'Pago confirmado. Continúa cuando quieras.'],
+  pt: ['Selecione novamente as imagens que faltam.', 'Pagamento confirmado. Atualize a página para ver o saldo. Não pague novamente.', 'Pagamento confirmado. Continue quando quiser.'],
+  fr: ['Sélectionnez à nouveau les images manquantes.', 'Paiement confirmé. Actualisez la page pour voir votre solde. Ne payez pas à nouveau.', 'Paiement confirmé. Continuez quand vous voulez.'],
+}
+
+export function getRecoveryNotes(locale: string) {
+  const [missing, refreshing, confirmed] = recoveryNotes[locale] ?? recoveryNotes.en
+  return { missing, refreshing, confirmed }
+}

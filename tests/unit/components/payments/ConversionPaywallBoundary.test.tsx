@@ -516,6 +516,29 @@ describe('ConversionPaywallBoundary', () => {
     }
   })
 
+  it.each(['success', 'cancelled', 'failed'])('reports the original upload count on %s without storage', async outcome => {
+    const pathname = '/en/try-on/glasses'
+    window.history.replaceState({}, '', pathname + '?conversion=try_on&session_id=cs_verified&payment=' +
+      (outcome === 'cancelled' ? 'cancelled' : 'success'))
+    window.sessionStorage.setItem('visutry_conversion_context_try_on', JSON.stringify({
+      source: 'try_on', pathname, createdAt: Date.now(), creditsBalanceBefore: 0,
+      selectedFrameIds: [], expectedUploads: 2,
+    }))
+    updateSession.mockResolvedValue({ user: { creditsPurchased: 20 } })
+    ;(global.fetch as jest.Mock).mockResolvedValue(response(true, {
+      status: outcome === 'failed' ? 'failed' : 'completed',
+      data: { transactionId: 'cs_verified', productType: 'CREDITS_PACK' },
+    }))
+    const start = jest.fn()
+    render(<ConversionPaywallBoundary source="try_on"><button onClick={start}>Try On</button></ConversionPaywallBoundary>)
+    expect(await screen.findByText(/missing images/)).toBeInTheDocument()
+    expect(start).not.toHaveBeenCalled()
+    expect(trackCustomEvent).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({
+      expected_uploads: 2, restored_uploads: 0, original_action_resumed: false, completion_status: 'missing_uploads',
+    }))
+    expect(trackPaywallCheckoutReturnVerified).toHaveBeenCalledTimes(outcome === 'success' ? 1 : 0)
+  })
+
   it('never auto-starts Frame Compare after payment verification', async () => {
     window.sessionStorage.setItem(
       'visutry_conversion_context_frame_compare',
