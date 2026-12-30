@@ -10,6 +10,8 @@ import { useSession } from 'next-auth/react'
 import {
   Camera,
   ArrowRight,
+  Plus,
+  X,
   CheckCircle2,
   Info,
   ArrowUpRight,
@@ -27,6 +29,7 @@ import { StudioBar, StudioPortrait } from '@/components/try-on/Studio'
 import { downloadTryOn } from '@/components/try-on/ResultDisplay'
 import { ImageUpload } from '@/components/upload/ImageUpload'
 import {
+  type GlassesPreset,
   DEFAULT_TOP_PICK_PRESET_IDS,
   TOP_PICK_GLASSES_PRESETS,
 } from '@/config/glasses-presets'
@@ -72,6 +75,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   const hasNoCredits = remainingCredits <= 0
   const [userImage, setUserImage] = useState<UploadedImage | null>(null)
   const [selectedIds, setSelectedIds] = useState<string[]>(DEFAULT_TOP_PICK_PRESET_IDS)
+  const [replacement, setReplacement] = useState<GlassesPreset | null>(null)
   const [preparingPhoto, setPreparingPhoto] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isRetryingFailed, setIsRetryingFailed] = useState(false)
@@ -85,8 +89,10 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   const sawActiveBatchRef = useRef(false)
 
   const selectedPresets = useMemo(
-    () => TOP_PICK_GLASSES_PRESETS.filter((preset) => selectedIds.includes(preset.id)),
-    [selectedIds],
+    () => locale === 'en'
+      ? selectedIds.flatMap(id => TOP_PICK_GLASSES_PRESETS.filter(preset => preset.id === id))
+      : TOP_PICK_GLASSES_PRESETS.filter(preset => selectedIds.includes(preset.id)),
+    [selectedIds, locale],
   )
   const hasEnoughCredits = remainingCredits >= selectedIds.length
   const completedCount = batchResult?.tasks.filter((task) => task.status === 'completed').length ?? 0
@@ -536,23 +542,32 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
     const choosePhoto = () => document.getElementById('compare-photo')?.click()
     const busy = isBatchProcessing || isSubmitting || isRetryingFailed
     const count = selectedIds.length
-    // Only the full grid carries the image alt + selected class used by
-    // checkout restoration. Quick choices must not count a frame twice.
-    const showFrame = (preset: typeof TOP_PICK_GLASSES_PRESETS[number], compact = false) => {
+    const countLabel = hasNoCredits ? 'Up to 4 frames' : `${count} of ${selectionLimit} selected`
+    const slots = Array.from({ length: selectionLimit }, (_, index) => selectedPresets[index])
+    const renderPick = (preset: GlassesPreset) => (
+      <button key={preset.id} type="button" aria-label={`Remove ${preset.name}`} disabled={busy}
+        className={c.frame} onClick={() => togglePreset(preset.id)}>
+        <img src={`/${preset.assetPath}`} alt="" />
+        <X size={16} aria-hidden="true" />
+        <span>{preset.name}</span>
+      </button>
+    )
+    // Checkout reads the named images and selected class only from this grid.
+    const showFrame = (preset: GlassesPreset) => {
       const selected = selectedIds.includes(preset.id)
-      const locked = !selected && count >= selectionLimit && selectionLimit !== 1
+      const replace = !selected && count === selectionLimit && selectionLimit > 1
       return (
         <button key={preset.id} type="button" aria-pressed={selected}
+          aria-haspopup={replace ? 'dialog' : undefined}
           className={cn(c.frame, selected && 'border-blue-500')}
-          disabled={busy || locked} onClick={() => togglePreset(preset.id)}>
-          <img src={`/${preset.assetPath}`} alt={compact ? "" : `${preset.name} glasses`} aria-hidden="true" />
+          disabled={busy || hasNoCredits}
+          onClick={() => replace ? setReplacement(preset) : togglePreset(preset.id)}>
+          <img src={`/${preset.assetPath}`} alt={`${preset.name} glasses`} aria-hidden="true" />
           {selected && <CheckCircle2 size={18} />}
           {preset.name}
         </button>
       )
     }
-    // Keep the four quick choices in a fixed order while toggling selections.
-    const featured = DEFAULT_TOP_PICK_PRESET_IDS.flatMap(id => TOP_PICK_GLASSES_PRESETS.filter(p => p.id === id))
     const available = `${remainingCredits} ${pluralizeCredit(remainingCredits)} available`
     const submit = hasNoCredits ? (
       <Link href="/en/pricing" data-required-credits={1} className={s.button}>Get Credits <ArrowRight size={18} /></Link>
@@ -568,7 +583,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
     const finished = batchResult?.tasks.filter(t => t.status === 'completed' && t.resultImageUrl) || []
     return (
       <main className={s.workspace} data-preview-active={Boolean(batchResult || busy) || undefined}>
-        <StudioBar resultId={batchResult?.batchId} back="/en/try-on/glasses" help="Upload a clear portrait without glasses. You can compare up to four frames. Select a highlighted frame to remove it. Each successful preview uses one credit." />
+        <StudioBar resultId={batchResult?.batchId} back="/en/try-on/glasses" help="Upload a clear portrait without glasses. You can compare up to four frames. Select a highlighted frame to remove it. When full, choose another frame to replace a pick. Each successful preview uses one credit." />
         {batchResult ? (
           <>
             <section className={cn(s.stage, c.cover)}>
@@ -621,13 +636,18 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                 <h1 className={s.title}>{selectionLimit === 1 ? 'Try one to start.' : 'Compare your picks.'}</h1>
                 {messages}
                 <div hidden={Boolean(userImage?.file && !preparingPhoto)}>{photoInput}</div>
-                <div className={c.featured}>{featured.map(p => showFrame(p, true))}</div>
-                <div className={c.between} aria-live="polite">
-                  <span>{count} of {MAX_SELECTED_FRAMES} selected</span><strong>{available}</strong>
-                </div>
-                {selectedPresets.some(p => !DEFAULT_TOP_PICK_PRESET_IDS.includes(p.id)) && (
-                  <p className={c.summary}>{selectedPresets.map(p => <span key={p.id}>{p.name}</span>)}</p>
+                {!hasNoCredits && (
+                  <div className={c.featured} role="group" aria-label="Selected frames">
+                    {slots.map((preset, index) => preset ? renderPick(preset) : (
+                      <a key={index} className={cn(c.frame, c.empty)} href="#all-frames">
+                        <Plus size={24} aria-hidden="true" /> Choose a frame
+                      </a>
+                    ))}
+                  </div>
                 )}
+                <div className={c.between} aria-live="polite">
+                  <span>{countLabel}</span><strong>{available}</strong>
+                </div>
                 <a className={s.link} href="#all-frames">See all {TOP_PICK_GLASSES_PRESETS.length} built-in frames <ArrowUpRight size={17} /></a>
                 {submit}
                 <p className={s.note}><Info size={16} />Each successful preview uses 1 credit.</p>
@@ -641,12 +661,28 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                 }} />
             </section>
             <section id="all-frames" className={cn(s.inner, 'mb-16 scroll-mt-24')}>
-              <div className={c.between}>
-                <h2 className={s.subtitle}>All {TOP_PICK_GLASSES_PRESETS.length} <em>frames.</em></h2>
-                <button type="button" className={s.link} disabled={busy} onClick={() => setSelectedIds([])}>Clear</button>
-              </div>
-              <p className={cn(s.note, 'mt-4')}>{presetSelectionCopy}. {selectedCountLabel}. Each successful preview uses 1 credit.</p>
-              <div className={c.grid}>{TOP_PICK_GLASSES_PRESETS.map(p => showFrame(p))}</div>
+              <h2 className={s.subtitle}>All {TOP_PICK_GLASSES_PRESETS.length} <em>frames.</em></h2>
+              <p className={cn(s.note, 'mt-4')}>
+                {hasNoCredits ? 'Get credits to run frame compare.' : 'Each successful preview uses 1 credit.'}
+              </p>
+              {!hasNoCredits && (
+                <div className={c.tray} role="group" aria-label="Current selection">
+                  <strong>{count}/{selectionLimit} selected</strong>
+                  <div className={c.thumbs}>{selectedPresets.map(renderPick)}</div>
+                  <button type="button" className={s.link} disabled={busy || !count}
+                    onClick={() => { setError(null); setSelectedIds([]) }}>Clear</button>
+                </div>
+              )}
+              <div className={c.grid}>{TOP_PICK_GLASSES_PRESETS.map(showFrame)}</div>
+              {replacement && (
+                <ReplaceFrameDialog incoming={replacement} picks={selectedPresets}
+                  onCancel={() => setReplacement(null)}
+                  onReplace={id => {
+                    setError(null)
+                    setSelectedIds(current => current.map(old => old === id ? replacement.id : old))
+                    setReplacement(null)
+                  }} />
+              )}
               <div className={s.actions}>
                 {submit}
                 {!hasNoCredits && <Link className={s.secondary} data-required-credits={MAX_SELECTED_FRAMES} href="/en/pricing">Add credits</Link>}
@@ -944,5 +980,34 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
         )}
       </div>
     </main>
+  )
+}
+
+function ReplaceFrameDialog({ incoming, picks, onCancel, onReplace }: {
+  incoming: GlassesPreset
+  picks: GlassesPreset[]
+  onCancel: () => void
+  onReplace: (id: string) => void
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = ref.current!
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+
+  return (
+    <dialog ref={ref} aria-labelledby="replace-title" className={c.replace} onCancel={onCancel}>
+      <h3 id="replace-title">Which frame should {incoming.name} replace?</h3>
+      <div className={c.featured}>
+        {picks.map(preset => (
+          <button key={preset.id} type="button" className={c.frame} onClick={() => onReplace(preset.id)}>
+            <img src={`/${preset.assetPath}`} alt="" />
+            {preset.name}
+          </button>
+        ))}
+      </div>
+      <button className={s.link} type="button" onClick={onCancel}>Cancel</button>
+    </dialog>
   )
 }

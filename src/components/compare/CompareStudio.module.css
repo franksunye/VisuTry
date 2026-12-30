@@ -8,9 +8,23 @@
 .frame:disabled { cursor:not-allowed; color:#637187 }
 .featured .frame { padding:10px; background:white; font-size:14px }
 .featured .frame img { height:clamp(55px,6.4vw,104px) }
+.featured > :last-child:nth-child(odd) { grid-column:1 / -1 }
 .between { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
-.summary { color:#324968; font-size:14px; font-weight:550; display:flex; gap:7px; flex-wrap:wrap }
-.summary span { background:white; padding:6px 12px; border-radius:20px }
+.featured button[aria-label] { color:#123fac; border-color:#154fe4; box-shadow:inset 0 0 0 1px #154fe4 }
+.featured .empty { border:1px dashed #99afd2; color:#425a7c; background:#ffffff80 }
+.featured .empty svg { position:static; height:clamp(55px,6.4vw,104px) }
+.tray { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:16px; padding:10px 0; background:white; border-bottom:1px solid #e3eafa }
+.tray .thumbs { display:flex; gap:8px; flex:1; min-width:0 }
+.thumbs .frame { width:72px; min-width:0; padding:3px; border-radius:10px; height:46px }
+.thumbs .frame img { height:36px }
+.thumbs .frame svg { top:1px; right:1px; width:13px; height:13px; border-radius:50%; background:white }
+.thumbs .frame span { display:none }
+.tray button:disabled { opacity:.5 }
+.grid button { scroll-margin-top:85px }
+.replace { margin:auto; width:min(92vw,490px); padding:24px; border:0; border-radius:24px; color:#091e3e; text-align:center }
+.replace::backdrop { background:#091e3e80 }
+.replace h3 { font-size:22px; line-height:1.2; font-weight:700; margin-bottom:20px }
+.replace .featured { margin-bottom:12px }
 .cover.cover { grid-template-columns:1fr 1.65fr; gap:4%; min-height:min(49vw,740px); padding:3.45% }
 .looks article { background:white; border-radius:19px; overflow:hidden }
 .looks article:only-child { grid-column:1 / -1; max-width:510px; justify-self:center; width:100% }
@@ -33,6 +47,10 @@
   .frame img { height:27vw }
   .featured { gap:9px }
   .featured .frame img { height:15vw }
-  .featured .frame svg { right:7px; top:7px; width:14px; height:14px }
+  .tray { font-size:13px; gap:8px }
+  .tray .thumbs { gap:4px }
+  .thumbs .frame { max-width:54px; padding:2px }
+  .featured .empty svg { position:static; width:20px; height:15vw }
+  .featured button.frame svg { right:7px; top:7px; width:14px; height:14px }
   .between { font-size:14px }
 }

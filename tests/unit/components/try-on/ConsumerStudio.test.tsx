@@ -9,7 +9,7 @@ import { TOP_PICK_GLASSES_PRESETS } from '@/config/glasses-presets'
 let mockSearch = new URLSearchParams()
 let mockLocale = 'en'
 let mockCredits = 1
-const mockSessions = [0, 1].map(remainingTrials => ({ user: { id: 'reader', remainingTrials } }))
+const mockSessions = [0, 1, 2, 3, 4].map(remainingTrials => ({ user: { id: 'reader', remainingTrials } }))
 const mockUpdate = jest.fn().mockResolvedValue(null)
 
 jest.mock('lucide-react', () => ({ ...jest.requireActual('lucide-react'), ImageIcon: 'i' }))
@@ -121,6 +121,66 @@ it('keeps frame checkout restoration unambiguous and allows swapping one afforda
   await change('Your photo', portrait)
   expect(await catalog.findByRole('button', { name: /Try 1 Frame/ })).toBeEnabled()
   expect((global.fetch as jest.Mock).mock.calls.some(([, options]) => options?.method === 'POST')).toBe(false)
+})
+
+it('shows only actual picks in both summaries and clears frames without discarding the portrait', async () => {
+  mockCredits = 3
+  const { container } = render(<FrameCompareInterface />)
+  const catalog = within(container.querySelector('#all-frames') as HTMLElement)
+  const picks = within(screen.getByRole('group', { name: 'Selected frames' }))
+  const tray = within(screen.getByRole('group', { name: 'Current selection' }))
+  expect(screen.getByText('3 of 3 selected')).toBeVisible()
+  expect(tray.getByText('3/3 selected')).toBeVisible()
+  await change('Your photo', portrait)
+  fireEvent.click(tray.getByText('Clear'))
+  expect(picks.getAllByRole('link', { name: 'Choose a frame' })).toHaveLength(3)
+  expect(picks.queryAllByRole('button')).toHaveLength(0)
+  expect(catalog.getByRole('button', { name: 'Select a frame' })).toBeDisabled()
+  for (const name of ['Square', 'Oval', 'Aviator']) {
+    fireEvent.click(catalog.getByRole('button', { name, pressed: false }))
+  }
+  expect(picks.getAllByRole('button').map(b => b.textContent)).toEqual(['Square', 'Oval', 'Aviator'])
+  expect(container.querySelectorAll('button.border-blue-500 img[alt$="glasses"]')).toHaveLength(3)
+  fireEvent.click(tray.getByRole('button', { name: 'Remove Oval' }))
+  expect(picks.queryByText('Oval')).toBeNull()
+  expect(catalog.getByRole('button', { name: 'Oval', pressed: false })).toBeEnabled()
+  fireEvent.click(picks.getByRole('button', { name: 'Remove Square' }))
+  expect(tray.getByText('1/3 selected')).toBeVisible()
+  expect(catalog.getByRole('button', { name: /Try 1 Frame.*1 credit/ })).toBeEnabled()
+  expect((global.fetch as jest.Mock).mock.calls.some(([, options]) => options?.method === 'POST')).toBe(false)
+})
+
+describe('full frame selection', () => {
+  // jsdom has no native modal API. Chromium acceptance also exercises Escape.
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () { this.open = true }
+    HTMLDialogElement.prototype.close = function () { this.open = false }
+  })
+
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+  })
+
+  it('requires an explicit replacement when full and keeps the chosen slot in submission order', () => {
+    mockCredits = 4
+    const { container } = render(<FrameCompareInterface />)
+    const catalog = within(container.querySelector('#all-frames') as HTMLElement)
+    const picks = within(screen.getByRole('group', { name: 'Selected frames' }))
+    const open = () => fireEvent.click(catalog.getByRole('button', { name: 'Aviator' }))
+    const dialog = () => within(screen.getByRole('dialog'))
+    open()
+    fireEvent.click(dialog().getByText('Cancel'))
+    expect(picks.getByText('Rectangle')).toBeVisible()
+    expect(picks.queryByText('Aviator')).toBeNull()
+    open()
+    fireEvent.click(dialog().getByText('Rectangle'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(picks.getAllByRole('button').map(b => b.textContent)).toEqual(['Aviator', 'Browline', 'Wayfarer', 'Geometric'])
+    expect(catalog.getByRole('button', { name: 'Rectangle', pressed: false })).toBeEnabled()
+    expect(catalog.getByRole('button', { name: 'Aviator', pressed: true })).toBeEnabled()
+    expect((global.fetch as jest.Mock).mock.calls.some(([, options]) => options?.method === 'POST')).toBe(false)
+  })
 })
 
 it('offers one credit at zero balance, and removes the blocking offer at one credit', async () => {
