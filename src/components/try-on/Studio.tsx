@@ -150,7 +150,7 @@ export function StudioIntro({ type, tryOnType }: { type: string; tryOnType: TryO
       <section className={s.stage}>
         <div className={s.copy}>
           <p className={s.kicker}>Virtual try-on</p>
-          <h2 className={s.title}>{config.displayName}</h2>
+          <h1 className={s.title}>{config.displayName}</h1>
           <p className={s.lead}>{photoTips[tryOnType]}</p>
           <div className={s.rows}>
             <div className={s.row}>

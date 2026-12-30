@@ -732,6 +732,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
 
   return (
     <div className="max-w-6xl mx-auto [overflow-wrap:anywhere]">
+      <h1 className="sr-only">{t(config.name)} · {t('Try-On')}</h1>
       {/* Error Modal */}
       <ErrorModal />
       {/* Step Indicator */}
