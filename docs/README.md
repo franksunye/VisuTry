@@ -2,7 +2,7 @@
 
 **Status:** Active documentation entry point
 **Created:** 2026-07-08
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-30
 **Owner:** Product / Engineering
 **Review cadence:** Monthly, or whenever product direction / production architecture materially changes.
 
@@ -31,7 +31,7 @@ Historical backlog coverage and source-to-task dispositions are recorded in the 
 | Observability / analytics / attribution / data-plane ownership | `docs/project/observability-and-analytics-contract.md` |
 | Hosting/runtime ownership | ADR-011 + `docs/operations/hosting-strategy-vercel-cloudflare.md` |
 | Technical operations | `docs/operations/README.md` + dated evidence under `docs/ops/` |
-| Acquisition and commercial strategy | `docs/strategy/analytics/gtm.md` (Consumer; Organic acquisition aperture); `docs/strategy/merchant-plg-growth-v1.md` (Merchant SMB PLG) |
+| Acquisition and commercial strategy | `docs/strategy/analytics/gtm.md` (Consumer) and [MPU rules and v1.5 baseline](strategy/analytics/consumer-mpu-v1.5.md); `docs/strategy/merchant-plg-growth-v1.md` (Merchant SMB PLG) |
 | SEO/GEO execution and evidence | [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) + linked Issues manage execution; `docs/project/seo-backlog.md` retains historical delivery evidence; `docs/strategy/seo/2026-06-30-product-architecture-seo-geo-sync.md` owns product/query-route boundaries |
 | Documentation governance | `docs/document-inventory.md` + ADR-012 |
 

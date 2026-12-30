@@ -2,7 +2,7 @@
 
 **Status:** Active documentation governance registry
 **Created:** 2026-07-08
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-30
 **Owner:** Product / Engineering
 **Review cadence:** Monthly, and at every major milestone close
 **Scope:** Authoritative documents, directory lifecycle, exceptions, and cleanup debt. This is intentionally not a file-by-file catalog.
@@ -26,7 +26,7 @@ An unlisted document does not become authoritative merely because it is newer or
 | Productized Demo capability and Owner access | `docs/product/specs/visutry-demo-capability.md` + `docs/ops/visutry-demo-environment-contract.md` + `docs/ops/visutry-demo-access-register.md` + `docs/engineering/local-demo-runtime-contract.md` | Product / Engineering / Growth / Sales | Any material Demo-path product, identity, membership or runtime change; no credentials in docs |
 | Merchant activation milestone semantics | `docs/merchant-activation-v1.md` | Merchant Product / Engineering | Activation event, cohort, milestone, or First Value semantics change |
 | Commercial direction | `docs/strategy/commercial-strategy.md` | Product / Strategy | Commercial thesis changes |
-| Consumer acquisition strategy and measurement | `docs/strategy/analytics/gtm.md` — Organic acquisition aperture | Growth / Product / Analytics | Acquisition model or measurement-policy changes |
+| Consumer acquisition strategy and measurement | `docs/strategy/analytics/gtm.md` and its [MPU rules and v1.5 baseline](strategy/analytics/consumer-mpu-v1.5.md) | Growth / Product / Analytics | Acquisition model or measurement-policy changes |
 | Merchant SMB growth strategy | `docs/strategy/merchant-plg-growth-v1.md` | Product / Growth / Merchant Engineering | Channel or activation strategy changes |
 | Consumer SEO/GEO execution | [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) + linked Issues; `docs/strategy/seo/weekly-growth-report-template.md` defines the recurring scorecard; `docs/project/seo-backlog.md` retains dated delivery evidence | Growth / Product / Analytics | Weekly metrics and bounded experiment review |
 | Observability / analytics / attribution / data-plane ownership | `docs/project/observability-and-analytics-contract.md` | Product / Engineering / Growth | Data-plane, schema, attribution, exclusion, dataset/property, or reporting-authority changes |
@@ -189,3 +189,4 @@ At milestone close or monthly review:
 | 2026-10-17 | Closed the scoped Merchant G4/commercial document-governance milestone, registered Demo Owner access, and separated Pilot GTM execution from GA and Enterprise Factory. |
 | 2026-11-01 | Consolidated Consumer growth authority/queue/scorecard routing; archived six time-expired outbound plans while preserving unique historical evidence and 2B boundaries. |
 | 2026-12-14 | Registered GitHub Projects as the execution authority under ADR-014; retained product/strategy/spec authorities and historical cleanup evidence. |
+| 2026-12-30 | Registered the Consumer MPU definition and v1.5 baseline under GTM. |

@@ -16,10 +16,24 @@
 - Axiom Consumer (`visutry-traffic-pro`) query access and window, if used:
 - **Do not report historical numbers as current.** Mark inaccessible sources **UNAVAILABLE** and leave actuals blank. Do not infer attribution joins across GA4/Axiom/Postgres without an identity contract.
 
-## 2. North-star and business quality
+## 2. Consumer North Star — Monthly Paying Users
+
+Use the [MPU rules and v1.5 baseline](../analytics/consumer-mpu-v1.5.md). Reconcile Stripe successful payments, refunds and subscription charges against distinct Consumer accounts. Mark unmatched identities and data gaps. Keep financial data and identifiers private.
+
+| Calendar period | MPU | First-time | Returning | Revision / confidence |
+| --- | ---: | ---: | ---: | --- |
+| Latest closed month | — | — | — | — |
+| Previous closed month | — | — | — | — |
+| Month to date through last complete day | — | — | — | Provisional |
+
+### Matched windows and business quality
+
+Report 7/14/28-day distinct payers separately during version reviews. Compare matching lengths and exclude rollout days from version comparisons only.
 
 | Metric | Current 28d | Previous 28d | Change | Evidence / quality |
 | --- | ---: | ---: | ---: | --- |
+| Distinct Consumer payers | — | — | — | Split first-time and returning |
+| Visitor to first payment | — | — | — | Matched Consumer visitors only |
 | Qualified Consumer sessions | — | — | — | Defined by plausible Detector/Advisor/Try-On/Compare/Purchase continuation |
 | Organic Search sessions | — | — | — | GA4 source / medium, Consumer only |
 | GSC Web clicks / impressions / CTR | — | — | — | Queries, landing pages, countries, devices |
@@ -31,7 +45,7 @@
 | Verified paid transactions / USD revenue | — | — | — | Stripe/PostgreSQL is payment truth |
 | USD revenue / 1,000 qualified sessions | — | — | — | No revenue claim from GA key events alone |
 
-**10× baseline:** approximately 1,824 monthly sessions on 2026-08-03 (historical directional baseline). **Goal:** 15,000–20,000 qualified sessions/month. State the actual current ratio only when source/date/filters are verified.
+**10× baseline:** approximately 1,824 monthly sessions on 2026-08-03 (historical directional baseline). **Historical acquisition target:** 15,000–20,000 qualified sessions/month. State the actual current ratio only when source/date/filters are verified.
 
 ## 3. Page and search opportunity
 
@@ -51,7 +65,8 @@
 - Highest-leverage existing-page SEO improvement (**at most 1–2**):
 - Product continuation / revenue-quality improvement:
 - GEO / external authority experiment, if justified by evidence:
-- Explicit **SCALE / MODIFY / STOP** decision, owner and review date:
+- First-time or returning payer hypothesis, baseline, target, evidence source, window and guardrails:
+- Explicit **SCALE / MODIFY / HOLD / STOP** decision, owner and review date:
 - Known blockers / unavailable reporting inputs:
 
 ## 5. Monthly governance checkpoint (on the last review of each month)

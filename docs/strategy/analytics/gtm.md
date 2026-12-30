@@ -1,12 +1,14 @@
-# VisuTry GTM v3.4：10× Traffic Strategy & Measurement
+# VisuTry GTM v3.5 — Consumer PLG and Monthly Paying Users
 
 **Status:** Active source of truth for Consumer acquisition strategy and measurement policy  
-**Version:** 3.4
-**Last updated:** 2026-12-14
+**Version:** 3.5
+**Last updated:** 2026-12-30
 **Owner:** Growth / Product / Engineering / Analytics  
 **Review cadence:** Weekly  
 **Historical planning horizon:** 60–90 days; current review dates are managed in Projects  
 **Scope:** Consumer acquisition, SEO, AI discovery, visual discovery, external distribution, funnel conversion, growth engineering, and measurement.
+
+> **Effective 2026-12-30. Monthly Paying Users (MPU) is the sole Consumer North Star.** See the [measurement rules and Consumer v1.5 baseline](consumer-mpu-v1.5.md). Traffic goals measure acquisition. Sections 3–4 govern PLG outcomes and supersede earlier success criteria throughout this document.
 
 > This is the only active Consumer acquisition strategy and measurement authority. **Organic acquisition aperture** remains the canonical Google traffic 10× policy. Current goals, priority, responsible role, task status and review dates are managed in [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) and linked Issues under [ADR-014](../../decisions/ADR-014-github-projects-execution-source-of-truth.md). Historical SEO, backlink, directory, outreach, GEO, brand-page and growth-sprint records remain evidence; their old queues and gates do not override the latest acquisition policy or recreate a parallel task board.
 
@@ -211,41 +213,19 @@ The absolute revenue is still small. The current constraint is **sample size**.
 
 ---
 
-## 3. The only GTM objective
+## 3. Consumer North Star
 
-> **Increase VisuTry from roughly 1,800 monthly sessions to 15,000–20,000 qualified monthly sessions within 60–90 days, while preserving or improving paid-conversion quality.**
+Grow **Monthly Paying Users (MPU)** sustainably. Count each Consumer with at least one valid positive payment in a calendar month once, in Asia/Shanghai time. Include one-time purchases, subscription starts and actual subsequent charges. Exclude test, internal, Merchant and fully refunded payments. Restate the original month after refunds.
 
-“Qualified” means the traffic has a plausible path into Detector, Advisor, Try-On, Compare, or Purchase. Generic fashion traffic, bot-like traffic, or traffic with no realistic product continuation does not count as strategic growth.
-
-### Milestones
-
-| Horizon | Monthly sessions target | What must be proven |
-| --- | ---: | --- |
-| Current | ~1,800 | Repeated paid behavior exists |
-| ~30 days | 3,000–5,000 | At least two traffic engines create incremental qualified demand |
-| ~60 days | 7,000–10,000 | Winning query / visual / distribution patterns can be replicated |
-| ~90 days | 15,000–20,000 | Sample size is large enough for more reliable commercial decisions |
-
-### Commercial validation target at 10× traffic
-
-Directional target, not a commitment:
-
-- **100–200 successful paid transactions / month**;
-- **USD 500–1,000 monthly consumer revenue** if conversion quality holds or improves.
-
----
+[Consumer v1.5 baseline and reconciliation rules](consumer-mpu-v1.5.md) govern identities, exclusions, review dates and measurement quality. Keep qualified sessions, Google clicks and conversion rates as diagnostic measures. The previous 10× traffic milestones guide acquisition planning only.
 
 ## 4. Growth equation and success criteria
 
-All GTM decisions reduce to:
-
-> **Qualified Traffic × Paid Conversion × Revenue per Payer = Consumer Revenue**
-
-The current phase attacks Qualified Traffic first, while protecting Paid Conversion and measuring Revenue per Payer.
-
 ### North star
 
-**Qualified monthly sessions**
+**MPU = first-time payers this month + returning payers who paid this month.** A first-time payer who pays again that month stays in the first group. Never sum daily, channel or product uniques.
+
+Compare closed months. Keep month-to-date and matched 7/14/28-day unique payers separate. Require a credible path to first or repeat payment for every PLG initiative. Acquisition discovery can test relevant demand before there is purchase evidence. Diagnose traffic growth without payer growth before scaling.
 
 ### Commercial guardrails
 
@@ -299,8 +279,8 @@ Every active GTM task must have:
 
 1. one **primary owner**;
 2. one measurable output;
-3. one outcome metric;
-4. a review date;
+3. a first-time or returning payer hypothesis, baseline, target, evidence source, observation window and guardrails, or the MPU measurement gap being closed,
+4. a review date,
 5. an expand / modify / stop decision.
 
 Tasks with unclear ownership do not enter the sprint.
@@ -526,7 +506,7 @@ Priority channels:
 - legitimate tool directories;
 - resource-page and methodology outreach.
 
-Growth output volume is managed operationally, but success is judged by qualified sessions, product behavior, citations/references, and reusable user-question insight.
+Review MPU first. Use qualified sessions, product behavior, citations and user questions to explain outcomes and select the next test.
 
 ### Marketing non-priorities
 
@@ -598,7 +578,7 @@ Maintain one weekly view containing at least:
 
 | Dimension | Required view |
 | --- | --- |
-| Overall | sessions, qualified sessions, paid transactions, revenue |
+| Overall | MPU, first-time and returning payers, then acquisition and payment diagnostics |
 | Engine | Search / Visual / AI / External |
 | Funnel | Detector → continuation → Try-On / Compare → Checkout → Purchase |
 | Landing | top landing pages by qualified sessions and revenue |
@@ -802,7 +782,7 @@ Engineering and Growth operate as separate queues. Cross-team dependencies must 
 
 Answer only:
 
-1. Which engine created incremental qualified sessions?
+1. How did MPU, first-time and returning payers change? Which engines contributed qualified sessions?
 2. Which pages / sources produced Detector, Try-On, Compare, Checkout or Purchase behavior?
 3. What changed in paid conversion and revenue / 1,000 sessions?
 4. Which Engineering change removed a meaningful funnel constraint?
@@ -817,7 +797,7 @@ No experiment survives repeated weak reviews because effort has already been inv
 
 | Observation | Decision |
 | --- | --- |
-| Sessions rise and product continuation stays healthy | Scale source / template |
+| Sessions rise and product continuation stays healthy | Check first-time and returning payers before scaling |
 | Search impressions rise but CTR is weak | Improve title, snippet, intent match, visual presentation |
 | Landing traffic rises but product entry is weak | Fix intent-to-product connection |
 | Detector completion rises but continuation does not | Fix result-page CTA / recommendation path |
@@ -868,18 +848,13 @@ Projects controls execution within the strategy. It does not redefine search met
 
 ## 17. One-line decision standard
 
-> **If a task cannot plausibly increase qualified traffic, improve the Detector → Advisor → Try-On → Compare → Purchase path, or improve our ability to measure those outcomes, it is not a current GTM priority.**
-
-And every weekly review ends with:
-
-> **Which engine is moving VisuTry from ~1.8K monthly sessions toward 15K–20K, what must Engineering remove to let it scale, and what should Growth stop doing next week?**
-
----
+> How will this work increase first-time or returning payers, protect existing payment paths or improve MPU measurement, and what evidence will determine the next decision?
 
 ## 18. Change log
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 3.5 | 2026-12-30 | Adopted MPU for Consumer PLG and linked the v1.5 baseline. |
 | 3.4 | 2026-11-01 | Restarted weekly SEO/GEO operations, fenced stale GA/GSC snapshots, and gated additional content/Visual SEO expansion on fresh qualified-traffic and purchase evidence. |
 | 3.3 | 2026-08-15 | Added the latest GA checkpoint: +32.43% weekly sessions, +118.82% AI Assistant sessions, current 28-day and seven-day run rates, the 3,000–5,000 milestone status, and the weekly-versus-monthly growth measurement rule. |
 | 3.2 | 2026-08-10 | Froze the consumer and merchant AI-facing message contract; added the AI traffic-quality baseline and claim boundaries; closed the current Checkout optimization round with a server-side lifecycle observation protocol and evidence-based reopening conditions. |

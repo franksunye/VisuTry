@@ -2,7 +2,7 @@
 
 **Status:** Active product North Star and capability reference; execution migrated to GitHub Projects
 **Created:** 2026-07-08
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-30
 **Owner:** Product
 **Review cadence:** On product-direction changes; execution reviewed weekly in Projects
 **Scope:** Product North Star, standing capabilities, strategic boundaries and dated planning evidence. Current priorities and execution state live in GitHub Projects.
@@ -57,6 +57,8 @@ Company-level positioning:
 North Star:
 
 > **Help people make better eyewear decisions, and help merchants turn those decisions into measurable commerce outcomes.**
+
+**Consumer PLG North Star** — Grow [Monthly Paying Users (MPU)](../strategy/analytics/consumer-mpu-v1.5.md) under the [Consumer GTM policy](../strategy/analytics/gtm.md#3-consumer-north-star). This measure applies only to the Consumer business.
 
 Current product faces:
 
