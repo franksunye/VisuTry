@@ -170,6 +170,39 @@
   background-position: center;
   position: relative;
 }
+.vt-home :is(.vt-model, .vt-grid span, .vt-sample) {
+  background-image: var(--vt-photo);
+}
+@media (min-resolution: 1.25dppx) {
+  .vt-home :is(.vt-model, .vt-grid span, .vt-sample) {
+    background-image: var(--vt-photo-hd);
+  }
+}
+@media (max-width: 760px) {
+  .vt-home :is(.vt-model, .vt-grid span, .vt-sample) {
+    background-image: var(--vt-photo-mobile);
+  }
+}
+@media (max-width: 760px) and (min-resolution: 1.25dppx) {
+  .vt-home :is(.vt-model, .vt-grid span, .vt-sample) {
+    background-image: var(--vt-photo-mobile-hd);
+  }
+}
+/* Three narrow columns on tablets. The last card still shares the hero. */
+@media (min-width: 761px) and (max-width: 1024px) and (min-resolution: 1.25dppx) {
+  .vt-home .vt-grid button:not(:last-child) span {
+    background-image: var(--vt-photo);
+  }
+  .vt-home .vt-sample {
+    background-image: var(--vt-photo-mobile-hd);
+  }
+}
+/* Keep both samples visible to readers without scripting. */
+@media (scripting: enabled) {
+  .vt-home .vt-duet[data-deferred] .vt-sample {
+    background-image: none;
+  }
+}
 .vt-model:before {
   content: '';
   position: absolute;

@@ -52,7 +52,7 @@ export async function buildLocalMedia(root, directory) {
   for (const folder of sources) {
     const base = path.join(root, folder)
     for (const name of (await fs.readdir(base, { recursive: true })).sort()) {
-      if (folder === 'assets/consumer15' && !/^(hero|self|amber|noir|wire|rose)\.webp$/.test(name)) continue
+      if (folder === 'assets/consumer15' && !/^(hero|self|amber|noir|wire|rose|sun|pink)\.webp$/.test(name)) continue
       const src = '/' + folder + '/' + name.split(path.sep).join('/')
       if (!/^\/[a-zA-Z0-9_/-]+\.(jpe?g|webp|png)$/i.test(src)) continue
       if (src.includes('/demo-v1/') || src.endsWith('/visutry-new-logo.png')) continue

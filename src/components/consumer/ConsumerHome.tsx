@@ -1,9 +1,9 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Glasses, Plus, ScanFace, ShieldCheck, Sparkles, X } from 'lucide-react'
 import Link from '@/components/layout/PublicLink'
-import Image from '@/components/seo/PublicMediaImage'
+import Image, { staticImageUrl } from '@/components/seo/PublicMediaImage'
 
 const looks = [
   {
@@ -61,7 +61,28 @@ const advice = [
     'pink',
   ],
 ]
-const background = (name: string) => ({ backgroundImage: 'url(/assets/consumer15/' + name + '.webp)' })
+// Backgrounds keep the existing cover crop and overlays. Reuse the first
+// hero URL in the third card so it is downloaded only once.
+const slots = {
+  // Desktop, desktop HiDPI, mobile, mobile HiDPI
+  hero: [1080, 1200, 640, 1200],
+  wide: [640, 828, 640, 1080],
+  small: [640, 828, 384, 640],
+  pair: [384, 768, 256, 640],
+} as const
+
+function background(name: string, slot: keyof typeof slots) {
+  const src = '/assets/consumer15/' + name + '.webp'
+  const url = (width: number) => 'url(' + staticImageUrl(src, width) + ')'
+  const [desktop, retina, mobile, mobileRetina] = slots[slot]
+  return {
+    '--vt-photo': url(desktop),
+    '--vt-photo-hd': url(retina),
+    '--vt-photo-mobile': url(mobile),
+    '--vt-photo-mobile-hd': url(mobileRetina),
+  } as CSSProperties
+}
+
 const trial = '/en/try-on/glasses'
 const detector = '/en/face-shape-detector'
 
@@ -71,6 +92,22 @@ interface HomeProps {
 }
 
 export function ConsumerHome({ stylist, frames }: HomeProps) {
+  const pair = useRef<HTMLElement>(null)
+  const [pairNearby, setPairNearby] = useState(false)
+  useEffect(() => {
+    if (!pair.current || typeof IntersectionObserver === 'undefined') {
+      setPairNearby(true)
+      return
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setPairNearby(true)
+        observer.disconnect()
+      }
+    }, { rootMargin: '240px 0px' })
+    observer.observe(pair.current)
+    return () => observer.disconnect()
+  }, [])
   const [browse, setBrowse] = useState(false)
   const rangeToggle = useRef<HTMLButtonElement>(null)
   const [sample, setSample] = useState(0)
@@ -106,7 +143,7 @@ export function ConsumerHome({ stylist, frames }: HomeProps) {
             No sign-in needed for the face check
           </small>
         </div>
-        <div className="vt-model" style={background(looks[sample].image)}>
+        <div className="vt-model" style={background(looks[sample].image, 'hero')}>
           <div className="vt-picker" role="group" aria-label="Preview editorial looks">
             {looks.map(({ style, image }, i) => (
               <button
@@ -143,9 +180,10 @@ export function ConsumerHome({ stylist, frames }: HomeProps) {
         <div className="vt-grid">
           {[2, 1, 0].map((index, number) => {
             const item = looks[index]
+            const slot = index === 0 ? 'hero' : index === 2 ? 'wide' : 'small'
             return (
               <button type="button" key={item.image} onClick={() => open(item)}>
-                <span style={background(item.image)}>0{number + 1}</span>
+                <span style={background(item.image, slot)}>0{number + 1}</span>
                 <ArrowUpRight />
                 <strong>{item.title}</strong>
                 <small>{item.style}</small>
@@ -154,7 +192,7 @@ export function ConsumerHome({ stylist, frames }: HomeProps) {
           })}
         </div>
       </section>
-      <section className="vt-duet">
+      <section ref={pair} className="vt-duet" data-deferred={!pairNearby || undefined}>
         <div>
           {[
             ['amber', 'Amber'],
@@ -164,7 +202,7 @@ export function ConsumerHome({ stylist, frames }: HomeProps) {
               key={img}
               type="button"
               className="vt-sample"
-              style={background(original === img ? 'self' : img)}
+              style={background(original === img ? 'self' : img, 'pair')}
               aria-label={`Show original without ${name} frames`}
               aria-pressed={original === img}
               onClick={() => setOriginal(original === img ? null : img)}
@@ -279,7 +317,7 @@ export function ConsumerHome({ stylist, frames }: HomeProps) {
               Free face shape check →
             </Link>
           </div>
-          <div className="vt-portrait" style={background(look?.image ?? advice[choice][2])}>
+          <div className="vt-portrait" style={{ backgroundImage: 'url(/assets/consumer15/' + (look?.image ?? advice[choice][2]) + '.webp)' }}>
             <span>Style inspiration</span>
           </div>
         </div>

@@ -130,7 +130,16 @@ it('serves indexed blog art and presets without enlarging or proxying private as
         + sampleBytes('self', width) + sampleBytes('amber', width)
       expect(bytes).toBeLessThan(budget)
     }
-    expect(publicImageLoader(index, '/assets/consumer15/pink.webp')).toBeUndefined()
+    // The third editorial card shares the hero. The frame sprite is a single static file.
+    const sprite = readFileSync('public/assets/consumer15/frames.webp').length
+    for (const [hero, sun, pink, budget] of [
+      [640, 640, 384, 100000], [1200, 1080, 640, 200000],
+      [1080, 640, 640, 180000], [1200, 828, 828, 200000],
+    ]) {
+      const initial = sprite + sampleBytes('hero', hero) + sampleBytes('sun', sun) + sampleBytes('pink', pink)
+      expect(initial).toBeLessThan(budget)
+    }
+    expect(publicImageLoader(index, '/assets/consumer15/frames.webp')).toBeUndefined()
     expect(publicImageLoader(index, '/uploads/cover.png')).toBeUndefined()
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
