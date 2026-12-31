@@ -33,6 +33,12 @@ export function delay(ms: number) {
 
 // The ID is opaque. Never take a redirect target from the pricing query.
 export function pricingReturn(locale: string | undefined, query: URLSearchParams) {
+  if (query.get('source') === 'face-analysis-top-picks') {
+    const id = query.get('taskId')?.trim()
+    return id
+      ? `${localizedPath(locale, '/face-analysis')}?conversion=face_analysis_top_picks&taskId=${encodeURIComponent(id)}`
+      : null
+  }
   const source = query.get('resume')
   const attempt = query.get('conversion_attempt')
   if (!attempt || !/^[a-zA-Z0-9_-]{12,80}$/.test(attempt)) return null

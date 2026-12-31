@@ -235,6 +235,23 @@ describe('PricingCard', () => {
       expect(body.cancelUrl).toContain('payment=cancelled')
     })
 
+    it.each(['CREDITS_PACK', 'PREMIUM_MONTHLY', 'PREMIUM_YEARLY',
+      'CREDITS_PACK_PROMO_60', 'PREMIUM_MONTHLY_PROMO', 'PREMIUM_YEARLY_PROMO'])(
+      'keeps Top Picks as navigation only for %s', async id => {
+        window.history.replaceState({}, '', '/en/pricing?source=face-analysis-top-picks&taskId=analysis-1')
+        render(<PricingCard plan={{ ...mockPlan, id }} currentUser={mockUser} />)
+        await user.click(screen.getByRole('button', { name: 'Start Premium' }))
+        const body = JSON.parse(String(mockFetch.mock.calls[0][1]?.body))
+        expect(body).not.toHaveProperty('unlockTaskId')
+        for (const url of [new URL(body.successUrl), new URL(body.cancelUrl)]) {
+          expect(url.pathname).toBe('/en/face-analysis')
+          expect(url.searchParams.get('conversion')).toBe('face_analysis_top_picks')
+          expect(url.searchParams.get('taskId')).toBe('analysis-1')
+          expect(url.searchParams.get('checkout_product')).toBe(id)
+        }
+      },
+    )
+
     it('preserves the Face Analysis report context on the full Pricing page', async () => {
       window.history.replaceState(
         {},
@@ -251,7 +268,7 @@ describe('PricingCard', () => {
       expect(body).toMatchObject({
         productType: 'CREDITS_PACK',
         unlockTaskId: 'analysis-1',
-        successUrl: `${window.location.origin}/en/face-analysis?unlock=success&taskId=analysis-1&session_id={CHECKOUT_SESSION_ID}`,
+        successUrl: `${window.location.origin}/en/face-analysis?conversion=face_analysis_unlock&taskId=analysis-1&payment=success&checkout_product=CREDITS_PACK&session_id={CHECKOUT_SESSION_ID}`,
         cancelUrl: `${window.location.origin}/en/pricing?source=face-analysis-unlock&taskId=analysis-1&payment=cancelled&checkout_product=CREDITS_PACK&checkout_value=9.99`,
       })
     })
@@ -291,6 +308,9 @@ describe('PricingCard', () => {
     it.each([
       ['PREMIUM_MONTHLY', 'Start Premium'],
       ['PREMIUM_YEARLY', 'Start Premium'],
+      ['CREDITS_PACK_PROMO_60', 'Buy Credits Pack'],
+      ['PREMIUM_MONTHLY_PROMO', 'Start Premium'],
+      ['PREMIUM_YEARLY_PROMO', 'Start Premium'],
     ])('preserves the report context for %s purchases', async (productId, buttonText) => {
       window.history.replaceState(
         {},
@@ -307,7 +327,7 @@ describe('PricingCard', () => {
       expect(body).toMatchObject({
         productType: productId,
         unlockTaskId: 'analysis-1',
-        successUrl: `${window.location.origin}/en/face-analysis?unlock=success&taskId=analysis-1&session_id={CHECKOUT_SESSION_ID}`,
+        successUrl: `${window.location.origin}/en/face-analysis?conversion=face_analysis_unlock&taskId=analysis-1&payment=success&checkout_product=${productId}&session_id={CHECKOUT_SESSION_ID}`,
         cancelUrl: expect.stringContaining('source=face-analysis-unlock&taskId=analysis-1'),
       })
     })
