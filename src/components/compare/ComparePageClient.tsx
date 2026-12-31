@@ -1,6 +1,5 @@
 'use client'
 
-import { useParams } from 'next/navigation'
 import { useWorkspaceSession } from '@/components/try-on/useWorkspaceSession'
 import { ReactNode } from 'react'
 import { AutoRefreshWrapper } from '@/components/payments/AutoRefreshWrapper'
@@ -20,7 +19,6 @@ interface ComparePageClientProps {
  * hidden and Frame Compare renders inside the contextual purchase boundary.
  */
 export function ComparePageClient({ landing }: ComparePageClientProps) {
-  const { locale } = useParams()
   const session = useWorkspaceSession()
 
   if (!session) {
@@ -35,7 +33,7 @@ export function ComparePageClient({ landing }: ComparePageClientProps) {
         <CreditExhaustedSurface
           kind="frame_compare"
           availableCredits={initialRemainingCredits}
-          requiredCredits={locale === 'en' ? 1 : 4}
+          requiredCredits={1}
         >
           <FrameCompareInterface initialRemainingCredits={initialRemainingCredits} />
         </CreditExhaustedSurface>

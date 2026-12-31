@@ -448,3 +448,22 @@
 .endOffer { margin: 18px auto 28px; max-width: 480px; text-align: center; }
 .endOffer > a { width: 100%; min-height: 48px; white-space: normal; overflow-wrap: anywhere; }
 .endOffer svg { flex-shrink: 0; }
+
+.picksLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 8px 16px;
+  margin-bottom: 12px;
+  border-radius: 99px;
+  background: var(--blue);
+  color: white;
+  font-size: 15px;
+  font-weight: 650;
+}
+.picksLink:hover { background: #0b3ac1; color: white; }
+@media (max-height: 640px) and (max-width: 760px) {
+  .hero.full .portrait:not(.privatePortrait) { max-height: 170px; }
+}

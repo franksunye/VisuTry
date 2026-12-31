@@ -2,6 +2,8 @@
 
 import { reportDirections } from '@/lib/report-frame-directions'
 import { reportOffer, type ReportKind } from './report-offer'
+import { CompareLooks } from '@/components/compare/CompareLooks'
+import { resultCopy } from '@/components/compare/result-copy'
 import { reportCopy } from './reportCopy'
 
 import ui from './FaceStudio.module.css'
@@ -130,6 +132,13 @@ export function FaceAnalysisResult({
   const previewBestFrames = showPreview ? visibleStyles : []
   const summaryFacts = metrics.length > 1 ? metrics.slice(1, 5) : fallbackMetricSummary(basic.keyFeatures ?? [])
   const heroFrames = isUnlocked ? tryOnStyles : previewBestFrames
+  // Navigation only. The panel owns recovery, credit checks and explicit submission.
+  const picksLink = isUnlocked && !task.photoExpired && getPresetIdsForStyles(tryOnStyles).length === 4 && (
+    <a className={studio ? ui.picksLink : 'mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-blue-600 px-4 text-sm font-semibold text-white'}
+      href="#top-picks">
+      <Glasses size={17} />{resultCopy(locale).picks}<ArrowRight size={16} />
+    </a>
+  )
 
   return (
     <div className={studio ? ui.result : 'space-y-4 sm:space-y-5'}>
@@ -156,6 +165,7 @@ export function FaceAnalysisResult({
                 {hasMeasuredGeometry && <span>{geometry.qualityScore}% photo quality</span>}
                 {isAlgorithmOnly && <span>Landmark-only result</span>}
               </div>
+              {picksLink}
               <p className={ui.body}>{full?.overview?.summary || basic.summary}</p>
               {isAlgorithmOnly && isUnlocked && <p className={ui.detail}>AI analysis was unavailable. This result uses on-device landmarks. Styling tips are general guidance.</p>}
               {metrics.length > 1 && (
@@ -254,6 +264,7 @@ export function FaceAnalysisResult({
               <>{hasMeasuredGeometry && labels?.proportions} {labels?.disclaimer}</>
             )}
           </p>
+          {picksLink}
         </div>
       </div>
 
@@ -911,7 +922,7 @@ function TryOnTopPicksPanel({
       : `${completedCount}/${expectedCount} ready`
 
   return (
-    <section className={locale === 'en' ? cn(ui.block, ui.picks) : cn(
+    <section id="top-picks" className={locale === 'en' ? cn(ui.block, ui.picks, 'scroll-mt-20') : cn(
       FACE_ANALYSIS_LAYOUT.card,
       'scroll-mt-28 p-5',
       isComplete && 'border-blue-200 bg-blue-50/30',
@@ -922,7 +933,7 @@ function TryOnTopPicksPanel({
             <h3 className={locale === 'en' ? ui.eyebrow : 'text-base font-semibold text-gray-950'}>{heading}</h3>
             {isComplete && (
               <span className="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">
-                4 ready
+                {labels ? t('result.completed') : '4 ready'}
               </span>
             )}
           </div>
@@ -936,7 +947,7 @@ function TryOnTopPicksPanel({
         )}
       </div>
 
-      {generatedTasks.length === 0 && locale === 'en' && (
+      {generatedTasks.length === 0 && (
         <div className={ui.directions}>
           {directionPresets.map(preset => (
             <figure key={preset.id}>
@@ -946,22 +957,6 @@ function TryOnTopPicksPanel({
           ))}
         </div>
       )}
-      {generatedTasks.length === 0 && locale !== 'en' && (
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {directionPresets.map((preset) => (
-            <div key={preset.id} className="rounded-xl border border-gray-200 bg-white p-4">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <FramePresetThumbnail preset={preset} alt={`${preset.style} glasses`} />
-                <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
-                  {labels?.guide ?? 'Direction'}
-                </span>
-              </div>
-              <p className="text-sm font-semibold text-gray-950">{preset.style}</p>
-            </div>
-          ))}
-        </div>
-      )}
-
       {generatedTasks.length > 0 && (
         <div className="mt-5">
           <div className="mb-3 flex items-center justify-between gap-3">
@@ -975,46 +970,7 @@ function TryOnTopPicksPanel({
               {resultStatusCopy}
             </span>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {generatedTasks.map((task) => (
-              <div key={task.taskId} className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-                <div className="relative aspect-[4/5] bg-gray-50">
-                  {task.resultImageUrl ? (
-                    <Image
-                      src={task.resultImageUrl}
-                      unoptimized
-                      alt={`${task.preset.name} try-on result`}
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 45vw, 240px"
-                    />
-                  ) : (
-                    <div className="flex h-full flex-col items-center justify-center p-4 text-center text-xs text-gray-500">
-                      {task.status === 'failed' ? (
-                        <AlertTriangle className="mb-2 h-5 w-5 text-amber-600" />
-                      ) : (
-                        <Loader2 className="mb-2 h-5 w-5 animate-spin text-blue-600" />
-                      )}
-                      {labels ? t(task.status === 'failed' ? 'failed.retry' : 'analyze.analyzing') : task.status === 'failed' ? 'Needs another try' : 'Generating…'}
-                    </div>
-                  )}
-                </div>
-                <div className="p-3">
-                  <p className="text-sm font-semibold text-gray-950">{task.preset.name}</p>
-                  <p className={cn(
-                    'mt-1 text-xs font-medium capitalize',
-                    task.status === 'completed'
-                      ? 'text-green-700'
-                      : task.status === 'processing'
-                        ? 'text-blue-700'
-                        : 'text-red-600'
-                  )}>
-                    {labels ? t(task.status === 'completed' ? 'result.completed' : task.status === 'failed' ? 'failed.retry' : 'analyze.analyzing') : task.status === 'completed' ? 'Ready' : task.status}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <CompareLooks tasks={generatedTasks} locale={locale} report />
         </div>
       )}
 

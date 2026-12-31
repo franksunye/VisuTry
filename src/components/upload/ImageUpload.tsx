@@ -260,6 +260,7 @@ export function ImageUpload({
         onClick={handleClick}
       >
         <input
+          id={inputId}
           ref={fileInputRef}
           type="file"
           accept={accept}

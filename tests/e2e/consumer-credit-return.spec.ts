@@ -151,7 +151,7 @@ for (const [locale, width] of [['en', 390], ['en', 1440], ['id', 375], ['ja', 14
     await expect.poll(() => attempts).toBeGreaterThanOrEqual(2)
     await expect.poll(() => submissions, { timeout: 15000 }).toBe(1)
     expect(earlySubmission).toBe(false)
-    const download = page.getByRole('button', { name: english ? 'Download look' : 'Download', exact: true })
+    const download = page.getByRole('button', { name: english ? 'Download look' : locale === 'ja' ? '保存' : 'Unduh', exact: true })
     await expect(download).toBeInViewport({ ratio: 1, timeout: 15000 })
     expect(polls).toBe(synchronous ? 0 : 1)
     await expect(page.locator('[data-try-on-action=start]')).toHaveCount(0)
@@ -162,7 +162,10 @@ for (const [locale, width] of [['en', 390], ['en', 1440], ['id', 375], ['ja', 14
         .toBe('model-face-square-report.jpg')
       expect(comparisons).toBe(0)
     } else {
-      await page.getByRole('button', { name: 'Try Again' }).click()
+      await page.getByRole('button', { name: locale === 'ja' ? '元の写真' : 'Lihat foto asli' }).click()
+      await page.getByRole('button', { name: locale === 'ja' ? '試着結果' : 'Lihat hasil' }).click()
+      await expect(page.locator('a[href$="#from-try-on"]')).toBeInViewport()
+      await page.getByRole('button', { name: locale === 'ja' ? '再試着' : 'Coba lagi', exact: true }).click()
       await expect(page.locator('[data-try-on-action=start]')).toBeEnabled()
     }
     expect(submissions).toBe(1)
