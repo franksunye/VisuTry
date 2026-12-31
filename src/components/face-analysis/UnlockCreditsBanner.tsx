@@ -1,5 +1,6 @@
 'use client'
 
+import { reportOffer, type ReportKind } from './report-offer'
 import ui from './FaceStudio.module.css'
 import Link from 'next/link'
 import { useParams, useSearchParams } from 'next/navigation'
@@ -14,6 +15,9 @@ interface UnlockCreditsBannerProps {
   isLoading?: boolean
   faceShape?: string
   previewBestFrames?: string[]
+  reportKind: ReportKind
+  reportId: string
+  placement?: 'primary' | 'bottom'
 }
 
 export function UnlockCreditsBanner({
@@ -21,12 +25,16 @@ export function UnlockCreditsBanner({
   isLoading,
   faceShape,
   previewBestFrames,
+  reportKind,
+  reportId,
+  placement = 'primary',
 }: UnlockCreditsBannerProps) {
   const t = useTranslations('faceAnalysis.unlock')
   const params = useParams()
   const searchParams = useSearchParams()
   const locale = (params.locale as string) || 'en'
-  const taskId = searchParams.get('taskId')?.trim() || ''
+  const offer = reportOffer(locale)
+  const taskId = reportId || searchParams.get('taskId')?.trim() || ''
   const price = (PRICE_CONFIG.CREDITS_PACK / 100).toFixed(2)
   // These are already-public lockedTeaser strings returned by the API.
   // Never fabricate match scores, rankings, or paid fit explanations.
@@ -36,9 +44,10 @@ export function UnlockCreditsBanner({
     ? `/${locale}/pricing?source=face-analysis-unlock&taskId=${encodeURIComponent(taskId)}`
     : null
 
+  const entry = { 'data-report-entry': placement, 'data-report-kind': reportKind }
   const trackClick = () => {
     if (faceShape) {
-      analytics.trackFaceAnalysisUnlockClick(faceShape, 'face_analysis')
+      analytics.trackFaceAnalysisUnlockClick(faceShape, 'face_analysis', placement)
     }
   }
 
@@ -59,17 +68,32 @@ export function UnlockCreditsBanner({
     </>
   )
 
+  if (placement === 'bottom') {
+    if (!paywallHref) return null
+    return (
+      <div className={ui.endOffer} data-testid="face-analysis-bottom-unlock">
+        <Link {...entry} href={paywallHref} onClick={trackClick}
+          className={locale === 'en' ? ui.primary : FACE_ANALYSIS_LAYOUT.primaryButton}>
+          <Lock size={16} aria-hidden />
+          <span>{offer.bottom} · <bdi dir="ltr">${price}</bdi></span>
+        </Link>
+      </div>
+    )
+  }
+
   if (locale === 'en') {
     return (
       <div className={ui.offer}>
         {shapeName && !!previewBestFrames?.length && (
           <p data-testid="advisor-personalized-unlock-preview" className={ui.detail}>
-            For your <strong>{shapeName} face</strong>, try <strong>{previewBestFrames.join(' · ')}</strong>. Unlock the report to see why.
+            <strong>{previewBestFrames.join(' · ')}</strong> for your <strong>{shapeName} face</strong>.{' '}
+            {reportKind === 'ranked' ? 'See why they work and compare two more.' : offer.standard}
           </p>
         )}
+        {reportKind === 'measured' && <p className={ui.detail}>{offer.measured}</p>}
         <div className={ui.actions}>
           {paywallHref ? (
-            <Link href={paywallHref} onClick={trackClick} className={ui.primary}>{buttonContent}</Link>
+            <Link {...entry} href={paywallHref} onClick={trackClick} className={ui.primary}>{buttonContent}</Link>
           ) : (
             <button type="button" onClick={handleFallbackClick} disabled={isLoading} className={ui.primary}>{buttonContent}</button>
           )}
@@ -86,23 +110,19 @@ export function UnlockCreditsBanner({
         <div>
           <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-blue-600" />
-            {t('title')}
+            {offer.bottom}
           </h3>
-          {shapeName && previewBestFrames && previewBestFrames.length > 0 && (
-            <p data-testid="advisor-personalized-unlock-preview" className="mt-2 rounded-lg border border-blue-100 bg-white/80 px-3 py-2 text-xs leading-5 text-gray-800 sm:text-sm">
-              For your <strong>{shapeName} face</strong>, try <strong className="break-words">{previewBestFrames.join(' · ')}</strong>. Unlock the report to see why.
-            </p>
-          )}
           <ul className="mt-2 space-y-1 text-sm text-gray-600">
-            <li>{t('feature1')}</li>
+            <li>{offer[reportKind]}</li>
             <li>{t('feature2', { count: QUOTA_CONFIG.CREDITS_PACK })}</li>
             <li>{t('feature3')}</li>
           </ul>
         </div>
-        <div className="flex flex-col items-stretch sm:items-end gap-2">
+        <div className="order-first flex flex-col items-stretch gap-2 sm:items-end md:order-none">
           <p className="text-sm text-gray-600 text-right">{t('price', { price })}</p>
           {paywallHref ? (
             <Link
+              {...entry}
               href={paywallHref}
               onClick={trackClick}
               className={FACE_ANALYSIS_LAYOUT.primaryButton}
@@ -125,19 +145,18 @@ export function UnlockCreditsBanner({
   )
 }
 
-// A read-only explanation, separate from the single tracked checkout action.
-export function ReportBenefits() {
+export function ReportBenefits({ reportKind }: { reportKind: ReportKind }) {
   const t = useTranslations('faceAnalysis.unlock')
   const price = (PRICE_CONFIG.CREDITS_PACK / 100).toFixed(2)
   return (
     <section className={ui.benefits}>
-      <h4>{t('title')}</h4>
+      <h4>{reportKind === 'measured' ? 'Your frame guide' : t('title')}</h4>
       <ul>
-        <li>{t('feature1')}</li>
-        <li>Detailed face analysis and personal style guidance</li>
-        <li>Four try-on directions using credits</li>
+        {reportKind === 'ranked' && <li>Fit notes for each frame and styles to reconsider</li>}
+        {reportKind === 'measured' && <li>General frame guidance based on your face shape</li>}
         <li>{t('feature2', { count: QUOTA_CONFIG.CREDITS_PACK })}</li>
-        <li>{t('feature3')}</li>
+        <li>{reportOffer('en').cost}</li>
+        <li>{reportOffer('en').access}</li>
       </ul>
       <p>{t('price', { price })}</p>
     </section>

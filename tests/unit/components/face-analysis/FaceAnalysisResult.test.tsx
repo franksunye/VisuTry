@@ -169,6 +169,20 @@ describe('FaceAnalysisResult', () => {
     expect(screen.queryByRole('button', { name: /unlock to download/i })).not.toBeInTheDocument()
   })
 
+  it('offers exactly two more directions only for a report with four explained recommendations', () => {
+    render(<FaceAnalysisResult task={makeTask({ fullResult: null, reportUnlocked: false,
+      lockedTeaser: { bestFrames: ['Round', 'Aviator'], framesToAvoid: ['Narrow'], hasRankedAdvice: true },
+    })} onUnlock={jest.fn()} />)
+    expect(screen.getByTestId('advisor-personalized-unlock-preview')).toHaveTextContent('compare two more')
+    expect(screen.getByTestId('advisor-trustworthy-preview')).toHaveTextContent('all four')
+  })
+
+  it('does not pad an incomplete historical report with unrelated billable previews', async () => {
+    render(<FaceAnalysisResult task={makeTask({ fullResult: { ...full, frameRecommendations: [],
+      bestFrames: ['Round'], tryOnGuidance: undefined } })} onUnlock={jest.fn()} remainingCredits={5} />)
+    expect(screen.queryByRole('button', { name: /try top picks/i })).not.toBeInTheDocument()
+  })
+
   it('does not fabricate frame directions when the locked teaser is empty', () => {
     render(<FaceAnalysisResult task={makeTask({
       fullResult: null,

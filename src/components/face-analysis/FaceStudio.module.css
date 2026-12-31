@@ -418,3 +418,33 @@
   .continuation .portrait { width: min(100%, 214px); }
   .locked .portrait { max-height: 232px; }
 }
+
+/* Let the shape, two examples and purchase action fit before long prose. */
+@media (max-width: 760px) {
+  .locked .body { order: 10000; margin-top: 16px; }
+  .hero.locked .portrait:not(.privatePortrait) {
+    width: clamp(140px, 23svh, 208px);
+    aspect-ratio: 1;
+    margin: 16px auto 0;
+    border-radius: 18px;
+  }
+  .locked .portrait .tag, .locked .portrait canvas ~ div { display: none; }
+  .locked .summary { padding-top: 14px; }
+  .locked .pills { margin-bottom: 4px; }
+  .locked .pills span { font-size: 12px; padding: 6px 9px; }
+  .locked .teasers { margin: 8px 0 0; }
+  .locked .teasers figure > div { height: clamp(60px, 9svh, 84px); }
+  .locked .teasers figcaption { padding: 2px 5px 8px; line-height: 1.2; }
+  .locked .offer .actions { margin-top: 10px; }
+  .locked .offer .note { margin-top: 9px; font-size: 13px; }
+}
+@media (max-width: 760px) and (max-height: 720px) {
+  .locked .title { margin: 6px 0; }
+  .hero.locked .privatePortrait { padding: 12px 18px; gap: 4px; }
+  .locked .privatePortrait > svg { width: 28px; }
+  .hero.locked .portrait:not(.privatePortrait) { width: 128px; margin-top: 12px; }
+}
+
+.endOffer { margin: 18px auto 28px; max-width: 480px; text-align: center; }
+.endOffer > a { width: 100%; min-height: 48px; white-space: normal; overflow-wrap: anywhere; }
+.endOffer svg { flex-shrink: 0; }

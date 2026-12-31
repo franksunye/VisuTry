@@ -40,6 +40,7 @@ export interface FaceAnalysisFullResult extends FaceAnalysisBasicResult {
 }
 
 export interface FaceAnalysisLockedTeaser {
+  hasRankedAdvice?: boolean
   bestFrames: string[]
   framesToAvoid: string[]
   catalogRecommendedStyles?: string[]

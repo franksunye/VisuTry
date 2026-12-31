@@ -6,6 +6,10 @@ import {
   parseFaceAnalysisContent,
 } from '@/lib/face-analysis-parser'
 
+import { CANONICAL_FACE_SHAPES } from '@/config/face-analysis'
+import { getTopPickPresetForStyle } from '@/config/glasses-presets'
+import { reportDirections } from '@/lib/report-frame-directions'
+
 describe('face-analysis-parser', () => {
   it('parses valid JSON content', () => {
     const raw = JSON.stringify({
@@ -138,8 +142,37 @@ describe('face-analysis-parser', () => {
     const full = buildFullResult(ai)
     const teaser = buildLockedTeaser(full)
 
-    expect(teaser.bestFrames).toEqual(['rectangular frames', 'square frames'])
-    expect(teaser.framesToAvoid).toEqual(['round frames'])
+    expect(teaser.bestFrames).toEqual(['Rectangle', 'Browline'])
+    expect(teaser.framesToAvoid).toEqual(['Small Round'])
     expect(teaser.catalogRecommendedStyles).toBeDefined()
+  })
+})
+
+describe('one ranked list for preview, report and try-on', () => {
+  it.each(CANONICAL_FACE_SHAPES)('keeps the same order for both analysis sources for %s', faceShape => {
+    for (const source of ['ai-assisted', 'algorithm-only'] as const) {
+      const full = buildFullResult({ faceShape, confidence: 0.9, summary: 'Example', keyFeatures: [],
+        bestFrames: ['conflicting pick'], framesToAvoid: ['conflicting warning'], styleGuide: '' }, null, source)
+      const cards = full.frameRecommendations!.map(item => item.displayName)
+      const teaser = buildLockedTeaser(full)
+      expect(teaser.bestFrames).toEqual(cards.slice(0, 2))
+      expect(teaser.catalogRecommendedStyles).toEqual(teaser.bestFrames)
+      expect(teaser.framesToAvoid).toEqual([full.avoidRecommendations![0].displayName])
+      expect(full.bestFrames).toEqual(cards)
+      expect(reportDirections(full).wear).toEqual(cards)
+      expect(new Set(cards.map(label => getTopPickPresetForStyle(label).id)).size).toBe(4)
+      expect(JSON.stringify(teaser)).not.toContain('reason')
+    }
+  })
+
+  it('prefers saved card ranks over stale guidance and reads label-only reports without mutation', () => {
+    const legacy = { faceShape: 'oval' as const, faceShapeDisplayName: 'Oval', confidence: 0.9,
+      summary: '', keyFeatures: [], bestFrames: ['Legacy'], framesToAvoid: [], styleGuide: '' }
+    const saved = buildFullResult(legacy)
+    const stale = { ...saved, bestFrames: ['Wrong'], tryOnGuidance: { ...saved.tryOnGuidance!, topStyles: ['Wrong'] } }
+    expect(buildLockedTeaser(stale).bestFrames).toEqual(['Browline', 'Aviator'])
+    expect(reportDirections(stale).wear).toEqual(['Browline', 'Aviator', 'Rectangle', 'Round'])
+    expect(stale.bestFrames).toEqual(['Wrong'])
+    expect(buildLockedTeaser(legacy).bestFrames).toEqual(['Legacy'])
   })
 })

@@ -23,7 +23,7 @@ const revenueCriticalProjects = isLocalRevenueBaseUrl
       {
         name: 'face-analysis-paywall-mobile',
         testMatch: /(?:consumer-face-analysis-paywall|private-try-on)\.spec\.ts/,
-        use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true },
+        use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
       },
     ]
   : [];

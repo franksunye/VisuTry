@@ -301,7 +301,7 @@ describe('ConversionPaywallBoundary', () => {
     expect(body.successUrl).toContain('conversion=face_analysis_unlock')
     expect(body.successUrl).toContain('conversion_task_id=task-unlock')
     expect(body.successUrl).toContain('session_id={CHECKOUT_SESSION_ID}')
-    expect(await screen.findByText('test checkout failure')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Checkout could not be started. Please try again.')
   })
 
   it('does not intercept unrelated links', () => {
