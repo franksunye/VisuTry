@@ -420,8 +420,8 @@
 }
 
 /* Let the shape, two examples and purchase action fit before long prose. */
+.locked .body { margin-top: 16px; }
 @media (max-width: 760px) {
-  .locked .body { order: 10000; margin-top: 16px; }
   .hero.locked .portrait:not(.privatePortrait) {
     width: clamp(140px, 23svh, 208px);
     aspect-ratio: 1;
