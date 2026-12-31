@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { guardIsolation, paidSession, TASK_ID, unlockedTask } from '../fixtures/consumer-first-session'
+import { DEFAULT_TOP_PICK_PRESET_IDS, TOP_PICK_GLASSES_PRESETS } from '../../src/config/glasses-presets'
 
 // This test begins after entitlement settlement. It never creates a checkout,
 // generates an image, or uses a real account. Read paths are exercised in React.
@@ -92,7 +93,6 @@ test('@consumer-release ID mobile: compare only retries missing frames, saving a
   if (origin.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(origin.hostname)) {
     throw new Error('Requires local Mock')
   }
-  const { DEFAULT_TOP_PICK_PRESET_IDS, TOP_PICK_GLASSES_PRESETS } = await import('../../src/config/glasses-presets')
   const presets = DEFAULT_TOP_PICK_PRESET_IDS.map(id => TOP_PICK_GLASSES_PRESETS.find(p => p.id === id)!)
   const submitted: string[] = []
   let balance = 4
