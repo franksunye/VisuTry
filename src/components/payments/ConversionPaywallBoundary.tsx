@@ -311,6 +311,14 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
   const labels = useMemo(() => paymentCopy(locale), [locale])
   const copy = useMemo(() => getPaywallCopy(locale, effectiveContext), [effectiveContext, locale])
   const pricingHref = localizedPath(locale, '/pricing')
+  // Preserve the report even for open-in-new-tab. Only a locked report
+  // carries an unlock intent. Top Picks just needs a destination.
+  const [topPicksTaskId, setTopPicksTaskId] = useState<string | null>(null)
+  const plansHref = activeContext === 'face_analysis_unlock' && activeUnlockTaskId
+    ? `${pricingHref}?source=face-analysis-unlock&taskId=${encodeURIComponent(activeUnlockTaskId)}`
+    : activeContext === 'face_analysis_top_picks' && topPicksTaskId
+    ? `${pricingHref}?source=face-analysis-top-picks&taskId=${encodeURIComponent(topPicksTaskId)}`
+    : pricingHref
   const creditsCount = QUOTA_CONFIG.CREDITS_PACK
   const creditsPrice = `$${(PRICE_CONFIG.CREDITS_PACK / 100).toFixed(2)}`
   const monthlyPrice = `$${(PRICE_CONFIG.MONTHLY_SUBSCRIPTION / 100).toFixed(2)}`
@@ -493,6 +501,9 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
 
       event.preventDefault()
       event.stopPropagation()
+      setTopPicksTaskId(context === 'face_analysis_top_picks'
+        ? new URL(window.location.href).searchParams.get('taskId')?.trim() || null
+        : null)
       showPaywall(context, unlockTaskId, requiredCredits)
       // Capture prevents the report link's own click handler from running.
       if (context === 'face_analysis_unlock' && unlockTaskId) {
@@ -1016,7 +1027,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
                 <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span className="text-slate-500">{copy.standardFrom(monthlyPrice)}</span>
                   <a
-                    href={pricingHref}
+                    href={plansHref}
                     onClick={handleViewPlans}
                     className="font-semibold text-blue-600 hover:text-blue-700 hover:underline"
                   >
