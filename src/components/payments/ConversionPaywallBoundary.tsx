@@ -361,7 +361,12 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
   const closePaywallState = useCallback(() => {
     setCheckoutLoading(false)
     setOpen(false)
-  }, [])
+    if (activeContext === 'face_analysis_unlock') {
+      try {
+        analytics.trackCustomEvent('face_report_paywall_dismissed', { product_path: 'face_analysis' })
+      } catch { /* Optional telemetry. */ }
+    }
+  }, [activeContext])
 
   const dismissPaywall = useCallback(() => {
     abortPendingCheckout()
@@ -611,6 +616,13 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
       window.location.assign(payload.data.url)
     } catch (error) {
       if (checkoutRequest.reason !== 'user') {
+        if (context === 'face_analysis_unlock') {
+          try {
+            analytics.trackCustomEvent('face_report_checkout_failed', {
+              product_path: 'face_analysis', failure_reason: checkoutRequest.reason === 'timeout' ? 'timeout' : 'checkout_error',
+            })
+          } catch { /* Keep the original error handling available. */ }
+        }
         console.error('Contextual checkout failed:', error)
         setCheckoutError(
           checkoutRequest.reason === 'timeout'

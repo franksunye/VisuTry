@@ -219,11 +219,17 @@ describe('Kie Face Analysis documented JSON interface (no supplier calls)', () =
 
   it('separates provider business errors from HTTP failures and omits provider body text', async () => {
     jest.mocked(global.fetch).mockResolvedValueOnce({
-      ok: true, status: 200, json: async () => ({ code: 500, msg: 'private upstream details' }),
+      ok: true, status: 200, json: async () => ({ code: '503', msg: 'private upstream details' }),
     } as Response)
     const business = await analyzeFaceWithKie(photo, 'Analyze').catch(error => error)
-    expect(describeFaceAnalysisFailure(business)).toMatchObject({ failureReason: 'provider_error' })
+    expect(describeFaceAnalysisFailure(business)).toMatchObject({ failureReason: 'provider_error', providerCode: 503 })
     expect(JSON.stringify(describeFaceAnalysisFailure(business))).not.toContain('private upstream details')
+
+    jest.mocked(global.fetch).mockResolvedValueOnce({
+      ok: true, status: 200, json: async () => ({ code: '503-private', msg: 'private' }),
+    } as Response)
+    const unsafe = await analyzeFaceWithKie(photo, 'Analyze').catch(error => error)
+    expect(describeFaceAnalysisFailure(unsafe)).not.toHaveProperty('providerCode')
 
     jest.mocked(global.fetch).mockResolvedValueOnce({ ok: false, status: 429 } as Response)
     const http = await analyzeFaceWithKie(photo, 'Analyze').catch(error => error)

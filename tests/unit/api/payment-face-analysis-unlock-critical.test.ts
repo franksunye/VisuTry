@@ -115,6 +115,13 @@ describe('Face Analysis report unlock checkout invariants', () => {
     },
   )
 
+  it('withholds the checkout URL if cleanup begins during session creation', async () => {
+    mockFindUnlockTask.mockResolvedValueOnce({ reportUnlocked: false }).mockResolvedValueOnce(null)
+    const response = await POST(makeRequest(baseBody))
+    expect(response.status).toBe(409)
+    expect(await response.json()).not.toHaveProperty('data.url')
+  })
+
   it('refuses checkout for a missing or non-owned completed report', async () => {
     mockFindUnlockTask.mockResolvedValue(null)
 
@@ -153,6 +160,9 @@ describe('Face Analysis report unlock checkout invariants', () => {
         id: 'task-1',
         userId: 'user-1',
         status: 'COMPLETED',
+        retentionStatus: 'ACTIVE',
+        NOT: { userImageUrl: '' },
+        OR: [{ expiresAt: null }, { expiresAt: { gt: expect.any(Date) } }],
       },
       select: { reportUnlocked: true },
     })

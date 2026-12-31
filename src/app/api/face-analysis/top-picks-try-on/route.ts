@@ -198,6 +198,7 @@ async function getOwnedCompletedAnalysis(userId: string, faceAnalysisTaskId: str
       userId,
       status: TaskStatus.COMPLETED,
       reportUnlocked: true,
+      NOT: { userImageUrl: '' },
       retentionStatus: 'ACTIVE',
       OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
     },

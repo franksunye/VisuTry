@@ -23,6 +23,7 @@ export async function RecentFaceAnalysesAsync({ userId, locale }: RecentFaceAnal
             id: true,
             status: true,
             userImageUrl: true,
+            expiresAt: true,
             detectedShape: true,
             confidence: true,
             basicResult: true,

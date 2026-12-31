@@ -21,6 +21,10 @@ type FaceTask = {
 
 /** Throws on unknown nonempty URLs: never lose the only durable Blob reference. */
 export async function deleteFaceAnalysisBlobFirst(task: FaceTask, notifyAt?: Date): Promise<number> {
+  return (await removeMedia(task, undefined, notifyAt)).removed
+}
+
+async function removeMedia(task: FaceTask, expirySweep?: Date, notifyAt?: Date) {
   const metadata = (task.metadata ?? {}) as Record<string, unknown>
   const isR2 = !!r2Key(task.userImageUrl, 'face')
   if (isR2 ? metadata.mediaProvider !== 'r2'
@@ -49,23 +53,74 @@ export async function deleteFaceAnalysisBlobFirst(task: FaceTask, notifyAt?: Dat
       where: { userId: task.userId, taskId: task.id },
       data: { inputDigest: null, taskId: null },
     })
+    if (expirySweep) {
+      // Acquire the row lock after storage I/O. A webhook can unlock the
+      // report while the blob is being removed. Never trust the scan snapshot.
+      const current = await db.faceAnalysisTask.update({
+        where: { id: task.id, userId: task.userId },
+        data: { lastDeleteError: null },
+        select: { reportUnlocked: true, status: true, metadata: true },
+      })
+      const latest = current.metadata as Record<string, unknown> | null
+      const manual = latest?.deletionRequested === true
+      if (!manual && current.status === 'COMPLETED') {
+        // A checkout already in flight may settle after the photo expires.
+        // Hold only the report, for at most 48 hours from checkout creation.
+        const grace = 48 * 60 * 60 * 1000
+        const pending = current.reportUnlocked ? null : await db.payment.findFirst({
+          where: {
+            userId: task.userId, unlockTaskId: task.id, status: 'PENDING',
+            createdAt: { gt: new Date(expirySweep.getTime() - grace) },
+          },
+          select: { createdAt: true }, orderBy: { createdAt: 'desc' },
+        })
+        if (current.reportUnlocked || pending) {
+          await db.faceAnalysisTask.update({
+            where: { id: task.id },
+            data: {
+              // Remove source references, upload name, replay metadata and
+              // diagnostic payloads. The stored report keeps its original ID.
+              userImageUrl: '', errorMessage: null,
+              metadata: {
+                photoRemoved: true,
+                ...(latest?.analysisSource === 'algorithm-only' || latest?.analysisSource === 'ai-assisted'
+                  ? { analysisSource: latest.analysisSource } : {}),
+                ...(typeof latest?.quotaConsumed === 'boolean' ? { quotaConsumed: latest.quotaConsumed } : {}),
+                ...(latest?.quotaSource === 'credit' || latest?.quotaSource === 'subscription' || latest?.quotaSource === 'free_trial'
+                  ? { quotaSource: latest.quotaSource } : {}),
+              },
+              prompt: null, externalTaskId: null, retentionStatus: 'ACTIVE', deleteFailCount: 0,
+              lastDeleteAttemptAt: null,
+              expiresAt: pending ? new Date(pending.createdAt.getTime() + grace) : null,
+            },
+          })
+          return true
+        }
+      }
+    }
     await db.faceAnalysisTask.delete({ where: { id: task.id } })
     if (notifyAt) await queueDeletionNotice(db, task.userId, notifyAt)
+    return false
   }
-  await prisma.$transaction(remove)
-  return target ? 1 : 0
+  const archived = await prisma.$transaction(remove)
+  return { removed: target ? 1 : 0, archived }
 }
 
 export async function requestFaceAnalysisDeletion(task: FaceTask): Promise<number> {
   await prisma.faceAnalysisTask.updateMany({
-    where: { id: task.id, userId: task.userId, retentionStatus: 'ACTIVE' },
-    data: { retentionStatus: 'PENDING_DELETE', expiresAt: new Date() },
+    where: { id: task.id, userId: task.userId, userImageUrl: task.userImageUrl },
+    data: {
+      retentionStatus: 'PENDING_DELETE', expiresAt: new Date(),
+      // Persist intent even if storage fails and cron must finish the delete.
+      metadata: { ...(task.metadata as Prisma.InputJsonObject), deletionRequested: true },
+    },
   })
   return deleteFaceAnalysisBlobFirst(task)
 }
 
 export type CleanupExpiredFaceAnalysisResult = {
   scanned: number
+  archived: number
   deleted: number
   failed: number
   blockedRetried: number
@@ -82,7 +137,7 @@ export async function cleanupExpiredFaceAnalysis(input?: {
   const limit = input?.limit ?? 100
   const maxRounds = input?.maxRounds ?? 3
   const result: CleanupExpiredFaceAnalysisResult = {
-    scanned: 0, deleted: 0, failed: 0, blockedRetried: 0, deletedUserIds: [],
+    scanned: 0, archived: 0, deleted: 0, failed: 0, blockedRetried: 0, deletedUserIds: [],
   }
 
   const processBatch = async (includeBlocked: boolean) => {
@@ -105,23 +160,28 @@ export async function cleanupExpiredFaceAnalysis(input?: {
 
     for (const task of tasks) {
       const attemptedAt = new Date()
-      await prisma.faceAnalysisTask.update({
-        where: { id: task.id },
+      const claim = await prisma.faceAnalysisTask.updateMany({
+        where: { id: task.id, expiresAt: { lte: now },
+          OR: [{ lastDeleteAttemptAt: null }, { lastDeleteAttemptAt: { lte: backoffBefore } }] },
         data: {
           retentionStatus: task.retentionStatus === 'DELETE_BLOCKED' ? 'DELETE_BLOCKED' : 'PENDING_DELETE',
           lastDeleteAttemptAt: attemptedAt,
         },
       })
+      if (!claim.count) continue
       try {
-        await deleteFaceAnalysisBlobFirst(task, input?.notify ? now : undefined)
-        result.deleted++
-        result.deletedUserIds.push(task.userId)
+        const { archived } = await removeMedia(task, now, input?.notify ? now : undefined)
+        if (archived) result.archived++
+        else {
+          result.deleted++
+          result.deletedUserIds.push(task.userId)
+        }
       } catch (error) {
         const failCount = task.deleteFailCount + 1
         const blocked = shouldMarkDeleteBlocked(failCount)
         const message = retentionDeleteErrorMessage(error)
-        await prisma.faceAnalysisTask.update({
-          where: { id: task.id },
+        await prisma.faceAnalysisTask.updateMany({
+          where: { id: task.id, lastDeleteAttemptAt: attemptedAt },
           data: {
             retentionStatus: blocked ? 'DELETE_BLOCKED' : 'PENDING_DELETE',
             deleteFailCount: failCount,

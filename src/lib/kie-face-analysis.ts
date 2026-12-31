@@ -111,6 +111,8 @@ export async function analyzeFaceWithKie(
     if (!body || (body.code !== undefined && body.code !== 200)) {
       throw new FaceAnalysisError('Kie face analysis returned an unsuccessful response', {
         failureReason: 'provider_error',
+        ...((typeof body?.code === 'number' || typeof body?.code === 'string') &&
+          /^[1-5]\d{2}$/.test(String(body.code)) ? { providerCode: Number(body.code) } : {}),
       })
     }
     const choices = Array.isArray(body.choices) ? body.choices : []

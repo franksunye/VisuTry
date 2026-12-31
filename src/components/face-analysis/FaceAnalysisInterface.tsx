@@ -19,6 +19,7 @@ import {
 } from '@/config/face-analysis'
 import { FaceAnalysisTaskResponse } from '@/types/face-analysis'
 import { analytics, getCheckoutAttribution, getUserType, type ProductType } from '@/lib/analytics'
+import { firstReportSignal } from '@/lib/face-report-measurement'
 import { analyzeFaceGeometryFromFile } from '@/lib/face-landmark-client'
 import { consumeFaceAnalysisPhotoHandoff } from '@/lib/face-analysis-photo-handoff'
 import { PRICE_CONFIG, QUOTA_CONFIG } from '@/config/pricing'
@@ -564,7 +565,9 @@ export function FaceAnalysisInterface() {
         .then(({ success, data }) => {
           // The checkout return can arrive before the webhook unlocks the report.
           if (success === true && data?.id === taskId && data.status === 'completed' && data.reportUnlocked === true) {
-            analytics.trackFaceAnalysisUnlockSuccess(taskId)
+            if (firstReportSignal(taskId, 'face_analysis_unlock_success')) {
+              analytics.trackFaceAnalysisUnlockSuccess(taskId)
+            }
           }
         })
         .catch(() => {

@@ -49,6 +49,7 @@ export function serializeFaceAnalysisTask(
     id: string
     status: TaskStatus
     userImageUrl: string
+    expiresAt?: Date | null
     detectedShape: string | null
     confidence: number | null
     basicResult: unknown
@@ -60,6 +61,7 @@ export function serializeFaceAnalysisTask(
   options?: { isNewCompletion?: boolean }
 ): FaceAnalysisTaskResponse {
   const fullResult = task.fullResult as FaceAnalysisFullResult | null
+  const photoExpired = task.reportUnlocked && (!task.userImageUrl || (!!task.expiresAt && task.expiresAt.getTime() <= Date.now()))
   const isCompleted = task.status === TaskStatus.COMPLETED
   const lockedTeaser =
     isCompleted && !task.reportUnlocked && fullResult
@@ -69,7 +71,8 @@ export function serializeFaceAnalysisTask(
   return {
     id: task.id,
     status: task.status.toLowerCase(),
-    userImageUrl: task.reportUnlocked
+    ...(photoExpired ? { photoExpired: true } : {}),
+    userImageUrl: task.reportUnlocked && !photoExpired
       ? `/api/face-analysis/${encodeURIComponent(task.id)}/photo`
       : '',
     detectedShape: task.detectedShape,
@@ -210,6 +213,7 @@ export async function submitFaceAnalysis(
         resultStatus: 'algorithm-only',
         durationMs: Date.now() - providerStartedAt,
         ...failureDetails,
+        ...('providerCode' in failureDetails ? { code: failureDetails.providerCode } : {}),
       })
     }
     const basicResult = buildBasicResult(aiResult, geometry, analysisSource)

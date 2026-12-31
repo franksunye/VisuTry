@@ -39,6 +39,7 @@ async function getHandler(request: NextRequest) {
     faceAnalysisOk: true,
     faceAnalysisScanned: 0,
     faceAnalysisDeleted: 0,
+    faceAnalysisArchived: 0,
     faceAnalysisFailed: 0,
     faceAnalysisBlockedRetried: 0,
     stagingScanned: 0,
@@ -101,6 +102,7 @@ async function getHandler(request: NextRequest) {
       faceCleanup = await cleanupExpiredFaceAnalysis({ now, limit: 100, maxRounds: 3, notify: true })
       results.faceAnalysisScanned = faceCleanup.scanned
       results.faceAnalysisDeleted = faceCleanup.deleted
+      results.faceAnalysisArchived = faceCleanup.archived
       results.faceAnalysisFailed = faceCleanup.failed
       results.faceAnalysisBlockedRetried = faceCleanup.blockedRetried
     } catch (error) {
