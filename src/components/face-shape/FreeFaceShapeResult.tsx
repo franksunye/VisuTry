@@ -97,7 +97,7 @@ export function FreeFaceShapeResult({
       <div className={ui.result} aria-live="polite">
         <div className={`${ui.hero} ${ui.free}`}>
           <section data-testid="face-shape-result-summary" className={`order-1 lg:order-2 ${ui.summary}`}>
-            <p className={ui.eyebrow}><ScanFace size={17} /> Your free face shape result</p>
+            <h1 className={ui.eyebrow}><ScanFace size={17} /> Your free face shape result</h1>
             <h2 className={ui.title} aria-label={guide.name}>Likely <em>{guide.name.toLowerCase()}.</em></h2>
             <div className={ui.pills}>
               <span>{matchLabel}</span><span>{geometry.qualityScore}% photo quality</span>

@@ -164,7 +164,7 @@ export function FreeFaceShapeDetector({ locale }: FreeFaceShapeDetectorProps) {
         </div>
         <div className={ui.stage}>
           <div>
-            <p className={ui.eyebrow}>Free face shape check</p>
+            <h1 className={ui.eyebrow}>Free face shape check</h1>
             <div aria-live="polite">
               <h2 className={ui.heading} id="detector-title">
                 {isAnalyzing ? copy.analyzingTitle : error ? copy.errorTitle : 'Start with a photo.'}

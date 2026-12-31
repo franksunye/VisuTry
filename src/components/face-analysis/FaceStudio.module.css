@@ -383,7 +383,7 @@
   padding-top: 36px;
   border-top: 1px solid var(--rule);
 }
-.guides h1 { color: var(--ink); font-weight: 680; letter-spacing: -.055em; }
+.guides .guideTitle { color: var(--ink); font-weight: 680; letter-spacing: -.055em; }
 .guides h2, .guides h3 { color: var(--ink); font-weight: 665; letter-spacing: -.032em; }
 .guides article { border: none; background: #f4f7fc; border-radius: 20px; padding: 24px; }
 .guides article p { color: var(--muted); font-size: 15px; }

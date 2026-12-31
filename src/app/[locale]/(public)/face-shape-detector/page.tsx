@@ -27,6 +27,8 @@ export async function generateMetadata({ params }: FaceShapeDetectorPageProps): 
 
 export default function FaceShapeDetectorPage({ params }: FaceShapeDetectorPageProps) {
   const locale = params.locale
+  // The English tool renders its own H1 in both upload and result states.
+  const GuideHeading = locale === 'en' ? 'h2' : 'h1'
   const copy = getFaceShapeSeoCopy(locale)
   const faqSchema = generateStructuredData('faqPage', { questions: copy.detector.faq })
   const appSchema = generateStructuredData('softwareApplication', {
@@ -66,9 +68,9 @@ export default function FaceShapeDetectorPage({ params }: FaceShapeDetectorPageP
               <ScanFace className="h-4 w-4" />
               {copy.detector.badge}
             </p>
-            <h1 className={locale === 'en' ? 'mb-4 text-4xl font-bold leading-tight text-gray-950 md:text-6xl' : 'mb-4 text-balance text-3xl font-semibold leading-tight text-[#091e3e] sm:text-4xl lg:text-6xl'}>
+            <GuideHeading className={locale === 'en' ? `${ui.guideTitle} mb-4 text-4xl font-bold leading-tight text-gray-950 md:text-6xl` : 'mb-4 text-balance text-3xl font-semibold leading-tight text-[#091e3e] sm:text-4xl lg:text-6xl'}>
               {copy.detector.title}
-            </h1>
+            </GuideHeading>
             <p className={locale === 'en' ? 'mx-auto max-w-3xl text-lg leading-8 text-gray-600' : 'mx-auto max-w-3xl text-base leading-6 text-[#465972] sm:text-lg sm:leading-8'}>
               {copy.detector.intro}
             </p>
