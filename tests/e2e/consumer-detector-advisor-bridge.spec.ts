@@ -18,6 +18,17 @@ test.beforeAll(() => {
   }
 })
 
+test('@consumer-bridge English detector opens with one visible H1 and keeps the guide as H2', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/auth/session', route => route.fulfill({ json: {} }))
+  await page.goto('/en/face-shape-detector', { waitUntil: 'domcontentloaded' })
+  const title = page.locator('h1')
+  await expect(title).toHaveCount(1)
+  await expect(title).toHaveText('Free face shape check')
+  await expect(title).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('main h2').filter({ hasText: /^Free Face Shape Detector Online$/ })).toHaveCount(1)
+})
+
 for (const viewport of [
   { width: 430, height: 932, label: 'mobile-430' },
   { width: 390, height: 844, label: 'mobile-390' },

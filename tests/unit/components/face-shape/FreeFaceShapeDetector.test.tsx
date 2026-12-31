@@ -105,9 +105,11 @@ describe('FreeFaceShapeDetector', () => {
     'keeps all six measurements free and both continuations localized for %s', async locale => {
       const copy = detectorLabels(locale)
       const { container } = render(<FreeFaceShapeDetector locale={locale} />)
+      expect(container.querySelector('h1')).toBeNull()
       const photo = new File(['portrait'], 'test.jpg', { type: 'image/jpeg' })
       fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [photo] } })
       const summary = await screen.findByTestId('face-shape-result-summary')
+      expect(container.querySelector('h1')).toBeNull()
       expect(summary).toHaveTextContent(copy.oval)
       expect(summary).toHaveTextContent(copy.oblong)
       expect(summary).toHaveTextContent('92%')
@@ -167,6 +169,18 @@ describe('FreeFaceShapeDetector', () => {
     await waitFor(() => expect(complete).toHaveBeenCalledTimes(1))
     expect(mockAnalyzeFaceLandmarkFile).toHaveBeenCalledWith(photo)
     expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it('keeps a single English tool heading through measurement and retake', async () => {
+    render(<FreeFaceShapeDetector locale="en" />)
+    const title = () => screen.getByRole('heading', { level: 1 })
+    expect(title()).toHaveTextContent('Free face shape check')
+    const photo = new File(['portrait'], 'portrait.jpg', { type: 'image/jpeg' })
+    fireEvent.change(getPhotoLibraryInput(), { target: { files: [photo] } })
+    await screen.findByTestId('face-shape-result-summary')
+    expect(title()).toHaveTextContent('Your free face shape result')
+    fireEvent.click(screen.getByRole('button', { name: 'Retake' }))
+    expect(title()).toHaveTextContent('Free face shape check')
   })
 
   it('tracks a measured result and its commercial continuation', async () => {
@@ -305,6 +319,7 @@ describe('FreeFaceShapeDetector', () => {
     fireEvent.change(input, { target: { files: [file] } })
 
     expect(await screen.findByText('Choose a JPG, PNG, or WebP image.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Free face shape check')
     expect(trackFailed).toHaveBeenCalledWith('Choose a JPG, PNG, or WebP image.')
     expect(mockAnalyzeFaceLandmarkFile).not.toHaveBeenCalled()
     expect(mockFetch).not.toHaveBeenCalled()
