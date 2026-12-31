@@ -314,11 +314,12 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
   const reportEntry = useRef<'primary' | 'bottom'>('primary')
   const offer = reportOffer(locale)
   const isReportCheckout = effectiveContext === 'face_analysis_unlock'
+  const inlineCheckoutError = isReportCheckout || effectiveContext === 'try_on' || effectiveContext === 'frame_compare'
   useEffect(() => {
-    if (isReportCheckout && checkoutError && window.innerWidth >= 640) {
+    if (inlineCheckoutError && checkoutError && window.innerWidth >= 640) {
       primaryButtonRef.current?.scrollIntoView?.({ block: 'center' })
     }
-  }, [checkoutError, isReportCheckout])
+  }, [checkoutError, inlineCheckoutError])
   const copy = useMemo(() => getPaywallCopy(locale, effectiveContext), [effectiveContext, locale])
   const pricingHref = localizedPath(locale, '/pricing')
   // Preserve the report even for open-in-new-tab. Only a locked report
@@ -642,7 +643,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
         }
         console.error('Contextual checkout failed:', error)
         setCheckoutError(
-          context === 'face_analysis_unlock' || checkoutRequest.reason === 'timeout'
+          context === 'face_analysis_unlock' || context === 'try_on' || context === 'frame_compare' || checkoutRequest.reason === 'timeout'
             ? copy.paymentError
             : error instanceof Error ? error.message : copy.paymentError,
         )
@@ -946,7 +947,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
-            data-report-error={(isReportCheckout && !!checkoutError) || undefined}
+            data-checkout-error={(inlineCheckoutError && !!checkoutError) || undefined}
             aria-labelledby={`conversion-paywall-${effectiveContext}`}
             dir={isRtlLocale(locale) ? 'rtl' : 'ltr'}
             className="flex h-[100dvh] min-h-[100dvh] max-h-[100dvh] w-full flex-col overflow-y-auto bg-slate-50 sm:h-auto sm:min-h-0 sm:max-h-[92vh] sm:max-w-[500px] sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-2xl"
@@ -966,7 +967,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
               </button>
             </div>
 
-            <div className={`mx-auto flex w-full max-w-md flex-1 flex-col px-5 ${isReportCheckout && checkoutError ? 'pb-56' : 'pb-32'} pt-6 sm:px-7 sm:pb-8 sm:pt-8`}>
+            <div className={`mx-auto flex w-full max-w-md flex-1 flex-col px-5 ${inlineCheckoutError && checkoutError ? 'pb-56' : 'pb-32'} pt-6 sm:px-7 sm:pb-8 sm:pt-8`}>
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600">{copy.eyebrow}</p>
               <h2 id={`conversion-paywall-${effectiveContext}`} className="mt-2 text-[28px] font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-3xl">
                 {copy.title}
@@ -1010,7 +1011,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
                   <p className="vt-terms">Credits only. To unlock a report, start from its preview.</p>
                 )}
 
-                {!isReportCheckout && checkoutError && (
+                {!inlineCheckoutError && checkoutError && (
                   <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
                     {checkoutError}
                   </div>
@@ -1020,9 +1021,10 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
                   className="fixed inset-x-0 bottom-0 z-[95] border-t border-slate-200 bg-white/95 px-5 pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-0"
                   style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
                   data-testid="conversion-paywall-action-bar"
+                  data-checkout-actions=""
                   data-report-entry={isReportCheckout ? reportEntry.current : undefined}
                 >
-                  {isReportCheckout && checkoutError && (
+                  {inlineCheckoutError && checkoutError && (
                     <div role="alert" className="mx-auto mb-2 max-w-md rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                       {checkoutError}
                     </div>

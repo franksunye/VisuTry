@@ -1053,7 +1053,7 @@ body:has(.vt-panel[open]) {
     padding-bottom: calc(143px + env(safe-area-inset-bottom));
     padding-top: 18px;
   }
-  .consumer15 [data-testid='conversion-paywall-overlay'] [data-report-error='true'] > div:nth-child(2) {
+  .consumer15 [data-checkout-error='true'] > div:nth-child(2) {
     padding-bottom: calc(228px + env(safe-area-inset-bottom));
   }
   .consumer15 [data-testid='conversion-paywall-action-bar'] {

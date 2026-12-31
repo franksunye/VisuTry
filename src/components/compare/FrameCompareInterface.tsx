@@ -2,7 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element */
 
-import { CheckoutFrames } from '@/components/payments/checkout-workspace'
+import { takeComparePhoto } from '@/lib/compare-photo'
+import { CheckoutFrames, checkoutInputs } from '@/components/payments/checkout-workspace'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -68,7 +69,7 @@ function pluralizeCredit(count: number) {
 export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initialRemainingCredits?: number }) {
   const params = useParams()
   const locale = (params.locale as string) || 'en'
-  const { data: session, update } = useSession()
+  const { data: session, status, update } = useSession()
   const remainingCredits = session?.user?.remainingTrials ?? initialRemainingCredits
   const availableFrameCredits = Math.max(0, Math.min(MAX_SELECTED_FRAMES, remainingCredits))
   const selectionLimit = availableFrameCredits
@@ -88,6 +89,16 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   const compareStartedAtRef = useRef<number | null>(null)
   const dismissedBatch = useRef<string | null>(null)
   const sawActiveBatchRef = useRef(false)
+
+  useEffect(() => {
+    if (status === 'loading' || window.location.hash !== '#from-try-on') return
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+    const file = takeComparePhoto(session?.user?.id)
+    if (!file || window.location.search || batchResult || userImage || preparingPhoto) return
+    const input = document.getElementById('compare-photo') as HTMLInputElement | null
+    // The binding validates the original File and yields to manual input or an active batch.
+    if (input) void checkoutInputs.get(input)?.restore(file).catch(() => false)
+  }, [status, session?.user?.id, batchResult, userImage, preparingPhoto])
 
   const checkoutFrames = useContext(CheckoutFrames)
   useEffect(() => {

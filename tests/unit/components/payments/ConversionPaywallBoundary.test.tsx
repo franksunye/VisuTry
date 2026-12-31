@@ -344,7 +344,7 @@ describe('ConversionPaywallBoundary', () => {
       )
     })
 
-    expect(await screen.findByText('test checkout failure')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Checkout could not be started. Please try again.')
   })
 
   it('lets the customer cancel a Checkout request that is still pending', async () => {
@@ -383,7 +383,7 @@ describe('ConversionPaywallBoundary', () => {
 
     fireEvent.click(screen.getByRole('link', { name: 'View Plans' }))
     fireEvent.click(screen.getByRole('button', { name: 'Continue for $2.99' }))
-    await screen.findByText('retryable')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Checkout could not be started. Please try again.')
     fireEvent.click(screen.getByRole('button', { name: 'Continue for $2.99' }))
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
