@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { reportOffer, type ReportKind } from '@/components/face-analysis/report-offer'
 import { Check, Loader2, X } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
@@ -309,6 +310,15 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
 
   const effectiveContext = activeContext ?? defaultContextForSource(source) ?? 'face_analysis_top_picks'
   const labels = useMemo(() => paymentCopy(locale), [locale])
+  const [reportKind, setReportKind] = useState<ReportKind>('standard')
+  const reportEntry = useRef<'primary' | 'bottom'>('primary')
+  const offer = reportOffer(locale)
+  const isReportCheckout = effectiveContext === 'face_analysis_unlock'
+  useEffect(() => {
+    if (isReportCheckout && checkoutError && window.innerWidth >= 640) {
+      primaryButtonRef.current?.scrollIntoView?.({ block: 'center' })
+    }
+  }, [checkoutError, isReportCheckout])
   const copy = useMemo(() => getPaywallCopy(locale, effectiveContext), [effectiveContext, locale])
   const pricingHref = localizedPath(locale, '/pricing')
   // Preserve the report even for open-in-new-tab. Only a locked report
@@ -363,7 +373,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
     setOpen(false)
     if (activeContext === 'face_analysis_unlock') {
       try {
-        analytics.trackCustomEvent('face_report_paywall_dismissed', { product_path: 'face_analysis' })
+        analytics.trackCustomEvent('face_report_paywall_dismissed', { product_path: 'face_analysis', report_entry: reportEntry.current })
       } catch { /* Optional telemetry. */ }
     }
   }, [activeContext])
@@ -407,12 +417,14 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
     requiredCredits: number | null,
   ) => {
     const needed = requiredCredits ? Math.max(0, requiredCredits - currentAvailableCredits) : null
-    const trackingKey = `${context}:${requiredCredits ?? 'na'}:${currentAvailableCredits}`
+    const placement = context === 'face_analysis_unlock' ? reportEntry.current : undefined
+    const trackingKey = `${context}:${requiredCredits ?? 'na'}:${currentAvailableCredits}:${placement ?? ''}`
     if (trackedPaywallKeysRef.current.has(trackingKey)) return
     trackedPaywallKeysRef.current.add(trackingKey)
     analytics.trackPaywallViewed({
       source: context,
       trigger: 'quota_or_credits_cta',
+      ...(placement ? { report_entry: placement } : {}),
       remaining_quota: session?.user?.remainingTrials ?? 0,
       credits_balance: currentCreditsBalance,
       available_credits: currentAvailableCredits,
@@ -509,10 +521,15 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
       setTopPicksTaskId(context === 'face_analysis_top_picks'
         ? new URL(window.location.href).searchParams.get('taskId')?.trim() || null
         : null)
+      if (context === 'face_analysis_unlock') {
+        reportEntry.current = anchor.dataset.reportEntry === 'bottom' ? 'bottom' : 'primary'
+        const kind = anchor.dataset.reportKind
+        setReportKind(kind === 'ranked' || kind === 'measured' ? kind : 'standard')
+      }
       showPaywall(context, unlockTaskId, requiredCredits)
       // Capture prevents the report link's own click handler from running.
       if (context === 'face_analysis_unlock' && unlockTaskId) {
-        analytics.trackFaceAnalysisUnlockClick()
+        analytics.trackFaceAnalysisUnlockClick(undefined, 'face_analysis', reportEntry.current)
       }
     } catch {
       // Malformed links should fall through to normal browser handling.
@@ -600,7 +617,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
         productType: 'CREDITS_PACK',
         checkoutSessionId: payload.data.sessionId,
         ...(context === 'face_analysis_unlock' && activeUnlockTaskId
-          ? { faceAnalysisTaskId: activeUnlockTaskId }
+          ? { faceAnalysisTaskId: activeUnlockTaskId, reportEntry: reportEntry.current }
           : {}),
         value: PRICE_CONFIG.CREDITS_PACK / 100,
         availableCredits: currentAvailableCredits,
@@ -619,13 +636,13 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
         if (context === 'face_analysis_unlock') {
           try {
             analytics.trackCustomEvent('face_report_checkout_failed', {
-              product_path: 'face_analysis', failure_reason: checkoutRequest.reason === 'timeout' ? 'timeout' : 'checkout_error',
+              product_path: 'face_analysis', report_entry: reportEntry.current, failure_reason: checkoutRequest.reason === 'timeout' ? 'timeout' : 'checkout_error',
             })
           } catch { /* Keep the original error handling available. */ }
         }
         console.error('Contextual checkout failed:', error)
         setCheckoutError(
-          checkoutRequest.reason === 'timeout'
+          context === 'face_analysis_unlock' || checkoutRequest.reason === 'timeout'
             ? copy.paymentError
             : error instanceof Error ? error.message : copy.paymentError,
         )
@@ -929,6 +946,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
             ref={dialogRef}
             role="dialog"
             aria-modal="true"
+            data-report-error={(isReportCheckout && !!checkoutError) || undefined}
             aria-labelledby={`conversion-paywall-${effectiveContext}`}
             dir={isRtlLocale(locale) ? 'rtl' : 'ltr'}
             className="flex h-[100dvh] min-h-[100dvh] max-h-[100dvh] w-full flex-col overflow-y-auto bg-slate-50 sm:h-auto sm:min-h-0 sm:max-h-[92vh] sm:max-w-[500px] sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-2xl"
@@ -948,15 +966,13 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
               </button>
             </div>
 
-            <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 pb-32 pt-6 sm:px-7 sm:pb-8 sm:pt-8">
+            <div className={`mx-auto flex w-full max-w-md flex-1 flex-col px-5 ${isReportCheckout && checkoutError ? 'pb-56' : 'pb-32'} pt-6 sm:px-7 sm:pb-8 sm:pt-8`}>
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600">{copy.eyebrow}</p>
               <h2 id={`conversion-paywall-${effectiveContext}`} className="mt-2 text-[28px] font-bold leading-[1.12] tracking-tight text-slate-950 sm:text-3xl">
                 {copy.title}
               </h2>
               <p className="mt-3 text-sm leading-6 text-slate-600">
-                {locale === 'en' && effectiveContext === 'face_analysis_unlock'
-                  ? `Unlock the report you’re viewing, with personalized recommendations and ${creditsCount} non-expiring credits for try-ons.`
-                  : copy.description}
+                {isReportCheckout ? offer[reportKind] : copy.description}
               </p>
 
               {shortfallMessage && (
@@ -978,7 +994,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
                 </div>
 
                 <ul className="mt-5 space-y-3">
-                  {copy.benefits.map((benefit) => (
+                  {(isReportCheckout ? [offer.access, offer.cost] : copy.benefits).map((benefit) => (
                     <li key={benefit} className="flex items-start gap-3 text-sm text-slate-700">
                       <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-green-50 text-green-600">
                         <Check className="h-3.5 w-3.5" />
@@ -988,15 +1004,13 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
                   ))}
                 </ul>
 
-                {locale === 'en' && (
-                  <p className="vt-terms">
-                    {effectiveContext === 'face_analysis_unlock'
-                      ? 'This report is included. No subscription or renewal.'
-                      : 'Credits only. To unlock a report, start from its preview.'}
-                  </p>
+                {isReportCheckout ? (
+                  <p className="vt-terms">{copy.benefits[3]}</p>
+                ) : locale === 'en' && (
+                  <p className="vt-terms">Credits only. To unlock a report, start from its preview.</p>
                 )}
 
-                {checkoutError && (
+                {!isReportCheckout && checkoutError && (
                   <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
                     {checkoutError}
                   </div>
@@ -1006,11 +1020,17 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
                   className="fixed inset-x-0 bottom-0 z-[95] border-t border-slate-200 bg-white/95 px-5 pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-0"
                   style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
                   data-testid="conversion-paywall-action-bar"
+                  data-report-entry={isReportCheckout ? reportEntry.current : undefined}
                 >
+                  {isReportCheckout && checkoutError && (
+                    <div role="alert" className="mx-auto mb-2 max-w-md rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                      {checkoutError}
+                    </div>
+                  )}
                   <div className="mx-auto flex max-w-md items-center gap-3 sm:block">
                     <div className="min-w-0 flex-1 sm:hidden">
                       <p className="text-xs font-semibold leading-4 text-slate-500">
-                        {copy.packTitle(creditsCount)} · {copy.oneTime}
+                        {!isReportCheckout && `${copy.packTitle(creditsCount)} · `}{copy.oneTime}
                       </p>
                       <p className="mt-0.5 text-lg font-bold text-slate-950">{creditsPrice}</p>
                     </div>

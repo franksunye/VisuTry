@@ -314,3 +314,90 @@ test('@revenue-critical failed report checkout keeps the dialog recoverable and 
   }
   expect(events.some(e => e.includes('Synthetic error'))).toBe(false)
 })
+
+const locales = process.env.FULL_PLAN_MATRIX
+  ? ['en', 'id', 'ja', 'ar', 'fr', 'pt', 'es', 'de', 'ru']
+  : ['en', 'id', 'ja']
+
+for (const locale of locales) {
+  test(`@revenue-critical ${locale} report entries share one order, recover after failure and preserve the task`, async ({ page }, info) => {
+    const mobile = info.project.name.endsWith('mobile')
+    const measured = locale === 'id'
+    const viewports = mobile ? [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932]] : [[1366, 768], [1440, 900]]
+    const checkout: Record<string, unknown>[] = []
+    await page.route(`**/api/face-analysis/${TASK_ID}`, route => route.fulfill({
+      json: { success: true, data: {
+        ...taskFixture.data,
+        basicResult: { ...taskFixture.data.basicResult, analysisSource: measured ? 'algorithm-only' : 'ai-assisted',
+          summary: 'A long report summary with more information about frame width and proportions. '.repeat(4) },
+        lockedTeaser: { bestFrames: ['Browline', 'Aviator'], framesToAvoid: ['Narrow'], hasRankedAdvice: true },
+      } },
+    }))
+    await page.route('**/api/payment/create-session', route => {
+      checkout.push(route.request().postDataJSON())
+      return checkout.length === 1
+        ? route.fulfill({ status: 503, json: { success: false, error: 'technical detail' } })
+        : route.fulfill({ json: { success: true, data: {
+          sessionId: 'cs_mock_footer', url: new URL('/mock/checkout/cs_mock_footer', page.url()).href,
+        } } })
+    })
+    await page.route('**/mock/checkout/cs_mock_footer', route => route.fulfill({ body: 'Mock checkout' }))
+    await page.goto(`/${locale}/face-analysis?taskId=${TASK_ID}`, { waitUntil: 'domcontentloaded' })
+    const primary = page.getByTestId('face-analysis-primary-unlock').getByRole('link')
+    const bottom = page.getByTestId('face-analysis-bottom-unlock').getByRole('link')
+    await expect(primary).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    await expect(bottom).toHaveAttribute('href', `/${locale}/pricing?source=face-analysis-unlock&taskId=${TASK_ID}`)
+    expect(await primary.getAttribute('href')).toBe(await bottom.getAttribute('href'))
+    const hit = (el: Element) => {
+      const b = el.getBoundingClientRect()
+      return b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth &&
+        el.contains(document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2))
+    }
+    for (const [width, height] of viewports) {
+      await page.setViewportSize({ width, height })
+      await expect.poll(() => primary.evaluate(hit), { message: `primary at ${width}x${height}` }).toBe(true)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    }
+    if (mobile) await page.setViewportSize({ width: 320, height: 568 })
+    const tap = (el: typeof primary) => mobile ? el.tap() : el.click()
+    await tap(primary)
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await page.goBack()
+    await expect(dialog).toHaveCount(0)
+    expect(checkout).toHaveLength(0)
+    await bottom.scrollIntoViewIfNeeded()
+    await tap(bottom)
+    const bar = dialog.getByTestId('conversion-paywall-action-bar')
+    await expect(bar).toHaveAttribute('data-report-entry', 'bottom')
+    if (measured) await expect(dialog).toContainText('Tanpa analisis AI baru')
+    const pay = bar.getByRole('button')
+    await tap(pay)
+    const alert = bar.getByRole('alert')
+    await expect(alert).toBeVisible()
+    await expect(alert).not.toContainText('technical detail')
+    if (mobile) {
+      await dialog.evaluate(el => { el.scrollTop = el.scrollHeight })
+      await expect.poll(() => dialog.getByRole('link').evaluate(hit)).toBe(true)
+    }
+    await expect.poll(() => alert.evaluate(hit)).toBe(true)
+    await expect.poll(() => pay.evaluate(hit)).toBe(true)
+    await expect(pay).toBeEnabled()
+    await page.screenshot({ path: info.outputPath(`report-retry-${locale}.png`) })
+    await Promise.all([page.waitForURL(/\/mock\/checkout\/cs_mock_footer/), tap(pay)])
+    expect(checkout).toHaveLength(2)
+    for (const order of checkout) {
+      expect(order).toMatchObject({ productType: 'CREDITS_PACK', locale, unlockTaskId: TASK_ID })
+      for (const url of [order.successUrl, order.cancelUrl]) {
+        expect(new URL(String(url)).searchParams.get('conversion_task_id')).toBe(TASK_ID)
+      }
+    }
+    const events = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).events as Array<{
+      event: string; report_entry?: string; intent_type?: string
+    }>, captureKey)
+    expect(events.filter(e => e.event === 'purchase_intent_clicked' && e.intent_type === 'face_analysis_unlock')
+      .map(e => e.report_entry)).toEqual(['primary', 'bottom'])
+    expect(events.filter(e => e.event === 'begin_checkout').map(e => e.report_entry)).toEqual(['bottom'])
+  })
+}

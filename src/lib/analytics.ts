@@ -901,11 +901,12 @@ export const analytics = {
     })
   },
 
-  trackFaceAnalysisUnlockClick(faceShape?: string, source: EventSource = 'face_analysis') {
+  trackFaceAnalysisUnlockClick(faceShape?: string, source: EventSource = 'face_analysis', entry?: 'primary' | 'bottom') {
     sendEvent(AnalyticsEvent.PurchaseIntentClicked, {
       ...(faceShape ? { face_shape: faceShape } : {}),
       source,
       intent_type: 'face_analysis_unlock',
+      ...(entry ? { report_entry: entry } : {}),
       product_path: 'face_analysis',
     })
   },
@@ -1146,6 +1147,7 @@ export const analytics = {
   },
 
   trackPaywallCheckoutStarted(params: {
+    reportEntry?: 'primary' | 'bottom'
     source: string
     productType?: string
     checkoutSessionId?: string
@@ -1160,6 +1162,7 @@ export const analytics = {
       currency: 'USD',
       value: params.value,
       source: params.source,
+      ...(params.reportEntry ? { report_entry: params.reportEntry } : {}),
       purchase_context: params.source === 'face_analysis_unlock' ? 'face_analysis_report' : params.source,
       ...(params.source === 'face_analysis_unlock' && params.faceAnalysisTaskId
         ? { face_analysis_task_id: params.faceAnalysisTaskId }

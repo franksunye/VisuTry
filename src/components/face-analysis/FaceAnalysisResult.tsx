@@ -1,5 +1,7 @@
 'use client'
 
+import { reportDirections } from '@/lib/report-frame-directions'
+import { reportOffer, type ReportKind } from './report-offer'
 import { reportCopy } from './reportCopy'
 
 import ui from './FaceStudio.module.css'
@@ -40,7 +42,6 @@ import { analytics } from '@/lib/analytics'
 import { firstReportSignal } from '@/lib/face-report-measurement'
 import { ContextualExperienceHandoff } from '@/components/distribution/ContextualExperienceHandoff'
 import {
-  DEFAULT_TOP_PICK_PRESET_IDS,
   getTopPickPresetById,
   getTopPickPresetForStyle,
   type GlassesPreset,
@@ -73,16 +74,13 @@ export function FaceAnalysisResult({
   const confidencePercent = basic ? Math.round((basic.confidence ?? 0) * 100) : null
   const ShapeIcon = basic ? getFaceShapeIcon(basic.faceShape) : getFaceShapeIcon('oval')
 
-  const searchStyles =
-    full?.catalogRecommendedStyles ??
-    teaser?.catalogRecommendedStyles
 
   const isUnlocked = task.reportUnlocked && !!full
   const metrics = full?.metrics ?? []
   const recommended = full?.frameRecommendations ?? []
   const avoid = full?.avoidRecommendations ?? []
   const styleTips = full?.styleTips ?? []
-  const tryOnStyles = full?.tryOnGuidance?.topStyles ?? recommended.slice(0, 4).map((item) => item.displayName)
+  const tryOnStyles = full ? reportDirections(full).wear : []
 
   const studio = locale === 'en'
   const portrait = task.photoExpired ? null : task.userImageUrl || localPortrait
@@ -124,11 +122,14 @@ export function FaceAnalysisResult({
   const geometry = full?.geometry ?? basic.geometry
   const hasMeasuredGeometry = geometry?.status === 'measured'
   const isAlgorithmOnly = basic.analysisSource === 'algorithm-only'
+  const reportKind: ReportKind = isAlgorithmOnly ? 'measured'
+    : teaser?.hasRankedAdvice && source === 'ai-assisted' ? 'ranked' : 'standard'
   const showPreview = locale === 'en' && task.status === 'completed' &&
     !task.reportUnlocked && basic.analysisSource === 'ai-assisted'
-  const previewBestFrames = showPreview ? teaserLabels(teaser?.bestFrames, 2) : []
+  const visibleStyles = isUnlocked ? tryOnStyles : teaserLabels(teaser?.bestFrames, 2)
+  const previewBestFrames = showPreview ? visibleStyles : []
   const summaryFacts = metrics.length > 1 ? metrics.slice(1, 5) : fallbackMetricSummary(basic.keyFeatures ?? [])
-  const heroFrames = isUnlocked ? recommended.slice(0, 4).map(item => item.displayName || item.type) : previewBestFrames
+  const heroFrames = isUnlocked ? tryOnStyles : previewBestFrames
 
   return (
     <div className={studio ? ui.result : 'space-y-4 sm:space-y-5'}>
@@ -142,8 +143,8 @@ export function FaceAnalysisResult({
               </h1>
               <h2 className={ui.title}>{isUnlocked ? <>Your <em>report.</em></> : <>Frame <em>preview.</em></>}</h2>
               {!isUnlocked && (
-                <div className="order-last" ref={primaryUnlock} data-testid="face-analysis-primary-unlock">
-                  <UnlockCreditsBanner onUnlock={onUnlock} isLoading={isUnlocking} faceShape={basic.faceShape}
+                <div className="order-1" ref={primaryUnlock} data-testid="face-analysis-primary-unlock">
+                  <UnlockCreditsBanner reportId={task.id} reportKind={reportKind} onUnlock={onUnlock} isLoading={isUnlocking} faceShape={basic.faceShape}
                     previewBestFrames={previewBestFrames} />
                 </div>
               )}
@@ -156,7 +157,7 @@ export function FaceAnalysisResult({
                 {isAlgorithmOnly && <span>Landmark-only result</span>}
               </div>
               <p className={ui.body}>{full?.overview?.summary || basic.summary}</p>
-              {isAlgorithmOnly && <p className={ui.detail}>AI analysis was unavailable. This result uses on-device landmarks. Styling tips are general guidance.</p>}
+              {isAlgorithmOnly && isUnlocked && <p className={ui.detail}>AI analysis was unavailable. This result uses on-device landmarks. Styling tips are general guidance.</p>}
               {metrics.length > 1 && (
                 <dl className={ui.facts}>
                   {metrics.slice(1,5).map(metric => <div key={metric.id}><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}
@@ -259,6 +260,8 @@ export function FaceAnalysisResult({
       {!isUnlocked && (
         <div ref={primaryUnlock} data-testid="face-analysis-primary-unlock">
           <UnlockCreditsBanner
+            reportId={task.id}
+            reportKind={reportKind}
             onUnlock={onUnlock}
             isLoading={isUnlocking}
             faceShape={basic.faceShape}
@@ -373,7 +376,7 @@ export function FaceAnalysisResult({
             />
           </div>
 
-          {!task.photoExpired && <TryOnTopPicksPanel
+          {!task.photoExpired && <TryOnTopPicksPanel key={task.id}
             styles={tryOnStyles}
             locale={locale}
             faceAnalysisTaskId={task.id}
@@ -404,22 +407,25 @@ export function FaceAnalysisResult({
         </>
       ) : showPreview ? (
         <AdvisorPreview
+          reportKind={reportKind}
           bestFrames={previewBestFrames}
           framesToAvoid={teaserLabels(teaser?.framesToAvoid, 1)}
         />
       ) : locale === 'en' && isAlgorithmOnly ? null : (
         <LockedPremiumPreview
+          description={reportOffer(locale)[reportKind]}
           localized={!!labels}
-          bestFrames={teaser?.bestFrames ?? []}
-          framesToAvoid={teaser?.framesToAvoid ?? []}
+          bestFrames={teaserLabels(teaser?.bestFrames, 2)}
+          framesToAvoid={teaserLabels(teaser?.framesToAvoid, 1)}
         />
       )}
 
-      {studio && !isUnlocked && !showPreview && <ReportBenefits />}
-      <FrameSearchSuggestions
-        faceShape={basic.faceShape}
-        catalogStyles={searchStyles}
-      />
+      {studio && !isUnlocked && !showPreview && <ReportBenefits reportKind={reportKind} />}
+      {completed && !task.reportUnlocked && (
+        <UnlockCreditsBanner reportId={task.id} reportKind={reportKind} placement="bottom"
+          faceShape={basic.faceShape} onUnlock={onUnlock} isLoading={isUnlocking} />
+      )}
+      {visibleStyles.length > 0 && <FrameSearchSuggestions faceShape={basic.faceShape} catalogStyles={visibleStyles} />}
 
       {isUnlocked && (
         <ContextualExperienceHandoff locale={locale} placement="face-analysis" />
@@ -683,17 +689,20 @@ function TryOnTopPicksPanel({
   const batchStartedAtRef = useRef<number | null>(null)
   const trackedTerminalBatchRef = useRef<string | null>(null)
   const syncedTerminalBatchRef = useRef<string | null>(null)
-  const presetIds = getPresetIdsForStyles(styles)
+  const generatedTasks = batchResult?.tasks ?? []
+  // Recovery must keep the original batch order, including any missing slots.
+  const presetIds = generatedTasks.length
+    ? generatedTasks.map(task => task.preset.id)
+    : getPresetIdsForStyles(styles)
   const directionPresets = presetIds
     .map(getTopPickPresetById)
     .filter((preset): preset is GlassesPreset => Boolean(preset))
-  const generatedTasks = batchResult?.tasks ?? []
   const completedCount = generatedTasks.filter((task) => task.status === 'completed').length
   const failedCount = generatedTasks.filter((task) => task.status === 'failed').length
   const processingCount = generatedTasks.filter((task) => task.status === 'processing').length
   const expectedCount = presetIds.length
   const incompleteCount = Math.max(expectedCount - completedCount, failedCount)
-  const isComplete = generatedTasks.length === expectedCount
+  const isComplete = expectedCount > 0 && generatedTasks.length === expectedCount
     && completedCount === expectedCount
     && generatedTasks.every((task) => Boolean(task.resultImageUrl))
   const isProcessing = processingCount > 0
@@ -880,6 +889,7 @@ function TryOnTopPicksPanel({
 
   const labels = reportCopy(locale)
   const t = useTranslations('faceAnalysis')
+  if (!generatedTasks.length && presetIds.length !== 4) return null
   const heading = labels ? (isComplete ? labels.compare : isPartial ? labels.complete : labels.tryOn) : isComplete
     ? 'Compare your top picks'
     : isPartial
@@ -1085,17 +1095,10 @@ interface TopPicksBatchResult {
 }
 
 function getPresetIdsForStyles(styles: string[]) {
-  const ids = styles.slice(0, 4).map((style) => getTopPickPresetForStyle(style).id)
-  const uniqueIds = Array.from(new Set(ids))
-
-  for (const fallbackId of DEFAULT_TOP_PICK_PRESET_IDS) {
-    if (uniqueIds.length >= 4) break
-    if (!uniqueIds.includes(fallbackId)) {
-      uniqueIds.push(fallbackId)
-    }
-  }
-
-  return uniqueIds.slice(0, 4)
+  // The existing endpoint settles four directions. Never silently pad an
+  // incomplete or unrecognised legacy list with unrelated paid previews.
+  return Array.from(new Set(styles.slice(0, 4).filter(hasPresetImage)
+    .map(style => getTopPickPresetForStyle(style).id)))
 }
 
 function FramePresetThumbnail({
@@ -1153,9 +1156,11 @@ function teaserLabels(values: string[] | undefined, limit: number) {
 }
 
 function AdvisorPreview({
+  reportKind,
   bestFrames,
   framesToAvoid,
 }: {
+  reportKind: ReportKind
   bestFrames: string[]
   framesToAvoid: string[]
 }) {
@@ -1169,8 +1174,7 @@ function AdvisorPreview({
           <p className={ui.eyebrow}>Frame preview</p>
           <h3>Unlock your complete report</h3>
           <p className="mt-1 text-sm leading-6 text-gray-600">
-            Face shape is the starting point. The complete report explains which frames
-            to try first, which to reconsider, and why they work with your features.
+            {reportOffer('en')[reportKind]}
           </p>
         </div>
       </div>
@@ -1190,16 +1194,18 @@ function AdvisorPreview({
         </div>
       </div>
 
-      <ReportBenefits />
+      <ReportBenefits reportKind={reportKind} />
     </section>
   )
 }
 
 function LockedPremiumPreview({
+  description,
   localized,
   bestFrames,
   framesToAvoid,
 }: {
+  description: string
   localized: boolean
   bestFrames: string[]
   framesToAvoid: string[]
@@ -1210,14 +1216,14 @@ function LockedPremiumPreview({
       <section className={cn(FACE_ANALYSIS_LAYOUT.card, 'relative overflow-hidden p-5')}>
         <div aria-hidden={localized || undefined} className="grid gap-5 md:grid-cols-3">
           <PremiumPreviewCard title="Face metrics" lines={['Face length', 'Face width', 'Jawline', 'Symmetry']} />
-          <PremiumPreviewCard title="Best frames" lines={bestFrames.length ? bestFrames : ['Round frames', 'Aviator frames']} />
+          <PremiumPreviewCard title="Best frames" lines={bestFrames} />
           <PremiumPreviewCard title="Style guide" lines={['Personalized frame notes', 'Fit and sizing tips', 'Try-on guidance']} />
         </div>
         <div className="absolute inset-0 flex flex-col items-center justify-center bg-white/70 p-6 text-center backdrop-blur-[2px]">
           <Lock className="mb-3 h-9 w-9 text-blue-600" />
           <h3 className="text-lg font-semibold text-gray-950">{localized ? t('lockedTitle') : 'Unlock your complete report'}</h3>
           <p className="mt-2 max-w-md text-sm leading-6 text-gray-600">
-            {localized ? t('lockedDescription') : 'See detailed metrics, frame scores, styles to avoid, and a personal style guide built for your face shape.'}
+            {description}
           </p>
         </div>
       </section>

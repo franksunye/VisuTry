@@ -1,3 +1,4 @@
+import { reportDirections } from './report-frame-directions'
 import faceShapesData from '../../data/face-shapes.json'
 import {
   CANONICAL_FACE_SHAPES,
@@ -101,10 +102,15 @@ export function buildBasicResult(
 }
 
 export function buildLockedTeaser(full: FaceAnalysisFullResult): FaceAnalysisLockedTeaser {
+  const { wear, avoid } = reportDirections(full)
   return {
-    bestFrames: full.bestFrames.slice(0, 2),
-    framesToAvoid: full.framesToAvoid.slice(0, 1),
-    catalogRecommendedStyles: full.catalogRecommendedStyles,
+    hasRankedAdvice: wear.length === 4 && !!full.frameRecommendations &&
+      full.frameRecommendations.length >= 4 && full.frameRecommendations.slice(0, 4).every(
+        (item, index) => item?.displayName === wear[index] && typeof item.reason === 'string' && !!item.reason.trim(),
+      ),
+    bestFrames: wear.slice(0, 2),
+    framesToAvoid: avoid.slice(0, 1),
+    catalogRecommendedStyles: wear.slice(0, 2),
   }
 }
 
@@ -123,14 +129,8 @@ export function buildFullResult(
   return {
     ...basic,
     reportVersion: 'v2',
-    bestFrames:
-      ai.bestFrames.length > 0
-        ? ai.bestFrames
-        : frameRecommendations.map((item) => `${item.displayName} frames`),
-    framesToAvoid:
-      ai.framesToAvoid.length > 0
-        ? ai.framesToAvoid
-        : avoidRecommendations.map((item) => `${item.displayName} frames`),
+    bestFrames: frameRecommendations.map(item => item.displayName),
+    framesToAvoid: avoidRecommendations.map(item => item.displayName),
     styleGuide: ai.styleGuide || basic.summary,
     catalogRecommendedStyles: catalog?.recommendedStyles,
     catalogAvoidStyles: catalog?.avoidStyles,
