@@ -166,16 +166,20 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    if (normalizedUnlockTaskId) {
-      const unlockTask = await prisma.faceAnalysisTask.findFirst({
-        where: {
-          id: normalizedUnlockTaskId,
-          userId,
-          status: 'COMPLETED',
-        },
-        select: { reportUnlocked: true },
-      })
+    const eligibleReport = (id: string) => prisma.faceAnalysisTask.findFirst({
+      where: {
+        id,
+        userId,
+        status: 'COMPLETED',
+        retentionStatus: 'ACTIVE',
+        NOT: { userImageUrl: '' },
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
+      select: { reportUnlocked: true },
+    })
 
+    if (normalizedUnlockTaskId) {
+      const unlockTask = await eligibleReport(normalizedUnlockTaskId)
       if (!unlockTask) {
         return NextResponse.json(
           { success: false, error: "找不到可解锁的分析报告" },
@@ -237,6 +241,15 @@ export async function POST(request: NextRequest) {
         ...(sanitizedAttribution ? { attribution: sanitizedAttribution } : {}),
       },
     })
+
+    // Storage cleanup can start while Stripe creates the session. Once the
+    // pending order is durable, the sweep preserves its report through checkout.
+    if (normalizedUnlockTaskId) {
+      const current = await eligibleReport(normalizedUnlockTaskId)
+      if (!current || current.reportUnlocked) {
+        return NextResponse.json({ success: false, error: 'Report no longer available for checkout' }, { status: 409 })
+      }
+    }
 
     logger.info('payment', 'checkout_created', {
       productType: finalProductType,

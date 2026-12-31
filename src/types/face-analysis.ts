@@ -114,6 +114,7 @@ export interface TryOnGuidance {
 }
 
 export interface FaceAnalysisTaskResponse {
+  photoExpired?: boolean
   id: string
   status: string
   userImageUrl: string

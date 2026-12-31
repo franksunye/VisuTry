@@ -44,6 +44,7 @@ export async function getFaceAnalysisHistory(input: { userId: string; page: numb
         id: true,
         status: true,
         userImageUrl: true,
+        expiresAt: true,
         detectedShape: true,
         confidence: true,
         basicResult: true,

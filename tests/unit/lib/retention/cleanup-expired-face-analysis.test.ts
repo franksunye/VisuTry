@@ -4,7 +4,8 @@ import { cleanupExpiredFaceAnalysis, deleteFaceAnalysisBlobFirst } from '@/lib/r
 
 jest.mock('@vercel/blob', () => ({ del: jest.fn() }))
 jest.mock('@/lib/prisma', () => ({ prisma: {
-  faceAnalysisTask: { findMany: jest.fn(), update: jest.fn(), delete: jest.fn() },
+  faceAnalysisTask: { findMany: jest.fn(), updateMany: jest.fn(), update: jest.fn(), delete: jest.fn() },
+  payment: { findFirst: jest.fn() },
   faceAnalysisAdmission: { updateMany: jest.fn() },
   $transaction: jest.fn(),
 } }))
@@ -43,7 +44,9 @@ describe('Face Analysis expiry / Blob-first retention', () => {
     process.env.RPIVATE_BLOB_READ_WRITE_TOKEN = 'private-token'
     process.env.FACE_ANALYSIS_BLOB_ACCESS_MODE = 'private'
     mockedDel.mockResolvedValue(undefined)
+    jest.mocked(tasks.updateMany).mockResolvedValue({ count: 1 })
     mockUpdate.mockResolvedValue({})
+    jest.mocked(prisma.payment.findFirst).mockResolvedValue(null)
     mockDelete.mockResolvedValue({})
   })
   afterEach(() => {
@@ -59,6 +62,37 @@ describe('Face Analysis expiry / Blob-first retention', () => {
     expect(mockedDel).toHaveBeenCalledWith(faceTask().userImageUrl, { token: 'public-token' })
     expect(mockDelete).toHaveBeenCalledWith({ where: { id: 'face-1' } })
     expect(mockedDel.mock.invocationCallOrder[0]).toBeLessThan(mockDelete.mock.invocationCallOrder[0])
+  })
+
+  it('rechecks a racing unlock after blob removal and never reports a paid report deleted', async () => {
+    queue([faceTask()])
+    mockUpdate.mockResolvedValue({ status: 'COMPLETED', reportUnlocked: true })
+    const result = await cleanupExpiredFaceAnalysis({ maxRounds: 1, notify: true })
+    expect(result).toMatchObject({ archived: 1, deleted: 0, deletedUserIds: [], failed: 0 })
+    expect(mockedDel.mock.invocationCallOrder[0]).toBeLessThan(mockUpdate.mock.invocationCallOrder[0])
+    expect(mockUpdate).toHaveBeenLastCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ userImageUrl: '', metadata: { photoRemoved: true }, expiresAt: null }),
+    }))
+    expect(mockDelete).not.toHaveBeenCalled()
+  })
+
+  it('keeps only text during bounded checkout grace, without extending the window on retry', async () => {
+    const now = new Date('2026-12-31T03:00:00Z')
+    queue([faceTask()])
+    mockUpdate.mockResolvedValue({ status: 'COMPLETED', reportUnlocked: false })
+    ;(prisma.payment.findFirst as jest.Mock).mockResolvedValue({ createdAt: now })
+    await cleanupExpiredFaceAnalysis({ maxRounds: 1, now })
+    expect(mockUpdate).toHaveBeenLastCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ userImageUrl: '', expiresAt: new Date('2027-01-02T03:00:00Z') }),
+    }))
+    expect(mockDelete).not.toHaveBeenCalled()
+  })
+
+  it('honors a failed owner delete on retry even if unlocked', async () => {
+    queue([faceTask()])
+    mockUpdate.mockResolvedValue({ status: 'COMPLETED', reportUnlocked: true, metadata: { deletionRequested: true } })
+    expect(await cleanupExpiredFaceAnalysis({ maxRounds: 1 })).toMatchObject({ deleted: 1, archived: 0 })
+    expect(mockDelete).toHaveBeenCalledTimes(1)
   })
 
   it('scrubs digest and task link on manual deletion without releasing the submission key', async () => {
@@ -98,7 +132,7 @@ describe('Face Analysis expiry / Blob-first retention', () => {
     const result = await cleanupExpiredFaceAnalysis({ maxRounds: 1 })
     expect(result).toMatchObject({ deleted: 0, failed: 1 })
     expect(mockDelete).not.toHaveBeenCalled()
-    expect(mockUpdate).toHaveBeenLastCalledWith(expect.objectContaining({
+    expect(tasks.updateMany).toHaveBeenLastCalledWith(expect.objectContaining({
       data: expect.objectContaining({ retentionStatus: 'DELETE_BLOCKED', deleteFailCount: 10 }),
     }))
 

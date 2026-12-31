@@ -3,6 +3,7 @@ export interface FaceAnalysisFailureDetails {
   errorType?: string
   timeoutMs?: number
   httpStatus?: number
+  providerCode?: number
 }
 
 /** Only fixed, application-owned messages belong here, never provider bodies. */
@@ -21,6 +22,7 @@ export function describeFaceAnalysisFailure(error: unknown, fallbackReason = 'pr
       failureReason: error.details.failureReason,
       errorMessage: error.message,
       ...(error.details.timeoutMs === undefined ? {} : { timeoutMs: error.details.timeoutMs }),
+      ...(error.details.providerCode === undefined ? {} : { providerCode: error.details.providerCode }),
       ...(error.details.httpStatus === undefined ? {} : { httpStatus: error.details.httpStatus }),
     }
   }

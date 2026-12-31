@@ -37,6 +37,7 @@ import { ReportBenefits, UnlockCreditsBanner } from './UnlockCreditsBanner'
 import { FrameSearchSuggestions } from './FrameSearchSuggestions'
 import { cn } from '@/utils/cn'
 import { analytics } from '@/lib/analytics'
+import { firstReportSignal } from '@/lib/face-report-measurement'
 import { ContextualExperienceHandoff } from '@/components/distribution/ContextualExperienceHandoff'
 import {
   DEFAULT_TOP_PICK_PRESET_IDS,
@@ -84,8 +85,40 @@ export function FaceAnalysisResult({
   const tryOnStyles = full?.tryOnGuidance?.topStyles ?? recommended.slice(0, 4).map((item) => item.displayName)
 
   const studio = locale === 'en'
-  const portrait = task.userImageUrl || localPortrait
+  const portrait = task.photoExpired ? null : task.userImageUrl || localPortrait
   const [meshVisible, setMeshVisible] = useState(false)
+  const primaryUnlock = useRef<HTMLDivElement>(null)
+  const reported = useRef(new Set<string>())
+  const source = basic?.analysisSource
+  const completed = !!basic && task.status === 'completed'
+  useEffect(() => {
+    if (!completed || (task.reportUnlocked && !isUnlocked)) return
+    const record = (name: string) => {
+      const key = task.id + ':' + name
+      if (reported.current.has(key)) return
+      reported.current.add(key)
+      if (!firstReportSignal(task.id, name)) return
+      try {
+        analytics.trackCustomEvent(name, {
+          product_path: 'face_analysis', site_locale: locale,
+          analysis_source: source === 'ai-assisted' || source === 'algorithm-only' ? source : 'unknown',
+          viewport: window.innerWidth <= 760 ? 'mobile' : 'desktop',
+          photo_expired: !!task.photoExpired,
+        })
+      } catch { /* Optional telemetry cannot block report delivery. */ }
+    }
+    record(isUnlocked ? 'face_report_unlocked_view' : 'face_report_preview_view')
+    const cta = primaryUnlock.current?.querySelector('a,button')
+    if (isUnlocked || !cta || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.5)) {
+        record('face_report_unlock_visible')
+        observer.disconnect()
+      }
+    }, { threshold: 0.5 })
+    observer.observe(cta)
+    return () => observer.disconnect()
+  }, [completed, isUnlocked, task.id, task.reportUnlocked, task.photoExpired, source, locale])
   if (!basic) return null
 
   const geometry = full?.geometry ?? basic.geometry
@@ -109,7 +142,7 @@ export function FaceAnalysisResult({
               </h1>
               <h2 className={ui.title}>{isUnlocked ? <>Your <em>report.</em></> : <>Frame <em>preview.</em></>}</h2>
               {!isUnlocked && (
-                <div className="order-last" data-testid="face-analysis-primary-unlock">
+                <div className="order-last" ref={primaryUnlock} data-testid="face-analysis-primary-unlock">
                   <UnlockCreditsBanner onUnlock={onUnlock} isLoading={isUnlocking} faceShape={basic.faceShape}
                     previewBestFrames={previewBestFrames} />
                 </div>
@@ -170,7 +203,7 @@ export function FaceAnalysisResult({
                 <>
                   <ShapeIcon strokeWidth={1.15} aria-hidden />
                   <strong>{basic.faceShapeDisplayName || basic.faceShape}</strong>
-                  <p>{isUnlocked ? 'Photo unavailable.' : 'Photo available after the report is unlocked.'}</p>
+                  <p>{task.photoExpired ? 'Photo expired. Your report remains unlocked.' : isUnlocked ? 'Photo unavailable.' : 'Photo available after the report is unlocked.'}</p>
                 </>
               )}
             </div>
@@ -224,7 +257,7 @@ export function FaceAnalysisResult({
       </div>
 
       {!isUnlocked && (
-        <div data-testid="face-analysis-primary-unlock">
+        <div ref={primaryUnlock} data-testid="face-analysis-primary-unlock">
           <UnlockCreditsBanner
             onUnlock={onUnlock}
             isLoading={isUnlocking}
@@ -340,14 +373,14 @@ export function FaceAnalysisResult({
             />
           </div>
 
-          <TryOnTopPicksPanel
+          {!task.photoExpired && <TryOnTopPicksPanel
             styles={tryOnStyles}
             locale={locale}
             faceAnalysisTaskId={task.id}
             remainingCredits={remainingCredits}
             note={full?.tryOnGuidance?.note}
             onCreditsChanged={onCreditsChanged}
-          />
+          />}
 
           {metrics.length > 0 && (
             <MetricsSection

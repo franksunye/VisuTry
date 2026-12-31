@@ -99,6 +99,7 @@ export type FaceAnalysisHistoryPage = {
     id: string
     status: string
     userImageUrl: string
+    expiresAt?: Date | null
     detectedShape: string | null
     confidence: number | null
     basicResult: unknown
@@ -117,7 +118,7 @@ export async function getFaceAnalysisHistory(input: {
 }): Promise<FaceAnalysisHistoryPage> {
   const sql = getCloudflareSql()
   const rows = await sql`
-    SELECT "id", "status", "userImageUrl", "detectedShape", "confidence", "basicResult",
+    SELECT "id", "status", "userImageUrl", "expiresAt", "detectedShape", "confidence", "basicResult",
       "fullResult", "reportUnlocked", "errorMessage", "createdAt"
     FROM "FaceAnalysisTask"
     WHERE "userId" = ${input.userId}
@@ -130,6 +131,7 @@ export async function getFaceAnalysisHistory(input: {
       id: String(row.id),
       status: String(row.status),
       userImageUrl: String(row.userImageUrl),
+      ...(row.expiresAt ? { expiresAt: requiredDate(row.expiresAt) } : {}),
       detectedShape: nullableString(row.detectedShape),
       confidence: row.confidence == null ? null : Number(row.confidence),
       basicResult: row.basicResult ?? null,

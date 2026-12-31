@@ -179,7 +179,7 @@ test('@critical @revenue-critical real locked report CTA opens paywall and start
   let createSessionCount = 0
   const analyticsConsoleEvents: string[] = []
   page.on('console', (message) => {
-    if (message.text().includes('purchase_intent_clicked') || message.text().includes('begin_checkout')) {
+    if (message.text().includes('face_report_') || message.text().includes('purchase_intent_clicked') || message.text().includes('begin_checkout')) {
       analyticsConsoleEvents.push(message.text())
     }
   })
@@ -205,6 +205,10 @@ test('@critical @revenue-critical real locked report CTA opens paywall and start
   await expect(reportCta).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('locked-report-before-paywall.png') })
 
+  await reportCta.scrollIntoViewIfNeeded()
+  for (const name of ['face_report_preview_view', 'face_report_unlock_visible']) {
+    await expect.poll(() => analyticsConsoleEvents.filter(item => item.includes(name)).length).toBe(1)
+  }
   await reportCta.click()
   const dialog = page.getByRole('dialog', { name: 'Unlock your full eyewear report' })
   await expect(dialog).toBeVisible()
@@ -264,4 +268,49 @@ test('@critical @revenue-critical real locked report CTA opens paywall and start
 
   expect(analyticsConsoleEvents.some((event) => event.includes('purchase_intent_clicked'))).toBe(true)
   expect(analyticsConsoleEvents.some((event) => event.includes('begin_checkout'))).toBe(true)
+})
+
+test('@revenue-critical archived report reopens without a photo, checkout or trial request', async ({ page }, testInfo) => {
+  const calls: string[] = []
+  const events: string[] = []
+  page.on('request', req => {
+    if (/\/photo(?:\?|$)|\/top-picks-try-on|\/payment\/create-session/.test(req.url())) calls.push(req.url())
+  })
+  page.on('console', msg => { if (msg.text().includes('face_report_')) events.push(msg.text()) })
+  await page.route(`**/api/face-analysis/${TASK_ID}`, route => route.fulfill({ json: {
+    success: true, data: {
+      ...taskFixture.data, reportUnlocked: true, photoExpired: true, lockedTeaser: null,
+      fullResult: { overview: { summary: 'Saved report summary' }, frameRecommendations: [], metrics: [] },
+    },
+  } }))
+  await page.goto(`/en/face-analysis?taskId=${TASK_ID}`, { waitUntil: 'domcontentloaded' })
+  await expect(page.getByText('Photo expired. Your report remains unlocked.')).toBeVisible()
+  await expect(page.getByText('Saved report summary').first()).toBeVisible()
+  await expect(page.getByTestId('face-analysis-primary-unlock')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Try.*Top Picks/i })).toHaveCount(0)
+  await expect.poll(() => events.filter(e => e.includes('face_report_unlocked_view')).length).toBe(1)
+  expect(events.some(e => e.includes('face_report_preview_view'))).toBe(false)
+  expect(calls).toEqual([])
+  await page.screenshot({ path: testInfo.outputPath('archived-report.png') })
+})
+
+test('@revenue-critical failed report checkout keeps the dialog recoverable and records dismissal', async ({ page }) => {
+  const events: string[] = []
+  page.on('console', msg => { if (msg.text().includes('face_report_')) events.push(msg.text()) })
+  await page.route('**/api/payment/create-session', route => route.fulfill({
+    status: 503, json: { success: false, error: 'Synthetic error' },
+  }))
+  await page.goto(`/en/face-analysis?taskId=${TASK_ID}`, { waitUntil: 'domcontentloaded' })
+  await page.getByRole('link', { name: /Unlock This Report/ }).click()
+  const dialog = page.getByRole('dialog')
+  const checkout = dialog.getByTestId('conversion-paywall-action-bar').getByRole('button')
+  await checkout.click()
+  await expect(dialog.getByRole('alert')).toBeVisible()
+  await expect(checkout).toBeEnabled()
+  await dialog.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  for (const name of ['face_report_checkout_failed', 'face_report_paywall_dismissed']) {
+    await expect.poll(() => events.filter(e => e.includes(name)).length).toBe(1)
+  }
+  expect(events.some(e => e.includes('Synthetic error'))).toBe(false)
 })
