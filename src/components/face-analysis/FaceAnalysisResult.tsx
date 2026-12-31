@@ -142,6 +142,12 @@ export function FaceAnalysisResult({
                 {isAlgorithmOnly ? 'Your Face Shape Report' : 'Your AI Face Shape Report'}
               </h1>
               <h2 className={ui.title}>{isUnlocked ? <>Your <em>report.</em></> : <>Frame <em>preview.</em></>}</h2>
+              {!isUnlocked && (
+                <div className="order-1" ref={primaryUnlock} data-testid="face-analysis-primary-unlock">
+                  <UnlockCreditsBanner reportId={task.id} reportKind={reportKind} onUnlock={onUnlock} isLoading={isUnlocking} faceShape={basic.faceShape}
+                    previewBestFrames={previewBestFrames} />
+                </div>
+              )}
               <div className={cn(ui.pills, '!mt-0')}>
                 <span className="sr-only">Your Face Shape</span>
                 <span className="capitalize">{basic.faceShapeDisplayName?.replace(' Face', '') || basic.faceShape}
@@ -150,12 +156,6 @@ export function FaceAnalysisResult({
                 {hasMeasuredGeometry && <span>{geometry.qualityScore}% photo quality</span>}
                 {isAlgorithmOnly && <span>Landmark-only result</span>}
               </div>
-              {!isUnlocked && (
-                <div ref={primaryUnlock} data-testid="face-analysis-primary-unlock">
-                  <UnlockCreditsBanner reportId={task.id} reportKind={reportKind} onUnlock={onUnlock} isLoading={isUnlocking} faceShape={basic.faceShape}
-                    previewBestFrames={previewBestFrames} />
-                </div>
-              )}
               <p className={ui.body}>{full?.overview?.summary || basic.summary}</p>
               {isAlgorithmOnly && isUnlocked && <p className={ui.detail}>AI analysis was unavailable. This result uses on-device landmarks. Styling tips are general guidance.</p>}
               {metrics.length > 1 && (
