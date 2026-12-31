@@ -87,6 +87,13 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
   // replays this effect before IndexedDB resolves.
   const photoRead = useRef<{ id: string; promise: ReturnType<typeof consumeFaceAnalysisPhotoHandoff> } | null>(null)
   const handledPhotoHandoffRef = useRef<string | null>(null)
+  const resultPanel = useRef<HTMLDivElement>(null)
+  const localizedResult = locale !== "en" && type === "GLASSES" && result
+  useEffect(() => {
+    if (!localizedResult || window.innerWidth >= 1024) return
+    resultPanel.current?.scrollIntoView?.({ block: 'center' })
+  }, [localizedResult])
+
   const handoffPreviewUrlRef = useRef<string | null>(null)
 
   const fileMeta = (file: File) => ({
@@ -279,6 +286,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
   }, [])
 
   const handleUserImageSelect = (file: File, preview: string) => {
+    if (localizedResult) handleTryAgain()
     handledPhotoHandoffRef.current = searchParams.get("photoHandoff")
     submissionAttemptRef.current = null
     setCurrentTaskId(null)
@@ -289,6 +297,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
   }
 
   const handleUserImageRemove = () => {
+    if (localizedResult) handleTryAgain()
     submissionAttemptRef.current = null
     setCurrentTaskId(null)
     setUserImage(null)
@@ -296,19 +305,21 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
   }
 
   const handleItemImageSelect = (file: File, preview: string) => {
+    if (localizedResult) handleTryAgain()
     submissionAttemptRef.current = null
     setCurrentTaskId(null)
     setItemImage({ file, preview })
   }
 
   const handleItemImageRemove = () => {
+    if (localizedResult) handleTryAgain()
     submissionAttemptRef.current = null
     setCurrentTaskId(null)
     setItemImage(null)
   }
 
   const handleStartTryOn = async () => {
-    if (submitInFlightRef.current || isProcessing) return
+    if (submitInFlightRef.current || isProcessing || localizedResult) return
 
     if (currentTaskId) {
       // A timed-out/recovered task already exists. Never issue a fresh POST.
@@ -672,6 +683,8 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
         {pendingRequests}
         {result ? (
           <StudioResult photo={userImage?.preview} result={result} tryAgain={handleTryAgain}
+            comparePhoto={userImage && submissionOwnerRef.current && submissionOwnerRef.current === session?.user?.id
+              ? { file: userImage.file, owner: submissionOwnerRef.current } : undefined}
             glasses={isGlassesTryOn} advisor={advisor} />
         ) : (
           <section className={studio.stage}>
@@ -792,10 +805,10 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
       ) : null}
 
       {/* Main Content: Mobile-first layout with reordering */}
-      {/* Mobile: Upload → Button → Result (action-first) */}
+      {/* On mobile, show the result first once it is ready. */}
       {/* Desktop: Left (Upload) | Right (Result), Button below */}
       <div className="flex flex-col lg:grid lg:grid-cols-[400px_1fr] gap-8">
-        {/* Photo Uploads - First on mobile, left on desktop */}
+        {/* Photo uploads */}
         <div className="space-y-5 order-1 lg:order-1">
           {/* User Photo Upload */}
           <ImageUpload
@@ -831,7 +844,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
         </div>
 
         {/* Action Button with Status - Second on mobile (sticky), below grid on desktop */}
-        <div className="order-2 lg:order-3 lg:col-span-2 sticky bottom-0 lg:static bg-white py-4 lg:py-0 -mx-4 px-4 lg:mx-0 lg:px-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] lg:shadow-none z-10">
+        {(!localizedResult || !hasQuota) && <div className="order-2 lg:order-3 lg:col-span-2 sticky bottom-0 lg:static bg-white py-4 lg:py-0 -mx-4 px-4 lg:mx-0 lg:px-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] lg:shadow-none z-10">
           {(hasQuota || Boolean(currentTaskId) || (error?.type === 'processing' && Boolean(submissionAttemptRef.current))) ? (
             // Normal state: Clean action bar
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -893,13 +906,13 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
               </div>
             </div>
           )}
-        </div>
+        </div>}
 
-        {/* Result Preview Area - Third on mobile, right on desktop */}
-        {/* Mobile: 200px when empty, 500px when loading/result. Desktop: always 500px */}
-        <div className={cn(
-          "overflow-hidden border-2 border-gray-300 border-dashed rounded-lg order-3 lg:order-2 bg-gray-50 flex flex-col",
-          result || isProcessing ? "h-[500px]" : "h-[200px] lg:h-[500px]"
+        {/* Keep a finished preview ahead of the editing controls on narrow screens. */}
+        <div ref={resultPanel} className={cn(
+          "overflow-hidden border-2 border-gray-300 border-dashed rounded-lg lg:order-2 bg-gray-50 flex flex-col",
+          localizedResult ? "order-first h-[min(500px,70svh)] lg:h-[500px]" : "order-3",
+          !localizedResult && (result || isProcessing ? "h-[500px]" : "h-[200px] lg:h-[500px]")
         )}>
           {isProcessing ? (
             <LoadingState message={t(processingMessage)} type={type} />
