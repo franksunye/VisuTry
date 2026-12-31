@@ -20,10 +20,10 @@ import {
   Check,
   Grid2X2,
   Loader2,
-  RotateCcw,
   Sparkles,
   XCircle,
 } from 'lucide-react'
+import { resultCopy } from './result-copy'
 import { CompareLooks } from './CompareLooks'
 import c from './CompareStudio.module.css'
 import s from '@/components/try-on/Studio.module.css'
@@ -69,6 +69,7 @@ function pluralizeCredit(count: number) {
 export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initialRemainingCredits?: number }) {
   const params = useParams()
   const locale = (params.locale as string) || 'en'
+  const copy = resultCopy(locale)
   const { data: session, status, update } = useSession()
   const remainingCredits = session?.user?.remainingTrials ?? initialRemainingCredits
   const availableFrameCredits = Math.max(0, Math.min(MAX_SELECTED_FRAMES, remainingCredits))
@@ -122,6 +123,12 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
     [selectedIds, locale],
   )
   const hasEnoughCredits = remainingCredits >= selectedIds.length
+  const resultBar = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (batchResult?.batchId && resultBar.current && resultBar.current.getBoundingClientRect().top < 0) {
+      resultBar.current.scrollIntoView({ block: 'start' })
+    }
+  }, [batchResult?.batchId])
   const completedCount = batchResult?.tasks.filter((task) => task.status === 'completed').length ?? 0
   const failedTasks = batchResult?.tasks.filter((task) => task.status === 'failed') ?? []
   const failedCount = failedTasks.length
@@ -133,10 +140,10 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   const showLongProcessingNotice = isBatchProcessing && processingElapsedMs >= LONG_PROCESSING_THRESHOLD_MS
   const resultSummary = batchResult
     ? [
-        `${completedCount}/${batchResult.tasks.length} completed`,
-        failedCount > 0 ? `${failedCount} failed` : null,
-        processingCount > 0 ? `${processingCount} generating` : null,
-        queuedCount > 0 ? `${queuedCount} queued` : null,
+        `${completedCount}/${batchResult.tasks.length} ${copy.ready}`,
+        failedCount > 0 ? `${failedCount} ${locale === 'en' ? 'failed' : copy.failed}` : null,
+        processingCount > 0 ? `${processingCount} ${locale === 'en' ? 'generating' : copy.generating}` : null,
+        queuedCount > 0 ? `${queuedCount} ${locale === 'en' ? 'queued' : copy.generating}` : null,
       ].filter(Boolean).join(' · ')
     : 'Ready for side-by-side comparison'
   const canSubmit = Boolean(
@@ -243,7 +250,15 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
 
   useEffect(() => {
     if (!batchResult || activeCount > 0) return
-    if (trackedCompleteBatchIdRef.current === batchResult.batchId) return
+    // A retry shares its batch ID. Refresh the balance for each finished
+    // attempt without counting another comparison in analytics.
+    if (trackedCompleteBatchIdRef.current === batchResult.batchId) {
+      if (sawActiveBatchRef.current) {
+        sawActiveBatchRef.current = false
+        void update()
+      }
+      return
+    }
     // Skip recovered already-complete batches that this session never ran.
     if (!compareStartedAtRef.current && !sawActiveBatchRef.current) return
 
@@ -514,11 +529,11 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
               loading={isSubmitting || isBatchProcessing || isRetryingFailed}
               onImageSelect={(file, preview) => {
                 setUserImage({ file, preview })
-                resetResults()
+                if (!batchResult) resetResults()
               }}
               onImageRemove={() => {
                 setUserImage(null)
-                resetResults()
+                if (!batchResult) resetResults()
               }}
               label="Your photo"
               description="Clear front-facing photo"
@@ -553,8 +568,8 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
               <XCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
               <div>
                 <p className="font-semibold">{error}</p>
-                {(!hasEnoughCredits || (failedCount > 0 && remainingCredits < failedCount)) && (
-                  <Link href={`/${locale}/pricing`} className="mt-1 inline-block font-bold text-red-800 underline">
+                {(!batchResult && !hasEnoughCredits) && (
+                  <Link href={`/${locale}/pricing`} data-required-credits={selectedIds.length || 1} className="mt-1 inline-block font-bold text-red-800 underline">
                     Get credits
                   </Link>
                 )}
@@ -565,7 +580,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
     </>
   )
 
-  if (locale === 'en') {
+  if (locale === 'en' || batchResult) {
     const choosePhoto = () => document.getElementById('compare-photo')?.click()
     const busy = isBatchProcessing || isSubmitting || isRetryingFailed
     const count = selectedIds.length
@@ -610,48 +625,52 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
     const finished = batchResult?.tasks.filter(t => t.status === 'completed' && t.resultImageUrl) || []
     return (
       <main className={s.workspace} data-preview-active={Boolean(batchResult || busy) || undefined}>
-        <StudioBar resultId={batchResult?.batchId} back="/en/try-on/glasses" help="Upload a clear portrait without glasses. You can compare up to four frames. Select a highlighted frame to remove it. When full, choose another frame to replace a pick. Each successful preview uses one credit." />
+        {locale !== 'en' ? (
+          <div className={s.bar} ref={resultBar}>
+            <Link href={`/${locale}/try-on/glasses`}>← {copy.back}</Link>
+          </div>
+        ) : <StudioBar resultId={batchResult?.batchId} back="/en/try-on/glasses" help="Upload a clear portrait without glasses. You can compare up to four frames. Select a highlighted frame to remove it. When full, choose another frame to replace a pick. Each successful preview uses one credit." />}
         {batchResult ? (
           <>
             <section className={cn(s.stage, c.cover)}>
               <div className={s.copy}>
-                <p className={s.kicker}>Frame comparison</p>
-                <h1 className={s.title}>{busy ? 'Creating your looks…' : !finished.length ? 'Review your frames.' :
-                  finished.length === 1 ? 'Here’s your look.' : 'Which look feels right?'}</h1>
+                <p className={s.kicker}>{copy.compare}</p>
+                <h1 className={s.title}>{busy ? (locale === 'en' ? 'Creating your looks…' : copy.generating) : !finished.length ? (locale === 'en' ? 'Review your frames.' : copy.failed) :
+                  finished.length === 1 ? copy.single : copy.title}</h1>
                 <p className={s.lead} role="status">{resultSummary}</p>
                 {messages}
                 {finished.length > 0 && (
                   <>
-                    <p className={s.lead}>Check the outer edges and the line above your eyes. Tap a preview to see it up close.</p>
+                    <p className={s.lead}>{copy.hint}</p>
                     <button type="button" className={s.button} onClick={async () => {
                       for (const task of finished) {
                         if (task.resultImageUrl) await downloadTryOn(task.resultImageUrl, task.taskId)
                       }
                     }}>
-                      {finished.length === 1 ? 'Download look' : finished.length === 2 ? 'Download both' : 'Download all'}
+                      {locale !== 'en' ? (finished.length === 1 ? copy.download : copy.all) : finished.length === 1 ? 'Download look' : finished.length === 2 ? 'Download both' : copy.all}
                     </button>
-                    <p className={s.note}><Info size={16} />Viewing these results again costs nothing.</p>
+                    <p className={s.note}><Info size={16} />{copy.free}</p>
                   </>
                 )}
                 {!busy && (
                   <>
                     {failedCount > 0 && (
                       <>
-                        {remainingCredits < failedCount && <Link className={s.link} data-required-credits={failedCount} href="/en/pricing">Get credits for another try</Link>}
+                        {remainingCredits < failedCount && <Link className={s.link} data-required-credits={failedCount} href={`/${locale}/pricing`}>{copy.add}</Link>}
                         {!userImage?.file && photoInput}
                         <button type="button" className={s.secondary} onClick={handleRetryFailed} disabled={!canRetryFailed}>
-                          Retry Failed ({failedCount}) · {failedCount} {pluralizeCredit(failedCount)}
+                          {copy.retry} ({failedCount}){locale === 'en' && ` · ${failedCount} ${pluralizeCredit(failedCount)}`}
                         </button>
                       </>
                     )}
                     <div className={s.actions}>
-                      <button type="button" className={s.secondary} onClick={resetResults}>Compare Again</button>
-                      <Link href="/en/dashboard/history" className={s.link}>Dashboard History</Link>
+                      <button type="button" className={s.secondary} onClick={resetResults}>{copy.again}</button>
+                      <Link href={`/${locale}/dashboard/history`} className={s.link}>{copy.history}</Link>
                     </div>
                   </>
                 )}
               </div>
-              <CompareLooks tasks={batchResult.tasks} />
+              <CompareLooks tasks={batchResult.tasks} locale={locale} />
             </section>
             {!busy && <div className={s.inner}><ContextualExperienceHandoff locale={locale} placement="compare" /></div>}
           </>
@@ -769,7 +788,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                 type="button"
                 onClick={() => {
                   setSelectedIds([])
-                  resetResults()
+                  if (!batchResult) resetResults()
                 }}
                 disabled={isBatchProcessing || isRetryingFailed}
                 className="font-semibold text-blue-600 hover:text-blue-700 disabled:cursor-not-allowed disabled:text-gray-400"
@@ -789,7 +808,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                 {hasNoCredits ? (
                   <p>
                     You do not have credits available.{' '}
-                    <Link href={`/${locale}/pricing`} className="font-bold underline">
+                    <Link href={`/${locale}/pricing`} data-required-credits={1} className="font-bold underline">
                       Get credits
                     </Link>{' '}
                     to run a frame comparison.
@@ -798,7 +817,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                   <p>
                     You have {remainingCredits} {pluralizeCredit(remainingCredits)}, so this compare can run{' '}
                     {selectionLimit} {pluralizeFrame(selectionLimit).toLowerCase()} now.{' '}
-                    <Link href={`/${locale}/pricing`} className="font-bold underline">
+                    <Link href={`/${locale}/pricing`} data-required-credits={MAX_SELECTED_FRAMES} className="font-bold underline">
                       Get credits
                     </Link>{' '}
                     for the full 4-frame comparison.
@@ -817,7 +836,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                     type="button"
                     onClick={() => {
                       togglePreset(preset.id)
-                      resetResults()
+                      if (!batchResult) resetResults()
                     }}
                     disabled={disabled}
                     className={cn(
@@ -876,8 +895,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
           </div>
 
           {messages}
-          {!batchResult ? (
-            <div className="grid min-h-[560px] gap-4 sm:grid-cols-2">
+          <div className="grid min-h-[560px] gap-4 sm:grid-cols-2">
               {(selectedPresets.length ? selectedPresets : TOP_PICK_GLASSES_PRESETS.slice(0, 4)).map((preset) => (
                 <div
                   key={preset.id}
@@ -912,99 +930,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                 </div>
               ))}
             </div>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {batchResult.tasks.map((task) => (
-                <div key={task.taskId} className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-                  <div className="relative aspect-[4/5] bg-gray-50">
-                    {task.status === 'completed' && task.resultImageUrl ? (
-                      <img
-                        src={task.resultImageUrl}
-                        alt={`${task.preset.name} try-on result`}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : task.status === 'failed' ? (
-                      <div className="flex h-full flex-col items-center justify-center px-6 text-center text-red-600">
-                        <XCircle className="mb-3 h-8 w-8" />
-                        <p className="text-sm font-semibold">{task.errorMessage || 'Generation failed'}</p>
-                      </div>
-                    ) : task.status === 'queued' ? (
-                      <div className="flex h-full flex-col items-center justify-center px-6 text-center text-gray-500">
-                        <Loader2 className="mb-3 h-8 w-8 animate-spin text-gray-400" />
-                        <p className="text-sm font-semibold">Queued {task.preset.name}</p>
-                      </div>
-                    ) : (
-                      <div className="flex h-full flex-col items-center justify-center px-6 text-center text-gray-500">
-                        <Loader2 className="mb-3 h-8 w-8 animate-spin text-blue-600" />
-                        <p className="text-sm font-semibold">Generating {task.preset.name}</p>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex items-center justify-between border-t border-gray-200 px-4 py-3">
-                    <div>
-                      <p className="text-sm font-bold text-gray-950">{task.preset.name}</p>
-                      <p className="text-xs text-gray-500">{task.preset.style}</p>
-                    </div>
-                    <span
-                      className={cn(
-                        'rounded-full px-2.5 py-1 text-xs font-bold',
-                        task.status === 'completed' && 'bg-green-50 text-green-700',
-                        task.status === 'processing' && 'bg-blue-50 text-blue-700',
-                        task.status === 'queued' && 'bg-gray-100 text-gray-600',
-                        task.status === 'failed' && 'bg-red-50 text-red-700',
-                      )}
-                    >
-                      {task.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {batchResult && activeCount === 0 && (
-            <div className="mt-4 flex flex-col gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-600">
-                Your generated try-on images are also saved in{' '}
-                <Link href={`/${locale}/dashboard/history`} className="font-semibold text-blue-600 hover:text-blue-700">
-                  Dashboard History
-                </Link>
-                .
-              </p>
-              <div className="flex flex-wrap justify-end gap-3">
-                {failedCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleRetryFailed}
-                    disabled={!canRetryFailed}
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
-                  >
-                    {isRetryingFailed ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <RotateCcw className="h-4 w-4" />
-                    )}
-                    Retry Failed ({failedCount})
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={resetResults}
-                  className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:border-blue-300 hover:text-blue-700"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  Compare Again
-                </button>
-              </div>
-            </div>
-          )}
         </section>
-
-        {batchResult && activeCount === 0 && (
-          <div className="lg:col-span-2">
-            <ContextualExperienceHandoff locale={locale} placement="compare" />
-          </div>
-        )}
       </div>
     </main>
   )

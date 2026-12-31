@@ -54,3 +54,12 @@
   .featured button.frame svg { right:7px; top:7px; width:14px; height:14px }
   .between { font-size:14px }
 }
+
+.looks article { color:#0d2447; overflow-wrap:anywhere; min-width:0 }
+.looks article > div:last-child p { min-width:0 }
+@media(min-width:1024px) {
+  .reportLooks { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+@media(max-width:420px) {
+  .reportLooks article > div:last-child { padding:4px 6px; font-size:12px }
+}

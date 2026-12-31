@@ -7,12 +7,12 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Camera, ChevronRight, Download, He
 import { TryOnResultImage } from "@/components/OptimizedImage"
 import { TOP_PICK_GLASSES_PRESETS } from "@/config/glasses-presets"
 import { getTryOnConfig, type TryOnType } from "@/config/try-on-types"
-import { offerComparePhoto, type ComparePhoto } from "@/lib/compare-photo"
+import { ComparePhotoLink } from "./ComparePhotoLink"
+import type { ComparePhoto } from "@/lib/compare-photo"
 import { downloadTryOn } from "./ResultDisplay"
 import { TryOnStartLink } from "./TryOnStartLink"
 import s from "./Studio.module.css"
 
-const comparePath = "/en/try-on/glasses/compare"
 const sampleBefore = "/assets/consumer15/self.webp"
 const sampleAfter = "/assets/consumer15/amber.webp"
 
@@ -108,16 +108,10 @@ export function StudioResult({ photo, comparePhoto, result, tryAgain, glasses, a
           </button>}
         </div>
         {glasses && (
-          <Link href={comparePhoto ? comparePath + "#from-try-on" : comparePath} className={s.row}
-            onClick={(event) => {
-              if (comparePhoto && !event.defaultPrevented && event.button === 0 &&
-                !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-                offerComparePhoto(comparePhoto)
-              }
-            }}>
+          <ComparePhotoLink locale="en" photo={comparePhoto} className={s.row}>
             {preset && <img src={`/${preset.assetPath}`} alt="" />}
             <span>Compare more frames<small>{comparePhoto ? "Same photo" : "New preview"} · 1 credit per frame</small></span><ChevronRight size={18} />
-          </Link>
+          </ComparePhotoLink>
         )}
         <div>
           <button className={s.link} type="button" onClick={tryAgain}>Try Again <ArrowRight size={17} /></button>

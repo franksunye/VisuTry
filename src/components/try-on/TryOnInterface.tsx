@@ -660,6 +660,9 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
         </section>
       ) : null
 
+  const comparePhoto = isGlassesTryOn && userImage && submissionOwnerRef.current && submissionOwnerRef.current === session?.user?.id
+    ? { file: userImage.file, owner: submissionOwnerRef.current } : undefined
+
   if (locale === "en") {
     // Closing the error dialog must not lose the replay action. The request
     // reference survives an ambiguous response until a file is replaced.
@@ -683,8 +686,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
         {pendingRequests}
         {result ? (
           <StudioResult photo={userImage?.preview} result={result} tryAgain={handleTryAgain}
-            comparePhoto={userImage && submissionOwnerRef.current && submissionOwnerRef.current === session?.user?.id
-              ? { file: userImage.file, owner: submissionOwnerRef.current } : undefined}
+            comparePhoto={comparePhoto}
             glasses={isGlassesTryOn} advisor={advisor} />
         ) : (
           <section className={studio.stage}>
@@ -744,7 +746,7 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
   }
 
   return (
-    <div className="max-w-6xl mx-auto [overflow-wrap:anywhere]">
+    <div className="max-w-6xl mx-auto [overflow-wrap:anywhere]" data-preview-active={localizedResult ? true : undefined}>
       <h1 className="sr-only">{t(config.name)} · {t('Try-On')}</h1>
       {/* Error Modal */}
       <ErrorModal />
@@ -917,8 +919,12 @@ export function TryOnInterface({ type = 'GLASSES' }: TryOnInterfaceProps) {
           {isProcessing ? (
             <LoadingState message={t(processingMessage)} type={type} />
           ) : result ? (
-            <div className="p-6 h-full flex flex-col">
+            <div className={cn("h-full flex flex-col", localizedResult ? "p-2 sm:p-6" : "p-6")}>
               <ResultDisplay
+                key={result.taskId}
+                locale={localizedResult ? locale : undefined}
+                originalPhoto={comparePhoto ? userImage?.preview : undefined}
+                comparePhoto={comparePhoto}
                 resultImageUrl={result.imageUrl}
                 taskId={result.taskId}
                 onTryAgain={handleTryAgain}

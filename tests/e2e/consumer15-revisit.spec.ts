@@ -86,3 +86,67 @@ for (const width of [1440, 430]) {
     expect(blocked).toEqual([])
   })
 }
+
+test('@consumer-release ID mobile: compare only retries missing frames, saving a result never charges', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL || 'about:blank')
+  if (origin.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(origin.hostname)) {
+    throw new Error('Requires local Mock')
+  }
+  const { DEFAULT_TOP_PICK_PRESET_IDS, TOP_PICK_GLASSES_PRESETS } = await import('../../src/config/glasses-presets')
+  const presets = DEFAULT_TOP_PICK_PRESET_IDS.map(id => TOP_PICK_GLASSES_PRESETS.find(p => p.id === id)!)
+  const submitted: string[] = []
+  let balance = 4
+  let orders = 0
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/*', route => {
+    const request = route.request()
+    const url = new URL(request.url())
+    if (url.origin !== origin.origin) return route.abort()
+    const path = url.pathname
+    if (!path.startsWith('/api/')) return route.continue()
+    const ok = (data: unknown) => route.fulfill({ json: { success: true, data } })
+    if (path === '/api/auth/session') {
+      return route.fulfill({ json: { ...paidSession, user: {
+        ...paidSession.user, remainingTrials: balance, creditsUsed: 30 - balance,
+      } } })
+    }
+    if (path === '/api/auth/csrf') return route.fulfill({ json: { csrfToken: 'mock' } })
+    if (path === '/api/payment/create-session') orders++
+    if (path === '/api/try-on/glasses/compare') return ok({ batchId: 'mock-four', presets })
+    if (path === '/api/try-on/glasses/compare/frame') {
+      const id = request.postDataBuffer()?.toString('latin1').match(/name="framePresetId"\r\n\r\n([^\r]+)/)?.[1]
+      const preset = presets.find(p => p.id === id)
+      if (!preset) return route.abort()
+      submitted.push(preset.id)
+      const fail = submitted.length === 2
+      if (!fail) balance--
+      return ok({ task: {
+        preset, taskId: 'sample-' + submitted.length, status: fail ? 'failed' : 'completed',
+        resultImageUrl: fail ? null : '/assets/consumer15/amber.webp',
+        errorMessage: fail ? 'Generation failed' : null,
+      } })
+    }
+    return ok(null)
+  })
+  await page.goto('/id/try-on/glasses/compare')
+  await page.locator('#compare-photo').setInputFiles('public/assets/consumer15/self.webp')
+  await page.getByRole('button', { name: /^Try 4 Frames/ }).click()
+  const retry = page.getByRole('button', { name: 'Coba lagi (1)' })
+  await expect(retry).toBeEnabled({ timeout: 30000 })
+  await expect(page.locator('[aria-label="Credits required"]')).not.toBeVisible()
+  await expect(page.locator('img[alt$="try-on result"]')).toHaveCount(3)
+  await retry.click()
+  const looks = page.locator('img[alt$="try-on result"]')
+  await expect(looks).toHaveCount(4)
+  await expect(retry).toHaveCount(0)
+  await expect(page.locator('[aria-label="Credits required"]')).not.toBeVisible()
+  await looks.first().click()
+  await page.getByRole('button', { name: 'Tutup pratinjau' }).click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Unduh ' + presets[0].name, exact: true }).click(),
+  ])
+  expect(download.suggestedFilename()).toContain('sample-1')
+  expect(submitted).toEqual([...DEFAULT_TOP_PICK_PRESET_IDS, presets[1].id])
+  expect(orders).toBe(0)
+})

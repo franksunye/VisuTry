@@ -1,5 +1,6 @@
 'use client'
 
+import { resultCopy } from '@/components/compare/result-copy'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { PRICE_CONFIG, QUOTA_CONFIG } from '@/config/pricing'
@@ -121,7 +122,7 @@ export function CreditExhaustedBar({
     >
       <div className="mx-auto flex max-w-md items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-slate-950">{locale === 'en' && kind === 'frame_compare' && requiredCredits === 1 ? 'Try a frame' : copy.title[kind]}</p>
+          <p className="truncate text-sm font-bold text-slate-950">{kind === 'frame_compare' && requiredCredits === 1 ? resultCopy(locale).one : copy.title[kind]}</p>
           <p className="mt-0.5 text-xs leading-4 text-slate-500">
             {copy.needed(shortfall, requiredCredits, available)}
           </p>
