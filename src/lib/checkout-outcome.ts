@@ -31,6 +31,10 @@ export function followVerifiedReturn(source: string, sessionId: string, taskId?:
 }
 
 export function checkoutOutcome(event: string, params: Record<string, unknown>) {
+  // A follow-on look fulfils the same verified purchase without generating
+  // a second comparison_created or comparison_completed event.
+  if (event === 'compare_second_submitted') event = starts.frame_compare
+  if (event === 'compare_pair_ready') event = completions.frame_compare
   if (!Object.values(starts).includes(event) && !Object.values(completions).includes(event)) return
   try {
     const raw = sessionStorage.getItem(KEY)

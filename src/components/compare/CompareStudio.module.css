@@ -70,8 +70,9 @@
 }
 
 .second { display:grid; gap:12px; min-width:0; width:100%; scroll-margin:80px 0 }
-.options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; max-height:min(30dvh,240px); overflow:auto; padding:3px }
+.options { display:grid; grid-auto-rows:max-content; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; max-height:min(30dvh,240px); overflow:auto; padding:3px }
 .options .frame { min-width:0; font-size:12px; padding:7px 4px; overflow-wrap:anywhere; line-height:1.2; border-radius:12px }
-.options .frame img { height:42px }
+.options .frame img { height:35px }
 .options .frame svg { right:2px; top:2px }
 .second a,.second button { white-space:normal; text-align:center; height:auto; min-height:44px }
+.options .frame[aria-pressed=false]:hover:not(:disabled) { color:inherit; border-color:#a9bad4; box-shadow:none }

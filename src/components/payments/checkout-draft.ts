@@ -95,6 +95,15 @@ function metadata(key: string): CheckoutDraft | null {
   } catch { return null }
 }
 
+// Pricing only needs the kind of checkout. Never read the photo to classify it.
+export function isSecondFrameCheckout(query: URLSearchParams, owner: string) {
+  const attempt = query.get('conversion_attempt')
+  if (query.get('resume') !== 'frame_compare' || !attempt || !owner) return false
+  const draft = metadata(draftKey('frame_compare', attempt))
+  return draft?.source === 'frame_compare' && draft.owner === owner &&
+    Date.now() - draft.createdAt <= MAX_AGE && Boolean(draft.firstLook)
+}
+
 export async function saveDraft(key: string, draft: CheckoutDraft) {
   const { uploads, ...meta } = draft
   meta.expectedUploads = uploads.length

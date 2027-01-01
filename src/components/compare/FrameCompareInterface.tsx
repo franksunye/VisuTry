@@ -325,11 +325,6 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   }, [activeCount, batchResult, batchStartedAt, completedCount, failedCount, firstLook, single, update])
 
   const pairTracked = useRef<string | null>(null)
-  useEffect(() => {
-    if (!batchResult || !firstLook || finished.length !== 2 || pairTracked.current === batchResult.batchId) return
-    pairTracked.current = batchResult.batchId
-    analytics.trackCustomEvent('compare_pair_ready', { product_path: 'frame_compare', frame_count: 2 })
-  }, [batchResult, finished.length, firstLook])
 
   useEffect(() => {
     if (!isBatchProcessing) return
@@ -724,6 +719,11 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
               onLoadCapture={e => {
                 if (single && e.target instanceof HTMLImageElement && e.target.getAttribute('src') === finished[0].resultImageUrl) {
                   setFirstMedia('ready')
+                } else if (firstLook && finished.length === 2 && pairTracked.current !== batchResult.batchId &&
+                    e.target instanceof HTMLImageElement && e.target.getAttribute('src') === finished[1].resultImageUrl &&
+                    !e.target.closest('dialog')) {
+                  pairTracked.current = batchResult.batchId
+                  analytics.trackCustomEvent('compare_pair_ready', { product_path: 'frame_compare', frame_count: 2 })
                 }
               }}
               onErrorCapture={e => {
@@ -745,8 +745,10 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                       <>
                         <SecondFrame locale={locale} first={finished[0].preset.id} choice={secondId}
                           select={id => {
+                            if (id === secondId) return
                             setSecondId(id)
                             setError(null)
+                            if (secondId) return
                             analytics.trackCustomEvent(id ? 'compare_second_selected' : 'compare_second_opened',
                               { product_path: 'frame_compare', needs_credit: hasNoCredits })
                           }}
