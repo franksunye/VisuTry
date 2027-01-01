@@ -4,7 +4,10 @@ import { localizedPath } from '@/lib/localized-path'
 export type ReturnFlow = ConversionPurchaseContext | 'face_analysis_start'
 export type Upload = { index: number; ariaLabel: string | null; file: File }
 
+export type FirstLook = { taskId: string; presetId: string }
+
 export type CheckoutDraft = {
+  firstLook?: FirstLook
   source: ReturnFlow
   pathname: string
   createdAt: number
@@ -90,6 +93,15 @@ function metadata(key: string): CheckoutDraft | null {
     const raw = window.sessionStorage.getItem(key)
     return raw ? { ...JSON.parse(raw), uploads: [] } : null
   } catch { return null }
+}
+
+// Pricing only needs the kind of checkout. Never read the photo to classify it.
+export function isSecondFrameCheckout(query: URLSearchParams, owner: string) {
+  const attempt = query.get('conversion_attempt')
+  if (query.get('resume') !== 'frame_compare' || !attempt || !owner) return false
+  const draft = metadata(draftKey('frame_compare', attempt))
+  return draft?.source === 'frame_compare' && draft.owner === owner &&
+    Date.now() - draft.createdAt <= MAX_AGE && Boolean(draft.firstLook)
 }
 
 export async function saveDraft(key: string, draft: CheckoutDraft) {

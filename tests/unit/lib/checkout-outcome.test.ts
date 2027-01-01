@@ -9,6 +9,7 @@ afterEach(() => { jest.useRealTimers() })
 it.each([
   ['try_on', 'tryon_started', 'tryon_completed'],
   ['frame_compare', 'comparison_created', 'comparison_completed'],
+  ['frame_compare', 'compare_second_submitted', 'compare_pair_ready'],
   ['face_analysis_start', 'face_analysis_started', 'face_analysis_completed'],
 ])('counts one successful %s task after verification, not a click or failure', (source, start, complete) => {
   followVerifiedReturn(source, 'cs_first')

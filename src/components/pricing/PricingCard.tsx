@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef } from "react"
-import { pricingReturn } from '@/components/payments/checkout-draft'
+import { isSecondFrameCheckout, pricingReturn } from '@/components/payments/checkout-draft'
 import { pricingText } from './pricing-text'
 import { useParams } from "next/navigation"
 import { Check, Loader2 } from "lucide-react"
@@ -149,6 +149,9 @@ export function PricingCard({ plan, currentUser }: PricingCardProps) {
           purchaseContext,
           ...(reportUnlockTaskId ? { faceAnalysisTaskId: reportUnlockTaskId } : {}),
         })
+        if (resumePath && isSecondFrameCheckout(new URLSearchParams(window.location.search), currentUser.id)) {
+          analytics.trackCustomEvent('compare_second_checkout', { product_path: 'frame_compare', journey_type: 'pricing' })
+        }
         window.location.href = data.data.url
       } else {
         throw new Error(data.error || "Failed to create payment session")

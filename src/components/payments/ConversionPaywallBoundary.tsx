@@ -466,13 +466,19 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
   }, [trackPaywallView])
 
   const persistCurrentContext = useCallback((key: string, context: ReturnFlow) => {
+    // A completed preview has no mounted file input. Use the same short-lived,
+    // owner-bound draft as the initial comparison, never a photo in the URL.
+    const extra = context === 'frame_compare' && frames.current?.firstLook ? frames.current : null
     return saveDraft(key, {
+      ...(extra && { firstLook: extra.firstLook }),
       source: context,
       pathname: window.location.pathname,
       owner: owner.current,
       createdAt: Date.now(),
       creditsBalanceBefore: currentCreditsBalance,
-      uploads: captureUploads(boundaryRef.current),
+      uploads: extra?.original
+        ? [{ index: 0, ariaLabel: null, file: extra.original }]
+        : captureUploads(boundaryRef.current),
       selectedFrameIds: frames.current?.ids ?? [],
     })
   }, [currentCreditsBalance])
@@ -491,6 +497,9 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
     if (event.isTrusted) edited.current = true
     const target = event.target
     if (!(target instanceof Element)) return
+    if (source === 'frame_compare' && target.closest('[data-confirm-second]') && returnState !== 'pending') {
+      setReturnMessage(null)
+    }
     const anchor = target.closest<HTMLAnchorElement>('a[href]')
     if (!anchor) return
 
@@ -526,6 +535,9 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
         reportEntry.current = anchor.dataset.reportEntry === 'bottom' ? 'bottom' : 'primary'
         const kind = anchor.dataset.reportKind
         setReportKind(kind === 'ranked' || kind === 'measured' ? kind : 'standard')
+      }
+      if (context === 'frame_compare' && frames.current?.firstLook) {
+        analytics.trackCustomEvent('compare_second_paywall', { product_path: context })
       }
       showPaywall(context, unlockTaskId, requiredCredits)
       // Capture prevents the report link's own click handler from running.
@@ -613,6 +625,9 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
 
       if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError')
 
+      if (context === 'frame_compare' && frames.current?.firstLook) {
+        analytics.trackCustomEvent('compare_second_checkout', { product_path: 'frame_compare' })
+      }
       analytics.trackPaywallCheckoutStarted({
         source: context,
         productType: 'CREDITS_PACK',
@@ -819,7 +834,7 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
       if (!active()) return
       const desired = context?.selectedFrameIds
       const framesOK = conversion !== 'frame_compare' ||
-        (!edited.current && !!desired && Boolean(frames.current?.restore(desired)))
+        (!edited.current && !!desired && Boolean(frames.current?.restore(desired, context?.firstLook)))
       const missing = !edited.current && expected !== undefined && expected > restored
       const pending = verification === 'pending'
       const ready = paid && sessionFresh && conversion === 'try_on' && !product &&
@@ -843,6 +858,11 @@ export function ConversionPaywallBoundary({ children, source }: ConversionPaywal
         : paid && !sessionFresh ? 'balance_pending'
         : !expected ? 'no_uploads' : 'restored'
       record(status)
+      if (conversion === 'frame_compare' && context?.firstLook) {
+        analytics.trackCustomEvent('compare_second_return', {
+          product_path: conversion, journey_type: replay ? 'replay' : verification, completion_status: status,
+        })
+      }
       const details = {
         source: conversion, product_type: product || 'CREDITS_PACK',
         payment_verified: paid, session_fresh: sessionFresh,
