@@ -24,6 +24,8 @@ import {
   XCircle,
 } from 'lucide-react'
 import { resultCopy } from './result-copy'
+import { SecondFrame } from './SecondFrame'
+import { idPattern } from '@/lib/tryon-edge-policy'
 import { CompareLooks } from './CompareLooks'
 import c from './CompareStudio.module.css'
 import s from '@/components/try-on/Studio.module.css'
@@ -84,6 +86,14 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   const [isRetryingFailed, setIsRetryingFailed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [batchResult, setBatchResult] = useState<BatchResult<FramePreset> | null>(null)
+  // The original look is presentation-only. Only tasks in batchResult
+  // participate in polling, dispatch, retry, credit checks and settlement.
+  const [firstLook, setFirstLook] = useState<BatchTask<FramePreset> | null>(null)
+  const [secondId, setSecondId] = useState<string | null>(null)
+  const submittingSecond = useRef(false)
+  const restoredFirst = useRef(false)
+  const [firstMedia, setFirstMedia] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [checkingBalance, setCheckingBalance] = useState(false)
   const [batchStartedAt, setBatchStartedAt] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const trackedCompleteBatchIdRef = useRef<string | null>(null)
@@ -105,8 +115,27 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   useEffect(() => {
     if (!checkoutFrames) return
     checkoutFrames.current = {
-      ids: selectedIds,
-      restore(ids) {
+      ids: secondId ? [secondId] : selectedIds,
+      ...(secondId && batchResult?.tasks.length === 1 && !firstLook && {
+        firstLook: { taskId: batchResult.tasks[0].taskId, presetId: batchResult.tasks[0].preset.id },
+        original: userImage?.file,
+      }),
+      restore(ids, saved) {
+        if (saved) {
+          const preset = TOP_PICK_GLASSES_PRESETS.find(p => p.id === saved.presetId)
+          if (!preset || typeof saved.taskId !== 'string' || !idPattern.test(saved.taskId) ||
+              batchResult || isSubmitting || isRetryingFailed || ids.length !== 1 ||
+              ids[0] === preset.id || !TOP_PICK_GLASSES_PRESETS.some(p => p.id === ids[0])) return false
+          // Reconstruct only the owner's private media path. Never trust a stored URL.
+          restoredFirst.current = true
+          setBatchResult({
+            batchId: 'restored-' + saved.taskId, remainingCreditsBefore: 0, requiredCredits: 0,
+            tasks: [{ taskId: saved.taskId, preset: { ...preset }, status: 'completed',
+              resultImageUrl: '/api/try-on/' + saved.taskId + '/media/result', errorMessage: null }],
+          })
+          setSecondId(ids[0])
+          return true
+        }
         if (batchResult || isSubmitting || isRetryingFailed || ids.length > selectionLimit ||
             new Set(ids).size !== ids.length || ids.some(id => !TOP_PICK_GLASSES_PRESETS.some(p => p.id === id))) return false
         setSelectedIds(ids)
@@ -114,7 +143,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
       },
     }
     return () => { checkoutFrames.current = null }
-  }, [checkoutFrames, selectedIds, batchResult, isSubmitting, isRetryingFailed, selectionLimit])
+  }, [checkoutFrames, selectedIds, batchResult, isSubmitting, isRetryingFailed, selectionLimit, secondId, firstLook, userImage])
 
   const selectedPresets = useMemo(
     () => locale === 'en'
@@ -138,9 +167,12 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
   const isBatchProcessing = activeCount > 0
   const processingElapsedMs = batchStartedAt ? now - batchStartedAt : 0
   const showLongProcessingNotice = isBatchProcessing && processingElapsedMs >= LONG_PROCESSING_THRESHOLD_MS
+  const displayedTasks = batchResult ? (firstLook ? [firstLook, ...batchResult.tasks] : batchResult.tasks) : []
+  const finished = displayedTasks.filter(task => task.status === 'completed' && task.resultImageUrl)
+  const single = displayedTasks.length === 1 && finished.length === 1
   const resultSummary = batchResult
     ? [
-        `${completedCount}/${batchResult.tasks.length} ${copy.ready}`,
+        `${completedCount + (firstLook ? 1 : 0)}/${displayedTasks.length} ${copy.ready}`,
         failedCount > 0 ? `${failedCount} ${locale === 'en' ? 'failed' : copy.failed}` : null,
         processingCount > 0 ? `${processingCount} ${locale === 'en' ? 'generating' : copy.generating}` : null,
         queuedCount > 0 ? `${queuedCount} ${locale === 'en' ? 'queued' : copy.generating}` : null,
@@ -271,14 +303,33 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
     compareStartedAtRef.current = null
     sawActiveBatchRef.current = false
 
+    // Follow-on batches are not additional entries into the original funnel.
+    if (firstLook) {
+      if (failedCount) analytics.trackCustomEvent('compare_second_failed', { product_path: 'frame_compare' })
+      void update()
+      return
+    }
     analytics.trackFrameCompareComplete({
       frameCount: batchResult.tasks.length,
       completedCount,
       failedCount,
       processingTimeMs,
     })
-    void update()
-  }, [activeCount, batchResult, batchStartedAt, completedCount, failedCount, update])
+    if (single) {
+      analytics.trackCustomEvent('compare_first_ready', { product_path: 'frame_compare' })
+      setCheckingBalance(true)
+      void update().catch(() => null).finally(() => setCheckingBalance(false))
+    } else {
+      void update()
+    }
+  }, [activeCount, batchResult, batchStartedAt, completedCount, failedCount, firstLook, single, update])
+
+  const pairTracked = useRef<string | null>(null)
+  useEffect(() => {
+    if (!batchResult || !firstLook || finished.length !== 2 || pairTracked.current === batchResult.batchId) return
+    pairTracked.current = batchResult.batchId
+    analytics.trackCustomEvent('compare_pair_ready', { product_path: 'frame_compare', frame_count: 2 })
+  }, [batchResult, finished.length, firstLook])
 
   useEffect(() => {
     if (!isBatchProcessing) return
@@ -299,7 +350,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
       try {
         const response = await fetch('/api/try-on/glasses/compare/current')
         const payload = await response.json()
-        if (!response.ok || !payload.success || !payload.data || cancelled) return
+        if (!response.ok || !payload.success || !payload.data || cancelled || restoredFirst.current) return
 
         const recoveredBatch = {
           ...payload.data,
@@ -470,6 +521,40 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
     }
   }
 
+  const submitSecond = async () => {
+    if (firstMedia !== 'ready' || !single || !userImage?.file || !secondId || secondId === finished[0].preset.id ||
+        submittingSecond.current || checkingBalance || hasNoCredits || isSubmitting || isRetryingFailed) return
+    submittingSecond.current = true
+    setIsSubmitting(true)
+    setError(null)
+    try {
+      // A new one-item batch keeps retries idempotent under the existing batch:preset key.
+      const body = new FormData()
+      body.append('framePresetIds', JSON.stringify([secondId]))
+      const response = await fetch('/api/try-on/glasses/compare', { method: 'POST', body })
+      const payload = await response.json()
+      const next = payload.data
+      if (!response.ok || !payload.success || !next?.batchId || next.presets?.length !== 1 ||
+          next.presets[0]?.id !== secondId) {
+        if (response.status === 403) await update()
+        throw new Error()
+      }
+      setFirstLook(finished[0])
+      setSecondId(null)
+      setBatchResult({ ...next, tasks: [createQueuedTask(next.batchId, next.presets[0], 0)] })
+      setBatchStartedAt(Date.now())
+      compareStartedAtRef.current = Date.now()
+      analytics.trackCustomEvent('compare_second_submitted', { product_path: 'frame_compare', frame_count: 1 })
+      await dispatchFrames({ batchId: next.batchId, batchSize: 1, presets: next.presets })
+    } catch {
+      analytics.trackCustomEvent('compare_second_failed', { product_path: 'frame_compare' })
+      setError(copy.failed)
+    } finally {
+      submittingSecond.current = false
+      setIsSubmitting(false)
+    }
+  }
+
   const handleRetryFailed = async () => {
     if (!userImage?.file || !batchResult || failedCount === 0) {
       setError('Please upload your photo again to retry failed frames.')
@@ -516,6 +601,10 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
 
   const resetResults = () => {
     if (batchResult) dismissedBatch.current = batchResult.batchId
+    setFirstMedia('loading')
+    setFirstLook(null)
+    setSecondId(null)
+    restoredFirst.current = false
     setBatchResult(null)
     setError(null)
     setBatchStartedAt(null)
@@ -622,7 +711,6 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
         <ArrowRight size={18} />
       </button>
     )
-    const finished = batchResult?.tasks.filter(t => t.status === 'completed' && t.resultImageUrl) || []
     return (
       <main className={s.workspace} data-preview-active={Boolean(batchResult || busy) || undefined}>
         {locale !== 'en' ? (
@@ -632,7 +720,17 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
         ) : <StudioBar resultId={batchResult?.batchId} back="/en/try-on/glasses" help="Upload a clear portrait without glasses. You can compare up to four frames. Select a highlighted frame to remove it. When full, choose another frame to replace a pick. Each successful preview uses one credit." />}
         {batchResult ? (
           <>
-            <section className={cn(s.stage, c.cover)}>
+            <section className={cn(s.stage, c.cover)}
+              onLoadCapture={e => {
+                if (single && e.target instanceof HTMLImageElement && e.target.getAttribute('src') === finished[0].resultImageUrl) {
+                  setFirstMedia('ready')
+                }
+              }}
+              onErrorCapture={e => {
+                if (single && e.target instanceof HTMLImageElement && e.target.getAttribute('src') === finished[0].resultImageUrl) {
+                  setFirstMedia('failed')
+                }
+              }}>
               <div className={s.copy}>
                 <p className={s.kicker}>{copy.compare}</p>
                 <h1 className={s.title}>{busy ? (locale === 'en' ? 'Creating your looks…' : copy.generating) : !finished.length ? (locale === 'en' ? 'Review your frames.' : copy.failed) :
@@ -642,7 +740,23 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                 {finished.length > 0 && (
                   <>
                     <p className={s.lead}>{copy.hint}</p>
-                    <button type="button" className={s.button} onClick={async () => {
+                    {single && firstMedia === 'failed' && <p role="alert">{copy.failed}</p>}
+                    {single && !busy && firstMedia === 'ready' && (
+                      <>
+                        <SecondFrame locale={locale} first={finished[0].preset.id} choice={secondId}
+                          select={id => {
+                            setSecondId(id)
+                            setError(null)
+                            analytics.trackCustomEvent(id ? 'compare_second_selected' : 'compare_second_opened',
+                              { product_path: 'frame_compare', needs_credit: hasNoCredits })
+                          }}
+                          hasCredit={!hasNoCredits} hasPhoto={!!userImage?.file}
+                          disabled={checkingBalance || preparingPhoto || status === 'loading'}
+                          submit={submitSecond} />
+                        {secondId !== null && !userImage?.file && photoInput}
+                      </>
+                    )}
+                    <button type="button" className={single && firstMedia === 'ready' ? s.secondary : s.button} onClick={async () => {
                       for (const task of finished) {
                         if (task.resultImageUrl) await downloadTryOn(task.resultImageUrl, task.taskId)
                       }
@@ -664,13 +778,13 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                       </>
                     )}
                     <div className={s.actions}>
-                      <button type="button" className={s.secondary} onClick={resetResults}>{copy.again}</button>
+                      <button type="button" className={s.secondary} disabled={busy} onClick={resetResults}>{copy.again}</button>
                       <Link href={`/${locale}/dashboard/history`} className={s.link}>{copy.history}</Link>
                     </div>
                   </>
                 )}
               </div>
-              <CompareLooks tasks={batchResult.tasks} locale={locale} />
+              <CompareLooks tasks={displayedTasks} locale={locale} />
             </section>
             {!busy && <div className={s.inner}><ContextualExperienceHandoff locale={locale} placement="compare" /></div>}
           </>

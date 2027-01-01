@@ -4,7 +4,10 @@ import { localizedPath } from '@/lib/localized-path'
 export type ReturnFlow = ConversionPurchaseContext | 'face_analysis_start'
 export type Upload = { index: number; ariaLabel: string | null; file: File }
 
+export type FirstLook = { taskId: string; presetId: string }
+
 export type CheckoutDraft = {
+  firstLook?: FirstLook
   source: ReturnFlow
   pathname: string
   createdAt: number

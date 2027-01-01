@@ -1,8 +1,11 @@
 import { createContext, type MutableRefObject } from 'react'
+import type { FirstLook } from './checkout-draft'
 
 export type FrameSelection = {
+  firstLook?: FirstLook
+  original?: File
   ids: string[]
-  restore: (ids: string[]) => boolean
+  restore: (ids: string[], firstLook?: FirstLook) => boolean
 }
 
 export const CheckoutFrames = createContext<MutableRefObject<FrameSelection | null> | null>(null)
