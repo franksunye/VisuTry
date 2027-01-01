@@ -2,7 +2,7 @@
 
 **Status:** Active documentation entry point
 **Created:** 2026-07-08
-**Last updated:** 2026-12-30
+**Last updated:** 2027-01-01
 **Owner:** Product / Engineering
 **Review cadence:** Monthly, or whenever product direction / production architecture materially changes.
 
@@ -90,6 +90,7 @@ A newer gate or observation record supersedes “current phase” wording withou
 2. `docs/product/product-plan.md`
 3. relevant `docs/product/specs/`
 4. the current product gate/plan when a decision is evidence-bound
+5. [VisuTry frame knowledge base](strategy/research/frame-knowledge/README.md) — visual labels, annotation rules and review evidence for the 32 reference frames (research only)
 
 ### Demo / sales enablement
 

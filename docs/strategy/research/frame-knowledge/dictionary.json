@@ -1,0 +1,313 @@
+{
+  "version": "1.2",
+  "updated": "2027-01-01",
+  "scope": "外观研究。定义和分档为 VisuTry 内部约定。",
+  "grade": {
+    "一致": "三方一致且未触发适用的压力测试",
+    "暂定": "两票一致，另有不同意见",
+    "边界": "分档受取点影响，优先于暂定",
+    "不适用": "当前影像无此独立观察单元",
+    "看不清": "证据不足，保留空值",
+    "缺词": "可见但当前词典不能描述",
+    "未复核": "待复标，不沿用同类图的等级"
+  },
+  "visual": {
+    "V01": {
+      "label": "主轮廓",
+      "key": "silhouette",
+      "cardinality": "单选",
+      "values": [
+        "近圆",
+        "椭圆",
+        "矩形",
+        "方形",
+        "柔方",
+        "梯形",
+        "水滴",
+        "多边形",
+        "上扬形"
+      ],
+      "definition": "看单眼外轮廓。先识别外角明显向上延展、多段直线切角或下缘向外垂的特征形。其余看弧线与直边。圆弧为主且高宽比约 0.88 以上优先近圆。长直上下边且明显横长偏矩形。近直侧偏方形，角部圆化、底边短而弧化偏柔方，上下宽差明显且侧边呈斜直线偏梯形。",
+      "mapping": "FrameShapeType 的局部映射",
+      "since": "1.0",
+      "example": "B01 横向略宽按椭圆记录。B15 近圆。"
+    },
+    "V02": {
+      "label": "边角走势",
+      "key": "contour_features",
+      "cardinality": "多选",
+      "values": [
+        "圆弧",
+        "柔角",
+        "切角",
+        "下收",
+        "外角上扬",
+        "下缘外垂",
+        "近直侧"
+      ],
+      "definition": "选最能区别相邻款的 1–3 项。平滑连续曲线记圆弧，直边经弧形过渡记柔角，明显短斜边连接记切角。上宽下窄记下收。",
+      "mapping": "VisuTry 自定义",
+      "since": "1.0",
+      "example": "S08 的斜切与下收可以同时存在。"
+    },
+    "V03": {
+      "label": "相对框高",
+      "key": "aspect_band",
+      "cardinality": "单选",
+      "values": [
+        "浅",
+        "常规",
+        "深"
+      ],
+      "definition": "面向图片，取画面左侧单眼镜圈外接框，排除桩头、铰链、镜腿、鼻托和桥。取像素高除以宽，低于 0.58 为浅，0.58 至不足 0.84 为常规，其余深。偏斜、边缘难判时留空。 无可辨独立框带但镜片外缘可描绘时按镜片外轮廓估读，记录方法。",
+      "mapping": "图上比例，非 ISO 尺寸",
+      "since": "1.0",
+      "example": "B11 浅，B04 常规，B10 深。"
+    },
+    "V04": {
+      "label": "上沿线宽",
+      "key": "upper_line",
+      "cardinality": "单选",
+      "values": [
+        "细",
+        "中",
+        "粗"
+      ],
+      "definition": "看单眼中段上缘可分辨的边线。相对单眼外宽，低于 3% 记细，3% 至不足 5% 记中，其余粗。浅色或有色镜片下边界不能分离时留空。",
+      "mapping": "图上边线，非 mm",
+      "since": "1.0",
+      "example": "B06 细，B01 中，B13 粗。"
+    },
+    "V05": {
+      "label": "下沿线宽",
+      "key": "lower_line",
+      "cardinality": "单选",
+      "values": [
+        "细",
+        "中",
+        "粗"
+      ],
+      "definition": "取下缘中段，使用 V04 的同一分母与分档。忽略镜腿投影和背景反光。没有可辨明的独立框线时不填零。",
+      "mapping": "图上边线，非 mm",
+      "since": "1.0",
+      "example": "B09 与 S15 不填零。"
+    },
+    "V06": {
+      "label": "视觉重点",
+      "key": "rim_emphasis",
+      "cardinality": "单选",
+      "values": [
+        "上沿",
+        "下沿",
+        "均衡",
+        "弱轮廓"
+      ],
+      "definition": "边线可比时，上沿读数至少为下沿 1.30 倍记上沿，反之记下沿，余为均衡。上下均看不到独立实色边线且轮廓弱记弱轮廓。深色片与边线无法分开时待核。",
+      "mapping": "VisuTry 自定义",
+      "since": "1.0",
+      "example": "B13 上沿，B14 下沿，B09 弱轮廓。"
+    },
+    "V07": {
+      "label": "桥部外观",
+      "key": "bridge_visual",
+      "cardinality": "单选",
+      "values": [
+        "单桥",
+        "双桥",
+        "连续一体"
+      ],
+      "definition": "仅判断桥区。两条分离的横杆为双桥。宽上缘不间断横贯中线或前部整体连续，记连续一体。其余可见一条独立连接时记单桥。V09 另判能否辨出两个镜片区域。",
+      "mapping": "区分于 FrameBridgeType",
+      "since": "1.0",
+      "example": "B02 双桥，S14 横贯连续。"
+    },
+    "V08": {
+      "label": "风格线索",
+      "key": "style_cues",
+      "cardinality": "多选",
+      "values": [
+        "圆框",
+        "飞行员",
+        "矩形",
+        "眉线",
+        "梯形经典",
+        "几何",
+        "猫眼",
+        "椭圆",
+        "无框感",
+        "方框",
+        "盾式",
+        "平顶"
+      ],
+      "definition": "采用有可见依据的 1–2 个检索词。深色眉部与明显纤细的下沿组合才记眉线。猫眼要求外角明显上扬。无框感要求前缘缺乏连续实色边线。 盾式用于整体连续的护盾外观。平顶要求横贯上缘近直。多项有证据时保留最多两项，不能把商品名称当作唯一依据。",
+      "mapping": "跨风格检索，非官方款号",
+      "since": "1.0",
+      "example": "S12 同时有方框与眉线。"
+    },
+    "V09": {
+      "label": "前部布局",
+      "key": "front_layout",
+      "cardinality": "单选",
+      "values": [
+        "双眼分区",
+        "连片外观"
+      ],
+      "definition": "看正面是否有明确可分别描出的两个单眼边界。先于 V01 判读。连片外观跳过 V01–V06，只对整体作描述。",
+      "mapping": "前视布局，非装配",
+      "since": "1.1",
+      "example": "S13 连片，S14 双眼分区。"
+    },
+    "V10": {
+      "label": "前框色调",
+      "key": "front_palette",
+      "cardinality": "多选",
+      "values": [
+        "黑灰",
+        "金色",
+        "银灰",
+        "棕琥珀",
+        "酒红",
+        "无色"
+      ],
+      "definition": "记录前框主要可见色，最多两项，忽略小铆钉。没有围边只记桥或连接件主色，并看 V14。 对于斑纹，黑灰伴色只在形成显著色块时才列入。微小斑点保留在 V11，不另加色。",
+      "mapping": "区分于 FrameSearchColour",
+      "since": "1.1",
+      "example": "S12 有黑灰及金色。"
+    },
+    "V11": {
+      "label": "框面表现",
+      "key": "surface_appearance",
+      "cardinality": "单选",
+      "values": [
+        "素面",
+        "斑纹",
+        "清透"
+      ],
+      "definition": "看前部可见构件。连续框带透出内部记清透，明暗不规则交错记斑纹，余为素面。双色拼接仍可为素面。",
+      "mapping": "独立于 FrameMaterial",
+      "since": "1.1",
+      "example": "S07 清透，S06 斑纹。"
+    },
+    "V12": {
+      "label": "镜片明暗",
+      "key": "lens_tone",
+      "cardinality": "单选",
+      "values": [
+        "近无色",
+        "均匀有色",
+        "上深下浅"
+      ],
+      "definition": "两眼共同观察，排除镜腿、阴影和局部反光。上下呈稳定色阶过渡才记上深下浅。",
+      "mapping": "未验证光学性能",
+      "since": "1.1",
+      "example": "S03 上深下浅，S05 均匀有色。"
+    },
+    "V13": {
+      "label": "横贯平顶",
+      "key": "flat_top",
+      "cardinality": "单选",
+      "values": [
+        "是",
+        "否"
+      ],
+      "definition": "只有两眼上方经桥区仍连续且整体近直才记是。双桥的细横杆不算。",
+      "mapping": "VisuTry 自定义",
+      "since": "1.1",
+      "example": "S14 是，S13 否。"
+    },
+    "V14": {
+      "label": "独立围边",
+      "key": "visible_band",
+      "cardinality": "单选",
+      "values": [
+        "可见围带",
+        "未见围带",
+        "局部可见"
+      ],
+      "definition": "看独立于镜片本身的连续框带是否包住全周。透明也可见。只能看出局部带、下部只有细线不明时记局部可见。 可见连续的浅色细圈也属于可见围带，但不得因此判断实际装配工艺。",
+      "mapping": "区分于 FrameRimType",
+      "since": "1.1",
+      "example": "S07 可见围带，S15 未见围带。"
+    }
+  },
+  "related": {
+    "P01": {
+      "label": "商品身份",
+      "items": "品牌、厂商款号、色号、尺码原文、版型、市场、GTIN",
+      "format": "文本，保留前导零和原文。型号、色码、版型与尺寸分层。",
+      "evidence": "需厂商完整款色尺码或已核对条码。只凭图片不合并。"
+    },
+    "P02": {
+      "label": "装配结构",
+      "items": "全框、半框、无框、特殊。固定方式、鼻托、铰链分项",
+      "format": "分项枚举，钻孔和尼龙固定另列。",
+      "evidence": "供应商或实物核查。眉线、连片、无框感不能确定工艺。"
+    },
+    "P03": {
+      "label": "部件材质",
+      "items": "前框、镜腿、鼻托各自的材质大类与细类",
+      "format": "分项文本与规范词。无框不能作为材质。",
+      "evidence": "厂商声明、材料档案。金属色、透明外观均不算材质证据。"
+    },
+    "P04": {
+      "label": "厂商颜色",
+      "items": "色号、原色名、部件色、检索色、表面处理",
+      "format": "原文和规范值并存，注明市场。",
+      "evidence": "同一厂家变体的原始资料。图像色不直接回填。"
+    },
+    "P05": {
+      "label": "框形测量",
+      "items": "水平框形尺寸 a、垂直框形尺寸 b、镜片间距 d",
+      "format": "分别记毫米、方法、标准版本、精度、标称或实测。",
+      "evidence": "同口径厂商资料或测量。仅标桥宽不能直接视为 d。连片先核适用性。"
+    },
+    "P06": {
+      "label": "整体尺寸",
+      "items": "整架外宽、铰链间宽、内宽、前框高度、镜腿长",
+      "format": "毫米，必须注明端点。",
+      "evidence": "合格量具或明示测法的规格。两倍镜片宽加间距不等于总宽。"
+    },
+    "P07": {
+      "label": "实物重量",
+      "items": "裸架、带展示片、已配镜",
+      "format": "克，必须注明装配状态。",
+      "evidence": "同状态测量才比较。视觉强调与克重无换算关系。"
+    },
+    "P08": {
+      "label": "图片与版本",
+      "items": "仓库、commit、对象标识、路径、视角、像素和使用范围",
+      "format": "每图独立，替换保留旧版。",
+      "evidence": "本批锁定正视参考图。没有真实变体关联或外部复用授权结论。"
+    },
+    "O01": {
+      "label": "商家供应",
+      "items": "商家、SKU、渠道、价格、币种、库存、地区与时效",
+      "format": "SKU 在商家内唯一，按时间留历史。",
+      "evidence": "未接入、缺货、停售分开。当前参考图均无供应结论。"
+    },
+    "R01": {
+      "label": "比较关系",
+      "items": "参照、候选、共同点、变化点、附带变化、限制",
+      "format": "有方向、可多条。",
+      "evidence": "本批提供外观对照建议，不表示同款、等价替代或推荐胜率。"
+    },
+    "R02": {
+      "label": "用户结果",
+      "items": "曝光、愿试、拒绝原因、购买、实际试戴、留用",
+      "format": "分事件和时间窗，注明权限与证据。",
+      "evidence": "仅定义，无采集。未选择不等于不喜欢，购买积分不等于购买镜框。"
+    }
+  },
+  "references": {
+    "ISO 7998:2005 · 部件与多语术语": "https://www.iso.org/standard/41203.html",
+    "ISO 8624:2020 · 对称前框的测量系统": "https://www.iso.org/standard/75385.html",
+    "ISO 12870:2024 · 未装片处方镜架的要求和试验": "https://www.iso.org/standard/75916.html",
+    "SPECTARIS Schema 2.0 · Frames / Sunglasses": "https://docs.look4optics.com/optics-formats/en/v2/templates/OverviewFeatureTemplates.html",
+    "SPECTARIS · 商业目录": "https://docs.look4optics.com/optics-formats/en/v2/formats/Catalog.html",
+    "GS1 · 商品变体": "https://support.gs1.org/support/solutions/articles/43000734071-how-many-gs1-gtins-do-i-need-for-my-products-",
+    "W3C SKOS · 词表关系": "https://www.w3.org/TR/skos-reference/",
+    "中国 GB/T 38004-2019 · 测量系统和术语": "https://std.samr.gov.cn/gb/search/gbDetailed?id=R2%2BXDoWFu1o%3D&mode=p",
+    "B 组原配置": "https://github.com/franksunye/VisuTry/blob/023dd84ef911102179e489236e768d05fb1a1988/src/config/glasses-presets.ts#L45-L192",
+    "S 组原配置": "https://github.com/franksunye/VisuTry/blob/023dd84ef911102179e489236e768d05fb1a1988/src/config/style-explorer-presets.ts"
+  }
+}
