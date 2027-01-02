@@ -5,6 +5,7 @@ export type Part = 'result' | 'user' | 'item'
 export const idPattern = /^[a-zA-Z0-9_-]{1,128}$/
 export const leafPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/
 export const mediaPrefix = '/api/try-on/authorized/'
+export const facePhotoPrefix = '/api/face-analysis/authorized/'
 export const nonceHeader = 'x-visutry-read-request'
 export const approvalHeader = 'x-visutry-read-decision'
 export const assetHeader = 'x-visutry-media-id'
@@ -12,6 +13,13 @@ export const expiryHeader = 'x-visutry-read-until'
 
 export function privateMediaPath(audience: Audience, id: string, kind: Part) {
   return mediaPrefix + audience + '/' + id + '/media/' + kind
+}
+
+export function parseFacePhotoPath(path: string) {
+  if (!path.startsWith(facePhotoPrefix)) return null
+  const id = path.slice(facePhotoPrefix.length).split('/')[0]
+  if (!idPattern.test(id) || path !== facePhotoPrefix + id + '/photo') return null
+  return { audience: 'owner', id, kind: 'face' } as const
 }
 
 export function parsePrivateMediaPath(path: string) {

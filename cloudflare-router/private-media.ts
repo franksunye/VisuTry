@@ -1,5 +1,5 @@
 import {
-  mediaPrefix, parsePrivateMediaPath, approvalHeader, assetHeader, expiryHeader,
+  mediaPrefix, facePhotoPrefix, parsePrivateMediaPath, parseFacePhotoPath, approvalHeader, assetHeader, expiryHeader,
   nonceHeader, mediaDecision, leafPattern,
 } from '../src/lib/tryon-edge-policy'
 
@@ -69,14 +69,16 @@ function forward(response: Response, head: boolean) {
 export async function privateMedia(request: Request, env: PrivateMediaEnv,
   send: (input: Request) => Promise<Response> = fetch): Promise<Response | null> {
   const url = new URL(request.url)
-  if (!url.pathname.startsWith(mediaPrefix)) return null
-  const params = parsePrivateMediaPath(url.pathname)
+  if (!url.pathname.startsWith(mediaPrefix) && !url.pathname.startsWith(facePhotoPrefix)) return null
+  const params = parseFacePhotoPath(url.pathname) ?? parsePrivateMediaPath(url.pathname)
   if (!params || env.ROUTER_ENV !== 'production' || env.VERCEL_ORIGIN !== origin ||
       url.origin !== 'https://www.visutry.com') return closed(404)
   const head = request.method === 'HEAD'
   if (request.method !== 'GET' && !head) return closed(405)
   const { audience, id, kind } = params
-  const path = '/api/' + (audience === 'admin' ? 'admin/' : '') + 'try-on/' + id + '/media/' + kind
+  const path = kind === 'face'
+    ? '/api/face-analysis/' + id + '/photo'
+    : '/api/' + (audience === 'admin' ? 'admin/' : '') + 'try-on/' + id + '/media/' + kind
   const fallback = async () => forward(await send(originRead(request, path)), head)
   try {
     if (!env.TRYON_MEDIA || url.search || head || request.headers.has('range') ||
@@ -91,7 +93,7 @@ export async function privateMedia(request: Request, env: PrivateMediaEnv,
         until <= Date.now() || until > Date.now() + 30000) return closed(502)
     const leaf = kind === 'result' ? id : decision.headers.get(assetHeader)
     if (!leaf || (kind !== 'result' && !leafPattern.test(leaf))) return closed(502)
-    const key = 'tryon/' + kind + '/' + leaf
+    const key = kind === 'face' ? 'face-analysis/' + leaf : 'tryon/' + kind + '/' + leaf
     let object: ObjectRead | null
     try {
       object = await env.TRYON_MEDIA.get(key)

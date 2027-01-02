@@ -76,9 +76,9 @@ describe('OpenNext static-assets incremental cache production config', () => {
     const all = generateB4ProductionWorkerRoutes()
     const existingP0 = routesForPriority('P0', all)
 
-    expect(existingP0).toHaveLength(234)
-    // Guide roots remain on Vercel. Cache only canonical anonymous detail pages.
-    expect(classify('/en/glasses-guide')).toMatchObject({ backend: 'vercel', routeClass: 'vercel-required' })
+    expect(existingP0).toHaveLength(341)
+    // Only the reviewed guide hub and known detail pages may use snapshots.
+    expect(classify('/en/glasses-guide')).toMatchObject({ backend: 'cloudflare', routeClass: 'public-html-offload' })
     expect(classify('/de/glasses-guide/best-rectangle-glasses-for-round-face')).toMatchObject({
       backend: 'cloudflare',
       routeClass: 'public-html-offload',
@@ -116,7 +116,7 @@ describe('OpenNext static-assets incremental cache production config', () => {
       '/en/sunglasses-for',
       '/en/hairstyles-for/round',
       '/en/style-explorer',
-      '/en/blog/how-to-choose-glasses-for-your-face',
+      '/en/blog/how-to-choose-glasses-for-your-face/draft',
     ]) {
       expect(wwwWorkerRouteMatch(pathname, '', existingP0)).toBeNull()
     }

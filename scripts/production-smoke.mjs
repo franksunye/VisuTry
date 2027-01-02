@@ -9,13 +9,17 @@ if (smokeTarget !== 'public-edge' && smokeTarget !== 'vercel-origin') {
 // the Worker can serve only the approved Next public document or its cached response.
 // Include the seven exact pages plus one canonical sample per discovery family.
 const cloudflareHtmlRoutes = [
-  { path: '/en' },
+  { path: '/en', discovery: true },
+  { path: '/id', discovery: true },
+  { path: '/en/face-analysis', discovery: true, bodyMarker: /AI Glasses Advisor/i },
+  { path: '/en/pricing', discovery: true },
+  { path: '/en/glasses-guide', discovery: true },
   { path: '/en/face-shape-detector', discovery: true },
-  { path: '/en/what-glasses-suit-my-face' },
-  { path: '/en/ai-glasses-advisor' },
-  { path: '/en/virtual-glasses-try-on' },
+  { path: '/en/what-glasses-suit-my-face', discovery: true },
+  { path: '/en/ai-glasses-advisor', discovery: true },
+  { path: '/en/virtual-glasses-try-on', discovery: true },
   { path: '/en/blog/ai-face-analysis-for-glasses-guide', discovery: true },
-  { path: '/en/brand/gentle-monster' },
+  { path: '/en/brand/gentle-monster', discovery: true },
   { path: '/en/glasses-guide/best-rectangle-glasses-for-round-face', discovery: true },
   { path: '/fr/style/round-face', discovery: true },
   { path: '/en/blog', discovery: true },
@@ -29,14 +33,18 @@ const cloudflareHtmlRoutes = [
 // continue to prove Vercel ownership. Their referenced /_next/static assets must
 // also be 200 and Vercel-owned — never a Cloudflare Worker client graph.
 const nextHtmlRoutes = [
-  { path: '/en/glasses-guide' },
-  { path: '/en/face-analysis', bodyMarker: /AI Glasses Advisor/i },
+  { path: '/en/try-on/glasses' },
+  { path: '/en/try-on/glasses/compare' },
   { path: '/en/store' },
 ];
 
 // RSC / Flight navigation is part of the Next client graph and must also be Vercel-owned.
 const rscRoutes = [
   '/en',
+  '/id',
+  '/en/face-analysis',
+  '/en/pricing',
+  '/en/glasses-guide',
   '/en/glasses-guide/best-rectangle-glasses-for-round-face',
   '/fr/style/round-face',
   '/en/blog',
@@ -251,7 +259,7 @@ async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
   if (!response.ok) {
     throw new Error(`${url} returned ${response.status}`);
   }
-  if (new URL(response.url).pathname !== path) {
+  if (new URL(response.url).origin !== new URL(url).origin || new URL(response.url).pathname !== path) {
     throw new Error(`${url} resolved to unexpected URL ${response.url}`);
   }
 

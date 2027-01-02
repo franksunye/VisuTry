@@ -96,7 +96,7 @@ describe('public HTML offload allowlist and cache safety', () => {
     expect(classifyB4ProductionPublicSlice(request(localized, 'GET', { cookie: 'session=1' })).backend).toBe('vercel')
     for (const path of [
       '/en/brand/ray-ban',
-      '/en/face-analysis',
+      '/en/face-analysis?taskId=test',
       '/en/try-on/glasses',
       localized + '/child',
       '/_next/static/chunks/app.js',
@@ -112,7 +112,7 @@ describe('public HTML offload allowlist and cache safety', () => {
 
   it('keeps the Worker route set finite with bounded Store, Campaign and discovery wildcards', () => {
     const routes = generateB4ProductionWorkerRoutes()
-    expect(routes).toHaveLength(234)
+    expect(routes).toHaveLength(341)
     for (const path of OFFLOAD_ROUTES) {
       expect(wwwWorkerRouteMatch(path, '', routes)?.pattern).toBe(`www.visutry.com${path}`)
     }

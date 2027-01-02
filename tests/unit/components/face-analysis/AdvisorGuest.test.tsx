@@ -3,6 +3,14 @@ import { FaceAnalysisLanding } from '@/components/face-analysis/FaceAnalysisLand
 import { signIn } from 'next-auth/react'
 import { analytics } from '@/lib/analytics'
 
+jest.mock('next/link', () => {
+  const NextLink = jest.requireActual('next/link').default
+  return {
+    __esModule: true,
+    default: (props: React.ComponentProps<typeof import('next/link').default>) =>
+      <NextLink {...props} data-prefetch={String(props.prefetch)} />,
+  }
+})
 jest.mock('next-intl/server', () => ({
   getTranslations: async (scope: string | { namespace: string }) => {
     const messages = require('../../../../messages/en.json')
@@ -56,3 +64,17 @@ it('preserves the localized workflow outside English', async () => {
   expect(screen.getByText('Legacy slides')).toBeVisible()
   expect(screen.getByRole('link', { name: 'Use free face shape detector' })).toHaveAttribute('href', '/fr/face-shape-detector')
 })
+
+it.each(['en', 'fr', 'ar', 'id', 'de', 'es', 'pt', 'ja', 'ru'])(
+  'keeps localized Advisor links crawlable without speculative requests in %s',
+  async locale => {
+    const { container } = render(await FaceAnalysisLanding({ locale }))
+    const links = [...container.querySelectorAll('a[data-prefetch]')]
+    const targets = new Set(links.map(link => link.getAttribute('href')))
+    expect(targets).toEqual(new Set([
+      'face-shape-detector', 'glasses-for-face-shape', 'try-on/glasses', 'blog/ai-face-analysis-for-glasses-guide',
+      'style/round-face', 'style/square-face', 'style/oval-face', 'style/heart-face',
+    ].map(path => `/${locale}/${path}`)))
+    expect(links.filter(link => link.getAttribute('data-prefetch') !== 'false')).toHaveLength(0)
+  },
+)

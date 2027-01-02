@@ -1,4 +1,4 @@
-import { canShareDocument, snapshotPaths } from './discovery-documents'
+import { canShareDocument, englishOnlyHubs, snapshotPaths } from './discovery-documents'
 
 export function validSnapshotHtml(path: string, html: string): boolean {
   if (!snapshotPaths.has(path) || !html.trimEnd().endsWith('</html>') || html.length > 1_500_000 ||
@@ -8,7 +8,7 @@ export function validSnapshotHtml(path: string, html: string): boolean {
   const links = html.match(/<link\b[^>]*>/gi) || []
   const canonical = links.filter(tag => /\brel="canonical"/i.test(tag))
   const href = 'href="https://www.visutry.com' + path + '"'
-  const englishOnly = path.startsWith('/en/face-shapes/') || path.startsWith('/en/hairstyles-for/') ||
+  const englishOnly = englishOnlyHubs.has(path) || path.startsWith('/en/face-shapes/') || path.startsWith('/en/hairstyles-for/') ||
     path === '/en/blog/rayban-glasses-virtual-tryon-guide'
   const self = 'hreflang="' + path.split('/')[1] + '"'
   return canonical.length === 1 && canonical[0].includes(href) &&
