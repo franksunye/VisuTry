@@ -76,7 +76,13 @@ describe('OpenNext static-assets incremental cache production config', () => {
     const all = generateB4ProductionWorkerRoutes()
     const existingP0 = routesForPriority('P0', all)
 
-    expect(existingP0).toHaveLength(341)
+    expect(existingP0).toHaveLength(360)
+    for (const path of ['/en/business', '/en/business/pricing', '/api/store/merchants/*', '/api/store/public-image/*']) {
+      expect(existingP0.some(row => row.pattern === `${B4_PRODUCTION_PUBLIC_HOST}${path}`)).toBe(true)
+    }
+    for (const path of ['/en/business/pilot', '/en/merchant', '/api/store/sessions/photo', '/api/store/results/example']) {
+      expect(wwwWorkerRouteMatch(path, '', existingP0)).toBeNull()
+    }
     // Only the reviewed guide hub and known detail pages may use snapshots.
     expect(classify('/en/glasses-guide')).toMatchObject({ backend: 'cloudflare', routeClass: 'public-html-offload' })
     expect(classify('/de/glasses-guide/best-rectangle-glasses-for-round-face')).toMatchObject({
