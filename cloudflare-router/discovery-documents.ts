@@ -1,6 +1,10 @@
+import { CURATED_BRAND_SLUGS } from '../src/config/brand-try-on-content'
+import { coreLandingPaths } from './core-landing-paths'
 import { COMBINATION_SEARCH_PAGE_SLUGS } from '../src/config/search-combination-pages'
 import { FACE_SHAPE_SLUGS } from '../src/config/face-shape-content'
 import {
+  isPublicHtmlOffloadPath,
+  PUBLIC_HTML_OFFLOAD_ROUTES,
   hasPreviewOrPersonalizationSignal,
   hasRscOrPrefetchSignal,
   isCacheablePublicHtmlResponse,
@@ -29,6 +33,19 @@ const localizedArticles = [
   'virtual-try-on-reduce-eyewear-returns',
 ] as const
 
+// Curated brands and these three hubs are published in English only.
+// Unpublished translations and database-backed brand slugs stay on Next.
+export const englishOnlyHubs = new Set([
+  '/en/face-shapes', '/en/hairstyles-for-face-shape', '/en/face-shape-measurement',
+  ...CURATED_BRAND_SLUGS.map(slug => '/en/brand/' + slug),
+])
+
+const translatedHubs = [
+  'glasses-guide', 'sunglasses-for-face-shape', 'what-glasses-suit-my-face',
+  'ai-glasses-advisor', 'virtual-glasses-try-on', 'compare-glasses-frames',
+  'faq', 'blog/how-to-choose-glasses-for-your-face',
+] as const
+
 function additionalDocuments(locales: readonly string[]) {
   return [
     ...locales.flatMap(locale => [
@@ -37,7 +54,9 @@ function additionalDocuments(locales: readonly string[]) {
         .map(slug => '/' + locale + '/' + slug),
       ...(locale === 'en' ? [] : ['/' + locale + '/face-shape-detector']),
     ]),
-    ...(locales.includes('en') ? ['/en/blog/rayban-glasses-virtual-tryon-guide'] : []),
+    ...(locales.includes('en') ? ['/en/blog/rayban-glasses-virtual-tryon-guide', ...englishOnlyHubs] : []),
+    ...locales.flatMap(locale => translatedHubs.map(slug => '/' + locale + '/' + slug)),
+    ...coreLandingPaths(locales),
   ]
 }
 
@@ -49,7 +68,7 @@ export function editorialPaths(locales: readonly string[]): string[] {
       `/${locale}/blog/eyewear-trends-2026-glasses-sunglasses`,
       ...(locale === 'en' ? [] : [`/${locale}/blog/ai-face-analysis-for-glasses-guide`]),
     ]),
-    ...additionalDocuments(locales),
+    ...additionalDocuments(locales).filter(path => !isPublicHtmlOffloadPath(path)),
     ...(locales.includes('en') ? FACE_SHAPE_SLUGS.flatMap(shape => [
       `/en/face-shapes/${shape}`, `/en/hairstyles-for/${shape}-face`,
     ]) : []),
@@ -57,10 +76,13 @@ export function editorialPaths(locales: readonly string[]): string[] {
 }
 
 export const DISCOVERY_LOCALES = ['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'] as const
-const snapshotOnly = new Set(additionalDocuments(DISCOVERY_LOCALES))
-// These English URLs already have exact Worker routes. Do not register twice.
-const editorial = new Set([...editorialPaths(DISCOVERY_LOCALES),
-  '/en/face-shape-detector', '/en/blog/ai-face-analysis-for-glasses-guide'])
+// Preserve the existing seven English routes' safe origin fallback for
+// release warm-up. All newly routed pages require a verified static object.
+const snapshotOnly = new Set(additionalDocuments(DISCOVERY_LOCALES).filter(path => !isPublicHtmlOffloadPath(path)))
+const editorial = new Set([
+  ...editorialPaths(DISCOVERY_LOCALES),
+  ...PUBLIC_HTML_OFFLOAD_ROUTES.map(route => route.path),
+])
 
 // The build and the Worker share a finite set, independent of the request URL.
 export const snapshotPaths = new Set([
@@ -121,7 +143,7 @@ export function discoveryPolicy(
 ): PublicHtmlOffloadPolicy {
   // A Worker can precede the matching Next deployment. Never reuse the
   // initial fills in the stable namespace. Only generated guides join XML.
-  const guide = kind === 'html' && pathname && pathname.split('/')[2] === 'glasses-guide' &&
+  const guide = kind === 'html' && pathname?.includes('/glasses-guide/') &&
     discoveryKind(pathname, DISCOVERY_LOCALES) === 'html'
   const snapshot = kind === 'html' && pathname && snapshotPaths.has(pathname)
   const release = (kind === 'xml' || snapshot) && version?.id ? version : undefined

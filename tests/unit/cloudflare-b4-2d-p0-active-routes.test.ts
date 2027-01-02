@@ -57,6 +57,20 @@ const EXPECTED_UNGATED_P0 = [
     ...(locale === 'en' ? [] : [`www.visutry.com/${locale}/face-shape-detector`]),
   ]),
   'www.visutry.com/en/blog/rayban-glasses-virtual-tryon-guide',
+  'www.visutry.com/en/face-shapes',
+  'www.visutry.com/en/hairstyles-for-face-shape',
+  'www.visutry.com/en/face-shape-measurement',
+  ...['warby-parker', 'oakley', 'zenni', 'maui-jim', 'miu-miu', 'moscot', 'prada', 'gucci']
+    .map(brand => `www.visutry.com/en/brand/${brand}`),
+  ...['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'].flatMap(locale => [
+    'glasses-guide', 'sunglasses-for-face-shape',
+    ...(locale === 'en' ? [] : ['what-glasses-suit-my-face', 'ai-glasses-advisor', 'virtual-glasses-try-on']),
+    'compare-glasses-frames', 'faq', 'blog/how-to-choose-glasses-for-your-face',
+  ].map(slug => `www.visutry.com/${locale}/${slug}`)),
+  ...['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'].flatMap(locale => [
+    ...(locale === 'en' ? [] : [`www.visutry.com/${locale}`]),
+    `www.visutry.com/${locale}/face-analysis`, `www.visutry.com/${locale}/pricing`,
+  ]),
   ...['oval', 'round', 'square', 'heart', 'diamond', 'oblong', 'triangle'].flatMap(shape => [
     `${B4_PRODUCTION_PUBLIC_HOST}/en/face-shapes/${shape}`, `${B4_PRODUCTION_PUBLIC_HOST}/en/hairstyles-for/${shape}-face`,
   ]),
@@ -71,6 +85,7 @@ const EXPECTED_UNGATED_P0 = [
   'www.visutry.com/config.yml',
   'www.visutry.com/env',
   'www.visutry.com/api/try-on/authorized/*',
+  'www.visutry.com/api/face-analysis/authorized/*',
   'www.visutry.com/api/private-upload/stage',
 ] as const
 
@@ -82,15 +97,15 @@ describe('B4.2D active ungated P0 production routes', () => {
   it('activates the reviewed asset, API, HTML, static XML and bounded public routes', () => {
     // Vercel owns the Next frontend; HTML exceptions are limited to the
     // reviewed exact allowlist routes. /_next/static is never generated.
-    expect(all).toHaveLength(234)
-    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(234)
-    expect(active).toHaveLength(234)
+    expect(all).toHaveLength(341)
+    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(341)
+    expect(active).toHaveLength(341)
     expect(active.map((row) => row.pattern)).toEqual([...EXPECTED_UNGATED_P0])
     expect(active.every((row) => row.priority === 'P0')).toBe(true)
     expect(active.every((row) => row.activationGate === 'none')).toBe(true)
     expect(all.some((row) => row.pattern.includes('/_next/static'))).toBe(false)
     expect(all.some((row) => row.pattern.includes('/_next/'))).toBe(false)
-    expect(payload).toHaveLength(234)
+    expect(payload).toHaveLength(341)
     expect(payload.every((row) => row.script === 'visutry-cf-production')).toBe(true)
     expect(payload.every((row) => row.request_limit_fail_open === true)).toBe(true)
   })
@@ -104,8 +119,8 @@ describe('B4.2D active ungated P0 production routes', () => {
     expect(wwwWorkerRouteMatch('/en/c/ello-sunglasses/petite-fit', '', active)?.pattern).toBe(`${B4_PRODUCTION_PUBLIC_HOST}/en/c/*`)
     expect(wwwWorkerRouteMatch('/de/store/ello-sunglasses', '', active)).toBeNull()
     expect(wwwWorkerRouteMatch('/en/try-on', '', active)).toBeNull()
-    expect(wwwWorkerRouteMatch('/en/face-analysis', '', active)).toBeNull()
-    expect(wwwWorkerRouteMatch('/en/pricing', '', active)).toBeNull()
+    expect(wwwWorkerRouteMatch('/en/face-analysis', '?taskId=test', active)).toBeNull()
+    expect(wwwWorkerRouteMatch('/en/pricing', '?payment=success', active)).toBeNull()
     expect(wwwWorkerRouteMatch('/en/auth/signin', '', active)).toBeNull()
     expect(wwwWorkerRouteMatch('/_next/image', '', active)).toBeNull()
     expect(wwwWorkerRouteMatch('/_next/static/chunks/app.js', '', active)).toBeNull()

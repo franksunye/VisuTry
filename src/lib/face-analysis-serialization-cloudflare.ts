@@ -1,3 +1,4 @@
+import { faceAnalysisPhotoPath } from './tryon-edge-read'
 import { buildLockedTeaser } from './face-analysis-parser'
 import type { FaceAnalysisFullResult, FaceAnalysisTaskResponse } from '@/types/face-analysis'
 
@@ -23,7 +24,7 @@ export function serializeFaceAnalysisTask(task: {
     id: task.id,
     status: task.status.toLowerCase(),
     ...(photoExpired ? { photoExpired: true } : {}),
-    userImageUrl: task.reportUnlocked && !photoExpired ? `/api/face-analysis/${encodeURIComponent(task.id)}/photo` : '',
+    userImageUrl: task.reportUnlocked && !photoExpired ? faceAnalysisPhotoPath(task.id, task.userImageUrl) : '',
     detectedShape: task.detectedShape,
     confidence: task.confidence,
     basicResult: task.basicResult as FaceAnalysisTaskResponse['basicResult'],

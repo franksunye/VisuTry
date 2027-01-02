@@ -62,7 +62,7 @@ describe('B4.2B scoped production Worker Routes', () => {
 
   it('generates a finite NON-Next scoped set with no catch-all and no Next client-graph route', () => {
     expect(routes.length).toBeGreaterThan(8)
-    expect(routes.length).toBe(234)
+    expect(routes.length).toBe(341)
     expect(routes.some((row) => row.pattern === `${B4_PRODUCTION_PUBLIC_HOST}/*`)).toBe(false)
     expect(assertSafeB4ProductionRoutes(routes)).toEqual([])
     for (const forbidden of B4_FORBIDDEN_WRANGLER_SHAPES) {
@@ -78,18 +78,13 @@ describe('B4.2B scoped production Worker Routes', () => {
     expect(B4_REQUIRED_REQUEST_LIMIT_FAIL_OPEN).toBe(true)
   })
 
-  it('matches approved NON-Next capabilities and never matches Next HTML for any locale', () => {
+  it('matches only exact reviewed public entries and bounded capabilities', () => {
     for (const pathname of B4_POSITIVE_PATHS) {
       expect(wwwWorkerRouteMatch(pathname, '', routes)?.pattern).toBeTruthy()
     }
     for (const locale of B4_LOCALES) {
-      // Only the exact English home is an approved HTML offload; other locale
-      // homes remain Vercel-owned.
-      if (locale === 'en') {
-        expect(wwwWorkerRouteMatch('/en', '', routes)?.pattern).toBe('www.visutry.com/en')
-      } else {
-        expect(wwwWorkerRouteMatch(`/${locale}`, '', routes)).toBeNull()
-      }
+      expect(wwwWorkerRouteMatch(`/${locale}`, '', routes)?.pattern).toBe(`www.visutry.com/${locale}`)
+      expect(wwwWorkerRouteMatch(`/${locale}`, '?preview=1', routes)).toBeNull()
       expect(wwwWorkerRouteMatch(`/${locale}/store`, '', routes)).toBeNull()
       expect(wwwWorkerRouteMatch(`/${locale}/blog`, '', routes)?.pattern).toBe(`www.visutry.com/${locale}/blog`)
       expect(wwwWorkerRouteMatch(`/${locale}/blog/draft`, '', routes)).toBeNull()
@@ -156,6 +151,20 @@ describe('B4.2B scoped production Worker Routes', () => {
         ...(locale === 'en' ? [] : [`www.visutry.com/${locale}/face-shape-detector`]),
       ]),
       'www.visutry.com/en/blog/rayban-glasses-virtual-tryon-guide',
+      'www.visutry.com/en/face-shapes',
+      'www.visutry.com/en/hairstyles-for-face-shape',
+      'www.visutry.com/en/face-shape-measurement',
+      ...['warby-parker', 'oakley', 'zenni', 'maui-jim', 'miu-miu', 'moscot', 'prada', 'gucci']
+        .map(brand => `www.visutry.com/en/brand/${brand}`),
+      ...['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'].flatMap(locale => [
+        'glasses-guide', 'sunglasses-for-face-shape',
+        ...(locale === 'en' ? [] : ['what-glasses-suit-my-face', 'ai-glasses-advisor', 'virtual-glasses-try-on']),
+        'compare-glasses-frames', 'faq', 'blog/how-to-choose-glasses-for-your-face',
+      ].map(slug => `www.visutry.com/${locale}/${slug}`)),
+      ...['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'].flatMap(locale => [
+        ...(locale === 'en' ? [] : [`www.visutry.com/${locale}`]),
+        `www.visutry.com/${locale}/face-analysis`, `www.visutry.com/${locale}/pricing`,
+      ]),
       ...['oval', 'round', 'square', 'heart', 'diamond', 'oblong', 'triangle'].flatMap(shape => [
         `www.visutry.com/en/face-shapes/${shape}`, `www.visutry.com/en/hairstyles-for/${shape}-face`,
       ]),
@@ -250,7 +259,7 @@ describe('B4.2B scoped production Worker Routes', () => {
     // Next frontend + deferred/auth/image: classifier says vercel. The two
     // valid EN Store/Campaign paths are intentionally invoked by the Worker;
     // their strict classifier decides whether they may enter the cache.
-    for (const pathname of ['/', '/id', '/en/store', '/en/brand/warby-parker', '/api/glasses/frames', '/api/auth/session', '/_next/image', '/_next/static/chunks/app.js']) {
+    for (const pathname of ['/', '/it', '/en/store', '/fr/brand/warby-parker', '/api/glasses/frames', '/api/auth/session', '/_next/image', '/_next/static/chunks/app.js']) {
       expect(classifyB4ProductionPublicSlice(getRequest(pathname)).backend).toBe('vercel')
       expect(wwwWorkerRouteMatch(pathname, '', routes)).toBeNull()
     }

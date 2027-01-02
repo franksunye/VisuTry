@@ -126,7 +126,7 @@ export function isForbiddenNextClientGraphRoute(pattern: string): boolean {
  * bounded EN Store/Campaign traffic-layer routes: non-Next public static assets (favicon, /images, /home,
  * /experience-heroes, /blog-covers, /assets), control files (robots/llms), and the
  * approved read-only edge APIs (health + glasses catalog). It intentionally emits
- * no other Next HTML routes, no other locale homes, only approved editorial and static sitemap exceptions,
+ * only reviewed public pages and static sitemap exceptions,
  * and no `/_next/static/*`. `assertSafeB4ProductionRoutes` fails if any forbidden
  * client-graph route or unreviewed HTML route reappears.
  */
@@ -259,17 +259,19 @@ export function generateB4ProductionWorkerRoutes(): B4ProductionWorkerRoute[] {
       feasibility: 'A',
     })
   }
-  push({
-    pattern: hostPattern('/api/try-on/authorized/*'),
-    layer: 'layer2-worker',
-    expectedExecution: 'worker',
-    workerQuota: true,
-    reason: 'same-origin private image delivery after fresh Vercel authorization',
-    excludedConflicts: ['original APIs', 'writes', 'shared cache', 'Store'],
-    rollbackClass: 'delete-route',
-    priority: 'P0',
-    feasibility: 'A',
-  })
+  for (const path of ['/api/try-on/authorized/*', '/api/face-analysis/authorized/*']) {
+    push({
+      pattern: hostPattern(path),
+      layer: 'layer2-worker',
+      expectedExecution: 'worker',
+      workerQuota: true,
+      reason: 'same-origin private image delivery after fresh Vercel authorization',
+      excludedConflicts: ['original APIs', 'writes', 'shared cache', 'Store'],
+      rollbackClass: 'delete-route',
+      priority: 'P0',
+      feasibility: 'A',
+    })
+  }
   push({
     pattern: hostPattern('/api/private-upload/stage'),
     layer: 'layer2-worker',
@@ -459,18 +461,18 @@ export const B4_NEGATIVE_PATHS = [
   // Next frontend (HTML / RSC / client graph) is owned by Vercel and must never
   // match a production Worker route.
   '/',
-  '/id',
+  '/it',
   '/en/store',
   '/store',
-  '/en/pricing',
-  '/en/brand/warby-parker',
+  '/en/pricing/preview',
+  '/en/brand/unpublished',
   '/en/blog/tag/frames',
   '/blog',
-  '/en/blog/how-to-choose-glasses-for-your-face',
-  '/en/glasses-guide',
+  '/en/blog/how-to-choose-glasses-for-your-face/draft',
+  '/en/glasses-guide-draft',
   '/fr/face-shapes/oval',
   '/en/try-on/glasses',
-  '/en/face-analysis',
+  '/en/face-analysis/history',
   '/_next/static/chunks/app.js',
   '/_next/static/css/app.css',
   '/api/auth/session',

@@ -23,7 +23,7 @@ it('moves only immutable canonical pages from the same Next release through the 
   const dir = mkdtempSync(join(tmpdir(), 'blog-'))
   const routes: Record<string, { initialRevalidateSeconds: number | false }> = {}
   try {
-    expect(snapshotPaths.size).toBe(573)
+    expect(snapshotPaths.size).toBe(684)
     for (const path of snapshotPaths) {
       expect(discoveryKind(path, DISCOVERY_LOCALES)).toBe('html')
       routes[path] = { initialRevalidateSeconds: false }
@@ -34,7 +34,7 @@ it('moves only immutable canonical pages from the same Next release through the 
     }
     const manifest = join(dir, '.next/prerender-manifest.json')
     writeFileSync(manifest, JSON.stringify({ routes }))
-    expect(stageDiscoverySnapshots(dir, rev)).toBe(573)
+    expect(stageDiscoverySnapshots(dir, rev)).toBe(snapshotPaths.size)
     for (const path of snapshotPaths) {
       const request = new Request(origin + path)
       const snapshot = await discoverySnapshot(request, assets, async name => object(readFileSync(join(dir, 'public', name), 'utf8')))
@@ -61,7 +61,7 @@ it('moves only immutable canonical pages from the same Next release through the 
     routes['/en/blog'].initialRevalidateSeconds = 60
     writeFileSync(manifest, JSON.stringify({ routes }))
     writeFileSync(join(dir, '.next/server/app/fr/blog.meta'), '{"headers":{"set-cookie":"test"}}')
-    expect(stageDiscoverySnapshots(dir, rev)).toBe(571)
+    expect(stageDiscoverySnapshots(dir, rev)).toBe(snapshotPaths.size - 2)
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
@@ -70,7 +70,7 @@ it('fails open to the canonical handler on mismatches and does not access object
   const url = origin + path
   const request = new Request(url)
   const fetchObject = jest.fn(async () => object('{}'))
-  for (const req of [new Request(url + '?x=1'), new Request(url + '/draft'), new Request(origin + '/en'),
+  for (const req of [new Request(url + '?x=1'), new Request(url + '/draft'), new Request(origin + '/en?preview=1'),
     ...['cookie', 'authorization', 'rsc', 'next-router-prefetch', 'range', 'if-none-match'].map(
       name => new Request(url, { headers: { [name]: '1' } }))]) {
     expect(await discoverySnapshot(req, assets, fetchObject)).toBeNull()
@@ -127,8 +127,8 @@ it('transfers the exact Next release and serves every cold document without a ru
       expect(Array.from(req.headers.keys())).toEqual(['accept'])
       return object(readFileSync(join(dir, 'public', url.pathname), 'utf8'))
     })
-    expect(await importDiscovery(output, rev, send)).toBe(573)
-    expect(send).toHaveBeenCalledTimes(38)
+    expect(await importDiscovery(output, rev, send)).toBe(snapshotPaths.size)
+    expect(send).toHaveBeenCalledTimes(2 + Math.ceil(snapshotPaths.size / 16))
     const remote = jest.fn(async () => new Response(null, { status: 404 }))
     const local = { fetch: async (req: Request) => {
       expect(Array.from(req.headers.keys())).toEqual([])
@@ -198,4 +198,40 @@ it('never serves stale local data or visits either store for ineligible requests
   expect(response?.headers.get('x-visutry-html-store')).toBe('vercel-static')
   expect(await response?.text()).toBe(markup(path))
   expect(remote).toHaveBeenCalledTimes(1)
+})
+
+it('serves published multilingual hubs only with canonical metadata and validated immutable assets', async () => {
+  const unverified = new Response('<html>origin</html>', { headers: { 'content-type': 'text/html' } })
+  for (const locale of DISCOVERY_LOCALES) {
+    for (const slug of ['faq', 'glasses-guide', 'sunglasses-for-face-shape', 'compare-glasses-frames',
+      'what-glasses-suit-my-face', 'virtual-glasses-try-on', 'ai-glasses-advisor', 'blog/how-to-choose-glasses-for-your-face']) {
+      const path = '/' + locale + '/' + slug
+      expect(snapshotPaths.has(path)).toBe(true)
+      expect(validSnapshotHtml(path, markup(path))).toBe(true)
+      expect(validSnapshotHtml(path, markup(path).replace('rel="canonical"', 'rel="other"'))).toBe(false)
+      expect(discoveryKind(path + '/draft', DISCOVERY_LOCALES)).toBeNull()
+      const legacy = locale === 'en' && ['what-glasses-suit-my-face', 'virtual-glasses-try-on', 'ai-glasses-advisor'].includes(slug)
+      expect(discoveryPolicy('html', undefined, path).isCacheable!(unverified)).toBe(legacy)
+      const storage = { fetch: jest.fn() }
+      const remote = jest.fn()
+      for (const req of [
+        new Request(origin + path + '?utm_source=ads'),
+        new Request(origin + path, { headers: { cookie: 'test=1' } }),
+        new Request(origin + path, { headers: { rsc: '1' } }),
+      ]) expect(await discoverySnapshot(req, storage, remote)).toBeNull()
+      expect(storage.fetch).not.toHaveBeenCalled()
+      expect(remote).not.toHaveBeenCalled()
+    }
+  }
+})
+
+it('admits only English curated brands and face hubs, with no invented translations', () => {
+  for (const slug of ['face-shapes', 'face-shape-measurement', 'hairstyles-for-face-shape', 'brand/warby-parker', 'brand/gentle-monster']) {
+    const path = '/en/' + slug
+    expect(validSnapshotHtml(path, markup(path).replace('hreflang="fr"', ''))).toBe(true)
+    for (const locale of DISCOVERY_LOCALES.filter(language => language !== 'en')) {
+      expect(discoveryKind('/' + locale + '/' + slug, DISCOVERY_LOCALES)).toBeNull()
+    }
+  }
+  expect(discoveryKind('/en/brand/unknown', DISCOVERY_LOCALES)).toBeNull()
 })

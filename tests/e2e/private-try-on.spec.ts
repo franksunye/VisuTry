@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { getPlatformProxy } from 'wrangler'
 import { privateMedia } from '../../cloudflare-router/private-media'
-import { authorizedMediaDecision } from '../../src/lib/tryon-edge-read'
+import { authorizedFacePhotoDecision, authorizedMediaDecision, faceAnalysisPhotoPath } from '../../src/lib/tryon-edge-read'
 
 // A fresh local R2 simulator per browser. Never load a project Wrangler config.
 test('@revenue-critical private try-on image streams from local R2, reauthorizes and denies after logout', async ({ page }) => {
@@ -171,6 +171,71 @@ test('@revenue-critical private upload preserves original PNG through Worker and
       expect(await bucket.get(key)).toBeNull()
     } finally { server.close() }
   } finally {
+    await proxy.dispose()
+    rmSync(root, { force: true, recursive: true })
+  }
+})
+
+test('@revenue-critical unlocked analysis portrait stays same-origin for Canvas, denies deleted media and logout', async ({ page }) => {
+  const root = mkdtempSync(join(tmpdir(), 'face-photo-fixture-'))
+  const configPath = join(root, 'wrangler.json')
+  writeFileSync(configPath, JSON.stringify({
+    name: 'offline-photo-test', compatibility_date: '2025-01-01',
+    r2_buckets: [{ binding: 'MEDIA', bucket_name: 'local-test-only' }],
+  }))
+  const proxy = await getPlatformProxy({ configPath, persist: false })
+  const original = process.env
+  try {
+    const bucket = proxy.env.MEDIA as {
+      put(key: string, bytes: Uint8Array, options: object): Promise<unknown>
+      delete(key: string): Promise<void>
+    }
+    const pixels = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64')
+    const key = 'face-analysis/0139a164-d833-4db8-b9cf-3bf176420811'
+    await bucket.put(key, pixels, { httpMetadata: { contentType: 'image/png', cacheControl: 'private, no-store' },
+      customMetadata: { 'visutry-key': key } })
+    const local = 'http://127.0.0.1:3002'
+    process.env = { ...original, VERCEL_ENV: 'production', TRYON_EDGE_READS: 'on',
+      CONSUMER_MEDIA_R2_BUCKET: 'visutry-consumer-media-prod' }
+    const task = { retentionStatus: 'ACTIVE', metadata: { mediaProvider: 'r2' }, userImageUrl: 'r2:' + key }
+    const src = faceAnalysisPhotoPath('synthetic', task.userImageUrl)
+    expect(src).toBe('/api/face-analysis/authorized/synthetic/photo')
+    let checks = 0
+    let signedIn = true
+    await page.route('**/*', async route => {
+      const url = new URL(route.request().url())
+      if (url.origin !== local) return route.abort()
+      if (url.pathname === '/fixture') return route.fulfill({ contentType: 'text/html', body: '<img src="' + src + '">' })
+      if (url.pathname !== src) return route.abort()
+      const input = new Request('https://www.visutry.com' + src, { headers: { cookie: 'synthetic=fixture' } })
+      const result = await privateMedia(input, { ROUTER_ENV: 'production', VERCEL_ORIGIN: 'https://visutry.vercel.app',
+        TRYON_MEDIA: bucket as never }, async request => {
+        checks++
+        if (!signedIn) return new Response(null, { status: 401 })
+        return authorizedFacePhotoDecision(request, 'synthetic', task)!
+      })
+      return route.fulfill({ status: result!.status, headers: Object.fromEntries(result!.headers.entries()),
+        body: Buffer.from(await result!.arrayBuffer()) })
+    })
+    await page.goto(local + '/fixture')
+    const read = () => page.evaluate(async () => {
+      const res = await fetch(document.images[0].src)
+      return [res.status, res.headers.get('cache-control'), res.headers.get('x-visutry-media-source'),
+        Array.from(new Uint8Array(await res.arrayBuffer()))]
+    })
+    expect(await page.evaluate(() => {
+      const ctx = document.createElement('canvas').getContext('2d')!
+      ctx.drawImage(document.images[0], 0, 0)
+      return ctx.getImageData(0, 0, 1, 1).data.length
+    })).toBe(4)
+    expect(await read()).toEqual([200, 'private, no-store', 'r2', [...pixels]])
+    await bucket.delete(key)
+    expect(await read()).toEqual([404, 'private, no-store', null, []])
+    signedIn = false
+    expect(await read()).toEqual([401, 'private, no-store', null, []])
+    expect(checks).toBe(4)
+  } finally {
+    process.env = original
     await proxy.dispose()
     rmSync(root, { force: true, recursive: true })
   }

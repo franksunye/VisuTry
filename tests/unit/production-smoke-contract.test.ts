@@ -7,29 +7,31 @@ const smoke = fs.readFileSync(path.join(ROOT, 'scripts/production-smoke.mjs'), '
 describe('production smoke ownership contract', () => {
   it('keeps the exact public HTML allowlist separate from Vercel-owned application HTML', () => {
     expect(smoke).toContain("const cloudflareHtmlRoutes = [")
+    const edge = smoke.slice(smoke.indexOf('const cloudflareHtmlRoutes'), smoke.indexOf('const nextHtmlRoutes'))
+    const origin = smoke.slice(smoke.indexOf('const nextHtmlRoutes'), smoke.indexOf('const rscRoutes'))
     for (const route of [
-      '/en',
+      '/en', '/id', '/en/pricing', '/en/glasses-guide',
       '/en/what-glasses-suit-my-face',
       '/en/ai-glasses-advisor',
       '/en/virtual-glasses-try-on',
       '/en/brand/gentle-monster',
+      '/en/face-shape-detector',
+      '/en/blog/ai-face-analysis-for-glasses-guide',
     ]) {
-      expect(smoke).toContain(`{ path: '${route}' }`)
-    }
-    for (const route of ['/en/face-shape-detector', '/en/blog/ai-face-analysis-for-glasses-guide']) {
-      const edge = smoke.slice(smoke.indexOf('const cloudflareHtmlRoutes'), smoke.indexOf('const nextHtmlRoutes'))
       expect(edge).toContain(`{ path: '${route}', discovery: true }`)
     }
-    expect(smoke).toContain("const nextHtmlRoutes = [")
-    expect(smoke).toContain("{ path: '/en/glasses-guide' }")
-    expect(smoke).toContain("{ path: '/en/face-analysis', bodyMarker: /AI Glasses Advisor/i }")
+    expect(edge).toContain("{ path: '/en/face-analysis', discovery: true, bodyMarker: /AI Glasses Advisor/i }")
+    for (const route of ['/en/try-on/glasses', '/en/try-on/glasses/compare', '/en/store']) {
+      expect(origin).toContain(`{ path: '${route}' }`)
+      expect(edge).not.toContain(`{ path: '${route}'`)
+    }
   })
 
   it('checks canonical discovery HTML at the edge but keeps Flight on Vercel', () => {
     const edge = smoke.slice(smoke.indexOf('const cloudflareHtmlRoutes'), smoke.indexOf('const nextHtmlRoutes'))
     const origin = smoke.slice(smoke.indexOf('const nextHtmlRoutes'), smoke.indexOf('const rscRoutes'))
     const flight = smoke.slice(smoke.indexOf('const rscRoutes'), smoke.indexOf('const protectedApiChecks'))
-    for (const path of ['/en/glasses-guide/best-rectangle-glasses-for-round-face', '/fr/style/round-face']) {
+    for (const path of ['/id', '/en/face-analysis', '/en/pricing', '/en/glasses-guide', '/en/glasses-guide/best-rectangle-glasses-for-round-face', '/fr/style/round-face']) {
       expect(edge).toContain(path)
       expect(origin).not.toContain(path)
       expect(flight).toContain(path)

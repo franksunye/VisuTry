@@ -1,3 +1,4 @@
+import { faceAnalysisPhotoPath } from './tryon-edge-read'
 import { put } from '@vercel/blob'
 import { randomUUID } from 'node:crypto'
 import { consumerMediaWriteProvider, r2Reference, requirePrivateConsumerBlob } from '@/lib/consumer-media-reference'
@@ -73,7 +74,7 @@ export function serializeFaceAnalysisTask(
     status: task.status.toLowerCase(),
     ...(photoExpired ? { photoExpired: true } : {}),
     userImageUrl: task.reportUnlocked && !photoExpired
-      ? `/api/face-analysis/${encodeURIComponent(task.id)}/photo`
+      ? faceAnalysisPhotoPath(task.id, task.userImageUrl)
       : '',
     detectedShape: task.detectedShape,
     confidence: task.confidence,

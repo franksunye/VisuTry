@@ -62,18 +62,18 @@ describe('B4.2 first production public slice', () => {
   it('routes unapproved Next HTML, RSC, and /_next/static to Vercel (single Next frontend owner)', () => {
     const nextFrontend: string[] = [
       '/',
-      '/id',
-      '/id',
+      '/id?preview=1',
+      '/id?_rsc=1',
       '/de/face-shape-detector?preview=1',
       '/en/blog/tag/example',
-      '/en/blog/how-to-choose-glasses-for-your-face',
-      '/en/brand/warby-parker',
+      '/en/blog/how-to-choose-glasses-for-your-face?preview=1',
+      '/fr/brand/warby-parker',
       '/en/store',
       '/en/glasses-guide/round-face-cat-eye',
       '/fr/face-shapes/oval',
       '/en/style/not-a-shape',
       '/en/try-on/glasses',
-      '/en/face-analysis',
+      '/en/face-analysis?taskId=test',
       '/face-shape-detector',
       '/brand/warby-parker',
       '/glasses-guide',
@@ -192,10 +192,10 @@ describe('B4.2 first production public slice', () => {
       backend: 'cloudflare',
       routeClass: 'cf-ready',
     })
-    // Post-cutover: marketing HTML is Vercel-owned in the B4 classifier.
+    // Only the curated English page has an approved production snapshot.
     expect(classifyB4ProductionPublicSlice(request('/en/brand/warby-parker'))).toMatchObject({
-      backend: 'vercel',
-      routeClass: 'vercel-required',
+      backend: 'cloudflare',
+      routeClass: 'public-html-offload',
     })
     expect(classifyB4ProductionPublicSlice(request('/api/auth/session'))).toMatchObject({
       backend: 'vercel',
@@ -257,7 +257,7 @@ describe('B4.2 first production public slice', () => {
   })
 
   it('routes other Next HTML, dynamic sitemap, and root to Vercel (not the CF Worker)', () => {
-    for (const path of ['/id', '/en/blog/tag/example', '/en/brand/warby-parker', '/sitemaps/dynamic.xml', '/']) {
+    for (const path of ['/id?preview=1', '/en/blog/tag/example', '/fr/brand/warby-parker', '/sitemaps/dynamic.xml', '/']) {
       expect(classifyB4ProductionPublicSlice(request(path))).toMatchObject({
         backend: 'vercel',
         invocation: 'vercel',
@@ -272,6 +272,11 @@ describe('B4.2 first production public slice', () => {
       '/en/virtual-glasses-try-on',
       '/en/blog/ai-face-analysis-for-glasses-guide',
       '/en/brand/gentle-monster',
+      '/en/brand/warby-parker',
+      '/id',
+      '/ja/face-analysis',
+      '/de/pricing',
+      '/en/blog/how-to-choose-glasses-for-your-face',
       '/en/blog',
       '/en/face-shapes/oval',
       '/de/face-shape-detector',

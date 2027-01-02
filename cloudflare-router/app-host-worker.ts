@@ -1,5 +1,6 @@
 import { stageUpload } from './private-upload'
 import { stagePath } from '../src/lib/private-upload-policy'
+import { mediaPrefix, facePhotoPrefix } from '../src/lib/tryon-edge-policy'
 import { privateMedia, type PrivateMediaEnv } from './private-media'
 import { rejectNonApplicationPath } from './origin-guard'
 import { discoverySnapshot } from './blog-snapshots'
@@ -48,8 +49,9 @@ interface RouterExecutionContext {
 
 export default {
   async fetch(request: Request, env: Env, ctx: RouterExecutionContext): Promise<Response> {
-    if (new URL(request.url).pathname === stagePath) return stageUpload(request, env)
-    if (new URL(request.url).pathname.startsWith('/api/try-on/authorized/')) {
+    const pathname = new URL(request.url).pathname
+    if (pathname === stagePath) return stageUpload(request, env)
+    if (pathname.startsWith(mediaPrefix) || pathname.startsWith(facePhotoPrefix)) {
       const media = await privateMedia(request, env)
       if (media) return media
     }
@@ -60,7 +62,6 @@ export default {
     let decision = forceVercelForNextFrontend(request, classifyStagingPublicSlice(request))
     const startedAt = Date.now()
     const publicHost = env.PUBLIC_HOST || new URL(request.url).host
-    const pathname = new URL(request.url).pathname
     const kind = discoveryKind(pathname, B4_LOCALES)
     const publicHtmlOffloadPath = kind !== null || isPublicHtmlOffloadPath(pathname) || isStoreCampaignPublicHtmlPath(pathname)
     const storeCampaignOffloadPath = isStoreCampaignPublicHtmlPath(pathname)

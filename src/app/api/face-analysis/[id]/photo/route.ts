@@ -1,3 +1,4 @@
+import { authorizedFacePhotoDecision } from '@/lib/tryon-edge-read'
 import { NextRequest, NextResponse } from 'next/server'
 import { TaskStatus } from '@prisma/client'
 import { requireAuth } from '@/lib/api-auth'
@@ -36,6 +37,9 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ success: false, error: 'Photo not found' }, { status: 404 })
     }
 
+    // Share the original owner, status, unlock and expiration checks with the Worker.
+    const decision = authorizedFacePhotoDecision(request, params.id, task)
+    if (decision) return decision
     return await serveFaceAnalysisSourcePhoto(task, { respectBusinessExpiry: true })
   } catch (error) {
     if (error instanceof ConsumerMediaNotFound) {
