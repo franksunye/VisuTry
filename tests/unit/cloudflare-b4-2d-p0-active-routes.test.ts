@@ -31,6 +31,8 @@ const EXPECTED_UNGATED_P0 = [
   `${B4_PRODUCTION_PUBLIC_HOST}/en/brand/gentle-monster`,
   `${B4_PRODUCTION_PUBLIC_HOST}/en/store/*`,
   `${B4_PRODUCTION_PUBLIC_HOST}/en/c/*`,
+  `${B4_PRODUCTION_PUBLIC_HOST}/api/store/merchants/*`,
+  `${B4_PRODUCTION_PUBLIC_HOST}/api/store/public-image/*`,
   `${B4_PRODUCTION_PUBLIC_HOST}/sitemap.xml`,
   `${B4_PRODUCTION_PUBLIC_HOST}/sitemaps/core.xml`,
   `${B4_PRODUCTION_PUBLIC_HOST}/sitemaps/blog.xml`,
@@ -71,6 +73,23 @@ const EXPECTED_UNGATED_P0 = [
     ...(locale === 'en' ? [] : [`www.visutry.com/${locale}`]),
     `www.visutry.com/${locale}/face-analysis`, `www.visutry.com/${locale}/pricing`,
   ]),
+  'www.visutry.com/en/business',
+  'www.visutry.com/en/business/campaigns',
+  'www.visutry.com/en/business/commerce-intelligence',
+  'www.visutry.com/en/business/examples',
+  'www.visutry.com/en/business/integrations',
+  'www.visutry.com/en/business/platform',
+  'www.visutry.com/en/business/pricing',
+  'www.visutry.com/en/business/resources',
+  'www.visutry.com/en/business/resources/how-to-choose-eyewear-virtual-try-on-software',
+  'www.visutry.com/en/business/resources/how-to-photograph-frames-for-virtual-try-on',
+  'www.visutry.com/en/business/resources/ipad-frame-comparison-for-optical-stores',
+  'www.visutry.com/en/business/resources/online-frame-gallery-for-optical-stores',
+  'www.visutry.com/en/business/resources/share-eyewear-shortlist-after-store-visit',
+  'www.visutry.com/en/business/resources/shoppable-lookbook-for-eyewear-brands',
+  'www.visutry.com/en/business/resources/show-eyewear-on-different-face-shapes',
+  'www.visutry.com/en/business/resources/turn-frame-inventory-into-online-catalog',
+  'www.visutry.com/en/business/store',
   ...['oval', 'round', 'square', 'heart', 'diamond', 'oblong', 'triangle'].flatMap(shape => [
     `${B4_PRODUCTION_PUBLIC_HOST}/en/face-shapes/${shape}`, `${B4_PRODUCTION_PUBLIC_HOST}/en/hairstyles-for/${shape}-face`,
   ]),
@@ -97,15 +116,15 @@ describe('B4.2D active ungated P0 production routes', () => {
   it('activates the reviewed asset, API, HTML, static XML and bounded public routes', () => {
     // Vercel owns the Next frontend; HTML exceptions are limited to the
     // reviewed exact allowlist routes. /_next/static is never generated.
-    expect(all).toHaveLength(341)
-    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(341)
-    expect(active).toHaveLength(341)
+    expect(all).toHaveLength(360)
+    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(360)
+    expect(active).toHaveLength(360)
     expect(active.map((row) => row.pattern)).toEqual([...EXPECTED_UNGATED_P0])
     expect(active.every((row) => row.priority === 'P0')).toBe(true)
     expect(active.every((row) => row.activationGate === 'none')).toBe(true)
     expect(all.some((row) => row.pattern.includes('/_next/static'))).toBe(false)
     expect(all.some((row) => row.pattern.includes('/_next/'))).toBe(false)
-    expect(payload).toHaveLength(341)
+    expect(payload).toHaveLength(360)
     expect(payload.every((row) => row.script === 'visutry-cf-production')).toBe(true)
     expect(payload.every((row) => row.request_limit_fail_open === true)).toBe(true)
   })

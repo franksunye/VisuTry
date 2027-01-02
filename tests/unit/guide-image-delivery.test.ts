@@ -93,17 +93,23 @@ it('serves indexed blog art and presets without enlarging or proxying private as
       import { join } from 'node:path'
       import sharp from 'sharp'
       const root = process.argv[1]
-      for (const folder of ['blog-covers','home','images/seo','assets/glasses-presets','assets/marketing','assets/face-analysis','assets/consumer15','assets/demo','images/store','uploads']) {
+      for (const folder of ['blog-covers','home','images/seo','assets/glasses-presets','assets/marketing','assets/face-analysis','assets/consumer15','assets/demo','images/store','experience-heroes','uploads']) {
         mkdirSync(join(root, folder), { recursive: true })
         await sharp({ create: { width: 510, height: 340, channels: 3, background: '#abcdef' } })
           .png({ compressionLevel: 0 }).toFile(join(root, folder, 'cover.png'))
       }
+      cpSync('public/experience-heroes', join(root, 'experience-heroes'), { recursive: true })
       cpSync('public/assets/consumer15', join(root, 'assets/consumer15'), { recursive: true })
       cpSync(join(root, 'images/store/cover.png'), join(root, 'images/store/store-hero-shopper.png'))
       writeFileSync(join(root, 'index.json'), JSON.stringify(await buildLocalMedia(root, root)))
     `, root], { stdio: 'inherit' })
     const index: PublicMediaIndex = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8'))
     expect(publicImageLoader(index, '/images/store/store-hero-shopper.png')?.({ width: 384 })).toMatch(/^\/public-media\//)
+    for (const style of ['statement', 'neutral', 'editorial', 'urban']) {
+      const src = '/experience-heroes/' + style + '-eyewear.jpg'
+      expect(publicImageLoader(index, src)?.({ width: 384 })).toMatch(/^\/public-media\//)
+    }
+    expect(index['/experience-heroes/cover.png']).toBeUndefined()
     expect(index['/images/store/cover.png']).toBeUndefined()
     expect(index['/assets/demo/cover.png']).toBeUndefined()
     for (const src of ['/blog-covers/cover.png', '/assets/glasses-presets/cover.png']) {

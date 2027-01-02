@@ -12,6 +12,7 @@
  * - Next.js force-static HTML is OpenNext Worker output, not a Static Asset file.
  */
 
+import { publicCatalogRequest } from './public-merchant-catalog'
 import { DISCOVERY_LOCALES, canShareDocument, discoveryKind, STATIC_MAPS } from './discovery-documents'
 import {
   isPublicHtmlOffloadEligible,
@@ -52,6 +53,7 @@ export type B4CacheClass =
   | 'locale-less-redirect'
   | 'root-locale-detect'
   | 'public-catalog-api'
+  | 'public-merchant-api'
   | typeof PUBLIC_HTML_OFFLOAD_CACHE_CLASS
   | 'health'
   | 'none'
@@ -287,6 +289,17 @@ export const B4_CACHE_POLICIES: Record<B4CacheClass, {
     purge: 'n/a',
     negativeCache: 'n/a',
   },
+  'public-merchant-api': {
+    browserCacheControl: 'public, max-age=0, must-revalidate',
+    cloudflareTtl: '60s maximum from original read',
+    cacheKey: 'host + merchant slug + experienceSlug + includeCatalogFrames',
+    queryString: 'only canonical public profile and catalog variants',
+    cookieBypass: 'bypass',
+    authorizationBypass: 'bypass',
+    stale: 'none',
+    purge: 'same Store and Campaign tags as public discovery',
+    negativeCache: 'never cache errors',
+  },
   'public-catalog-api': {
     browserCacheControl: 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
     cloudflareTtl: '3600s (match PUBLIC_CATALOG_CACHE_CONTROL)',
@@ -350,6 +363,7 @@ export const B4_PRODUCTION_PUBLIC_SLICE_MANIFEST: B4ManifestRow[] = [
   { route: '/robots.txt, /llms.txt', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'control-files', invocation: 'static-asset', auth: 'none', reason: 'non-Next control files exist in .open-next/assets; conservative cache + deploy purge', rollbackClass: 'public-cdn', cutoverClass: 'first' },
   { route: '/sitemap.xml, /sitemaps/core.xml, /sitemaps/blog.xml', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'static-sitemap', invocation: 'worker', auth: 'none', reason: 'Cache only static XML produced by Vercel', rollbackClass: 'public-cdn', cutoverClass: 'first' },
   { route: 'Published blog hubs, selected articles, glasses-guide, style, sunglasses, EN face shape and hairstyle details', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'public-html-offload', invocation: 'worker', auth: 'none', reason: 'Only exact reviewed public documents', rollbackClass: 'public-cdn', cutoverClass: 'first' },
+  { route: 'GET /api/store/merchants/:slug', methods: 'GET', backend: 'cloudflare', cachePolicy: 'public-merchant-api', invocation: 'worker', auth: 'none', reason: 'Only anonymous, origin-approved public catalog variants', rollbackClass: 'origin-fallback', cutoverClass: 'first' },
   { route: 'GET /api/health', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'health', invocation: 'worker', auth: 'none', reason: 'proven CF public read; not cacheable', rollbackClass: 'origin-fallback', cutoverClass: 'first' },
   { route: 'GET /api/glasses/brands|categories|face-shapes', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'public-catalog-api', invocation: 'worker', auth: 'none', reason: 'anonymous catalog lists via glasses data layer', rollbackClass: 'origin-fallback', cutoverClass: 'first' },
   { route: '/en/store/:merchantSlug', methods: 'GET,HEAD', backend: 'cloudflare', cachePolicy: 'public-html-offload', invocation: 'worker', auth: 'none', reason: 'EN public Store HTML is produced by Vercel and cached only after strict anonymous-document checks; writes purge the exact Store URL', rollbackClass: 'public-cdn', cutoverClass: 'first' },
@@ -613,6 +627,10 @@ export function classifyB4ProductionPublicSlice(request: Request): B4RouteDecisi
     return decision('cloudflare', 'cf-ready', 'first', 'deploy-public-asset')
   }
 
+  if (path.startsWith('/api/store/merchants/') && publicCatalogRequest(request)) {
+    return decision('cloudflare', 'cf-ready', 'first', 'public-merchant-api')
+  }
+
   // Approved lightweight public edge APIs (health + read-only glasses catalog).
   if (isFirstSliceApi(path)) {
     return decision('cloudflare', 'cf-ready', 'first', path === '/api/health' ? 'health' : 'public-catalog-api')
@@ -632,6 +650,7 @@ export function classifyB4ProductionPublicSlice(request: Request): B4RouteDecisi
 export function shouldBypassPublicCache(request: Request, decision: B4RouteDecision): boolean {
   const documentKind = discoveryKind(new URL(request.url).pathname, locales)
   if (documentKind) return decision.backend !== 'cloudflare' || !canShareDocument(request, documentKind)
+  if (decision.cacheClass === 'public-merchant-api') return !publicCatalogRequest(request)
   if (decision.cacheClass === PUBLIC_HTML_OFFLOAD_CACHE_CLASS) {
     return !(isPublicHtmlOffloadEligible(request) || isStoreCampaignPublicHtmlEligible(request))
   }

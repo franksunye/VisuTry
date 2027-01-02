@@ -1,6 +1,8 @@
 import type { Design } from '@/modules/merchant/domain/store-design'
 import { PublishedStore } from '@/components/design/PublishedStore'
 import { canShowDemoOpticalHero, DemoOpticalHero } from './DemoOpticalHero'
+import { imageForPublishedSlot } from '@/modules/store/application/public-image-contract'
+import { publicCampaignEdgePath, publicStoreEdgePath } from '@/modules/store/application/public-edge-contract'
 import { ShopperImage } from './ShopperImage'
 import type { Locale } from '@/i18n'
 import { ExternalLink, Store } from 'lucide-react'
@@ -106,7 +108,8 @@ function externalLinkProps(
   }
 }
 
-function ExperienceHeroVisual({ title, heroImage, isProduct, mode }: {
+function ExperienceHeroVisual({ title, heroImage, publicImagePage, isProduct, mode }: {
+  publicImagePage?: string
   title: string
   heroImage?: string | null
   isProduct: boolean
@@ -115,7 +118,7 @@ function ExperienceHeroVisual({ title, heroImage, isProduct, mode }: {
   return (
     <figure className="overflow-hidden rounded-3xl bg-slate-50">
       <div className={`relative ${mode === 'EDITORIAL_FIRST' ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
-        <ShopperImage src={heroImage} alt={title} priority sizes="(max-width: 1024px) 100vw, 55vw"
+        <ShopperImage src={heroImage} publicImagePage={publicImagePage} alt={title} priority sizes="(max-width: 1024px) 100vw, 55vw"
           className={isProduct ? 'object-contain p-5' : 'object-cover'} />
       </div>
       <figcaption className="px-5 py-3 text-sm font-medium text-slate-700">{title}</figcaption>
@@ -155,6 +158,12 @@ export function ExperienceDiscoveryContent({
     })),
   }
   const { merchant, experience, frames } = safeDiscovery
+  const page = isCampaign ? publicCampaignEdgePath(merchant.slug, experience.slug) : publicStoreEdgePath(merchant.slug)
+  const published = page === pathname && experience.status === 'ACTIVE' &&
+    experience.merchantId === merchant.id && (discovery.visibility === 'PUBLIC_INDEX' || discovery.visibility === 'PUBLIC_NOINDEX')
+  function imagePage(src: string | null | undefined, slot: 'product' | 'hero' | 'logo') {
+    return published && imageForPublishedSlot(src, slot, merchant.id, experience.id) ? pathname : undefined
+  }
   const demo = canShowDemoOpticalHero(safeDiscovery, locale)
   const editorial = locale === 'en' ? getMerchantDiscoveryEditorial(safeDiscovery) : null
   const brandAccent = brandAccentForDisplay(merchant.accentColor)
@@ -230,7 +239,7 @@ export function ExperienceDiscoveryContent({
           <div className="flex min-w-0 items-center gap-3">
             <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
               {merchant.logoUrl ? (
-                <ShopperImage src={merchant.logoUrl} alt="" sizes="48px" className="object-contain p-1.5" />
+                <ShopperImage src={merchant.logoUrl} publicImagePage={imagePage(merchant.logoUrl, 'logo')} alt="" sizes="48px" className="object-contain p-1.5" />
               ) : (
                 <Store className="h-6 w-6" style={{ color: brandAccent }} aria-hidden="true" />
               )}
@@ -286,6 +295,7 @@ export function ExperienceDiscoveryContent({
                 title={editorial?.headline || (isCampaign ? experience.name : title)}
                 isProduct={!experience.heroAssetUrl}
                 heroImage={heroImage}
+                publicImagePage={imagePage(heroImage, experience.heroAssetUrl ? 'hero' : 'product')}
                 mode={presentationMode}
               />
             </div>
@@ -312,7 +322,7 @@ export function ExperienceDiscoveryContent({
                       className="flex h-full scroll-mt-6 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_16px_40px_-30px_rgba(15,23,42,0.6)]"
                     >
                       <div className="relative aspect-[4/3] bg-slate-50">
-                        <ShopperImage src={frame.imageUrl} alt={frame.name}
+                        <ShopperImage src={frame.imageUrl} publicImagePage={imagePage(frame.imageUrl, 'product')} alt={frame.name}
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
                       </div>
                       <div className="flex flex-1 flex-col p-4">

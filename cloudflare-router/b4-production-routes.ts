@@ -231,6 +231,20 @@ export function generateB4ProductionWorkerRoutes(): B4ProductionWorkerRoute[] {
     }
   }
 
+  for (const path of ['/api/store/merchants/*', '/api/store/public-image/*']) {
+    push({
+      pattern: hostPattern(path),
+      layer: 'layer2-worker',
+      expectedExecution: 'worker',
+      workerQuota: true,
+      reason: 'bounded public Store reads with merchant and experience isolation',
+      excludedConflicts: ['Store sessions', 'preview', 'merchant workspace', 'billing', '/_next/*'],
+      rollbackClass: 'delete-route',
+      priority: 'P0',
+      feasibility: 'A',
+    })
+  }
+
   for (const path of [...STATIC_MAPS, ...editorialPaths(B4_LOCALES), ...B4_LOCALES.flatMap(locale =>
     DISCOVERY_FAMILIES.map(family => `/${locale}/${family}/*`))]) {
     push({
@@ -503,12 +517,18 @@ export const B4_NEGATIVE_PATHS = [
   '/api/merchant/workspaces',
   '/api/face-analysis/submit',
   '/api/store/sessions',
+  '/api/store/results/example',
+  '/api/store/design-assets/example',
+  '/en/business/pilot',
+  '/en/merchant/plan',
+  '/api/merchant/example/billing/checkout',
   '/api/try-on/submit',
   '/api/agent/v1/merchant',
 ] as const
 
 export const B4_POSITIVE_PATHS = [
   ...editorialPaths(B4_LOCALES),
+  '/api/store/merchants/luna-optical',
   '/de/sunglasses-for/oval-face',
   '/en/glasses-guide/best-rectangle-glasses-for-round-face',
   '/fr/style/round-face',

@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url'
 const sharp = createRequire(import.meta.url)('sharp')
 const widths = [64, 96, 128, 256, 384, 640, 828, 1080, 1200]
 const storefront = {
+  'experience-heroes': ['editorial-eyewear.jpg', 'neutral-eyewear.jpg', 'statement-eyewear.jpg', 'urban-eyewear.jpg'],
   'assets/demo': ['veyra-hero.webp'],
   'images/store': ['store-hero-shopper.png', 'store-owner-dashboard.png', 'store-shopper-experience.png'],
 }

@@ -1,17 +1,20 @@
+import { businessDocuments, validBusinessMetadata } from './business-public-documents'
 import { canShareDocument, englishOnlyHubs, snapshotPaths } from './discovery-documents'
 
 export function validSnapshotHtml(path: string, html: string): boolean {
   if (!snapshotPaths.has(path) || !html.trimEnd().endsWith('</html>') || html.length > 1_500_000 ||
-      !html.includes('/_next/static/') || !html.includes('application/ld+json') ||
+      !html.includes('/_next/static/') ||
       !new RegExp('<html\\b[^>]*\\blang="' + path.split('/')[1] + '"', 'i').test(html) ||
       /<meta\b[^>]*\bnoindex\b|NEXT_REDIRECT|NEXT_NOT_FOUND|__next_error__/i.test(html)) return false
   const links = html.match(/<link\b[^>]*>/gi) || []
   const canonical = links.filter(tag => /\brel="canonical"/i.test(tag))
   const href = 'href="https://www.visutry.com' + path + '"'
+  if (canonical.length !== 1 || !canonical[0].includes(href)) return false
+  if (businessDocuments.has(path)) return validBusinessMetadata(path, html)
   const englishOnly = englishOnlyHubs.has(path) || path.startsWith('/en/face-shapes/') || path.startsWith('/en/hairstyles-for/') ||
     path === '/en/blog/rayban-glasses-virtual-tryon-guide'
   const self = 'hreflang="' + path.split('/')[1] + '"'
-  return canonical.length === 1 && canonical[0].includes(href) &&
+  return html.includes('application/ld+json') &&
     links.some(tag => tag.toLowerCase().includes(self) && tag.includes(href)) &&
     links.some(tag => /\bhreflang="x-default"/i.test(tag)) &&
     (englishOnly || links.some(tag => /\bhreflang="fr"/i.test(tag)))

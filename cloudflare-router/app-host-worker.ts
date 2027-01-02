@@ -1,3 +1,6 @@
+import { publicMerchantCatalog } from './public-merchant-catalog'
+import type { MerchantImageEnv } from './merchant-image-r2'
+import { publicMerchantImage } from './public-merchant-image'
 import { stageUpload } from './private-upload'
 import { stagePath } from '../src/lib/private-upload-policy'
 import { mediaPrefix, facePhotoPrefix } from '../src/lib/tryon-edge-policy'
@@ -31,7 +34,7 @@ import {
   withB4RouterHeaders,
 } from './b4-staging-router'
 
-interface Env extends PrivateMediaEnv {
+interface Env extends PrivateMediaEnv, MerchantImageEnv {
   CF_VERSION_METADATA?: { id: string; timestamp: string }
   VERCEL_ORIGIN: string
   ASSETS: {
@@ -50,6 +53,10 @@ interface RouterExecutionContext {
 export default {
   async fetch(request: Request, env: Env, ctx: RouterExecutionContext): Promise<Response> {
     const pathname = new URL(request.url).pathname
+    if (pathname.startsWith('/api/store/public-image/')) {
+      const image = await publicMerchantImage(request, env, ctx)
+      if (image) return image
+    }
     if (pathname === stagePath) return stageUpload(request, env)
     if (pathname.startsWith(mediaPrefix) || pathname.startsWith(facePhotoPrefix)) {
       const media = await privateMedia(request, env)
@@ -71,7 +78,7 @@ export default {
 
     // The allowlist is production-only. A staging Worker must proxy the exact
     // page to Vercel rather than silently serving a different edge response.
-    if (publicHtmlOffloadPath && env.ROUTER_ENV !== 'production') {
+    if ((publicHtmlOffloadPath || decision.cacheClass === 'public-merchant-api') && env.ROUTER_ENV !== 'production') {
       decision = {
         ...decision,
         backend: 'vercel',
@@ -159,7 +166,7 @@ export default {
       return fetch(fallbackRequest(request, env.VERCEL_ORIGIN))
     }
 
-    if (decision.backend === 'cloudflare') {
+    if (decision.backend === 'cloudflare' && decision.cacheClass !== 'public-merchant-api') {
       try {
         const response = isApprovedEdgeApi(request)
           ? await handleApprovedEdgeApi(request, env)
@@ -199,10 +206,16 @@ export default {
     }
 
     try {
-      const response = await fetch(fallbackRequest(request, env.VERCEL_ORIGIN))
+      const response = decision.cacheClass === 'public-merchant-api'
+        ? await publicMerchantCatalog(request, source => fetch(fallbackRequest(source, env.VERCEL_ORIGIN)),
+          promise => ctx.waitUntil(promise))
+        : await fetch(fallbackRequest(request, env.VERCEL_ORIGIN))
       const latencyMs = Date.now() - startedAt
       console.log(JSON.stringify({
         ...routerLogFields(request, decision, response.status, latencyMs),
+        ...(decision.cacheClass === 'public-merchant-api' ? {
+          surface: 'MERCHANT_CATALOG', edgeCache: response.headers.get('x-visutry-catalog-cache'),
+        } : {}),
         ...(kind === 'html' ? { family: pathname.split('/')[2], locale: pathname.split('/')[1],
           documentBypass: documentBypassReason(request) } : {}),
         ...(publicHtmlSurface ? { surface: publicHtmlSurface, edgeCache: 'BYPASS', origin: 'vercel' } : {}),
