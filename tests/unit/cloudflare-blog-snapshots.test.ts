@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import { tryOnSnapshot } from './fixtures/try-on-snapshot'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -14,7 +15,7 @@ const assets = { fetch: async () => new Response(rev) }
 const object = (payload: string) => new Response(payload, {
   headers: { 'content-type': 'application/json', 'x-robots-tag': 'noindex, nofollow' },
 })
-const markup = (path: string) => businessDocuments.has(path)
+const markup = (path: string) => path.includes('/try-on/glasses') ? tryOnSnapshot(path) : businessDocuments.has(path)
   ? '<html lang="en"><head><title>Business</title><link rel="canonical" href="' + origin + path + '">' +
     '<meta property="og:url" content="' + origin + path + '"><meta name="robots" content="index, follow">' +
     '<meta name="description" content="Shop"><meta name="twitter:title" content="Store">' +
@@ -29,7 +30,7 @@ it('moves only immutable canonical pages from the same Next release through the 
   const dir = mkdtempSync(join(tmpdir(), 'blog-'))
   const routes: Record<string, { initialRevalidateSeconds: number | false }> = {}
   try {
-    expect(snapshotPaths.size).toBe(701)
+    expect(snapshotPaths.size).toBe(719)
     for (const path of snapshotPaths) {
       expect(discoveryKind(path, DISCOVERY_LOCALES)).toBe('html')
       routes[path] = { initialRevalidateSeconds: false }
@@ -277,4 +278,23 @@ it('keeps Business marketing snapshots separate from consumer SEO and merchant s
   }
   const consumer = markup('/en/business').split('/en/business').join('/en/pricing')
   expect(validSnapshotHtml('/en/pricing', consumer)).toBe(false)
+})
+
+it('requires the existing localized application SEO and schema contract on both anonymous landings', () => {
+  for (const locale of DISCOVERY_LOCALES) {
+    for (const suffix of ['', '/compare']) {
+      const path = '/' + locale + '/try-on/glasses' + suffix
+      const html = markup(path)
+      expect(validSnapshotHtml(path, html)).toBe(true)
+      for (const marker of ['<title>', 'canonical', 'description', 'og:url', 'index, follow', '<h1>',
+        'SoftwareApplication', '"url":', ...(suffix ? [] : ['FAQPage'])]) {
+        expect(validSnapshotHtml(path, html.replace(marker, 'removed'))).toBe(false)
+      }
+      expect(validSnapshotHtml(path, html.replace('index, follow', 'noindex, nofollow'))).toBe(false)
+      expect(validSnapshotHtml(path, html.replace('{"@type"', '{invalid'))).toBe(false)
+      expect(validSnapshotHtml(path, html.replace('"url":"https://', '"url":"http://'))).toBe(false)
+      expect(validSnapshotHtml(path, html.replace('lang="' + locale + '"', 'lang="it"'))).toBe(false)
+      expect(validSnapshotHtml('/en/blog', html.split(path).join('/en/blog'))).toBe(false)
+    }
+  }
 })

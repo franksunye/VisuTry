@@ -73,6 +73,9 @@ const EXPECTED_UNGATED_P0 = [
     ...(locale === 'en' ? [] : [`www.visutry.com/${locale}`]),
     `www.visutry.com/${locale}/face-analysis`, `www.visutry.com/${locale}/pricing`,
   ]),
+  ...['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'].flatMap(locale => [
+    `www.visutry.com/${locale}/try-on/glasses`, `www.visutry.com/${locale}/try-on/glasses/compare`,
+  ]),
   'www.visutry.com/en/business',
   'www.visutry.com/en/business/campaigns',
   'www.visutry.com/en/business/commerce-intelligence',
@@ -116,15 +119,15 @@ describe('B4.2D active ungated P0 production routes', () => {
   it('activates the reviewed asset, API, HTML, static XML and bounded public routes', () => {
     // Vercel owns the Next frontend; HTML exceptions are limited to the
     // reviewed exact allowlist routes. /_next/static is never generated.
-    expect(all).toHaveLength(360)
-    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(360)
-    expect(active).toHaveLength(360)
+    expect(all).toHaveLength(378)
+    expect(all.filter((row) => row.priority === 'P0')).toHaveLength(378)
+    expect(active).toHaveLength(378)
     expect(active.map((row) => row.pattern)).toEqual([...EXPECTED_UNGATED_P0])
     expect(active.every((row) => row.priority === 'P0')).toBe(true)
     expect(active.every((row) => row.activationGate === 'none')).toBe(true)
     expect(all.some((row) => row.pattern.includes('/_next/static'))).toBe(false)
     expect(all.some((row) => row.pattern.includes('/_next/'))).toBe(false)
-    expect(payload).toHaveLength(360)
+    expect(payload).toHaveLength(378)
     expect(payload.every((row) => row.script === 'visutry-cf-production')).toBe(true)
     expect(payload.every((row) => row.request_limit_fail_open === true)).toBe(true)
   })

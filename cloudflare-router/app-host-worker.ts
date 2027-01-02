@@ -7,6 +7,7 @@ import { mediaPrefix, facePhotoPrefix } from '../src/lib/tryon-edge-policy'
 import { privateMedia, type PrivateMediaEnv } from './private-media'
 import { rejectNonApplicationPath } from './origin-guard'
 import { discoverySnapshot } from './blog-snapshots'
+import { acquisitionSnapshotRequest } from './acquisition-snapshot'
 import { readStaticSitemap } from './static-sitemaps'
 import { discoveryKind, discoveryPolicy, documentBypassReason } from './discovery-documents'
 import { B4_LOCALES } from './b4-production-public-slice'
@@ -87,6 +88,30 @@ export default {
         cacheClass: 'none',
         invocation: 'vercel',
         countsAgainstWorkerQuota: true,
+      }
+    }
+
+    // For analytics-only variants, use a verified local build object or
+    // continue with the untouched Vercel request. Never fill a shared cache
+    // from these requests, even on legacy pages that allow a Next fallback.
+    if (productionPublicHtmlOffload && kind === 'html' && decision.backend === 'vercel') {
+      const lookup = acquisitionSnapshotRequest(request)
+      if (lookup) {
+        const route = forceVercelForNextFrontend(lookup, classifyStagingPublicSlice(lookup))
+        if (route.backend === 'cloudflare') {
+          const snapshot = await discoverySnapshot(lookup, env.ASSETS)
+          if (snapshot) {
+            const latencyMs = Date.now() - startedAt
+            console.log(JSON.stringify({
+              ...routerLogFields(request, route, snapshot.status, latencyMs),
+              surface: 'html', edgeCache: 'STATIC', origin: 'assets', acquisition: true,
+            }))
+            const headers = new Headers(snapshot.headers)
+            headers.set('cache-control', 'private, no-store')
+            headers.set('x-visutry-edge-cache', 'STATIC')
+            return withB4RouterHeaders(new Response(request.method === 'HEAD' ? null : snapshot.body, { headers }), route, latencyMs)
+          }
+        }
       }
     }
 

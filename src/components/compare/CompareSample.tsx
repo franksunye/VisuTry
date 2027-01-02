@@ -46,6 +46,7 @@ export function CompareSample({ startHref, presetCount }: { startHref: string; p
             >
               <Image
                 src={`/assets/consumer15/${on ? photo : 'self'}.webp`}
+                staticOnly
                 alt={on ? `Sample portrait wearing ${color} ${shape.toLowerCase()} glasses` : 'Original sample without glasses'}
                 width={768}
                 height={768}
