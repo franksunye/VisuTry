@@ -2,7 +2,7 @@
 
 **Status:** Active documentation entry point
 **Created:** 2026-07-08
-**Last updated:** 2027-01-01
+**Last updated:** 2027-01-02
 **Owner:** Product / Engineering
 **Review cadence:** Monthly, or whenever product direction / production architecture materially changes.
 
@@ -18,6 +18,7 @@ Historical backlog coverage and source-to-task dispositions are recorded in the 
 
 | Scope | Primary authority |
 | --- | --- |
+| Foundation Deck V5.2 · January 2027 | [29-slide public edition](strategy/VisuTry-Foundation-Deck-V5.2-public.pdf) · [Positioning, evidence and 90-day tests](strategy/commercial-strategy.md#foundation-deck-v52) |
 | Commercial direction | `docs/strategy/commercial-strategy.md` |
 | Goals and execution priority | [VisuTry — Goals & Delivery](https://github.com/users/franksunye/projects/3) + linked Issues / PRs |
 | Product North Star and standing capability boundaries | `docs/product/product-plan.md` |

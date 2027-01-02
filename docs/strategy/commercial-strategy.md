@@ -2,10 +2,42 @@
 
 **Status:** Active source of truth
 **Created:** 2026-07-08
-**Last updated:** 2026-12-14
+**Last updated:** 2027-01-02
 **Owner:** Product / Strategy
 **Scope:** Commercial direction, product packaging, target customer layers, and the relationship between VisuTry's consumer, prosumer, and B2B strategies.
 
+
+## Foundation Deck V5.2
+
+**Strategic baseline adopted 2027-01-02** · [Public deck, 24 slides and 5 technical appendices](VisuTry-Foundation-Deck-V5.2-public.pdf)
+
+VisuTry is an **Eyewear Intelligence Company**. Our product is an **AI Eyewear Decision Platform**. Advisor helps people narrow a purchase. Stylist helps them explore a look for an occasion. They share face analysis, frame knowledge, try-on and comparison.
+
+| Slides | What to take from them |
+| --- | --- |
+| 01–07 | Consumers have paid for bundled services. Usage alone cannot establish willingness to pay separately for styling. The merchant workflow has passed a scoped internal review. |
+| 08–14 | Personalized Eyewear Intelligence is the technical direction. Verify the exact frame and color, protect visual fidelity and learn from confirmed choices with permission. Test on unfamiliar shoppers and frames against simple rules. [Frame knowledge base](research/frame-knowledge/README.md) |
+| 15–21 | The Campaign Engine is the primary commercial hypothesis. The Light Edit is fictional. A sponsor can fund access and define an assortment but cannot purchase rank. A shopper can reject every option. Merchant agent access exists. Independent agent preference for cross-store advice remains unproven. |
+| 22–24 | Consumer payment and successful delivery come first. Test one paid campaign and a separate styling offer. Only expand after measuring repeat demand and contribution. |
+| A1–A5 | Current application boundaries, runtime paths, records, hosting and pilot readiness. [Architecture](../project/architecture.md) and the [analytics contract](../project/observability-and-analytics-contract.md) govern implementation. |
+
+### First 90 days
+
+These are proposed tests from the deck. [Goals & Delivery](https://github.com/users/franksunye/projects/3) owns execution under [ADR-014](../decisions/ADR-014-github-projects-execution-source-of-truth.md). This baseline grants no authorization to build, contact merchants, collect new data, change prices or launch a campaign.
+
+| Window | Question | Decision evidence |
+| --- | --- | --- |
+| Days 1–30 | Do paying consumers receive what they bought? Can a pilot be measured? | Check payment, entitlement and retrieval by device, language and entry point. Identify authorized products, a control page, comparable traffic, order and return records and a review window. |
+| Days 31–60 | Will one brand pay for a bounded launch? Will consumers pay for styling separately? | Target one externally paid fixed-scope campaign. Reconcile a simulated usage statement without charging by usage. Count separate styling purchases and check the existing paid paths. |
+| Days 61–90 | Does the launch create enough incremental value for another booking? | Compare net orders per eligible visitor against the control after returns. Deduct direct costs, partner share and delivery time. Report a paid new campaign separately from a top-up or renewal. Incomplete evidence stays inconclusive. |
+
+**Consumer measure.** Keep [monthly paying users](analytics/consumer-mpu-v1.5.md) as the single Consumer north star. The month-three target is 40 report or try-on payers plus 5 additional distinct styling payers. Exclude sponsor-only sessions. Report delivery and refunds alongside the count.
+
+**Campaign measure.** A generated image, a human view, a confirmed choice and an incremental sale are different events. The proposed unit is one shopper-requested comparison actually seen per eligible campaign session. Exclude retries, repeat views, route changes and agent prefetches. For rebooking, divide brands paying for a new launch by paying brands whose agreed rebooking window has elapsed. Report no eligible cohort as unavailable.
+
+**Scope.** Keep the [SMB self-service strategy](merchant-plg-growth-v1.md) as the merchant acquisition path. A bounded paid launch tests a different buyer decision. Registration, private preview, subscription renewal and campaign rebooking remain separate outcomes. Defer broad agent distribution, a mass catalog and an advertising network pending evidence.
+
+**Public edition.** The January 2027 internal deck remains the financial reference. The cover identifies the public edition. Slides 07, 17–19 and 24 omit monetary figures and preserve the decision logic. The scenarios are planning assumptions, not realized results or price commitments.
 
 ## 2026-11-03 Merchant SMB Growth Decision
 
@@ -38,9 +70,9 @@ The key questions answered here are:
 
 ## 2. Current positioning
 
-Company-level positioning:
+Company and product positioning under [Foundation Deck V5.2](#foundation-deck-v52):
 
-> **VisuTry is an AI eyewear decision and commerce platform for both consumers and merchants.**
+> **VisuTry is an Eyewear Intelligence Company. Its AI Eyewear Decision Platform serves consumers and merchants.**
 
 North Star:
 
