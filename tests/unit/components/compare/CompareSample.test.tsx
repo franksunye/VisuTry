@@ -12,10 +12,10 @@ it('shows four prepared portraits, restores the original and prices only persona
   expect(screen.getByText('On your photo: 4 credits')).toBeVisible()
   frames.forEach((frame, i) => {
     const photo = within(frame).getByRole('img')
-    expect(photo.getAttribute('src')).toContain(portraits[i] + '.webp')
+    expect(photo.getAttribute('src')).toBe(`/assets/consumer15/${portraits[i]}.webp`)
     fireEvent.click(frame)
     expect(frame).toHaveAttribute('aria-pressed', 'false')
-    expect(photo.getAttribute('src')).toContain('self.webp')
+    expect(photo.getAttribute('src')).toBe('/assets/consumer15/self.webp')
     const count = frames.length - i - 1
     const estimate = count ? `On your photo: ${count} ${count === 1 ? 'credit' : 'credits'}` : 'Select a sample frame'
     expect(screen.getByText(estimate)).toBeVisible()

@@ -1,7 +1,8 @@
 import { readMerchantDerivative, type MerchantImageEnv } from './merchant-image-r2'
-import { merchantImageFallback, parseMerchantImage } from '../src/modules/store/application/public-image-contract'
+import { merchantImageFallback, merchantImagePrefix, parseMerchantImage } from '../src/modules/store/application/public-image-contract'
+import { publicStoreEdgePath } from '../src/modules/store/application/public-edge-contract'
 import { getPublicHtmlOffloadCache, isCacheablePublicHtmlResponse } from './public-html-offload'
-import { storeCampaignPublicHtmlCacheTag, storeCampaignPublicHtmlCacheKey } from './store-campaign-public-html'
+import { storeCampaignPublicHtmlCacheTag, storeCampaignPublicHtmlCacheKey, storeCampaignPublicHtmlRoute } from './store-campaign-public-html'
 
 // The optimizer negotiates its output. Preserve the complete Accept header, but
 // avoid unbounded key cardinality or untrusted request metadata in shared cache.
@@ -66,7 +67,15 @@ export async function publicMerchantImage(
     const key = new Request(url.href + '&format=' + encodeURIComponent(accept))
     const cached = await cache.match(key)
     if (cached && raster(cached)) return render(cached, 'HIT')
-    const derivative = await readMerchantDerivative(env.MERCHANT_IMAGE_CACHE, key, parsed.src)
+    // R2 stores only versioned optimizer bytes. Use the existing Store identity
+    // for the same merchant's campaigns, retaining source, width and full Accept.
+    // Never use this alias for publication proof, edge entries or purge tags.
+    const route = storeCampaignPublicHtmlRoute(parsed.page)
+    const store = route?.surface === 'CAMPAIGN' && publicStoreEdgePath(route.merchantSlug)
+    const derivativeKey = store
+      ? new Request(key.url.replace(merchantImagePrefix + parsed.page + '/', merchantImagePrefix + store + '/'))
+      : key
+    const derivative = await readMerchantDerivative(env.MERCHANT_IMAGE_CACHE, derivativeKey, parsed.src)
     const image = derivative.image ?? await fetch(new Request(new URL(parsed.next, env.VERCEL_ORIGIN), {
       redirect: 'manual', headers: { accept },
     }))

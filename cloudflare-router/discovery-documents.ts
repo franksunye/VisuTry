@@ -47,6 +47,14 @@ const translatedHubs = [
   'faq', 'blog/how-to-choose-glasses-for-your-face',
 ] as const
 
+// These application routes have an anonymous static landing and a client-side
+// session gate. Only the two exact, localized build outputs are eligible.
+function tryOnPaths(locales: readonly string[]) {
+  return locales.flatMap(locale => [
+    `/${locale}/try-on/glasses`, `/${locale}/try-on/glasses/compare`,
+  ])
+}
+
 function additionalDocuments(locales: readonly string[]) {
   return [
     ...locales.flatMap(locale => [
@@ -58,6 +66,7 @@ function additionalDocuments(locales: readonly string[]) {
     ...(locales.includes('en') ? ['/en/blog/rayban-glasses-virtual-tryon-guide', ...englishOnlyHubs] : []),
     ...locales.flatMap(locale => translatedHubs.map(slug => '/' + locale + '/' + slug)),
     ...coreLandingPaths(locales),
+    ...tryOnPaths(locales),
     ...(locales.includes('en') ? businessDocuments : []),
   ]
 }
@@ -78,6 +87,7 @@ export function editorialPaths(locales: readonly string[]): string[] {
 }
 
 export const DISCOVERY_LOCALES = ['en', 'id', 'ar', 'ru', 'de', 'ja', 'es', 'pt', 'fr'] as const
+export const tryOnDocuments: ReadonlySet<string> = new Set(tryOnPaths(DISCOVERY_LOCALES))
 // Preserve the existing seven English routes' safe origin fallback for
 // release warm-up. All newly routed pages require a verified static object.
 const snapshotOnly = new Set(additionalDocuments(DISCOVERY_LOCALES).filter(path => !isPublicHtmlOffloadPath(path)))

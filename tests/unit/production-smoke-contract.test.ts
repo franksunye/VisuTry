@@ -24,7 +24,11 @@ describe('production smoke ownership contract', () => {
       expect(edge).toContain(`{ path: '${route}', discovery: true, business: true }`)
     }
     expect(edge).toContain("{ path: '/en/face-analysis', discovery: true, bodyMarker: /AI Glasses Advisor/i }")
-    for (const route of ['/en/try-on/glasses', '/en/try-on/glasses/compare', '/en/store']) {
+    for (const route of ['/en/try-on/glasses', '/en/try-on/glasses/compare']) {
+      expect(edge).toContain(`{ path: '${route}', discovery: true, tryOn: true }`)
+      expect(origin).not.toContain(route)
+    }
+    for (const route of ['/en/store']) {
       expect(origin).toContain(`{ path: '${route}' }`)
       expect(edge).not.toContain(`{ path: '${route}'`)
     }
@@ -34,7 +38,7 @@ describe('production smoke ownership contract', () => {
     const edge = smoke.slice(smoke.indexOf('const cloudflareHtmlRoutes'), smoke.indexOf('const nextHtmlRoutes'))
     const origin = smoke.slice(smoke.indexOf('const nextHtmlRoutes'), smoke.indexOf('const rscRoutes'))
     const flight = smoke.slice(smoke.indexOf('const rscRoutes'), smoke.indexOf('const protectedApiChecks'))
-    for (const path of ['/id', '/en/face-analysis', '/en/pricing', '/en/glasses-guide', '/en/glasses-guide/best-rectangle-glasses-for-round-face', '/fr/style/round-face']) {
+    for (const path of ['/en/try-on/glasses', '/en/try-on/glasses/compare', '/id', '/en/face-analysis', '/en/pricing', '/en/glasses-guide', '/en/glasses-guide/best-rectangle-glasses-for-round-face', '/fr/style/round-face']) {
       expect(edge).toContain(path)
       expect(origin).not.toContain(path)
       expect(flight).toContain(path)

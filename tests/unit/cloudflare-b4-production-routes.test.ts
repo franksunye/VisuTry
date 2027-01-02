@@ -62,7 +62,7 @@ describe('B4.2B scoped production Worker Routes', () => {
 
   it('generates a finite NON-Next scoped set with no catch-all and no Next client-graph route', () => {
     expect(routes.length).toBeGreaterThan(8)
-    expect(routes.length).toBe(360)
+    expect(routes.length).toBe(378)
     expect(routes.some((row) => row.pattern === `${B4_PRODUCTION_PUBLIC_HOST}/*`)).toBe(false)
     expect(assertSafeB4ProductionRoutes(routes)).toEqual([])
     for (const forbidden of B4_FORBIDDEN_WRANGLER_SHAPES) {
@@ -88,7 +88,11 @@ describe('B4.2B scoped production Worker Routes', () => {
       expect(wwwWorkerRouteMatch(`/${locale}/store`, '', routes)).toBeNull()
       expect(wwwWorkerRouteMatch(`/${locale}/blog`, '', routes)?.pattern).toBe(`www.visutry.com/${locale}/blog`)
       expect(wwwWorkerRouteMatch(`/${locale}/blog/draft`, '', routes)).toBeNull()
-      expect(wwwWorkerRouteMatch(`/${locale}/try-on/glasses`, '', routes)).toBeNull()
+      for (const path of [`/${locale}/try-on/glasses`, `/${locale}/try-on/glasses/compare`]) {
+        expect(wwwWorkerRouteMatch(path, '', routes)?.pattern).toBe('www.visutry.com' + path)
+        expect(wwwWorkerRouteMatch(path, '?taskId=example', routes)).toBeNull()
+        expect(wwwWorkerRouteMatch(path + '/result', '', routes)).toBeNull()
+      }
     }
     expect(wwwWorkerRouteMatch('/api/health', '', routes)?.layer).toBe('layer2-worker')
     expect(wwwWorkerRouteMatch('/api/glasses/brands', '', routes)?.layer).toBe('layer2-worker')
@@ -265,7 +269,7 @@ describe('B4.2B scoped production Worker Routes', () => {
     expect(wwwWorkerRouteMatch('/en/store/ello-sunglasses', '', routes)?.pattern).toBe('www.visutry.com/en/store/*')
     expect(wwwWorkerRouteMatch('/api/glasses/brands', '', routes)?.pattern).toBe('www.visutry.com/api/glasses/brands')
     expect(wwwWorkerRouteMatch('/api/glasses/frames', '', routes)).toBeNull()
-    expect(wwwWorkerRouteMatch('/en/try-on/glasses', '', routes)).toBeNull()
+    expect(wwwWorkerRouteMatch('/en/try-on/accessories', '', routes)).toBeNull()
     expect(wwwWorkerRouteMatch('/en/try/round-glasses', '', routes)).toBeNull()
   })
 

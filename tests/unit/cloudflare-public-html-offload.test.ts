@@ -97,7 +97,8 @@ describe('public HTML offload allowlist and cache safety', () => {
     for (const path of [
       '/en/brand/ray-ban',
       '/en/face-analysis?taskId=test',
-      '/en/try-on/glasses',
+      '/en/try-on/glasses?checkout=cancel',
+      '/en/try-on/glasses/compare?session_id=example',
       localized + '/child',
       '/_next/static/chunks/app.js',
       '/_next/image',
@@ -112,7 +113,7 @@ describe('public HTML offload allowlist and cache safety', () => {
 
   it('keeps the Worker route set finite with bounded Store, Campaign and discovery wildcards', () => {
     const routes = generateB4ProductionWorkerRoutes()
-    expect(routes).toHaveLength(360)
+    expect(routes).toHaveLength(378)
     for (const path of OFFLOAD_ROUTES) {
       expect(wwwWorkerRouteMatch(path, '', routes)?.pattern).toBe(`www.visutry.com${path}`)
     }

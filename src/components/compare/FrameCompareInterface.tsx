@@ -5,7 +5,7 @@
 import { takeComparePhoto } from '@/lib/compare-photo'
 import { CheckoutFrames, checkoutInputs } from '@/components/payments/checkout-workspace'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
-import Image from 'next/image'
+import Image from '@/components/seo/PublicMediaImage'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useSession } from 'next-auth/react'
@@ -968,6 +968,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                     <div className="mb-2 flex h-16 items-center justify-center rounded-md bg-gray-50">
                       <Image
                         src={`/${preset.assetPath}`}
+                        staticOnly
                         alt={`${preset.name} glasses`}
                         width={120}
                         height={64}
@@ -1037,6 +1038,7 @@ export function FrameCompareInterface({ initialRemainingCredits = 0 }: { initial
                     <span className="text-sm font-bold text-gray-900">{preset.name}</span>
                     <Image
                       src={`/${preset.assetPath}`}
+                      staticOnly
                       alt={`${preset.name} glasses`}
                       width={86}
                       height={42}

@@ -132,9 +132,9 @@ describe('isolated public derivative bucket', () => {
     const put = jest.fn(async (key: string, data: ArrayBuffer, options: { customMetadata: { identity: string } }) => {
       record = { key, data, identity: options.customMetadata.identity, uploaded: new Date() }
     })
-    const read = async (href = url()) => {
+    const read = async (href = url(), accept = 'image/webp') => {
       const pending: Promise<unknown>[] = []
-      const result = await publicMerchantImage(new Request(href, { headers: { accept: 'image/webp' } }),
+      const result = await publicMerchantImage(new Request(href, { headers: { accept } }),
         { ...env, MERCHANT_IMAGE_CACHE: { get, put } }, { waitUntil(task) { pending.push(task) } })
       await Promise.all(pending)
       return result!
@@ -146,6 +146,46 @@ describe('isolated public derivative bucket', () => {
     network.mockImplementation(() => new Response('image', { headers: {
       'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400', 'Content-Length': '5',
     } }))
+  })
+
+  const campaign = '/en/c/shop-a/launch'
+  it.each([shopify, frame, logo])('shares only derivative bytes between independently published pages for %s', async src => {
+    const bucket = storage()
+    published(page, src)
+    const first = await bucket.read(url(page, src))
+    expect(first.headers.get('x-visutry-merchant-image')).toBe('MISS')
+    expect((await bucket.read(url(campaign, src))).status).toBe(307)
+    expect(bucket.get).toHaveBeenCalledTimes(1)
+    published(campaign, src)
+    const reuse = await bucket.read(url(campaign, src))
+    expect(reuse.headers.get('x-visutry-merchant-image')).toBe('R2')
+    expect(await reuse.text()).toBe(await first.text())
+    expect([...cache.values()].at(-1)?.headers.get('cache-tag')).toBe('visutry:public-html:campaign:en:shop-a:launch')
+    expect((await bucket.read(url(campaign, src))).headers.get('x-visutry-merchant-image')).toBe('HIT')
+    published(campaign, hero)
+    expect((await bucket.read(url(campaign, src))).status).toBe(307)
+    expect((await bucket.read(url(page, src))).headers.get('x-visutry-merchant-image')).toBe('HIT')
+    expect(bucket.get).toHaveBeenCalledTimes(2)
+    expect(bucket.put).toHaveBeenCalledTimes(1)
+    expect(network).toHaveBeenCalledTimes(1)
+  })
+
+  it('can fill from a campaign first, keeping the merchant, version, width and Accept isolated', async () => {
+    const bucket = storage()
+    published(campaign)
+    expect((await bucket.read(url(campaign))).headers.get('x-visutry-merchant-image')).toBe('MISS')
+    cache.clear()
+    published(page)
+    expect((await bucket.read()).headers.get('x-visutry-merchant-image')).toBe('R2')
+    const other = '/en/c/shop-b/launch'
+    published(other)
+    const revised = shopify + '1'
+    published(campaign, revised)
+    for (const [href, accept] of [[url(other)], [url(campaign, revised)], [url(page, shopify, 640)], [url(), 'image/avif']]) {
+      expect((await bucket.read(href, accept)).headers.get('x-visutry-merchant-image')).toBe('MISS')
+    }
+    expect(network).toHaveBeenCalledTimes(5)
+    expect(bucket.put).toHaveBeenCalledTimes(1)
   })
 
   it('reuses the versioned derivative across PoPs only with current publication proof', async () => {
