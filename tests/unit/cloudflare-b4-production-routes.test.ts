@@ -152,6 +152,8 @@ describe('B4.2B scoped production Worker Routes', () => {
         `www.visutry.com/${locale}/glasses-for-face-shape`,
         `www.visutry.com/${locale}/find-glasses-for-my-face`,
         `www.visutry.com/${locale}/try-glasses-on-photo`,
+        `www.visutry.com/${locale}/try-on/glasses`,
+        `www.visutry.com/${locale}/try-on/glasses/compare`,
         ...(locale === 'en' ? [] : [`www.visutry.com/${locale}/face-shape-detector`]),
       ]),
       'www.visutry.com/en/blog/rayban-glasses-virtual-tryon-guide',
