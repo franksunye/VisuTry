@@ -20,6 +20,9 @@ describe('production smoke ownership contract', () => {
     ]) {
       expect(edge).toContain(`{ path: '${route}', discovery: true }`)
     }
+    for (const route of ['/en/business', '/en/business/pricing']) {
+      expect(edge).toContain(`{ path: '${route}', discovery: true, business: true }`)
+    }
     expect(edge).toContain("{ path: '/en/face-analysis', discovery: true, bodyMarker: /AI Glasses Advisor/i }")
     for (const route of ['/en/try-on/glasses', '/en/try-on/glasses/compare', '/en/store']) {
       expect(origin).toContain(`{ path: '${route}' }`)

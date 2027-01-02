@@ -1,4 +1,5 @@
 import { CURATED_BRAND_SLUGS } from '../src/config/brand-try-on-content'
+import { businessDocuments } from './business-public-documents'
 import { coreLandingPaths } from './core-landing-paths'
 import { COMBINATION_SEARCH_PAGE_SLUGS } from '../src/config/search-combination-pages'
 import { FACE_SHAPE_SLUGS } from '../src/config/face-shape-content'
@@ -57,6 +58,7 @@ function additionalDocuments(locales: readonly string[]) {
     ...(locales.includes('en') ? ['/en/blog/rayban-glasses-virtual-tryon-guide', ...englishOnlyHubs] : []),
     ...locales.flatMap(locale => translatedHubs.map(slug => '/' + locale + '/' + slug)),
     ...coreLandingPaths(locales),
+    ...(locales.includes('en') ? businessDocuments : []),
   ]
 }
 

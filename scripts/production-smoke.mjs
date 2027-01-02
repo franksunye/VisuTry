@@ -11,6 +11,8 @@ if (smokeTarget !== 'public-edge' && smokeTarget !== 'vercel-origin') {
 const cloudflareHtmlRoutes = [
   { path: '/en', discovery: true },
   { path: '/id', discovery: true },
+  { path: '/en/business', discovery: true, business: true },
+  { path: '/en/business/pricing', discovery: true, business: true },
   { path: '/en/face-analysis', discovery: true, bodyMarker: /AI Glasses Advisor/i },
   { path: '/en/pricing', discovery: true },
   { path: '/en/glasses-guide', discovery: true },
@@ -40,6 +42,7 @@ const nextHtmlRoutes = [
 
 // RSC / Flight navigation is part of the Next client graph and must also be Vercel-owned.
 const rscRoutes = [
+  '/en/business',
   '/en',
   '/id',
   '/en/face-analysis',
@@ -249,7 +252,7 @@ function verifyBlogParity(first, second, firstHeaders, secondHeaders) {
   throw new Error('Blog parity mismatch in ' + changed.join(', ') + ' (' + roles.join(', ') + ', lengths ' + first.length + '/' + second.length + ')');
 }
 
-async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
+async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery, business }) {
   const url = `${baseUrl}${path}`;
   const response = await fetch(url, {
     redirect: 'follow',
@@ -275,7 +278,17 @@ async function checkCloudflareHtmlAndAssets({ path, bodyMarker, discovery }) {
     if (/noindex/i.test(response.headers.get('x-robots-tag') || '')) throw new Error('Unexpected noindex header on ' + path);
   }
   const body = await response.text();
-  if (discovery && response.headers.get('x-visutry-html-source') === 'next-static') {
+  if (business) {
+    const canonical = (body.match(/<link\b[^>]*>/gi) || []).filter(tag => /\brel="canonical"/i.test(tag));
+    if (response.headers.get('x-visutry-html-store') !== 'cloudflare-assets' ||
+        canonical.length !== 1 || !canonical[0].includes('href="https://www.visutry.com' + path + '"') ||
+        !body.includes('<meta property="og:url" content="https://www.visutry.com' + path + '"') ||
+        !body.includes('<meta name="robots" content="index, follow"') ||
+        !/<meta name="description" content="[^"]+"/.test(body) || !/<h1\b/i.test(body) ||
+        /<meta\b[^>]*\bnoindex\b/i.test(body)) {
+      throw new Error('Business snapshot or metadata mismatch on ' + path);
+    }
+  } else if (discovery && response.headers.get('x-visutry-html-source') === 'next-static') {
     const links = body.match(/<link\b[^>]*>/gi) || [];
     const canonical = links.filter(tag => /\brel="canonical"/i.test(tag));
     if (canonical.length !== 1 || !canonical[0].includes('href="https://www.visutry.com' + path + '"') ||

@@ -129,10 +129,25 @@ describe('B4.2 first production public slice', () => {
       '/sitemaps/dynamic.xml',
       '/api/glasses/frames',
       '/api/frames',
-      '/api/store/merchants/luna-optical',
+      '/api/store/merchants/luna-optical/preview',
     ]
     for (const path of vercel) {
       expect(classifyB4ProductionPublicSlice(request(path))).toMatchObject({ backend: 'vercel' })
+    }
+  })
+
+  it('isolates public merchant JSON from authenticated and non-public variants', () => {
+    const path = '/api/store/merchants/luna-optical'
+    expect(classifyB4ProductionPublicSlice(request(path))).toMatchObject({
+      backend: 'cloudflare', cacheClass: 'public-merchant-api',
+    })
+    for (const input of [
+      request(path, 'GET', { cookie: 'session=test' }),
+      request(path, 'GET', { authorization: 'Bearer test' }),
+      request(path + '?preview=1'),
+      request(path, 'POST'),
+    ]) {
+      expect(classifyB4ProductionPublicSlice(input)).toMatchObject({ backend: 'vercel' })
     }
   })
 

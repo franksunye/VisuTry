@@ -2,6 +2,7 @@
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { businessDocuments } from '../../cloudflare-router/business-public-documents'
 import { discoverySnapshot, validSnapshotHtml } from '../../cloudflare-router/blog-snapshots'
 import { stageDiscoverySnapshots } from '../../scripts/public-blog-snapshots'
 import { discoveryPolicy, snapshotPaths, discoveryKind, DISCOVERY_LOCALES } from '../../cloudflare-router/discovery-documents'
@@ -13,7 +14,12 @@ const assets = { fetch: async () => new Response(rev) }
 const object = (payload: string) => new Response(payload, {
   headers: { 'content-type': 'application/json', 'x-robots-tag': 'noindex, nofollow' },
 })
-const markup = (path: string) => '<html lang="' + path.split('/')[1] + '"><head><link rel="canonical" href="' +
+const markup = (path: string) => businessDocuments.has(path)
+  ? '<html lang="en"><head><title>Business</title><link rel="canonical" href="' + origin + path + '">' +
+    '<meta property="og:url" content="' + origin + path + '"><meta name="robots" content="index, follow">' +
+    '<meta name="description" content="Shop"><meta name="twitter:title" content="Store">' +
+    '<script src="/_next/static/a.js"></script></head><body><h1>Store</h1></body></html>'
+  : '<html lang="' + path.split('/')[1] + '"><head><link rel="canonical" href="' +
   origin + path + '"><link rel="alternate" hreflang="' + path.split('/')[1] + '" href="' + origin + path + '">' +
   '<link rel="alternate" hreflang="x-default"><link rel="alternate" hreflang="fr">' +
   '<script type="application/ld+json">{}</script>' +
@@ -23,7 +29,7 @@ it('moves only immutable canonical pages from the same Next release through the 
   const dir = mkdtempSync(join(tmpdir(), 'blog-'))
   const routes: Record<string, { initialRevalidateSeconds: number | false }> = {}
   try {
-    expect(snapshotPaths.size).toBe(684)
+    expect(snapshotPaths.size).toBe(701)
     for (const path of snapshotPaths) {
       expect(discoveryKind(path, DISCOVERY_LOCALES)).toBe('html')
       routes[path] = { initialRevalidateSeconds: false }
@@ -234,4 +240,41 @@ it('admits only English curated brands and face hubs, with no invented translati
     }
   }
   expect(discoveryKind('/en/brand/unknown', DISCOVERY_LOCALES)).toBeNull()
+})
+
+it('keeps Business marketing snapshots separate from consumer SEO and merchant sessions', async () => {
+  expect(businessDocuments.size).toBe(17)
+  const storage = { fetch: jest.fn() }
+  const remote = jest.fn()
+  for (const path of businessDocuments) {
+    const html = markup(path)
+    expect(validSnapshotHtml(path, html)).toBe(true)
+    for (const marker of ['<title>', 'canonical', 'description', 'og:url', 'twitter:title', '<h1>']) {
+      expect(validSnapshotHtml(path, html.replace(marker, 'removed'))).toBe(false)
+    }
+    expect(validSnapshotHtml(path, html.replace('index, follow', 'noindex, nofollow'))).toBe(false)
+    expect(validSnapshotHtml(path, html.replace('lang="en"', 'lang="fr"'))).toBe(false)
+    expect(discoveryKind(path.replace('/en/', '/fr/'), DISCOVERY_LOCALES)).toBeNull()
+    expect(discoveryPolicy('html', undefined, path).isCacheable!(
+      new Response(html, { headers: { 'content-type': 'text/html' } }),
+    )).toBe(false)
+    for (const request of [
+      new Request(origin + path + '?plan=enterprise'),
+      new Request(origin + path + '?checkout=success'),
+      new Request(origin + path, { headers: { cookie: 'next-auth.session-token=test' } }),
+      new Request(origin + path, { headers: { authorization: 'Bearer test' } }),
+      new Request(origin + path, { headers: { rsc: '1' } }),
+      new Request(origin + path, { headers: { 'x-draft-mode': '1' } }),
+      new Request(origin + path, { method: 'POST' }),
+    ]) expect(await discoverySnapshot(request, storage, remote)).toBeNull()
+  }
+  expect(storage.fetch).not.toHaveBeenCalled()
+  expect(remote).not.toHaveBeenCalled()
+  for (const path of ['/en/business/pilot', '/en/business/resources/draft', '/en/merchant',
+    '/en/merchant/plan', '/en/merchant/purchase', '/en/merchant/store', '/api/merchant/workspaces']) {
+    expect(snapshotPaths.has(path)).toBe(false)
+    expect(discoveryKind(path, DISCOVERY_LOCALES)).toBeNull()
+  }
+  const consumer = markup('/en/business').split('/en/business').join('/en/pricing')
+  expect(validSnapshotHtml('/en/pricing', consumer)).toBe(false)
 })

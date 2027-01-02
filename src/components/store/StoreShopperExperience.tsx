@@ -292,7 +292,9 @@ export function StoreShopperExperience({
       if (experienceSlug) query.set('experienceSlug', experienceSlug)
       const response = await fetch(
         `/api/store/merchants/${encodeURIComponent(merchantSlug)}?${query.toString()}`,
-        { cache: 'no-store' },
+        // Published products only. Never include session cookies on this
+        // anonymous read. Kiosk resets retain the original forced refresh.
+        kioskMode ? { cache: 'no-store' } : { credentials: 'omit' },
       )
       const json = await response.json()
       const rows = json?.data?.catalogFrames
@@ -313,7 +315,7 @@ export function StoreShopperExperience({
     } finally {
       setCatalogFramesLoading(false)
     }
-  }, [catalogFrames, catalogFramesLoaded, experienceSlug, merchantSlug])
+  }, [catalogFrames, catalogFramesLoaded, experienceSlug, merchantSlug, kioskMode])
 
   const navigateToFreshKioskEntry = useCallback((reason: 'manual' | 'idle') => {
     if (typeof window === 'undefined') return
@@ -421,7 +423,8 @@ export function StoreShopperExperience({
       setErrorMessage(null)
       try {
         const query = experienceSlug ? `?experienceSlug=${encodeURIComponent(experienceSlug)}` : ''
-        const res = await fetch(`/api/store/merchants/${encodeURIComponent(merchantSlug)}${query}`)
+        const res = await fetch(`/api/store/merchants/${encodeURIComponent(merchantSlug)}${query}`,
+          kioskMode ? undefined : { credentials: 'omit' })
         const json = await res.json()
         if (cancelled) return
 
@@ -449,7 +452,7 @@ export function StoreShopperExperience({
     return () => {
       cancelled = true
     }
-  }, [merchantSlug, experienceSlug, t, initialPublicMerchant])
+  }, [merchantSlug, experienceSlug, t, initialPublicMerchant, kioskMode])
 
   useEffect(() => {
     if (!merchant || typeof window === 'undefined' || !runtimeContinuationKey || !merchantContinuationPath) return

@@ -62,6 +62,7 @@ export function sanitizeRouteTemplate(pathname: string): string {
   }
 
   return path
+    .replace(/^\/api\/store\/merchants\/.*$/, '/api/store/merchants/:merchantSlug')
     .replace(/^\/:locale\/brand\/[^/]+/, '/:locale/brand/:brand')
     .replace(/^\/brand\/[^/]+/, '/brand/:brand')
     .replace(/^\/:locale\/blog\/tag\/[^/]+/, '/:locale/blog/tag/:tag')

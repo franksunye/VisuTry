@@ -62,7 +62,7 @@ describe('B4.2B scoped production Worker Routes', () => {
 
   it('generates a finite NON-Next scoped set with no catch-all and no Next client-graph route', () => {
     expect(routes.length).toBeGreaterThan(8)
-    expect(routes.length).toBe(341)
+    expect(routes.length).toBe(360)
     expect(routes.some((row) => row.pattern === `${B4_PRODUCTION_PUBLIC_HOST}/*`)).toBe(false)
     expect(assertSafeB4ProductionRoutes(routes)).toEqual([])
     for (const forbidden of B4_FORBIDDEN_WRANGLER_SHAPES) {
@@ -165,6 +165,25 @@ describe('B4.2B scoped production Worker Routes', () => {
         ...(locale === 'en' ? [] : [`www.visutry.com/${locale}`]),
         `www.visutry.com/${locale}/face-analysis`, `www.visutry.com/${locale}/pricing`,
       ]),
+      'www.visutry.com/api/store/merchants/*',
+      'www.visutry.com/api/store/public-image/*',
+      'www.visutry.com/en/business',
+      'www.visutry.com/en/business/campaigns',
+      'www.visutry.com/en/business/commerce-intelligence',
+      'www.visutry.com/en/business/examples',
+      'www.visutry.com/en/business/integrations',
+      'www.visutry.com/en/business/platform',
+      'www.visutry.com/en/business/pricing',
+      'www.visutry.com/en/business/resources',
+      'www.visutry.com/en/business/resources/how-to-choose-eyewear-virtual-try-on-software',
+      'www.visutry.com/en/business/resources/how-to-photograph-frames-for-virtual-try-on',
+      'www.visutry.com/en/business/resources/ipad-frame-comparison-for-optical-stores',
+      'www.visutry.com/en/business/resources/online-frame-gallery-for-optical-stores',
+      'www.visutry.com/en/business/resources/share-eyewear-shortlist-after-store-visit',
+      'www.visutry.com/en/business/resources/shoppable-lookbook-for-eyewear-brands',
+      'www.visutry.com/en/business/resources/show-eyewear-on-different-face-shapes',
+      'www.visutry.com/en/business/resources/turn-frame-inventory-into-online-catalog',
+      'www.visutry.com/en/business/store',
       ...['oval', 'round', 'square', 'heart', 'diamond', 'oblong', 'triangle'].flatMap(shape => [
         `www.visutry.com/en/face-shapes/${shape}`, `www.visutry.com/en/hairstyles-for/${shape}-face`,
       ]),
